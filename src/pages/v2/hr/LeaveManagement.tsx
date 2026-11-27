@@ -162,7 +162,7 @@ const LeaveManagement = () => {
           <div>
             <div className="flex items-center gap-3 mb-2">
               <Link to="/v2/hr">
-                <Button variant="ghost" size="icon"><ArrowLeft className="h-5 w-5" /></Button>
+                <Button variant="ghost" size="icon" aria-label="Go back"><ArrowLeft className="h-5 w-5" /></Button>
               </Link>
               <Calendar className="h-8 w-8 text-indigo-600" />
               <h1 className="text-4xl font-bold text-foreground">Leave Management</h1>

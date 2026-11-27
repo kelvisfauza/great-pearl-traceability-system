@@ -41,7 +41,7 @@ const CoffeeReceipts = () => {
         <div className="flex items-center justify-between gap-2 mb-4 md:mb-6">
           {isMobile && (
             <Sheet open={navOpen} onOpenChange={setNavOpen}>
-              <SheetTrigger asChild><Button variant="outline" size="icon"><Menu className="h-5 w-5" /></Button></SheetTrigger>
+              <SheetTrigger asChild><Button variant="outline" size="icon" aria-label="Open navigation menu"><Menu className="h-5 w-5" /></Button></SheetTrigger>
               <SheetContent side="left" className="w-[280px] p-0"><div className="p-4"><V2Navigation /></div></SheetContent>
             </Sheet>
           )}
