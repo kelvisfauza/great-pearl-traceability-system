@@ -4,6 +4,7 @@ import { resolveYoTransactionStatus } from "../_shared/yo-status.ts";
 import { gosenteStatus, interpretGosenteTxStatus, reverseGosentePayout } from "../_shared/gosentepay.ts";
 import { treasuryRelease } from "../_shared/treasury.ts";
 import { requireInternalOrAdmin } from "../_shared/internal-auth.ts";
+import { reconcileApprovalWithdrawal } from "./approval-withdrawals.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -28,10 +29,6 @@ serve(async (req) => {
 
     if (!username || !password) {
       console.error("[Payout Poller] Yo API credentials not configured");
-      return new Response(JSON.stringify({ error: "Yo credentials missing" }), {
-        status: 200,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
     }
 
     let totalChecked = 0;
@@ -45,7 +42,7 @@ serve(async (req) => {
       .eq("yo_status", "pending_approval")
       .order("created_at", { ascending: true });
 
-    if (pendingMeals && pendingMeals.length > 0) {
+    if (username && password && pendingMeals && pendingMeals.length > 0) {
       console.log(`[Payout Poller] Checking ${pendingMeals.length} pending meal disbursements`);
 
       for (const record of pendingMeals) {
@@ -106,7 +103,7 @@ serve(async (req) => {
       .eq("yo_status", "pending_approval")
       .order("created_at", { ascending: true });
 
-    if (pendingSP && pendingSP.length > 0) {
+    if (username && password && pendingSP && pendingSP.length > 0) {
       console.log(`[Payout Poller] Checking ${pendingSP.length} pending service provider payments`);
 
       for (const record of pendingSP) {
@@ -164,6 +161,30 @@ serve(async (req) => {
     // payout can still bounce afterwards. Re-check recent ones so a bounced
     // payment is marked failed and the treasury hold is returned.
     const verifyCutoff = new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString();
+    // Acceptance is not delivery. Settle saved staff withdrawals against the
+    // provider's final outcome, restoring principal + fee atomically on failure.
+    const { data: withdrawals, error: withdrawalReadError } = await supabase
+      .from("approval_requests")
+      .select("id, amount, payout_ref")
+      .eq("payout_provider", "gosente")
+      .in("payout_status", ["sent", "processing"])
+      .eq("type", "Withdrawal Request")
+      .gte("payout_attempted_at", verifyCutoff)
+      .not("payout_ref", "is", null)
+      .or("details->payout_verification->>status.is.null,details->payout_verification->>status.neq.successful")
+      .order("payout_attempted_at", { ascending: true })
+      .limit(100);
+    if (withdrawalReadError) throw new Error("Could not read withdrawals awaiting provider confirmation");
+    for (const withdrawal of withdrawals || []) {
+      try {
+        totalChecked++;
+        const result = await reconcileApprovalWithdrawal(supabase, withdrawal, await gosenteStatus(withdrawal.payout_ref));
+        if (result.changed && result.outcome === "failed") totalFailed++;
+        if (result.changed && result.outcome === "successful") totalCompleted++;
+      } catch (error) {
+        console.error("[Payout Poller] Withdrawal confirmation/recovery failed", withdrawal.id, error);
+      }
+    }
     const { data: gosenteMeals } = await supabase
       .from("meal_disbursements")
       .select("*")

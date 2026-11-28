@@ -7,7 +7,7 @@ const source = readFileSync(new URL("./index.ts", import.meta.url), "utf8")
   .replace(/^import .*;\n/gm, "");
 const compiled = new Bun.Transpiler({ loader: "ts" }).transformSync(source);
 
-async function release(options: { existing?: boolean; reserveOk?: boolean; deleteError?: boolean; cash?: boolean; lookupError?: boolean } = {}) {
+async function release(options: { existing?: boolean; reserveOk?: boolean; deleteError?: boolean; cash?: boolean; lookupError?: boolean; gosenteFailed?: boolean } = {}) {
   let handler: (req: Request) => Promise<Response> = async () => new Response();
   let debit = options.existing ? -72000 : 0;
   let inserted = 0;
@@ -51,20 +51,27 @@ async function release(options: { existing?: boolean; reserveOk?: boolean; delet
       return query;
     },
   };
-  new Function("serve", "createClient", "Deno", "treasuryReserve", "treasuryRelease", "yoPayout", "yoNormalize", "gosenteWithdraw", "isGosenteSuccess", "gsNormalize", "requireInternalOrAdmin", compiled)(
+  new Function("serve", "createClient", "Deno", "treasuryReserve", "treasuryRelease", "yoPayout", "yoNormalize", "gosenteWithdraw", "isGosenteSuccess", "interpretGosenteTxStatus", "gsNormalize", "requireInternalOrAdmin", compiled)(
     (fn: typeof handler) => { handler = fn; }, () => svc, { env: { get: () => "test" } },
     async () => ({ ok: options.reserveOk ?? false, error: "Operations account is empty" }),
     async () => { reversals++; }, async () => { providerCalls++; return { success: false, errorMessage: "Provider refused" }; },
-    (phone: string) => phone, async () => { providerCalls++; return {}; }, () => false, (phone: string) => phone, async () => null,
+    (phone: string) => phone, async () => { providerCalls++; return { status: 200, body: { status: "success", transaction_status: "failed" } }; }, () => true, () => "failed", (phone: string) => phone, async () => null,
   );
   const response = await handler(new Request("http://localhost/payment", {
     method: "POST", headers: { Authorization: "Bearer test", "Content-Type": "application/json" },
-    body: JSON.stringify({ request_id: "request-1", provider: options.cash ? "cash" : "yo", phone: "256700000000" }),
+    body: JSON.stringify({ request_id: "request-1", provider: options.cash ? "cash" : options.gosenteFailed ? "gosente" : "yo", phone: "256700000000" }),
   }));
   return { body: await response.json(), debit, inserted, providerCalls, reversals, updates, ledgerInserts };
 }
 
 describe("Finance withdrawal failure restoration", () => {
+  it("restores a Gosente withdrawal explicitly failed inside a successful API envelope", async () => {
+    const result = await release({ gosenteFailed: true });
+    assert.equal(result.body.ok, false);
+    assert.equal(result.body.payout_status, "failed");
+    assert.equal(result.debit, 0);
+    assert.equal(result.providerCalls, 1);
+  });
   it("does not draw the Operations account for a wallet withdrawal (no double count)", async () => {
     const result = await release({ cash: true, reserveOk: false });
     assert.equal(result.debit, -72000);

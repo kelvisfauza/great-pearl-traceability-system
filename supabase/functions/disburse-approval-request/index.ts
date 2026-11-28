@@ -2,7 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { treasuryReserve, treasuryRelease } from "../_shared/treasury.ts";
 import { yoPayout, normalizePhone as yoNormalize } from "../_shared/yo-payments.ts";
-import { gosenteWithdraw, isGosenteSuccess, normalizePhone as gsNormalize } from "../_shared/gosentepay.ts";
+import { gosenteWithdraw, isGosenteSuccess, interpretGosenteTxStatus, normalizePhone as gsNormalize } from "../_shared/gosentepay.ts";
 import { requireInternalOrAdmin } from "../_shared/internal-auth.ts";
 
 const corsHeaders = {
@@ -199,7 +199,7 @@ serve(async (req) => {
           reason: `${reqRow.type}: ${reqRow.title}`.slice(0, 120),
           ref: payoutRef,
         });
-        if (isGosenteSuccess(status, gsBody)) success = true;
+        if (isGosenteSuccess(status, gsBody) && interpretGosenteTxStatus(gsBody) !== "failed") success = true;
         else errorMessage = `GosentePay: ${JSON.stringify(gsBody).slice(0, 200)}`;
       } catch (e: any) {
         errorMessage = `GosentePay error: ${e?.message || e}`;

@@ -22,7 +22,7 @@
 
 - Staff approval-request withdrawal principal inserts atomically issue a separate tiered fee through the ledger trigger; deleting a failed request-scoped debit reverses its exact treasury entries and linked fee, preventing partial charges and double Operations draws. All withdrawal channels share the service-charge tiers; provider costs remain separate.
 
-- Failed approval-request payouts restore their request-scoped wallet debit on both treasury refusal and provider failure, including debits inherited from earlier attempts; report restoration errors so an unpaid withdrawal cannot silently consume wallet funds.
+- Reconcile accepted Gosente withdrawals against matching final provider outcomes via a service-only row-locked routine; audit and restore principal plus fee once on failure, never resend uncertain payouts.
 
 - Treasury account movements use direct reads under the existing administrator-only RLS policy with explicit authenticated SELECT grants; surface read failures instead of displaying a misleading empty history.
 - Organize Treasury as a tabbed operations workspace over authoritative treasury_accounts and treasury_account_entries; link or embed existing loan, payroll and wallet workflows without duplicating balances, changing approval rules or treating internal account movements as external bank transfers.

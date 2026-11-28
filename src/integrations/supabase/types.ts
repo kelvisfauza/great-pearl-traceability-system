@@ -19963,6 +19963,15 @@ export type Database = {
           out_loan_id: string
         }[]
       }
+      reconcile_gosente_withdrawal: {
+        Args: {
+          p_evidence: Json
+          p_outcome: string
+          p_reference: string
+          p_request_id: string
+        }
+        Returns: Json
+      }
       record_meeting_attendance: {
         Args: { _meeting_id: string; _status: string }
         Returns: Json

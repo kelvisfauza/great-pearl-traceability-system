@@ -1,5 +1,11 @@
 # Roadmap — Microsoft 365
 
+# Timothy Finance withdrawal
+- [x] Confirm the UGX 70,000 transfer failed at GosentePay; atomically restore UGX 72,200 with an audit trail.
+- [x] Add provider-confirmed withdrawal recovery to the existing payout checker; 17 tests and both function checks passed.
+- [x] Verify Timothy’s UGX 72,200 wallet restoration, one audit record and retained approvals; deploy the corrected payout checker.
+- [ ] Verify signed-in Finance retry screen — blocked: user-managed Supabase cannot mint a preview session; no replacement payout sent.
+
 # Navigation action counts
 - [x] Add shared saved awaiting-action counts to desktop, mobile/tablet and V2 menus.
 - [x] Eight count-rule tests passed; build clean and signed-out tablet/phone pages checked without runtime errors.
