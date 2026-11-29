@@ -9602,6 +9602,36 @@ export type Database = {
           },
         ]
       }
+      patricia_salary_waivers: {
+        Row: {
+          amount: number
+          approved_by: string
+          created_at: string
+          employee_id: string
+          id: string
+          reason: string
+          salary_month: string
+        }
+        Insert: {
+          amount: number
+          approved_by: string
+          created_at?: string
+          employee_id?: string
+          id?: string
+          reason: string
+          salary_month: string
+        }
+        Update: {
+          amount?: number
+          approved_by?: string
+          created_at?: string
+          employee_id?: string
+          id?: string
+          reason?: string
+          salary_month?: string
+        }
+        Relationships: []
+      }
       payment_receipt_prints: {
         Row: {
           batch_number: string | null

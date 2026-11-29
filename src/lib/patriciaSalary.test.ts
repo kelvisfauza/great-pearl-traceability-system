@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { patriciaSalaryTotals, linkedPatriciaSalaryTotals, type CookingSalaryRequest, kampalaDate, PATRICIA_MONTHLY_CAP, PATRICIA_INSTALMENT } from './patriciaSalary';
+import { patriciaSalaryTotals, linkedPatriciaSalaryTotals, patriciaMonthSummary, patriciaHistoryMonths, type CookingSalaryRequest, kampalaDate, PATRICIA_MONTHLY_CAP, PATRICIA_INSTALMENT } from './patriciaSalary';
 
 test('Patricia monthly salary is capped at UGX 200,000', () => {
   assert.equal(PATRICIA_MONTHLY_CAP, 200000);
@@ -49,4 +49,57 @@ test('older cooking payments with an unconfirmed salary split do not silently be
   const totals = linkedPatriciaSalaryTotals([], [cooking({ id: 'legacy', recorded_paid_amount: 80000, salary_amount: null, charge_amount: null, paid_salary_amount: 0, needs_review: true })]);
   assert.equal(totals.paid, 0);
   assert.equal(totals.outstanding, 200000);
+});
+
+test('approval of the pending UGX 50,000 cannot close November without a completed payment', () => {
+  const summary = patriciaMonthSummary([], [cooking(), cooking({ id: 'pending', status: 'approved', requested_amount: 52000, salary_amount: 50000, charge_amount: 2000, recorded_paid_amount: 0, paid_salary_amount: 0, payment_references: [] })]);
+  assert.equal(summary.paid, 100000);
+  assert.equal(summary.pendingSalary, 50000);
+  assert.equal(summary.outstanding, 100000);
+  assert.equal(summary.status, 'outstanding');
+});
+test('paying another UGX 50,000 leaves UGX 50,000 outstanding against the agreed cap', () => {
+  const summary = patriciaMonthSummary([], [cooking(), cooking({ id: 'second', requested_amount: 52000, salary_amount: 50000, charge_amount: 2000, recorded_paid_amount: 52000, paid_salary_amount: 50000, payment_references: ['second-paid'] })]);
+  assert.equal(summary.paid, 150000);
+  assert.equal(summary.outstanding, 50000);
+  assert.equal(summary.status, 'outstanding');
+});
+test('a salary month closes at UGX 200,000 completed salary excluding charges', () => {
+  const summary = patriciaMonthSummary([{ amount: 50000, payment_reference: 'separate-payment' }], [cooking(), cooking({ id: 'second', requested_amount: 52000, salary_amount: 50000, charge_amount: 2000, recorded_paid_amount: 52000, paid_salary_amount: 50000, payment_references: ['second-paid'] })]);
+  assert.equal(summary.paid, 200000);
+  assert.equal(summary.outstanding, 0);
+  assert.equal(summary.status, 'closed');
+});
+test('unconfirmed historical cooking payments remain flagged rather than closing a month', () => {
+  const summary = patriciaMonthSummary([], [cooking({ salary_amount: null, charge_amount: null, paid_salary_amount: 0, needs_review: true })]);
+  assert.equal(summary.reviewCount, 1);
+  assert.equal(summary.paid, 0);
+  assert.equal(summary.status, 'needs_review');
+});
+test('monthly history advances into December without dropping November', () => {
+  const months = patriciaHistoryMonths('2026-12-01');
+  assert.equal(months.length, 12);
+  assert.equal(months[0], '2026-12');
+  assert.equal(months[1], '2026-11');
+  assert.equal(months[11], '2026-01');
+});
+test('November waiver is UGX 50,000, not salary paid, and leaves the pending UGX 50,000 due', () => {
+  const summary = patriciaMonthSummary([], [cooking()], 50000);
+  assert.equal(summary.paid, 100000);
+  assert.equal(summary.waived, 50000);
+  assert.equal(summary.outstanding, 50000);
+  assert.equal(summary.remainingInstalments, 1);
+  assert.equal(summary.status, 'outstanding');
+});
+test('November closes with UGX 150,000 paid and the approved UGX 50,000 waiver', () => {
+  const summary = patriciaMonthSummary([], [cooking(), cooking({ id: 'second', requested_amount: 52000, salary_amount: 50000, charge_amount: 2000, recorded_paid_amount: 52000, paid_salary_amount: 50000, payment_references: ['second-paid'] })], 50000);
+  assert.equal(summary.paid, 150000);
+  assert.equal(summary.waived, 50000);
+  assert.equal(summary.outstanding, 0);
+  assert.equal(summary.status, 'closed');
+});
+test('December remains UGX 200,000 without applying November’s waiver again', () => {
+  const summary = patriciaMonthSummary([], []);
+  assert.equal(summary.waived, 0);
+  assert.equal(summary.outstanding, 200000);
 });
