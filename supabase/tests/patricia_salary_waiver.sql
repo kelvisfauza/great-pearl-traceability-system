@@ -15,6 +15,9 @@ BEGIN
  ASSERT v_actor IS NOT NULL, 'Authorised test actor exists';
  PERFORM set_config('request.jwt.claim.sub',v_actor::text,true);
  ASSERT public.can_track_patricia_salary(), 'Existing administrator can read salary tracking';
+ ASSERT (SELECT sum((s->>'paid_salary_amount')::numeric)=100000 FROM jsonb_array_elements(public.patricia_cooking_requests('2026-11-01')) s), 'November has UGX 100,000 confirmed salary before the pending payment';
+ ASSERT EXISTS(SELECT 1 FROM jsonb_array_elements(public.patricia_cooking_requests('2026-11-01')) s WHERE s->>'id'='8bfd9ee6-0881-4cdd-a6f5-47c64a19a36e' AND (s->>'paid_salary_amount')::numeric=0), 'Pending November salary is not counted as paid';
+ ASSERT NOT EXISTS(SELECT 1 FROM jsonb_array_elements(public.patricia_cooking_requests('2026-12-01')) s WHERE s->>'id'='8bfd9ee6-0881-4cdd-a6f5-47c64a19a36e'), 'November request does not enter December salary';
  BEGIN
   INSERT INTO public.patricia_salary_waivers(salary_month,amount,reason,approved_by) VALUES ('1900-03-01',50000,'Rollback test waiver','test only');
   FOR i IN 1..3 LOOP
