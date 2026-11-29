@@ -12,8 +12,9 @@ serve(async (req) => {
   }
 
   try {
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!supabaseUrl || !supabaseKey) throw new Error('Service configuration unavailable');
     const supabase = createClient(supabaseUrl, supabaseKey);
 
     // ---- AuthN/AuthZ: caller must be the employee themselves or Finance/Admin ----
@@ -35,10 +36,11 @@ serve(async (req) => {
       return new Response(JSON.stringify({ error: 'Forbidden' }), { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
 
-    const { employee_email } = await req.json();
+    const body = await req.json();
+    const employee_email = typeof body?.employee_email === 'string' ? body.employee_email.trim() : '';
     if (!employee_email) {
-      return new Response(JSON.stringify({ error: "employee_email required" }), {
-        status: 400,
+      return new Response(JSON.stringify({ ok: false, error: "No saved employee email. Update the staff record before assessment." }), {
+        status: 200,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }

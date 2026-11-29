@@ -19,6 +19,7 @@ import DashboardLayout from '@/components/DashboardLayout';
 import AdminLoanTracker from '@/components/loans/AdminLoanTracker';
 import AdminLoanQueue from '@/components/loans/AdminLoanQueue';
 import { loanApprovalBlock, LOAN_REVIEW_STATUSES } from '@/lib/loanApprovalRules';
+import { lookupLoanLimit } from '@/lib/loanLimitLookup';
 import LoanAppealsPage from '@/pages/admin/LoanAppeals';
 import { Textarea } from '@/components/ui/textarea';
 import LoanAdvertDialog from '@/components/loans/LoanAdvertDialog';
@@ -83,6 +84,7 @@ const QuickLoans = ({ approvalDesk = false }: { approvalDesk?: boolean }) => {
   const [myWalletBalance, setMyWalletBalance] = useState(0);
   const [showAppealDialog, setShowAppealDialog] = useState(false);
   const [allAiLimits, setAllAiLimits] = useState<Record<string, any>>({});
+  const [aiLimitErrors, setAiLimitErrors] = useState<Record<string, string>>({});
   const [allAiLimitsLoading, setAllAiLimitsLoading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [showRequestDialog, setShowRequestDialog] = useState(false);
@@ -258,42 +260,23 @@ const QuickLoans = ({ approvalDesk = false }: { approvalDesk?: boolean }) => {
       return;
     }
     setAllAiLimitsLoading(true);
-    console.log(`🤖 Fetching AI limits for ${employees.length} employees...`);
     try {
-      const { data: { session } } = await supabase.auth.getSession();
       const results: Record<string, any> = {};
+      const errors: Record<string, string> = {};
       // Fetch in parallel batches of 5
       for (let i = 0; i < employees.length; i += 5) {
         const batch = employees.slice(i, i + 5);
         const promises = batch.map(async (emp: any) => {
-          try {
-            const resp = await fetch(
-              `https://pudfybkyfedeggmokhco.supabase.co/functions/v1/ai-loan-limit`,
-              {
-                method: 'POST',
-                headers: {
-                  'Content-Type': 'application/json',
-                  'Authorization': `Bearer ${session?.access_token || import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-                },
-                body: JSON.stringify({ employee_email: emp.email }),
-              }
-            );
-            if (resp.ok) {
-              const data = await resp.json();
-              console.log(`✅ AI limit for ${emp.name}:`, data);
-              results[emp.email] = data;
-            } else {
-              const errText = await resp.text();
-              console.error(`❌ AI limit error for ${emp.name} (${resp.status}):`, errText);
-            }
-          } catch (err) {
-            console.error(`AI limit error for ${emp.email}:`, err);
-          }
+          const { data, error } = await lookupLoanLimit(emp, body =>
+            supabase.functions.invoke('ai-loan-limit', { body })
+          );
+          if (error) errors[emp.id] = error.message;
+          else results[emp.id] = data;
         });
         await Promise.all(promises);
       }
-      console.log(`🤖 AI limits fetched: ${Object.keys(results).length} results`);
       setAllAiLimits(results);
+      setAiLimitErrors(errors);
     } catch (err) {
       console.error('Error fetching all AI limits:', err);
     } finally {
@@ -3816,6 +3799,9 @@ const QuickLoans = ({ approvalDesk = false }: { approvalDesk?: boolean }) => {
                       {!allAiLimitsLoading && Object.keys(allAiLimits).length > 0 && (
                         <Badge variant="outline" className="text-xs">{Object.keys(allAiLimits).length} assessed</Badge>
                       )}
+                      <Button variant="outline" size="sm" disabled={allAiLimitsLoading} onClick={fetchAllAiLimits}>
+                        <Shield className="mr-2 h-4 w-4" /> Retry assessment
+                      </Button>
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
@@ -3840,12 +3826,13 @@ const QuickLoans = ({ approvalDesk = false }: { approvalDesk?: boolean }) => {
                         </TableHeader>
                         <TableBody>
                           {employees.map((emp: any) => {
-                            const aiData = allAiLimits[emp.email];
+                            const aiData = allAiLimits[emp.id];
                             return (
                               <TableRow key={emp.id}>
                                 <TableCell>
                                   <div className="font-medium">{emp.name}</div>
                                   <div className="text-xs text-muted-foreground">{emp.email}</div>
+                                  {aiLimitErrors[emp.id] && <div className="text-xs text-destructive">{aiLimitErrors[emp.id]}</div>}
                                 </TableCell>
                                 <TableCell className="text-sm">UGX {(emp.salary || 0).toLocaleString()}</TableCell>
                                 <TableCell className="text-sm">
