@@ -1,5 +1,11 @@
 # Roadmap — Microsoft 365
 
+# Patricia salary tracker
+- [x] Add staff-restricted record-only salary instalments with a UGX 200,000 monthly cap and UGX 50,000 entries.
+- [x] Add shared HR salary tracker with paid/outstanding totals and saved receipt references; no payment processing or historical backfill.
+- [x] Four amount/calendar tests and rollback-only database cap, duplicate, access and immutable-trail checks passed; no test entries retained.
+- [ ] Verify signed-in Patricia salary recording UI — blocked: external Supabase cannot mint a preview session.
+
 # Timothy Finance withdrawal
 - [x] Confirm the UGX 70,000 transfer failed at GosentePay; atomically restore UGX 72,200 with an audit trail.
 - [x] Add provider-confirmed withdrawal recovery to the existing payout checker; 17 tests and both function checks passed.

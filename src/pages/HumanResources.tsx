@@ -50,6 +50,7 @@ import EmployeeContractsManager from '@/components/hr/EmployeeContractsManager';
 import MonthlyOvertimeReview from '@/components/hr/MonthlyOvertimeReview';
 import EmployeeQRCodes from '@/components/employees/EmployeeQRCodes';
 import TraineeProgressCard from '@/components/hr/TraineeProgressCard';
+import PatriciaSalaryTracker from '@/components/hr/PatriciaSalaryTracker';
 
 const HumanResources = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -209,6 +210,7 @@ const HumanResources = () => {
               <TabsTrigger value="print-details" className="whitespace-nowrap text-xs sm:text-sm px-2 sm:px-4">Print</TabsTrigger>
               <TabsTrigger value="job-applications" className="whitespace-nowrap text-xs sm:text-sm px-2 sm:px-4">Job Applications</TabsTrigger>
               <TabsTrigger value="payments" className="whitespace-nowrap text-xs sm:text-sm px-2 sm:px-4">Salary</TabsTrigger>
+              <TabsTrigger value="patricia-salary" className="whitespace-nowrap text-xs sm:text-sm px-2 sm:px-4">Patricia Salary</TabsTrigger>
               <TabsTrigger value="my-salary" className="whitespace-nowrap text-xs sm:text-sm px-2 sm:px-4">My Salary</TabsTrigger>
               <TabsTrigger value="overtime" className="whitespace-nowrap text-xs sm:text-sm px-2 sm:px-4">Overtime</TabsTrigger>
               <TabsTrigger value="time-deductions" className="whitespace-nowrap text-xs sm:text-sm px-2 sm:px-4">Time Deductions</TabsTrigger>
@@ -340,6 +342,9 @@ const HumanResources = () => {
           
           <TabsContent value="payments">
             <SalaryPaymentRequestsManager />
+          </TabsContent>
+          <TabsContent value="patricia-salary">
+            <PatriciaSalaryTracker />
           </TabsContent>
           
           <TabsContent value="my-salary">

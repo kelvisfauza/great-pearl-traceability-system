@@ -9535,6 +9535,73 @@ export type Database = {
         }
         Relationships: []
       }
+      patricia_salary_instalments: {
+        Row: {
+          amount: number
+          created_at: string
+          employee_id: string
+          id: string
+          instalment_number: number
+          notes: string
+          paid_on: string
+          payment_reference: string
+          recorded_by: string
+          recorded_by_name: string
+          salary_month: string
+          submission_id: string
+        }
+        Insert: {
+          amount?: number
+          created_at?: string
+          employee_id?: string
+          id?: string
+          instalment_number: number
+          notes?: string
+          paid_on: string
+          payment_reference: string
+          recorded_by: string
+          recorded_by_name: string
+          salary_month: string
+          submission_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          employee_id?: string
+          id?: string
+          instalment_number?: number
+          notes?: string
+          paid_on?: string
+          payment_reference?: string
+          recorded_by?: string
+          recorded_by_name?: string
+          salary_month?: string
+          submission_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "patricia_salary_instalments_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "patricia_salary_instalments_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees_payroll_safe"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "patricia_salary_instalments_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees_payroll_view"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payment_receipt_prints: {
         Row: {
           batch_number: string | null
@@ -18998,6 +19065,7 @@ export type Database = {
         Args: { _topic: string; _uid: string }
         Returns: boolean
       }
+      can_track_patricia_salary: { Args: never; Returns: boolean }
       can_track_payments: { Args: never; Returns: boolean }
       can_view_quality_postings: { Args: never; Returns: boolean }
       charge_balance_check: { Args: never; Returns: Json }
@@ -19974,6 +20042,15 @@ export type Database = {
       }
       record_meeting_attendance: {
         Args: { _meeting_id: string; _status: string }
+        Returns: Json
+      }
+      record_patricia_salary_instalment: {
+        Args: {
+          p_notes: string
+          p_paid_on: string
+          p_reference: string
+          p_submission_id: string
+        }
         Returns: Json
       }
       record_treasury_entry: {

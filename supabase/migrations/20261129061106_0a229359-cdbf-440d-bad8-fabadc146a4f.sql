@@ -1,0 +1,12 @@
+CREATE SCHEMA IF NOT EXISTS salary_tracker_private;
+REVOKE ALL ON SCHEMA salary_tracker_private FROM PUBLIC, anon;
+GRANT USAGE ON SCHEMA salary_tracker_private TO authenticated, service_role;
+ALTER FUNCTION public.can_track_patricia_salary() SET SCHEMA salary_tracker_private;
+ALTER FUNCTION public.record_patricia_salary_instalment(date,text,text,uuid) SET SCHEMA salary_tracker_private;
+CREATE FUNCTION public.can_track_patricia_salary() RETURNS boolean LANGUAGE sql STABLE SECURITY INVOKER SET search_path = public AS $$ SELECT salary_tracker_private.can_track_patricia_salary(); $$;
+REVOKE ALL ON FUNCTION public.can_track_patricia_salary() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.can_track_patricia_salary() TO authenticated, service_role;
+CREATE FUNCTION public.record_patricia_salary_instalment(p_paid_on date,p_reference text,p_notes text,p_submission_id uuid) RETURNS jsonb LANGUAGE sql SECURITY INVOKER SET search_path = public AS $$ SELECT salary_tracker_private.record_patricia_salary_instalment(p_paid_on,p_reference,p_notes,p_submission_id); $$;
+REVOKE ALL ON FUNCTION public.record_patricia_salary_instalment(date,text,text,uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.record_patricia_salary_instalment(date,text,text,uuid) TO authenticated;
+CREATE INDEX patricia_salary_employee_idx ON public.patricia_salary_instalments(employee_id);

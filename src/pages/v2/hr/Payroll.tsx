@@ -12,6 +12,7 @@ import { usePayrollRuns } from '@/hooks/usePayrollRuns';
 import { PayrollRunsList } from '@/components/hr/payroll/PayrollRunsList';
 import { PayrollReports } from '@/components/hr/payroll/PayrollReports';
 import { useToast } from '@/hooks/use-toast';
+import PatriciaSalaryTracker from '@/components/hr/PatriciaSalaryTracker';
 
 const PayrollPage = () => {
   const { employee } = useAuth();
@@ -71,6 +72,7 @@ const PayrollPage = () => {
                 <TabsTrigger value="approval">Pending Approval ({pending.length})</TabsTrigger>
                 <TabsTrigger value="history">History</TabsTrigger>
                 <TabsTrigger value="reports"><FileText className="h-4 w-4 mr-1" />Reports</TabsTrigger>
+                <TabsTrigger value="patricia-salary">Patricia Salary</TabsTrigger>
               </TabsList>
 
               <TabsContent value="run">
@@ -108,6 +110,9 @@ const PayrollPage = () => {
 
               <TabsContent value="reports">
                 <PayrollReports />
+              </TabsContent>
+              <TabsContent value="patricia-salary">
+                <PatriciaSalaryTracker />
               </TabsContent>
             </Tabs>
           </div>
