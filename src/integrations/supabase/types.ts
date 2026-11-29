@@ -19953,6 +19953,7 @@ export type Database = {
       overdraft_daily_maintenance: { Args: never; Returns: Json }
       overdraft_deactivate: { Args: { p_email: string }; Returns: Json }
       overdraft_sync_active_limits: { Args: never; Returns: Json }
+      patricia_cooking_requests: { Args: { p_month: string }; Returns: Json }
       post_treasury_profit: {
         Args: {
           p_amount: number

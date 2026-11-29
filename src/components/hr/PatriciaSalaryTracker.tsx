@@ -12,7 +12,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ClipboardPlus, Loader2, RefreshCw, AlertCircle } from 'lucide-react';
-import { kampalaDate, patriciaSalaryTotals, PATRICIA_MONTHLY_CAP, PATRICIA_INSTALMENT } from '@/lib/patriciaSalary';
+import { kampalaDate, linkedPatriciaSalaryTotals, type CookingSalaryRequest, PATRICIA_MONTHLY_CAP, PATRICIA_INSTALMENT } from '@/lib/patriciaSalary';
 
 type Instalment = {
   id: string; amount: number; instalment_number: number; paid_on: string;
@@ -43,7 +43,10 @@ export default function PatriciaSalaryTracker() {
         .select('*').eq('salary_month', `${month}-01`).order('instalment_number');
       if (readError) throw readError;
       const entries = (rows || []) as Instalment[];
-      return { entries, totals: patriciaSalaryTotals(entries.map(row => row.amount)) };
+      const { data: cooking, error: cookingError } = await supabase.rpc('patricia_cooking_requests', { p_month: `${month}-01` });
+      if (cookingError) throw cookingError;
+      const sources = (cooking || []) as unknown as CookingSalaryRequest[];
+      return { entries, sources, totals: linkedPatriciaSalaryTotals(entries, sources) };
     },
     enabled: !!user && /^\d{4}-\d{2}$/.test(month),
     retry: false,
@@ -85,12 +88,18 @@ export default function PatriciaSalaryTracker() {
         <div><dt className="text-sm text-muted-foreground">Recorded paid</dt><dd className="mt-1 text-xl font-semibold text-primary">{money(data.totals.paid)}</dd></div>
         <div><dt className="text-sm text-muted-foreground">Outstanding</dt><dd className="mt-1 text-xl font-semibold">{money(data.totals.outstanding)}</dd></div>
       </dl>
-      <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold">Instalments</h3><Badge variant={data.totals.remainingInstalments ? 'secondary' : 'default'}>{data.entries.length} of 4 recorded</Badge></div>
+      {data.totals.excess > 0 && <p role="alert" className="text-destructive">Recorded salary exceeds the monthly cap by {money(data.totals.excess)}.</p>}
+      <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold">Vendor cooking payments · VND-00000016</h3><Badge variant="outline">Salary paid: {money(data.totals.vendorPaid)}</Badge></div>
+      <Table><TableHeader><TableRow><TableHead>Request</TableHead><TableHead>Status</TableHead><TableHead>Requested</TableHead><TableHead>Vendor paid</TableHead><TableHead>Salary</TableHead><TableHead>Charges</TableHead><TableHead>Salary paid</TableHead><TableHead>Payment reference</TableHead></TableRow></TableHeader><TableBody>
+        {data.sources.map(source => <TableRow key={source.id}><TableCell className="max-w-60 break-words">{source.paper_document_number || source.invoice_number || source.id}<div className="text-xs text-muted-foreground">{source.request_type.replace(/_/g, ' ')}</div><div className="text-xs whitespace-pre-wrap">{source.description}</div></TableCell><TableCell><Badge variant="outline">{source.status.replace(/_/g, ' ')}</Badge>{source.needs_review && <div className="text-xs text-destructive">Salary split needs review</div>}</TableCell><TableCell className="whitespace-nowrap">{money(source.requested_amount)}</TableCell><TableCell className="whitespace-nowrap">{money(source.recorded_paid_amount)}</TableCell><TableCell className="whitespace-nowrap">{source.salary_amount == null ? 'Unconfirmed' : money(source.salary_amount)}</TableCell><TableCell className="whitespace-nowrap">{source.charge_amount == null ? 'Unconfirmed' : money(source.charge_amount)}</TableCell><TableCell className="whitespace-nowrap">{money(source.paid_salary_amount)}</TableCell><TableCell className="max-w-60 break-words">{source.payment_references.join(', ') || '—'}{source.last_paid_at && <div className="text-xs text-muted-foreground">{new Date(source.last_paid_at).toLocaleDateString('en-GB', { timeZone: 'Africa/Kampala' })}</div>}</TableCell></TableRow>)}
+        {!data.sources.length && <TableRow><TableCell colSpan={8} className="text-muted-foreground">No cooking food requests linked to Patricia’s vendor account for this month.</TableCell></TableRow>}
+      </TableBody></Table>
+      <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold">Separately recorded instalments</h3><Badge variant={data.totals.remainingInstalments ? 'secondary' : 'default'}>{data.totals.remainingInstalments} instalments remaining</Badge></div>
       <Table><TableHeader><TableRow><TableHead>Instalment</TableHead><TableHead>Amount</TableHead><TableHead>Paid date</TableHead><TableHead>Reference</TableHead><TableHead>Recorded by</TableHead></TableRow></TableHeader><TableBody>
-        {[1, 2, 3, 4].map(number => {
-          const entry = data.entries.find(row => row.instalment_number === number);
-          return <TableRow key={number}><TableCell>{number}<div className="text-xs text-muted-foreground">{entry ? 'Recorded paid' : 'Unrecorded'}</div></TableCell><TableCell className="whitespace-nowrap">{money(PATRICIA_INSTALMENT)}</TableCell><TableCell className="whitespace-nowrap">{entry?.paid_on || '—'}</TableCell><TableCell className="max-w-60 break-words">{entry?.payment_reference || '—'}{entry?.notes && <div className="mt-1 text-xs text-muted-foreground">{entry.notes}</div>}</TableCell><TableCell className="max-w-48 break-words">{entry?.recorded_by_name || '—'}{entry && <div className="text-xs text-muted-foreground">{new Date(entry.created_at).toLocaleString('en-GB', { timeZone: 'Africa/Kampala' })}</div>}</TableCell></TableRow>;
+        {data.entries.map(entry => {
+          return <TableRow key={entry.id}><TableCell>{entry.instalment_number}<div className="text-xs text-muted-foreground">Recorded paid</div></TableCell><TableCell className="whitespace-nowrap">{money(PATRICIA_INSTALMENT)}</TableCell><TableCell className="whitespace-nowrap">{entry.paid_on}</TableCell><TableCell className="max-w-60 break-words">{entry.payment_reference}{entry.notes && <div className="mt-1 text-xs text-muted-foreground">{entry.notes}</div>}</TableCell><TableCell className="max-w-48 break-words">{entry.recorded_by_name}<div className="text-xs text-muted-foreground">{new Date(entry.created_at).toLocaleString('en-GB', { timeZone: 'Africa/Kampala' })}</div></TableCell></TableRow>;
         })}
+        {!data.entries.length && <TableRow><TableCell colSpan={5} className="text-muted-foreground">No separately recorded instalments this month.</TableCell></TableRow>}
       </TableBody></Table>
     </>}
     <Dialog open={open} onOpenChange={value => { if (!saving) setOpen(value); }}><DialogContent><DialogHeader><DialogTitle>Record Patricia’s paid instalment</DialogTitle></DialogHeader>

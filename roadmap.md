@@ -1,6 +1,7 @@
 # Roadmap — Microsoft 365
 
 # Patricia salary tracker
+- [x] Fetch saved Patricia vendor cooking requests and older payments; November shows UGX 100,000 salary paid and UGX 100,000 outstanding, with the UGX 50,000 pending salary and charges separate. Nine tests and live-source database checks passed; older unconfirmed splits remain review-only.
 - [x] Add staff-restricted record-only salary instalments with a UGX 200,000 monthly cap and UGX 50,000 entries.
 - [x] Add shared HR salary tracker with paid/outstanding totals and saved receipt references; no payment processing or historical backfill.
 - [x] Four amount/calendar tests and rollback-only database cap, duplicate, access and immutable-trail checks passed; no test entries retained.
