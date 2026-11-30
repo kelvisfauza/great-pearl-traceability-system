@@ -40,3 +40,28 @@ export async function vendorPayments(vendor: string, offset = 0) {
   if (error) throw new Error(error.message);
   return data;
 }
+
+/** Read every saved page before filtering or printing; never print just the visible page. */
+export async function loadVendorStatement(vendor: string) {
+  const [history, payments] = await Promise.all([
+    (async () => {
+      const first = await vendorAction('history', { vendor });
+      const requests = [...(first.requests || [])];
+      for (let offset = 50; offset < Number(first.totals.count); offset += 50) {
+        const page = await vendorAction('history', { vendor, offset });
+        requests.push(...(page.requests || []));
+      }
+      return { ...first, requests };
+    })(),
+    (async () => {
+      const first = await vendorPayments(vendor);
+      const payments = [...(first.payments || [])];
+      for (let offset = 50; offset < Number(first.count); offset += 50) {
+        const page = await vendorPayments(vendor, offset);
+        payments.push(...(page.payments || []));
+      }
+      return { ...first, payments };
+    })(),
+  ]);
+  return { ...history, payments: payments.payments };
+}

@@ -1,5 +1,11 @@
 # Roadmap — Microsoft 365
 
+# Detailed vendor accounts
+- [x] Organise saved requests and payments with dates, items, amounts and approval details.
+- [x] Add account-wide filters, matching totals and statement printing through the shared verification footer.
+- [x] Eight tests passed; isolated phone/tablet/desktop filters, detail dialogs and pagination passed; PDF checks include all 61 records or only filtered records. Build clean; no payments changed.
+- [ ] Verify signed-in vendor history and printed issuance — blocked: external Supabase cannot mint a preview session.
+
 # Coffee pricing calculation trails
 - [x] Add live formulas and multiplication factors to market and Quality/Admin pricing, plus saved market-calculation details without changing prices.
 - [x] Thirty-eight pricing/trail/rejection tests passed; isolated tablet/phone trail controls and live input updates passed without overflow or runtime errors; build clean.
