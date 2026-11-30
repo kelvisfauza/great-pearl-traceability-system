@@ -36,11 +36,11 @@ BEGIN
   INSERT INTO public.ledger_entries (user_id, entry_type, amount, reference, source_category, metadata)
   VALUES (v_receiver, 'DEPOSIT', 500000, v_tx || '-TEST-FUNDING', 'INTERNAL_TRANSFER', jsonb_build_object('type', 'reversal_test_funding'));
   INSERT INTO public.ledger_entries (id, user_id, entry_type, amount, reference, source_category, metadata)
-  VALUES (v_entry_id, v_sender, 'WITHDRAWAL', -10000, v_tx || '-OUT', 'WALLET_TRANSFER', jsonb_build_object(
+  VALUES (v_entry_id, v_sender, 'WITHDRAWAL', -10000, v_tx || '-OUT', 'INTERNAL_TRANSFER', jsonb_build_object(
     'type', 'wallet_transfer', 'tx_id', v_tx, 'from_name', 'Test Sender', 'from_email', 'bwambalebenson@greatpearlcoffee.com',
     'to_name', 'Test Receiver', 'to_email', 'sserunkumataufiq@greatpearlcoffee.com'));
   INSERT INTO public.ledger_entries (user_id, entry_type, amount, reference, source_category, metadata)
-  VALUES (v_receiver, 'DEPOSIT', 10000, v_tx || '-IN', 'WALLET_TRANSFER', jsonb_build_object(
+  VALUES (v_receiver, 'DEPOSIT', 10000, v_tx || '-IN', 'INTERNAL_TRANSFER', jsonb_build_object(
     'type', 'wallet_transfer', 'tx_id', v_tx, 'from_name', 'Test Sender', 'from_email', 'bwambalebenson@greatpearlcoffee.com',
     'to_name', 'Test Receiver', 'to_email', 'sserunkumataufiq@greatpearlcoffee.com'));
 
