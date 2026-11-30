@@ -45,7 +45,7 @@ BEGIN
         RAISE EXCEPTION 'Request reversal returned incorrect figures: %', v_result;
       END IF;
       SELECT status INTO v_status FROM public.transfer_reversal_requests WHERE id = v_pending_id;
-      IF v_status <> CASE WHEN v_partial_expected < 10000 THEN 'partial' ELSE 'approved' END THEN
+      IF v_status <> (CASE WHEN v_partial_expected < 10000 THEN 'partial' ELSE 'approved' END) THEN
         RAISE EXCEPTION 'Request reversal saved the wrong status: %', v_status;
       END IF;
     END IF;
