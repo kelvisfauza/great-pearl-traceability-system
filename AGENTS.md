@@ -78,4 +78,4 @@
 - Internal edge functions use requireInternalOrAdmin; cron/triggers send private_edge.header(), so the public key cannot run them.
 - treasury_account_post funds lending from Invest & Earn then User Wallets (50% cap), blocks business-account funding and returns repaid principal to Invest & Earn, so lending uses only staff money.
 
-- Wallet balance checks in reversals, transfers and withdrawal validation call get_effective_wallet_balance, so money movement uses the same balance staff see on statements.
+- Reversal/transfer/withdrawal checks use get_effective_wallet_balance to match statements.
