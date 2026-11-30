@@ -63,6 +63,7 @@ const SystemTransactions = () => {
   const [reversalRequests, setReversalRequests] = useState<any[]>([]);
   const [loadingRequests, setLoadingRequests] = useState(false);
   const [approveNotes, setApproveNotes] = useState('');
+  const [approveModal, setApproveModal] = useState<any>(null);
   const [rejectModal, setRejectModal] = useState<any>(null);
   const [rejectNotes, setRejectNotes] = useState('');
   const [processing, setProcessing] = useState(false);
@@ -119,11 +120,12 @@ const SystemTransactions = () => {
     }
   };
 
-  const handleApproveReversal = async (requestId: string) => {
+  const handleApproveReversal = async () => {
+    if (!approveModal) return;
     setProcessing(true);
     try {
       const { data, error } = await supabase.rpc('approve_transfer_reversal', {
-        p_request_id: requestId,
+        p_request_id: approveModal.id,
         p_notes: approveNotes || null,
       });
       if (error) throw error;
@@ -141,6 +143,7 @@ const SystemTransactions = () => {
         });
       }
       setApproveNotes('');
+      setApproveModal(null);
       fetchReversalRequests();
       fetchEntries(limit);
     } catch (err: any) {
@@ -229,7 +232,7 @@ const SystemTransactions = () => {
 
   const isReversible = (entry: SystemLedgerEntry) => {
     const meta = getMeta(entry);
-    return meta?.type === 'wallet_transfer' && meta?.reversed !== 'true';
+    return meta?.type === 'wallet_transfer' && meta?.reversed !== 'true' && meta?.reversed !== true && meta?.reversed !== 'partial';
   };
 
   const handleReverse = async () => {
@@ -663,7 +666,7 @@ const SystemTransactions = () => {
                         <div className="flex gap-2 flex-shrink-0">
                           <Button
                             size="sm"
-                            onClick={() => handleApproveReversal(req.id)}
+                            onClick={() => { setApproveModal(req); setApproveNotes(''); }}
                             disabled={processing}
                             className="bg-green-600 hover:bg-green-700"
                           >
@@ -820,6 +823,60 @@ const SystemTransactions = () => {
             >
               {reversing ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <RotateCcw className="h-4 w-4 mr-2" />}
               Confirm Reversal
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Approve Reversal Modal */}
+      <Dialog open={!!approveModal} onOpenChange={open => { if (!open && !processing) setApproveModal(null); }}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <RotateCcw className="h-5 w-5 text-primary" />
+              Approve transfer reversal
+            </DialogTitle>
+            <DialogDescription>
+              Review the saved request before returning money to the sender.
+            </DialogDescription>
+          </DialogHeader>
+          {approveModal && (
+            <div className="space-y-4">
+              <div className="rounded-lg border bg-muted/40 p-4 text-sm space-y-2">
+                <div className="flex justify-between gap-4">
+                  <span className="text-muted-foreground">Amount</span>
+                  <span className="font-semibold">UGX {approveModal.amount?.toLocaleString()}</span>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <span className="text-muted-foreground">Refund to</span>
+                  <span className="text-right font-medium">{approveModal.sender_name}</span>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <span className="text-muted-foreground">Deduct from</span>
+                  <span className="text-right font-medium">{approveModal.receiver_name}</span>
+                </div>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Only the receiver's available balance can be reversed. If it is not enough, the available amount is returned and the remainder is recorded. No money moves when their balance is zero or negative.
+              </p>
+              <div>
+                <label htmlFor="approve-reversal-notes" className="text-sm font-medium mb-1.5 block">Review notes (optional)</label>
+                <Textarea
+                  id="approve-reversal-notes"
+                  placeholder="Add a note for the audit trail"
+                  value={approveNotes}
+                  onChange={e => setApproveNotes(e.target.value)}
+                  maxLength={1000}
+                  rows={2}
+                />
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setApproveModal(null)} disabled={processing}>Cancel</Button>
+            <Button onClick={handleApproveReversal} disabled={processing}>
+              {processing ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <CheckCircle className="h-4 w-4 mr-2" />}
+              Confirm reversal
             </Button>
           </DialogFooter>
         </DialogContent>
