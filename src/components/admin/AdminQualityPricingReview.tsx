@@ -11,6 +11,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { CheckCircle, XCircle, Calculator, Loader2, Coffee, Package, User, Beaker } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import GRNPrintModal from '@/components/quality/GRNPrintModal';
+import CoffeePricingTrail from '@/components/quality/CoffeePricingTrail';
 import {
   QualityCalculatorInputs,
   buildCalculatorInputs,
@@ -590,6 +591,7 @@ const AdminQualityPricingReview = () => {
                       <Calculator className="mr-2 h-4 w-4" />
                       Apply Calculated Price
                     </Button>
+                    <CoffeePricingTrail inputs={calculatorInputs} coffeeType={selectedAssessment.coffee_record?.coffee_type || 'robusta'} />
                   </div>
 
                   <div>

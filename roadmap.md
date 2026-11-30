@@ -1,5 +1,10 @@
 # Roadmap — Microsoft 365
 
+# Coffee pricing calculation trails
+- [x] Add live formulas and multiplication factors to market and Quality/Admin pricing, plus saved market-calculation details without changing prices.
+- [x] Thirty-eight pricing/trail/rejection tests passed; isolated tablet/phone trail controls and live input updates passed without overflow or runtime errors; build clean.
+- [ ] Verify signed-in pricing and saved-history popup with real records — blocked: external Supabase preview session unavailable.
+
 # Patricia salary tracker
 - [x] Add automatically refreshed 12-month cooking-salary history with paid, outstanding and unconfirmed totals; never close a month on approval alone. Seventeen amount/calendar tests pass; older unconfirmed cooking payments remain review-only.
 - [x] Record Fauza’s confirmed UGX 50,000 November waiver separately from payments, with one audit record and database cap protection. November has UGX 100,000 salary paid, UGX 50,000 waived and UGX 50,000 due; closure waits for the pending payment. Rollback-only waiver tests pass; no money sent.

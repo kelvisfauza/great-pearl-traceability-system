@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { coffeeRejectionReason } from '@/lib/coffeeRejectionRules';
 import { RefreshCw } from 'lucide-react';
+import CoffeePricingTrail from '@/components/quality/CoffeePricingTrail';
 
 interface PriceCalculatorState {
   refPrice: string;
@@ -453,6 +454,7 @@ const ArabicaPriceCalculator = ({ onPriceChange, onCalculationChange, initialVal
         </Card>
       </div>
 
+      <CoffeePricingTrail inputs={state} coffeeType="arabica" />
     </div>
   );
 };

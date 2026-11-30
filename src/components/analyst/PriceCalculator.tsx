@@ -11,6 +11,9 @@ import { useToast } from '@/hooks/use-toast';
 import { usePriceCalculationHistory } from '@/hooks/usePriceCalculationHistory';
 import { useAuth } from '@/contexts/AuthContext';
 import { format } from 'date-fns';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { PricingTrailDetails } from '@/components/quality/CoffeePricingTrail';
+import { marketPricingTrail } from '@/lib/coffeePricingTrail';
 
 interface PriceCalculation {
   icePrice: number;
@@ -26,6 +29,7 @@ const PriceCalculator: React.FC = () => {
   const { user } = useAuth();
   const { history, loading: historyLoading, saveBothCalculations, fetchHistory } = usePriceCalculationHistory();
   const [saving, setSaving] = useState(false);
+  const [selectedCalculation, setSelectedCalculation] = useState<(typeof history)[number] | null>(null);
   // Robusta calculation ($/MT)
   const [robusta, setRobusta] = useState<PriceCalculation>({
     icePrice: 4147,
@@ -357,6 +361,24 @@ const PriceCalculator: React.FC = () => {
         </Card>
       </div>
 
+      <section className="border-t border-border pt-4">
+        <h3 className="mb-4 flex items-center gap-2 font-semibold"><Calculator className="h-4 w-4 text-primary" />Calculation trails</h3>
+        <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2">
+          <div className="min-w-0"><h4 className="mb-2 font-medium">Robusta · ICE $/MT</h4><PricingTrailDetails trail={marketPricingTrail(robusta.icePrice, robusta.multiplier, GPCF_MARGIN)} /></div>
+          <div className="min-w-0"><h4 className="mb-2 font-medium">Arabica · ICE ¢/lb</h4><PricingTrailDetails trail={marketPricingTrail(arabica.icePrice, arabica.multiplier, GPCF_MARGIN)} /></div>
+        </div>
+      </section>
+
+      <Dialog open={selectedCalculation !== null} onOpenChange={(open) => { if (!open) setSelectedCalculation(null); }}>
+        <DialogContent className="max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Saved calculation trail</DialogTitle>
+            <DialogDescription>{selectedCalculation && `${selectedCalculation.coffee_type === 'robusta' ? 'Robusta · ICE $/MT' : 'Arabica · ICE ¢/lb'} · ${format(new Date(selectedCalculation.calculated_at), 'dd MMM yyyy HH:mm')} · ${selectedCalculation.calculated_by}`}</DialogDescription>
+          </DialogHeader>
+          {selectedCalculation && <PricingTrailDetails trail={marketPricingTrail(selectedCalculation.ice_price, selectedCalculation.multiplier, selectedCalculation.market_price - selectedCalculation.gpcf_price, { market: selectedCalculation.market_price, buying: selectedCalculation.gpcf_price })} />}
+        </DialogContent>
+      </Dialog>
+
       {/* Formula Reference */}
       <Card className="bg-muted/50">
         <CardContent className="py-4">
@@ -407,6 +429,7 @@ const PriceCalculator: React.FC = () => {
                     <TableHead className="text-right">Market Price</TableHead>
                     <TableHead className="text-right">GPCF Price</TableHead>
                     <TableHead>Calculated By</TableHead>
+                    <TableHead>Trail</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -442,6 +465,7 @@ const PriceCalculator: React.FC = () => {
                       <TableCell className="text-sm text-muted-foreground">
                         {calc.calculated_by}
                       </TableCell>
+                      <TableCell><Button type="button" variant="outline" size="sm" aria-label={`View ${calc.coffee_type} calculation trail from ${format(new Date(calc.calculated_at), 'dd MMM yyyy HH:mm')}`} onClick={() => setSelectedCalculation(calc)}><Calculator className="mr-2 h-4 w-4" />View trail</Button></TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

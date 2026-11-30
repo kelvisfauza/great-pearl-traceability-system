@@ -14,6 +14,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useReactToPrint } from 'react-to-print';
 import QuickAnalysisPrint from './QuickAnalysisPrint';
 import RobustaPriceCalculator from './RobustaPriceCalculator';
+import CoffeePricingTrail from './CoffeePricingTrail';
 import { useDocumentVerification } from '@/hooks/useDocumentVerification';
 
 interface PriceCalculatorState {
@@ -763,6 +764,7 @@ const QualityPriceCalculator = () => {
           </CardContent>
         </Card>
       </div>
+      <CoffeePricingTrail inputs={state} coffeeType="arabica" />
     </div>
   );
 };

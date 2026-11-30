@@ -12,6 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { useReactToPrint } from 'react-to-print';
 import RobustaPrint from './RobustaPrint';
+import CoffeePricingTrail from './CoffeePricingTrail';
 import { useDocumentVerification } from '@/hooks/useDocumentVerification';
 
 interface RobustaState {
@@ -649,6 +650,7 @@ const RobustaPriceCalculator = ({ initialValues, onCalculationChange, embedded =
           </div>
         </CardContent>
       </Card>
+      <CoffeePricingTrail inputs={{ ...state, gp1: state.g1Defects, gp2: state.g2Defects, robustaInArabica: '0' }} coffeeType="robusta" />
     </div>
   );
 };
