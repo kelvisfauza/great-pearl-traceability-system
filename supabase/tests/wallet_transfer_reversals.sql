@@ -11,7 +11,10 @@ DECLARE
   v_sender_start numeric;
   v_receiver_start numeric;
   v_entry_id uuid := gen_random_uuid();
+  v_partial_entry_id uuid := gen_random_uuid();
   v_tx constant text := 'TEST-REVERSAL-' || gen_random_uuid()::text;
+  v_partial_tx constant text := v_tx || '-PARTIAL';
+  v_partial_expected numeric;
   v_result json;
   v_count integer;
 BEGIN
@@ -62,6 +65,25 @@ BEGIN
   v_result := public.reverse_wallet_transfer(v_entry_id, 'Duplicate must be blocked');
   IF COALESCE((v_result->>'success')::boolean, false) THEN
     RAISE EXCEPTION 'Duplicate reversal was not blocked';
+  END IF;
+
+  -- The receiver now has a positive balance below this second transfer amount.
+  SELECT COALESCE(sum(amount), 0) INTO v_partial_expected FROM public.ledger_entries
+  WHERE user_id = v_receiver AND entry_type IN ('LOYALTY_REWARD','BONUS','DEPOSIT','WITHDRAWAL','ADJUSTMENT');
+  INSERT INTO public.ledger_entries (id, user_id, entry_type, amount, reference, source_category, metadata)
+  VALUES (v_partial_entry_id, v_sender, 'WITHDRAWAL', -600000, v_partial_tx || '-OUT', 'INTERNAL_TRANSFER', jsonb_build_object(
+    'type', 'wallet_transfer', 'tx_id', v_partial_tx, 'from_name', 'Test Sender', 'from_email', 'bwambalebenson@greatpearlcoffee.com',
+    'to_name', 'Test Receiver', 'to_email', 'sserunkumataufiq@greatpearlcoffee.com'));
+  INSERT INTO public.ledger_entries (user_id, entry_type, amount, reference, source_category, metadata)
+  VALUES (v_receiver, 'DEPOSIT', 600000, v_partial_tx || '-IN', 'INTERNAL_TRANSFER', jsonb_build_object(
+    'type', 'wallet_transfer', 'tx_id', v_partial_tx, 'from_name', 'Test Sender', 'from_email', 'bwambalebenson@greatpearlcoffee.com',
+    'to_name', 'Test Receiver', 'to_email', 'sserunkumataufiq@greatpearlcoffee.com'));
+  v_result := public.reverse_wallet_transfer(v_partial_entry_id, 'Rollback-only partial-reversal check');
+  IF NOT COALESCE((v_result->>'success')::boolean, false) THEN RAISE EXCEPTION 'Partial reversal failed: %', v_result; END IF;
+  IF (v_result->>'refunded_amount')::numeric <> v_partial_expected
+    OR (v_result->>'pending_remainder')::numeric <> 600000 - v_partial_expected
+    OR NOT COALESCE((v_result->>'is_partial')::boolean, false) THEN
+    RAISE EXCEPTION 'Partial reversal returned incorrect figures: %', v_result;
   END IF;
 END;
 $test$;
