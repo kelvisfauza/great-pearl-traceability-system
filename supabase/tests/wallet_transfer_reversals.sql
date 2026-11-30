@@ -34,7 +34,7 @@ BEGIN
   WHERE user_id = v_receiver AND entry_type IN ('LOYALTY_REWARD','BONUS','DEPOSIT','WITHDRAWAL','ADJUSTMENT');
 
   INSERT INTO public.ledger_entries (user_id, entry_type, amount, reference, source_category, metadata)
-  VALUES (v_receiver, 'BONUS', 500000, v_tx || '-TEST-FUNDING', 'BONUS', jsonb_build_object('type', 'reversal_test_funding'));
+  VALUES (v_receiver, 'DEPOSIT', 500000, v_tx || '-TEST-FUNDING', 'INTERNAL_TRANSFER', jsonb_build_object('type', 'reversal_test_funding'));
   INSERT INTO public.ledger_entries (id, user_id, entry_type, amount, reference, source_category, metadata)
   VALUES (v_entry_id, v_sender, 'WITHDRAWAL', -10000, v_tx || '-OUT', 'WALLET_TRANSFER', jsonb_build_object(
     'type', 'wallet_transfer', 'tx_id', v_tx, 'from_name', 'Test Sender', 'from_email', 'bwambalebenson@greatpearlcoffee.com',
