@@ -94,7 +94,7 @@ BEGIN
     'type', 'wallet_transfer', 'tx_id', v_partial_tx, 'from_name', 'Test Sender', 'from_email', 'bwambalebenson@greatpearlcoffee.com',
     'to_name', 'Test Receiver', 'to_email', 'sserunkumataufiq@greatpearlcoffee.com'));
   INSERT INTO public.ledger_entries (user_id, entry_type, amount, reference, source_category, metadata)
-  VALUES (v_receiver, 'WITHDRAWAL', -500000, v_partial_tx || '-SPENT', 'INTERNAL_TRANSFER', jsonb_build_object('type', 'reversal_test_spending'));
+  VALUES (v_receiver, 'WITHDRAWAL', -600000, v_partial_tx || '-SPENT', 'INTERNAL_TRANSFER', jsonb_build_object('type', 'reversal_test_spending'));
   v_partial_expected := public.get_effective_wallet_balance(v_receiver);
   v_result := public.reverse_wallet_transfer(v_partial_entry_id, 'Rollback-only partial-reversal check');
   IF NOT COALESCE((v_result->>'success')::boolean, false) THEN RAISE EXCEPTION 'Partial reversal failed: %', v_result; END IF;
