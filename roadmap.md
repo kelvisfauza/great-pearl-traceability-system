@@ -1,5 +1,9 @@
 # Roadmap — Microsoft 365
 
+# December Yo airtime retry
+- [x] Confirm the saved batch still has 17 selected failed recipients totaling UGX 210,000, six unticked recipients and no accepted/paid records.
+- [ ] Run a Yo balance preflight, retry only the failed selected recipients and report each saved result — waiting for confirmation that Yo has enabled PKI or IP access; no payout sent.
+
 # Detailed vendor accounts
 - [x] Organise saved requests and payments with dates, items, amounts and approval details.
 - [x] Add account-wide filters, matching totals and statement printing through the shared verification footer.
