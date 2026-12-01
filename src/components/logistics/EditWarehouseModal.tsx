@@ -43,7 +43,6 @@ export const EditWarehouseModal = ({ open, onOpenChange, warehouse, onSuccess }:
     try {
       const capacityBags = parseInt(formData.capacity_bags);
       const currentBags = parseInt(formData.current_bags);
-      const utilizationPercentage = (currentBags / capacityBags) * 100;
 
       const { error } = await supabase
         .from('warehouses')
@@ -51,7 +50,6 @@ export const EditWarehouseModal = ({ open, onOpenChange, warehouse, onSuccess }:
           location: formData.location,
           capacity_bags: capacityBags,
           current_bags: currentBags,
-          utilization_percentage: utilizationPercentage,
           status: formData.status
         })
         .eq('id', warehouse?.id);

@@ -19689,6 +19689,16 @@ export type Database = {
         Args: { p_end: string; p_start: string }
         Returns: Json
       }
+      decide_admin_approval: {
+        Args: {
+          p_comments?: string
+          p_decision: string
+          p_expected_updated_at?: string
+          p_reason?: string
+          p_request_id: string
+        }
+        Returns: Json
+      }
       decline_loan_counter_offer: { Args: { p_loan_id: string }; Returns: Json }
       decline_my_admin_withdrawal: { Args: { _id: string }; Returns: Json }
       decline_pending_supplier: {

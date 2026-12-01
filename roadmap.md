@@ -1,5 +1,10 @@
 # Roadmap — Microsoft 365
 
+# Mobile approvals companion
+- [ ] Step 1: shared server approval decision for approval requests (Admin first, Finance last, no self/duplicate approval, second Admin above threshold, row lock, version and idempotency, audit).
+- [ ] Step 1b: switch web Approvals to it, behaviour unchanged.
+- [ ] Steps 2-5: push, phone app, deep links, pilot — waiting on Apple/Google accounts, roles and Firebase confirmation.
+
 # December Yo airtime retry
 - [x] Confirm the saved batch still has 17 selected failed recipients totaling UGX 210,000, six unticked recipients and no accepted/paid records.
 - [ ] Run a Yo balance preflight, retry only the failed selected recipients and report each saved result — waiting for confirmation that Yo has enabled PKI or IP access; no payout sent.
