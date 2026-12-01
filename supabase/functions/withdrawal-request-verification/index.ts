@@ -94,7 +94,6 @@ Deno.serve(async (req) => {
             userName: employee.name,
             recipientEmail: caller.email,
             messageType: 'withdrawal_verification',
-            priority: 'premium',
             triggeredBy: 'withdrawal-request-verification',
             requestId: issued.id,
           }),

@@ -206,6 +206,7 @@ const NON_PREMIUM_SMS_TYPES = new Set([
   'twofa',
   '2fa',
   'withdrawal_otp',
+  'withdrawal_verification', // withdrawal codes go through YoolaSMS (owner's choice)
   'email_verification',
   'vault_reset_code',
   // Loan repayment reminders must go through YoolaSMS (not BulkSMS Premium)
