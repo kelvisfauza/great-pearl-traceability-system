@@ -4,6 +4,11 @@
 - [x] Confirm the saved batch still has 17 selected failed recipients totaling UGX 210,000, six unticked recipients and no accepted/paid records.
 - [ ] Run a Yo balance preflight, retry only the failed selected recipients and report each saved result — waiting for confirmation that Yo has enabled PKI or IP access; no payout sent.
 
+# USSD callback restoration
+- [x] Reproduce the USSD callout failure without a payment; no USSD requests or advance payouts were recorded today.
+- [x] Identify the missing USSD callback access code; existing signed callback protection remains enabled.
+- [ ] Store a new callback access code and have Yo add it to the USSD callout URL, then run a safe customer-lookup test; no payment or customer balance changed.
+
 # Detailed vendor accounts
 - [x] Organise saved requests and payments with dates, items, amounts and approval details.
 - [x] Add account-wide filters, matching totals and statement printing through the shared verification footer.
