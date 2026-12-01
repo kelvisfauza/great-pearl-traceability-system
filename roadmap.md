@@ -7,7 +7,8 @@
 # USSD callback restoration
 - [x] Reproduce the USSD callout failure without a payment; no USSD requests or advance payouts were recorded today.
 - [x] Identify the missing USSD callback access code; existing signed callback protection remains enabled.
-- [ ] Store a new callback access code and have Yo add it to the USSD callout URL, then run a safe customer-lookup test; no payment or customer balance changed.
+- [x] Store a new callback access code; the secure pairing form was dismissed, so the value has not been paired with Yo.
+- [ ] Have Yo add the identical shared code to the USSD callout URL and update our saved code if Yo supplies its own, then run a safe customer-lookup test — blocked on Yo callback settings; no payment or customer balance changed.
 
 # Detailed vendor accounts
 - [x] Organise saved requests and payments with dates, items, amounts and approval details.
