@@ -399,19 +399,18 @@ export const useUnifiedApprovalRequests = () => {
       // Deletion requests live in their own table; approving fires the
       // execute_approved_deletion trigger which removes the record and logs it.
       if (request.type === 'deletion') {
-        const { error: delErr } = await supabase
-          .from('deletion_requests')
-          .update({
-            status: status === 'Approved' ? 'approved' : 'rejected',
-            reviewed_by: employee?.name || employee?.email || 'Admin',
-            reviewed_at: new Date().toISOString(),
-            admin_comments: status === 'Rejected' ? [rejectionReason, rejectionComments].filter(Boolean).join(' — ') || null : null,
-          })
-          .eq('id', request.id);
+        // Shared server check: Admin role, pending status, row lock, own-request approval block and audit.
+        const { data: delRes, error: delErr } = await supabase.rpc('decide_deletion_request' as any, {
+          p_request_id: request.id,
+          p_decision: status === 'Approved' ? 'approve' : 'reject',
+          p_comments: status === 'Rejected' ? [rejectionReason, rejectionComments].filter(Boolean).join(' — ') || null : null,
+        } as any);
         if (delErr) {
-          console.error('Deletion request update failed:', delErr);
+          console.error('Deletion request decision failed:', delErr);
           return false;
         }
+        const delOut = delRes as { ok: boolean; error?: string } | null;
+        if (!delOut?.ok) return { blocked: true, reason: delOut?.error || 'This deletion request could not be decided.' };
         setRequests((prev) => prev.filter((r) => r.id !== request.id));
         return true;
       }
@@ -719,88 +718,16 @@ export const useUnifiedApprovalRequests = () => {
           return { blocked: true, reason: 'This withdrawal has already been approved. Refresh to see the latest status.' };
         }
 
-        const reqThreeApprovals = currentWithdrawal.requires_three_approvals;
-        const wUpdateData: any = { updated_at: new Date().toISOString() };
-
-        if (status === 'Approved') {
-          // Withdrawals go directly to admin - no finance step required
-          if (reqThreeApprovals) {
-            // 2 admin approvals needed for high-value withdrawals (Admin is final step)
-            if (!currentWithdrawal.admin_approved_1_at) {
-              wUpdateData.admin_approved_1_at = new Date().toISOString();
-              wUpdateData.admin_approved_1_by = adminName;
-              wUpdateData.status = 'pending_admin_2';
-              console.log('✅ Withdrawal: Admin 1 approved');
-            } else if (!currentWithdrawal.admin_approved_2_at) {
-              if (currentWithdrawal.admin_approved_1_by === adminName) {
-                return { blocked: true, reason: 'You already approved this withdrawal as Admin 1. A different administrator must provide the second approval.' };
-              }
-              wUpdateData.admin_approved_2_at = new Date().toISOString();
-              wUpdateData.admin_approved_2_by = adminName;
-              wUpdateData.approved_at = new Date().toISOString();
-              wUpdateData.approved_by = adminName;
-              wUpdateData.status = 'approved';
-              wUpdateData.payout_status = 'pending';
-              console.log('✅ Withdrawal: Admin 2 approved (final), ready for payout');
-            }
-          } else {
-            // 1 admin approval needed (Admin is final step)
-            wUpdateData.admin_approved_1_at = new Date().toISOString();
-            wUpdateData.admin_approved_1_by = adminName;
-            wUpdateData.approved_at = new Date().toISOString();
-            wUpdateData.approved_by = adminName;
-            wUpdateData.status = 'approved';
-            wUpdateData.payout_status = 'pending';
-            console.log('✅ Withdrawal: Admin approved (final), ready for payout');
-          }
-        } else {
-          wUpdateData.status = 'rejected';
-          wUpdateData.rejection_reason = rejectionReason || 'Rejected by Administrator';
-          wUpdateData.approved_by = adminName;
-        }
-
-        // Admin approval no longer releases money: the request goes to Finance,
-        // who releases it from the Finance release queue (V1 + V2).
-        const sentToFinance = wUpdateData.status === 'approved';
-        if (sentToFinance) {
-          wUpdateData.status = 'pending_finance';
-          delete wUpdateData.payout_status;
-          wUpdateData.admin_final_approval = true;
-          wUpdateData.admin_final_approval_at = new Date().toISOString();
-          wUpdateData.admin_final_approval_by = adminName;
-        }
+        // Legacy withdrawal records: never decided from the browser. Current withdrawals are general
+        // approval requests decided by decide_admin_approval / decide_finance_approval.
+        return { blocked: true, reason: 'This older withdrawal record can no longer be approved here. Ask a Super Admin to review it.' };
+        const wOut = { status: '' };
+        const sentToFinance = wOut.status === 'pending_finance';
         const isFinalApproval = false;
-        // channel may be null on money_requests — fallback to payment_channel
         const effectiveChannel = currentWithdrawal.payment_channel || currentWithdrawal.channel || 'MOBILE_MONEY';
         const isCash = effectiveChannel === 'CASH';
         const isBank = effectiveChannel === 'BANK';
         const isMoMo = !isCash && !isBank;
-        
-        if (isFinalApproval && isMoMo) {
-          wUpdateData.payout_status = 'processing';
-          wUpdateData.payout_attempted_at = new Date().toISOString();
-        }
-        
-        // For CASH withdrawals, mark as completed immediately — no disbursement needed
-        if (isFinalApproval && isCash) {
-          wUpdateData.payout_status = 'sent';
-          wUpdateData.payout_ref = 'CASH-COLLECT';
-        }
-
-        const { error: wError } = await supabase
-          .from('approval_requests' as any)
-          .update(wUpdateData)
-          .eq('id', withdrawalId);
-
-        if (wError) {
-          console.error('Withdrawal update error:', wError);
-          // Surface the actual DB error (e.g. insufficient balance) to the UI
-          const dbMsg = wError.message || 'Database update failed';
-          if (dbMsg.includes('Insufficient wallet balance')) {
-            return { blocked: true, reason: dbMsg };
-          }
-          return { blocked: true, reason: `Approval failed: ${dbMsg}` };
-        }
 
         if (sentToFinance) {
           notifyFinancePending({

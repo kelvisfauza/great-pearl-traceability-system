@@ -3,8 +3,9 @@
 # Mobile approvals companion
 - [x] Step 1 (Admin stage of general approval requests): shared server decision decide_admin_approval; 10 rollback-only rule checks pass (Admin first, Finance last, no self/duplicate approval, second Admin above threshold, row lock, version and idempotency, audit).
 - [x] Step 1b: web Approvals Admin decisions for general requests now use it.
-- [ ] Step 1c: move the other approval kinds (wallet withdrawals table, deletions, Finance stage) onto shared server checks.
-- [ ] Steps 2-5: push, phone app, deep links, pilot — waiting on Apple/Google accounts, roles and Firebase confirmation.
+- [x] Step 1c: deletion requests (decide_deletion_request) and Finance final approve/reject (decide_finance_approval) moved to shared server checks; 15 rollback-only checks passed. Old withdrawal_requests list (nothing pending since April) can no longer be decided from the browser.
+- [ ] Step 1d: Finance payout retry and the legacy WithdrawalRequestsManager writes still run in the browser.
+- [ ] Steps 2-5: push, phone app screens, deep links, signed Android APK, iOS TestFlight — waiting on Firebase files, Android signing key, Apple Developer enrollment and a Mac build.
 
 # December Yo airtime retry
 - [x] Confirm the saved batch still has 17 selected failed recipients totaling UGX 210,000, six unticked recipients and no accepted/paid records.

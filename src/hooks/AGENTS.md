@@ -1,1 +1,2 @@
 - Admin approval_requests decisions use decide_admin_approval so web and phone share one locked, audited rule set.
+- Finance-stage approval_requests decisions use decide_finance_approval and deletion decisions use decide_deletion_request, so web and phone share one locked, audited rule set.

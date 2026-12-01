@@ -221,36 +221,19 @@ export const useFinanceApprovals = () => {
         }
       }
       
-      const updateData: any = {
-        // New columns
-        finance_reviewed: approve,
-        finance_review_at: new Date().toISOString(),
-        finance_review_by: employee?.name || employee?.email || 'Finance',
-        // Legacy columns for backward compat
-        finance_approved: approve,
-        finance_approved_by: employee?.name || employee?.email || 'Finance',
-        finance_approved_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
-      };
-
-      if (approve) {
-        updateData.status = 'Approved';
-        updateData.approval_stage = 'approved';
-      } else {
-        updateData.status = 'Rejected';
-        updateData.rejection_reason = rejectionReason || 'Rejected by Finance';
-        if (rejectionComments) {
-          updateData.rejection_comments = rejectionComments;
-        }
-      }
-
-      const { data, error } = await supabase
-        .from('approval_requests')
-        .update(updateData)
-        .eq('id', requestId)
-        .select()
-        .single();
-
+      // Shared server check (decide_finance_approval): Finance permission, all Admin approvals present,
+      // no self-approval or repeat approver, row lock, stale-version and audit.
+      const { data: decision, error: decisionError } = await supabase.rpc('decide_finance_approval' as any, {
+        p_request_id: requestId,
+        p_decision: approve ? 'approve' : 'reject',
+        p_reason: approve ? null : (rejectionReason || 'Rejected by Finance'),
+        p_comments: rejectionComments || null,
+        p_expected_updated_at: (request as any)?.updated_at ?? null,
+      } as any);
+      if (decisionError) throw decisionError;
+      const decided = decision as { ok: boolean; error?: string } | null;
+      if (!decided?.ok) return { blocked: true, reason: decided?.error || 'This request could not be decided. Refresh and try again.' };
+      const { data, error } = await supabase.from('approval_requests').select('*').eq('id', requestId).single();
       if (error) throw error;
 
       // Salary advance activation now happens after Admin approval (final step)
