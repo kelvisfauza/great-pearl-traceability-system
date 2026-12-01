@@ -7,7 +7,6 @@ import { useNotifications } from './useNotifications';
 import { useGlobalErrorHandler } from './useGlobalErrorHandler';
 import { useSeparationOfDuties } from './useSeparationOfDuties';
 import { sendApprovalActionEmails } from '@/utils/approvalActionEmails';
-import { isWithdrawalRequest, needsSecondAdminApproval } from '@/lib/withdrawalApprovalRules';
 
 // Tell Finance (email + text) that an admin-approved request is waiting for release. Non-blocking.
 const notifyFinancePending = (req: any, adminName: string) => {
@@ -978,104 +977,25 @@ export const useUnifiedApprovalRequests = () => {
           return false;
         }
 
-        // Salary Advance: single admin approval is enough (no 3-tier, no Finance step)
-        const isSalaryAdvanceReq = request.requestType === 'Salary Advance';
-        // Requisitions are finalised by the admin, who then picks the payout channel
-        // (cash / Yo Payments / GosentePay) in the Release Payment dialog.
-        const isRequisitionReq = ['Cash Requisition', 'Requisition', 'Cash Requisition Form']
-          .includes(String(request.requestType || ''));
-        const isWithdrawalReq = isWithdrawalRequest(request.requestType, currentReq.details);
-        const requiresThreeApprovals = !isSalaryAdvanceReq && needsSecondAdminApproval(currentReq.amount, isWithdrawalReq);
-
-        const adminName = employee?.name || employee?.email || 'Admin';
-        const updateData: any = {
-          updated_at: new Date().toISOString()
-        };
-
-        if (status === 'Approved') {
-          if (requiresThreeApprovals) {
-            // 3-tier flow: need 2 admin approvals (Admin is first step, then Finance)
-            if (!currentReq.admin_approved_1) {
-              // First admin approval
-              updateData.admin_approved_1 = true;
-              updateData.admin_approved_1_at = new Date().toISOString();
-              updateData.admin_approved_1_by = adminName;
-              updateData.requires_three_approvals = true;
-              updateData.status = 'Pending Admin 2';
-              updateData.approval_stage = 'pending_admin_2';
-              console.log('✅ 3-tier: Admin 1 approved, waiting for Admin 2');
-            } else if (!currentReq.admin_approved_2) {
-              // Prevent same admin from approving twice
-              if (currentReq.admin_approved_1_by === adminName) {
-                return { blocked: true, reason: 'You already approved this request as Admin 1. A different administrator must provide the second approval.' };
-              }
-              // Second admin approval - send to Finance for final step
-              updateData.admin_approved_2 = true;
-              updateData.admin_approved_2_at = new Date().toISOString();
-              updateData.admin_approved_2_by = adminName;
-              updateData.admin_approved = true;
-              updateData.admin_approved_by = adminName;
-              updateData.admin_approved_at = new Date().toISOString();
-              updateData.admin_final_approval = true;
-              updateData.admin_final_approval_at = new Date().toISOString();
-              updateData.admin_final_approval_by = adminName;
-              // Monthly Allowance Prepayment / Requisitions are finalised after 2 admin approvals
-              // All money now awaits Finance as final release — no admin auto-finalisation.
-              if (false as boolean) {
-
-                updateData.status = 'Approved';
-                updateData.approval_stage = 'approved';
-                updateData.finance_approved = true;
-                updateData.finance_approved_by = 'AUTO (2 Admins)';
-                updateData.finance_approved_at = new Date().toISOString();
-                console.log('✅ Monthly Allowance Prepayment auto-approved after 2nd admin');
-              } else {
-                updateData.status = 'Pending Finance';
-                updateData.approval_stage = 'pending_finance';
-                console.log('✅ 3-tier: Admin 2 approved - sent to Finance for final approval');
-              }
-            }
-          } else {
-            // Standard 2-tier: single admin approval → send to Finance
-            updateData.admin_approved = true;
-            updateData.admin_approved_by = adminName;
-            updateData.admin_approved_at = new Date().toISOString();
-            updateData.admin_final_approval = true;
-            updateData.admin_final_approval_at = new Date().toISOString();
-            updateData.admin_final_approval_by = adminName;
-            if (isSalaryAdvanceReq) {
-              // One admin approval fully approves; payout channel is chosen at release
-              updateData.status = 'Approved';
-              updateData.approval_stage = 'approved';
-              updateData.finance_approved = true;
-              updateData.finance_approved_by = 'AUTO (Salary Advance)';
-              updateData.finance_approved_at = new Date().toISOString();
-              console.log('✅ Fully approved by single admin');
-
-            } else {
-              updateData.status = 'Pending Finance';
-              updateData.approval_stage = 'pending_finance';
-              console.log('✅ 2-tier: Admin approved - sent to Finance for final approval');
-            }
-          }
-        } else {
-          // Rejected by admin
-          updateData.status = 'Rejected';
-          updateData.rejection_reason = rejectionReason || 'Rejected by Administrator';
-          if (rejectionComments) {
-            updateData.rejection_comments = rejectionComments;
-          }
-        }
-
-        const { error } = await supabase
-          .from('approval_requests')
-          .update(updateData)
-          .eq('id', request.id);
+        // The decision itself runs in one shared server check (decide_admin_approval):
+        // role, self-approval, second-Admin threshold, duplicate approver, row lock and audit.
+        const { data: decision, error } = await supabase.rpc('decide_admin_approval' as any, {
+          p_request_id: request.id,
+          p_decision: status === 'Approved' ? 'approve' : 'reject',
+          p_reason: status === 'Approved' ? null : (rejectionReason || 'Rejected by Administrator'),
+          p_comments: rejectionComments || null,
+          p_expected_updated_at: currentReq.updated_at ?? null,
+        } as any);
 
         if (error) {
-          console.error('Supabase update error:', error);
+          console.error('Approval decision error:', error);
           return false;
         }
+        const result = decision as { ok: boolean; status?: string; error?: string } | null;
+        if (!result?.ok) {
+          return { blocked: true, reason: result?.error || 'This request could not be decided. Please refresh and try again.' };
+        }
+        const updateData: { status?: string } = { status: result.status };
 
         if (updateData.status === 'Pending Finance') {
           notifyFinancePending(request, employee?.name || 'Admin');

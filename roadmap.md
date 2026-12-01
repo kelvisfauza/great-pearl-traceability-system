@@ -1,8 +1,9 @@
 # Roadmap — Microsoft 365
 
 # Mobile approvals companion
-- [ ] Step 1: shared server approval decision for approval requests (Admin first, Finance last, no self/duplicate approval, second Admin above threshold, row lock, version and idempotency, audit).
-- [ ] Step 1b: switch web Approvals to it, behaviour unchanged.
+- [x] Step 1 (Admin stage of general approval requests): shared server decision decide_admin_approval; 10 rollback-only rule checks pass (Admin first, Finance last, no self/duplicate approval, second Admin above threshold, row lock, version and idempotency, audit).
+- [x] Step 1b: web Approvals Admin decisions for general requests now use it.
+- [ ] Step 1c: move the other approval kinds (wallet withdrawals table, deletions, Finance stage) onto shared server checks.
 - [ ] Steps 2-5: push, phone app, deep links, pilot — waiting on Apple/Google accounts, roles and Firebase confirmation.
 
 # December Yo airtime retry
