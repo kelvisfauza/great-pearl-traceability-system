@@ -69,6 +69,7 @@ const MobileNavigation = ({ isOpen, onClose }: MobileNavigationProps) => {
       title: "System",
       items: [
         { name: "My Daily Reports", icon: FileCheck, path: "/user-daily-reports", permission: null },
+        { name: "Work Tasks", icon: FileCheck, path: "/work-tasks", permission: null },
         { name: "Reports", icon: FileText, path: "/reports", permission: "Reports", children: [
           { name: "Excel Reports", icon: FileSpreadsheet, path: "/admin/excel-reports", requiresAdmin: true },
         ] },

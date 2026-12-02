@@ -162,6 +162,7 @@ import BudgetWallet from "./pages/BudgetWallet";
 import BudgetManagement from "./pages/admin/BudgetManagement";
 import PointInTimeBalances from "./pages/admin/PointInTimeBalances";
 import UserDailyReports from "./pages/UserDailyReports";
+import WorkTasks from "./pages/WorkTasks";
 import { DailyReportReminder } from "./components/reports/DailyReportReminder";
 import { MonthlyReportReminder } from "./components/reports/MonthlyReportReminder";
 import { GlobalActivityTracker } from "./components/GlobalActivityTracker";
@@ -538,6 +539,11 @@ const App: React.ComponentType = () => {
                 <Route path="/admin/support-tickets" element={
                   <ProtectedRoute>
                     <SupportTickets />
+                  </ProtectedRoute>
+                } />
+                <Route path="/work-tasks" element={
+                  <ProtectedRoute>
+                    <WorkTasks />
                   </ProtectedRoute>
                 } />
                 <Route path="/user-daily-reports" element={

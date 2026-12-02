@@ -12553,6 +12553,71 @@ export type Database = {
           },
         ]
       }
+      remote_work_tasks: {
+        Row: {
+          assigned_by: string | null
+          completed_at: string | null
+          completion_note: string | null
+          created_at: string
+          details: string | null
+          due_date: string
+          employee_id: string
+          id: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_by?: string | null
+          completed_at?: string | null
+          completion_note?: string | null
+          created_at?: string
+          details?: string | null
+          due_date?: string
+          employee_id: string
+          id?: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          assigned_by?: string | null
+          completed_at?: string | null
+          completion_note?: string | null
+          created_at?: string
+          details?: string | null
+          due_date?: string
+          employee_id?: string
+          id?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "remote_work_tasks_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "remote_work_tasks_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees_payroll_safe"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "remote_work_tasks_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees_payroll_view"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       report_templates: {
         Row: {
           category: string
@@ -21183,6 +21248,10 @@ export type Database = {
       }
       update_inventory_batch_source_for_record: {
         Args: { p_coffee_record_id: string }
+        Returns: Json
+      }
+      update_my_remote_task: {
+        Args: { p_note: string; p_status: string; p_task_id: string }
         Returns: Json
       }
       update_own_bank_details: {

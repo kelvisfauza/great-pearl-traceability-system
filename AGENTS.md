@@ -79,3 +79,4 @@
 - treasury_account_post funds lending from Invest & Earn then User Wallets (50% cap), blocks business-account funding and returns repaid principal to Invest & Earn, so lending uses only staff money.
 - Read all vendor pages before filtering/printing to avoid omissions.
 
+- Work-from-home tasks live in remote_work_tasks; Admins manage via RLS, staff update only their own rows through the update_my_remote_task invoker wrapper over a private definer, so staff cannot edit task content.
