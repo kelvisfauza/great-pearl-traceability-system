@@ -219,7 +219,7 @@ const UserDailyReports = () => {
   };
 
   return (
-    <Layout title="My Reports" subtitle={isDataAnalyst ? "View and manage daily activity reports" : "View and manage monthly activity reports"}>
+    <Layout title="My Reports" subtitle="Daily work and monthly reports">
       <div className="space-y-6">
         {/* Info Banner for non-Data Analysts */}
         {!isDataAnalyst && (
@@ -245,6 +245,7 @@ const UserDailyReports = () => {
             />
           </div>
           <div className="flex gap-2">
+            {!isDataAnalyst && <Button onClick={() => setShowNewReportForm(true)}><Plus className="h-4 w-4 mr-2" />New Daily Report</Button>}
             {isDataAnalyst ? (
               <Button onClick={() => setShowNewReportForm(true)}>
                 <Plus className="h-4 w-4 mr-2" />

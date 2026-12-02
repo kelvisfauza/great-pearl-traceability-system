@@ -6,9 +6,12 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Button } from '@/components/ui/button';
 import { AlertTriangle, Clock, FileText } from 'lucide-react';
 import { format, subDays } from 'date-fns';
+import { useActiveLeave } from '@/hooks/useActiveLeave';
+import { kampalaReportDate } from '@/lib/dailyWorkReport';
 
 export const DailyReportReminder = () => {
   const { employee } = useAuth();
+  const { activeLeave, isLoading: leaveLoading } = useActiveLeave();
   const [showReminder, setShowReminder] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [missedReportDate, setMissedReportDate] = useState<string | null>(null);
@@ -17,20 +20,19 @@ export const DailyReportReminder = () => {
   const [todayReportSubmitted, setTodayReportSubmitted] = useState(false);
 
   // Only Data Analysts get daily report reminders, others get monthly
-  const isDataAnalyst = employee?.department?.toLowerCase().includes('data') || 
-                        employee?.position?.toLowerCase().includes('analyst');
+  const requiresDailyReport = employee?.status?.toLowerCase() === 'active' && employee.disabled !== true && !activeLeave && !leaveLoading;
 
-  const getTodayDate = () => format(new Date(), 'yyyy-MM-dd');
-  const getYesterdayDate = () => format(subDays(new Date(), 1), 'yyyy-MM-dd');
+  const getTodayDate = () => kampalaReportDate();
+  const getYesterdayDate = () => kampalaReportDate(subDays(new Date(), 1));
 
   const isAfter6PM = () => {
     const now = new Date();
-    return now.getHours() >= 18;
+    return new Date(now.getTime() + 3 * 3600000).getUTCHours() >= 18;
   };
 
   const isBefore7PM = () => {
     const now = new Date();
-    return now.getHours() < 19;
+    return new Date(now.getTime() + 3 * 3600000).getUTCHours() < 19;
   };
 
   const checkTodayReport = useCallback(async () => {
@@ -41,6 +43,8 @@ export const DailyReportReminder = () => {
       .select('id')
       .eq('employee_id', employee.id)
       .eq('report_date', getTodayDate())
+      .eq('status', 'submitted')
+      .or('report_data->>is_monthly_report.is.null,report_data->>is_monthly_report.eq.false')
       .limit(1);
 
     const hasReport = data && data.length > 0;
@@ -56,6 +60,8 @@ export const DailyReportReminder = () => {
       .select('id')
       .eq('employee_id', employee.id)
       .eq('report_date', getYesterdayDate())
+      .eq('status', 'submitted')
+      .or('report_data->>is_monthly_report.is.null,report_data->>is_monthly_report.eq.false')
       .limit(1);
 
     return data && data.length > 0;
@@ -63,7 +69,7 @@ export const DailyReportReminder = () => {
 
   const checkAndShowReminders = useCallback(async () => {
     // Only show daily reminders for Data Analysts
-    if (!employee || !isDataAnalyst) {
+    if (!employee || !requiresDailyReport) {
       setLoading(false);
       return;
     }
@@ -81,7 +87,7 @@ export const DailyReportReminder = () => {
 
     // Check for missed report from yesterday (only if today's report not submitted)
     const yesterdayReportExists = await checkYesterdayReport();
-    if (!yesterdayReportExists) {
+    if (!yesterdayReportExists && getYesterdayDate() >= '2026-12-02') {
       const dismissedKey = `missed_report_dismissed_${employee.id}_${getYesterdayDate()}`;
       if (!localStorage.getItem(dismissedKey)) {
         setMissedReportDate(getYesterdayDate());
@@ -100,7 +106,7 @@ export const DailyReportReminder = () => {
     }
 
     setLoading(false);
-  }, [employee, checkTodayReport, checkYesterdayReport]);
+  }, [employee, requiresDailyReport, checkTodayReport, checkYesterdayReport]);
 
   useEffect(() => {
     // Initial check after 10 minutes delay (600000ms)
@@ -132,7 +138,7 @@ export const DailyReportReminder = () => {
     if (!employee) return;
 
     const channel = supabase
-      .channel('daily-report-changes')
+      .channel(`daily-report-changes-${employee.id}-${Math.random().toString(36).slice(2)}`)
       .on(
         'postgres_changes',
         {
@@ -199,13 +205,17 @@ export const DailyReportReminder = () => {
   };
 
   // Don't render for non-Data Analysts (they use monthly reports)
-  if (loading || !employee || !isDataAnalyst) return null;
+  if (loading || !employee || !requiresDailyReport) return null;
 
   // Don't render anything if today's report is submitted (extra safety check)
   if (todayReportSubmitted && !showMissedReportPrompt && !showForm) return null;
 
   return (
     <>
+      {!todayReportSubmitted && <div className="fixed bottom-4 left-4 right-4 z-40 mx-auto flex max-w-lg items-center justify-between gap-3 rounded-lg border border-primary/30 bg-background p-3 shadow-lg">
+        <p className="text-sm font-medium">Daily work report due by 7 PM Uganda time</p>
+        <Button size="sm" onClick={handleCreateReport}><FileText className="mr-2 h-4 w-4" />Submit report</Button>
+      </div>}
       {/* Evening Reminder Dialog (6-7 PM) */}
       <Dialog open={showReminder && !todayReportSubmitted} onOpenChange={setShowReminder}>
         <DialogContent className="sm:max-w-md">

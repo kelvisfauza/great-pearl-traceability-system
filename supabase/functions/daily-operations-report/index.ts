@@ -9,6 +9,8 @@ import autoTableMod from 'npm:jspdf-autotable@3.8.4'
 import { requireInternalOrAdmin } from "../_shared/internal-auth.ts";
 import { escapeHtml } from "../_shared/escape-html.ts";
 import { operationsReportRecipients } from '../_shared/operations-report-recipients.ts';
+import { remoteWorkerSummary, type RemoteWorker } from './remote-work.ts';
+import { z } from 'npm:zod@3.23.8';
 
 const autoTable: any = (autoTableMod as any).default ?? autoTableMod
 
@@ -50,12 +52,22 @@ Deno.serve(async (req) => {
     const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
     const lovableApiKey = Deno.env.get('LOVABLE_API_KEY')
 
-    let body: any = {}
-    try { body = await req.json() } catch { /* cron sends no body */ }
+    let input: unknown = {};
+    try { input = await req.json() } catch { /* cron sends no body */ }
+    const parsed = z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(v => !Number.isNaN(Date.parse(v)) && new Date(v).toISOString().slice(0, 10) === v).optional(), testEmail: z.string().email().optional(), skipSms: z.boolean().optional(), dryRun: z.boolean().optional() }).strict().safeParse(input);
+    if (!parsed.success) return json({ ok: false, error: 'Invalid report date or options' });
+    const body = parsed.data;
 
     const date: string = body.date || kampalaToday()
     const testEmail: string | null = body.testEmail || null
     const skipSms: boolean = body.skipSms === true || !!testEmail
+    const remoteResult = await supabase.rpc('remote_work_daily_summary', { p_date: date });
+    if (remoteResult.error) throw new Error(`Remote-work summary unavailable: ${remoteResult.error.message}`);
+    const remoteWorkers = (remoteResult.data || []) as RemoteWorker[];
+    const remoteRows = remoteWorkers.map(worker => ({ ...worker, summary: remoteWorkerSummary(worker) }));
+    const remoteText = remoteRows.map(worker => `${worker.name} — ${worker.department || 'Unassigned'}\n${worker.summary.status} | Sign-ins: ${worker.sign_ins}; first: ${worker.summary.login} EAT\nRecorded activity: ${worker.summary.activity}\nStaff-reported work:\n${worker.summary.work}`).join('\n\n');
+    const remoteHtml = `<h2>Daily staff work — ${escapeHtml(date)}</h2><p>Recorded system activity and staff-reported work are separate. Sign-ins, clicks and page visits do not prove working hours or completed work. Outlook and Teams activity is not included.</p>${remoteRows.map(worker => `<section><h3>${escapeHtml(worker.name)} — ${escapeHtml(worker.department || 'Unassigned')}</h3><p>${escapeHtml(worker.summary.status)}<br>Sign-ins: ${worker.sign_ins}; first: ${escapeHtml(worker.summary.login)} EAT<br>Recorded activity: ${escapeHtml(worker.summary.activity)}</p><p style="white-space:pre-wrap">${escapeHtml(worker.summary.work)}</p></section>`).join('')}`;
+    if (body.dryRun) return json({ ok: true, dryRun: true, date, staffCount: remoteRows.length, missingReports: remoteRows.filter(w => w.summary.status === 'Daily report missing').length, remoteHtml, remoteText, emailsSent: 0, smsSent: 0 });
     let testRecipients: ReturnType<typeof operationsReportRecipients> = [];
 
     // Test delivery must remain within the same saved administrator audience.
@@ -318,6 +330,7 @@ Deno.serve(async (req) => {
           <div style="font-size:14px;margin-top:10px;">Daily Operations Report — ${prettyDate}</div>
         </div>
         <div style="padding:24px;">
+          ${remoteHtml}
           <p style="color:#334155;font-size:14px;">The automated daily operations report has been generated. The full PDF covers purchases, sales, dispatch monitoring, quality, milling, collections, wallet money movements (deposits, bonuses, withdrawals, fees) and user activity.</p>
           <table style="width:100%;border-collapse:collapse;font-size:13px;margin:16px 0;">
             ${row('Coffee purchased', `${fmt(totals.purchasedKg)} kg (${P.length} deliveries)`)}
@@ -351,11 +364,17 @@ Deno.serve(async (req) => {
 Purchased: ${fmt(totals.purchasedKg)} kg | Sales: ${S.length} (${fmt(totals.salesKg)} kg, ${money(totals.salesValue)})
 Trucks: ${fmt(totals.trucks)} | Quality assessments: ${Q.length} | Hulled: ${fmt(totals.hulledKg)} kg | Collected: ${money(totals.collected)}
 Deposits: ${money(wallet.deposits)} | Bonuses: ${money(wallet.bonuses)} | Loyalty: ${money(wallet.loyalty)} | Withdrawals: ${money(wallet.withdrawals)} | Fees: ${money(wallet.fees)}
-Download the PDF: ${downloadUrl}`
+Download the PDF: ${downloadUrl}\n\nDAILY STAFF WORK\n${remoteText}\n\nRecorded activity is not proof of working hours or completed work. Outlook and Teams activity is not included.`
 
     const recipients = testEmail
       ? testRecipients
       : operationsReportRecipients(ADMINS)
+    // One consolidated oversight copy, never a copy per employee.
+    if (!testEmail && !recipients.some(r => r.email.toLowerCase() === 'operations@greatpearlcoffee.com')) {
+      const { data: opsEmployee, error: opsError } = await supabase.from('employees').select('disabled').ilike('email', 'operations@greatpearlcoffee.com').maybeSingle();
+      if (opsError) throw new Error('Operations recipient check failed');
+      if (opsEmployee?.disabled !== true) recipients.push({ name: 'Operations', email: 'operations@greatpearlcoffee.com', phone: null });
+    }
 
     const emailResults: any[] = []
     for (const r of recipients) {

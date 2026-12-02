@@ -14,6 +14,7 @@ import { departmentQuestions, getQuestionsForDepartment, ReportQuestion } from '
 import { FileText, Send, Clock, Users, AlertCircle } from 'lucide-react';
 import { format } from 'date-fns';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { dailyWorkFields, kampalaReportDate, missingDailyWorkFields } from '@/lib/dailyWorkReport';
 
 interface DailyReportFormProps {
   open: boolean;
@@ -51,8 +52,8 @@ export const DailyReportForm = ({ open, onOpenChange, reportDate, onSuccess }: D
 
   const primaryDepartment = employee?.department || 'Default';
   const primaryQuestions = getQuestionsForDepartment(primaryDepartment);
-  const dateForReport = reportDate || format(new Date(), 'yyyy-MM-dd');
-  const isBackdatedReport = reportDate && reportDate !== format(new Date(), 'yyyy-MM-dd');
+  const dateForReport = reportDate || kampalaReportDate();
+  const isBackdatedReport = reportDate && reportDate !== kampalaReportDate();
 
   // Check how many reports the user has submitted today
   useEffect(() => {
@@ -156,6 +157,7 @@ export const DailyReportForm = ({ open, onOpenChange, reportDate, onSuccess }: D
     const missingRequired = primaryQuestions
       .filter(q => q.required && !formData[q.id])
       .map(q => q.label);
+    if (dateForReport >= '2026-12-02') missingRequired.push(...missingDailyWorkFields(formData).map(q => q.label));
 
     if (missingRequired.length > 0) {
       toast({
@@ -323,6 +325,12 @@ export const DailyReportForm = ({ open, onOpenChange, reportDate, onSuccess }: D
 
         <ScrollArea className="max-h-[60vh] pr-4">
           <div className="space-y-6 py-2">
+            {dateForReport >= '2026-12-02' && dailyWorkFields.map(field => (
+              <div key={field.id} className="space-y-2">
+                <Label htmlFor={field.id}>{field.label} <span className="text-destructive">*</span></Label>
+                <Textarea id={field.id} maxLength={4000} value={String(formData[field.id] || '')} onChange={event => handleInputChange(field.id, event.target.value)} disabled={!canSubmit} />
+              </div>
+            ))}
             {/* Supported Departments Section */}
             <div className="bg-muted/50 rounded-lg p-4 space-y-3">
               <div className="flex items-center gap-2 text-sm font-medium">

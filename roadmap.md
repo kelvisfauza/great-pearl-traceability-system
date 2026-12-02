@@ -1,5 +1,10 @@
 # Roadmap — Microsoft 365
 
+# Remote-work reporting
+- [ ] Require active working staff to submit daily work, outcomes, blockers and next steps using existing reports.
+- [ ] Email Fauza and Operations a daily per-person summary of saved sign-ins, recorded actions and staff reports.
+- [ ] Verify reporting rules and a no-send live preview; verify the staff screen where sign-in is available.
+
 # Mobile approvals companion
 - [x] Step 1 (Admin stage of general approval requests): shared server decision decide_admin_approval; 10 rollback-only rule checks pass (Admin first, Finance last, no self/duplicate approval, second Admin above threshold, row lock, version and idempotency, audit).
 - [x] Step 1b: web Approvals Admin decisions for general requests now use it.

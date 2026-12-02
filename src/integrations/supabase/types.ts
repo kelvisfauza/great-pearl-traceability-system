@@ -20745,6 +20745,7 @@ export type Database = {
         Args: { p_notes?: string; p_request_id: string }
         Returns: Json
       }
+      remote_work_daily_summary: { Args: { p_date: string }; Returns: Json }
       repay_salary_advance_from_wallet: {
         Args: {
           p_advance_id: string
