@@ -77,6 +77,5 @@
 - Coffee integrity flags join the existing scanner via a private view; admins fix them only through audited resolve_coffee_flag, which never deletes paid entries.
 - Internal edge functions use requireInternalOrAdmin; cron/triggers send private_edge.header(), so the public key cannot run them.
 - treasury_account_post funds lending from Invest & Earn then User Wallets (50% cap), blocks business-account funding and returns repaid principal to Invest & Earn, so lending uses only staff money.
-- Read all vendor pages before filtering/printing to avoid omissions.
 
-- Work-from-home tasks live in remote_work_tasks; Admins manage via RLS, staff update only their own rows through the update_my_remote_task invoker wrapper over a private definer, so staff cannot edit task content.
+- remote_work_tasks: Admins manage via RLS; staff change only status/note via update_my_remote_task.

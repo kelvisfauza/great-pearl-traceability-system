@@ -1,0 +1,1 @@
+- Read all vendor pages before filtering/printing to avoid omissions.
