@@ -1,9 +1,13 @@
 # Roadmap — Microsoft 365
 
+# Stuck location check
+- [x] Reproduced the unanswered phone geolocation request; added a six-second fallback with cleanup and preserved explicit denial, including late denial. Three tests and phone browser checks passed without runtime errors.
+
 # Remote-work reporting
-- [ ] Require active working staff to submit daily work, outcomes, blockers and next steps using existing reports.
-- [ ] Email Fauza and Operations a daily per-person summary of saved sign-ins, recorded actions and staff reports.
-- [ ] Verify reporting rules and a no-send live preview; verify the staff screen where sign-in is available.
+- [x] Added daily report access and reminders for active staff, required completed work/outcomes/blockers/next steps on new daily submissions with server validation; monthly and historical reports preserved.
+- [x] Deployed per-person saved sign-in/activity/written work summaries in the existing 8 PM management email, with one Operations copy; no new scheduled job, messages or payments executed.
+- [x] Seven report/date/leave/suspension tests passed; service-only summary permissions verified and builds clean.
+- [ ] Verify no-send live summary and signed-in staff submission — external Supabase cannot mint a session; trusted no-send preview approval was cancelled when the stuck-screen message arrived. Email delivery remains unverified.
 
 # Mobile approvals companion
 - [x] Step 1 (Admin stage of general approval requests): shared server decision decide_admin_approval; 10 rollback-only rule checks pass (Admin first, Finance last, no self/duplicate approval, second Admin above threshold, row lock, version and idempotency, audit).

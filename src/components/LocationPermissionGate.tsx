@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { MapPin, ShieldAlert, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { checkLocationPermission } from '@/lib/locationPermissionCheck';
 
 interface LocationPermissionGateProps {
   children: React.ReactNode;
@@ -35,34 +36,12 @@ const LocationPermissionGate = ({ children }: LocationPermissionGateProps) => {
     // Skip geolocation entirely for public QR / verification routes.
     if (isPublic) return;
 
-    // Directly attempt geolocation — this is the most reliable check across browsers
-    if (!('geolocation' in navigator)) {
-      // No geolocation API at all — let them through
-      setStatus('granted');
-      return;
-    }
-
-    navigator.geolocation.getCurrentPosition(
-      () => {
-        // Successfully got position — permission is granted
-        setStatus('granted');
-      },
-      (err) => {
-        if (err.code === err.PERMISSION_DENIED) {
-          // Only block if explicitly denied
-          setStatus('denied');
-        } else {
-          // POSITION_UNAVAILABLE or TIMEOUT — not a permission issue, let them through
-          setStatus('granted');
-        }
-      },
-      { enableHighAccuracy: false, timeout: 5000, maximumAge: 300000 }
-    );
+    return checkLocationPermission(navigator.geolocation, setStatus);
   }, [isPublic]);
 
   if (status === 'checking') {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-50 to-amber-50 flex items-center justify-center">
+      <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4 text-primary" />
           <p className="text-muted-foreground">Checking location permissions...</p>
@@ -76,8 +55,8 @@ const LocationPermissionGate = ({ children }: LocationPermissionGateProps) => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-amber-50 flex items-center justify-center p-4">
-      <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-8 text-center space-y-6">
+    <div className="min-h-screen bg-background flex items-center justify-center p-4">
+      <div className="max-w-md w-full bg-card rounded-lg shadow-xl p-8 text-center space-y-6">
         <div className="w-20 h-20 bg-destructive/10 rounded-full flex items-center justify-center mx-auto">
           <ShieldAlert className="h-10 w-10 text-destructive" />
         </div>

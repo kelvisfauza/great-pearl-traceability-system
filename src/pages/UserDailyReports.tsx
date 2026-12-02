@@ -244,7 +244,7 @@ const UserDailyReports = () => {
               className="pl-10"
             />
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {!isDataAnalyst && <Button onClick={() => setShowNewReportForm(true)}><Plus className="h-4 w-4 mr-2" />New Daily Report</Button>}
             {isDataAnalyst ? (
               <Button onClick={() => setShowNewReportForm(true)}>
