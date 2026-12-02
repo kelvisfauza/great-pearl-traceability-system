@@ -9,7 +9,7 @@ import autoTableMod from 'npm:jspdf-autotable@3.8.4'
 import { requireInternalOrAdmin } from "../_shared/internal-auth.ts";
 import { escapeHtml } from "../_shared/escape-html.ts";
 import { operationsReportRecipients } from '../_shared/operations-report-recipients.ts';
-import { remoteWorkerSummary, type RemoteWorker } from './remote-work.ts';
+import { remoteWorkerSummary, timelineLines, type RemoteWorker, type TimelineEvent } from './remote-work.ts';
 import { z } from 'npm:zod@3.23.8';
 
 const autoTable: any = (autoTableMod as any).default ?? autoTableMod
@@ -64,9 +64,12 @@ Deno.serve(async (req) => {
     const remoteResult = await supabase.rpc('remote_work_daily_summary', { p_date: date });
     if (remoteResult.error) throw new Error(`Remote-work summary unavailable: ${remoteResult.error.message}`);
     const remoteWorkers = (remoteResult.data || []) as RemoteWorker[];
-    const remoteRows = remoteWorkers.map(worker => ({ ...worker, summary: remoteWorkerSummary(worker) }));
-    const remoteText = remoteRows.map(worker => `${worker.name} — ${worker.department || 'Unassigned'}\n${worker.summary.status} | Sign-ins: ${worker.sign_ins}; first: ${worker.summary.login} EAT\nRecorded activity: ${worker.summary.activity}\nStaff-reported work:\n${worker.summary.work}`).join('\n\n');
-    const remoteHtml = `<h2>Daily staff work — ${escapeHtml(date)}</h2><p>Recorded system activity and staff-reported work are separate. Sign-ins, clicks and page visits do not prove working hours or completed work. Outlook and Teams activity is not included.</p>${remoteRows.map(worker => `<section><h3>${escapeHtml(worker.name)} — ${escapeHtml(worker.department || 'Unassigned')}</h3><p>${escapeHtml(worker.summary.status)}<br>Sign-ins: ${worker.sign_ins}; first: ${escapeHtml(worker.summary.login)} EAT<br>Recorded activity: ${escapeHtml(worker.summary.activity)}</p><p style="white-space:pre-wrap">${escapeHtml(worker.summary.work)}</p></section>`).join('')}`;
+    const timelineResult = await supabase.rpc('remote_work_daily_timeline', { p_date: date });
+    if (timelineResult.error) throw new Error(`Staff timeline unavailable: ${timelineResult.error.message}`);
+    const timelines = (timelineResult.data || {}) as Record<string, TimelineEvent[]>;
+    const remoteRows = remoteWorkers.map(worker => ({ ...worker, summary: remoteWorkerSummary(worker), timeline: timelineLines(timelines[String(worker.id)] || []) }));
+    const remoteText = remoteRows.map(worker => `${worker.name} — ${worker.department || 'Unassigned'}\n${worker.summary.status} | Sign-ins: ${worker.sign_ins}; first: ${worker.summary.login} EAT\nRecorded activity: ${worker.summary.activity}\nTimeline:\n${worker.timeline.join('\n') || 'No recorded activity'}\nStaff-reported work:\n${worker.summary.work}`).join('\n\n');
+    const remoteHtml = `<h2>Daily staff work — ${escapeHtml(date)}</h2><p>Recorded system activity and staff-reported work are separate. Sign-ins, clicks and page visits do not prove working hours or completed work. Outlook and Teams activity is not included.</p>${remoteRows.map(worker => `<section><h3>${escapeHtml(worker.name)} — ${escapeHtml(worker.department || 'Unassigned')}</h3><p>${escapeHtml(worker.summary.status)}<br>Sign-ins: ${worker.sign_ins}; first: ${escapeHtml(worker.summary.login)} EAT<br>Recorded activity: ${escapeHtml(worker.summary.activity)}</p>${worker.timeline.length ? `<p><strong>Timeline</strong></p><ul style="margin:0 0 8px 18px;padding:0">${worker.timeline.map(l => `<li>${escapeHtml(l)}</li>`).join('')}</ul>` : ''}<p style="white-space:pre-wrap">${escapeHtml(worker.summary.work)}</p></section>`).join('')}`;
     if (body.dryRun) return json({ ok: true, dryRun: true, date, staffCount: remoteRows.length, missingReports: remoteRows.filter(w => w.summary.status === 'Daily report missing').length, remoteHtml, remoteText, emailsSent: 0, smsSent: 0 });
     let testRecipients: ReturnType<typeof operationsReportRecipients> = [];
 

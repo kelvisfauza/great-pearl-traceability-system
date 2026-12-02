@@ -20,3 +20,15 @@ Deno.test('submitted work includes outcomes blockers and next steps', () => {
   assertStringIncludes(result.work, 'Two records matched');
   assertStringIncludes(result.work, 'Review pending items');
 });
+Deno.test('timeline groups a page visit with clicks and saved records', async () => {
+  const { timelineLines } = await import('./remote-work.ts');
+  const lines = timelineLines([
+    { at: '2026-12-02T07:00:00Z', kind: 'sign_in', page: null, detail: null },
+    { at: '2026-12-02T07:01:00Z', kind: 'page_visit', page: '/milling', detail: null },
+    { at: '2026-12-02T07:02:00Z', kind: 'interaction', page: '/milling', detail: null },
+    { at: '2026-12-02T07:03:00Z', kind: 'saved', page: 'milling_transactions', detail: 'insert' },
+    { at: '2026-12-02T07:04:00Z', kind: 'saved', page: 'milling_transactions', detail: 'insert' },
+    { at: '2026-12-02T07:10:00Z', kind: 'page_visit', page: '/store', detail: null },
+  ]);
+  if (JSON.stringify(lines) !== JSON.stringify(['10:00 signed in', '10:01 opened Milling — 1 click; added 2 milling transactions', '10:10 opened Store'])) throw new Error(JSON.stringify(lines));
+});

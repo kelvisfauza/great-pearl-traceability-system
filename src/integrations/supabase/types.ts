@@ -13925,6 +13925,34 @@ export type Database = {
         }
         Relationships: []
       }
+      staff_record_actions: {
+        Row: {
+          action: string
+          created_at: string
+          id: string
+          record_id: string | null
+          table_name: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          created_at?: string
+          id?: string
+          record_id?: string | null
+          table_name: string
+          user_id: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          id?: string
+          record_id?: string | null
+          table_name?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       statutory_liabilities: {
         Row: {
           amount: number
@@ -20811,6 +20839,7 @@ export type Database = {
         Returns: Json
       }
       remote_work_daily_summary: { Args: { p_date: string }; Returns: Json }
+      remote_work_daily_timeline: { Args: { p_date: string }; Returns: Json }
       repay_salary_advance_from_wallet: {
         Args: {
           p_advance_id: string
