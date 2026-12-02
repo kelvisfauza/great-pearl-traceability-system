@@ -78,4 +78,4 @@
 - Internal edge functions use requireInternalOrAdmin; cron/triggers send private_edge.header(), so the public key cannot run them.
 - treasury_account_post funds lending from Invest & Earn then User Wallets (50% cap), blocks business-account funding and returns repaid principal to Invest & Earn, so lending uses only staff money.
 
-- remote_work_tasks: Admins manage via RLS; staff change only status/note via update_my_remote_task.
+- remote_work_tasks: staff edit status/note only via RPC.
