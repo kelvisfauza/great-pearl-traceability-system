@@ -1,5 +1,9 @@
 # Roadmap — Microsoft 365
 
+# Reagan operational read-only reporting
+- [ ] Add a narrow Store, Inventory and Quality view/save/print reporting scope without general finance, staff or security reporting access.
+- [ ] Enforce the scope on the server, preserve Reagan’s existing duties and test that no create, edit, delete or approval capability is added.
+
 # Google Maps sign-in locations
 - [x] Added Google Maps over saved coordinates in IT Session Logs and the existing location viewer, with record selection, missing-location counts, Uganda times and read-error handling; new sign-in positions no longer change with later presence updates. Re-linked the existing Google Maps connection to sync its public browser configuration.
 - [x] Eight coordinate/time/permission tests passed; today's saved records include coordinates for 28 of 29 sessions. Phone sign-in protection renders without overflow or runtime errors; build clean. No added background tracking, geocoding calls or access-rule changes.
