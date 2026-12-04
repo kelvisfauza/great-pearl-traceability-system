@@ -1,5 +1,8 @@
 # Roadmap — Microsoft 365
 
+# WhatsApp provider choice
+- [x] Kept Yoola WhatsApp first for withdrawal codes with Yoola SMS/email fallback; stopped company-number onboarding, refreshed twofa-verification after unlinking the unused Meta test connection, and passed all eight existing no-send delivery tests. No new message or withdrawal executed.
+
 # Stuck location check
 - [x] Reproduced the unanswered phone geolocation request; added a six-second fallback with cleanup and preserved explicit denial, including late denial. Three tests and phone browser checks passed without runtime errors.
 
