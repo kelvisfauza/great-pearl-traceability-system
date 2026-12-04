@@ -17,7 +17,6 @@ import { Heart } from 'lucide-react';
 import { useHolidayTheme } from '@/hooks/useHolidayTheme';
 import { FaceCapture } from '@/components/auth/FaceCapture';
 import yedaLogoAsset from '@/assets/yeda-logo.png.asset.json';
-import { AuthGuideCharacter, type GuideStage } from '@/components/auth/AuthGuideCharacter';
 const YEDA_LOGO_URL = yedaLogoAsset.url;
 
 
@@ -711,15 +710,6 @@ const Auth = () => {
     );
   }
 
-  const guideStage: GuideStage = loading
-    ? 'submitting'
-    : error
-      ? 'error'
-      : focusedField === 'password'
-        ? 'password'
-        : focusedField === 'email'
-          ? 'email'
-          : 'idle';
 
   return (
 
@@ -752,20 +742,6 @@ const Auth = () => {
           style={{ background: 'radial-gradient(circle, #c9a84c 0%, transparent 70%)' }}
         />
 
-        {/* Logo cover — large watermark filling the green panel */}
-        <div
-          aria-hidden
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            backgroundImage: `url(${YEDA_LOGO_URL})`,
-            backgroundRepeat: 'no-repeat',
-            backgroundPosition: 'center',
-            backgroundSize: 'contain',
-            opacity: 0.18,
-            filter: 'drop-shadow(0 8px 24px rgba(0,0,0,0.4))',
-          }}
-        />
-
         <div className="relative z-10 flex items-center gap-3">
           <div className="p-2 rounded-xl" style={{ background: 'rgba(245,240,224,0.06)', border: '1px solid rgba(201,168,76,0.3)' }}>
             <img src={YEDA_LOGO_URL} alt="Great Agro Coffee" className="h-10 w-auto object-contain" />
@@ -788,12 +764,19 @@ const Auth = () => {
           </p>
         </div>
 
-        {/* 3D guide character — walks in, then reacts to the form */}
-        <AuthGuideCharacter
-          stage={guideStage}
-          className="pointer-events-none absolute bottom-0 right-0 z-[5] h-[70%] w-[48%]"
-        />
-
+        <div className="relative z-10 grid grid-cols-2 gap-3 max-w-lg">
+          {[
+            ['Procurement', 'Suppliers, deliveries and contracts'],
+            ['Quality', 'Assessments and analysis'],
+            ['Finance', 'Payments and treasury'],
+            ['Field & Store', 'Batches and traceability'],
+          ].map(([t, d]) => (
+            <div key={t} className="rounded-2xl p-4 backdrop-blur-sm" style={{ background: 'rgba(245,240,224,0.05)', border: '1px solid rgba(201,168,76,0.22)' }}>
+              <p className="text-xl" style={{ fontFamily: "'Instrument Serif', serif", color: '#c9a84c' }}>{t}</p>
+              <p className="text-xs mt-1" style={{ color: 'rgba(245,240,224,0.6)' }}>{d}</p>
+            </div>
+          ))}
+        </div>
 
         <div className="relative z-10 flex items-center justify-between text-xs uppercase tracking-widest" style={{ color: 'rgba(245,240,224,0.5)' }}>
           <span>EUDR Ready</span>
