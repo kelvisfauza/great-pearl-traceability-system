@@ -661,10 +661,17 @@ const Auth = () => {
   if (showSystemSelection) {
     return (
       <div
-        className="min-h-screen flex items-center justify-center p-6"
-        style={{ background: '#064e3b', fontFamily: "'Fira Sans', system-ui, sans-serif" }}
+        className="auth-season min-h-screen flex items-center justify-center px-6 pt-[180px] pb-[160px] relative overflow-hidden"
       >
-        <div className="w-full max-w-lg">
+        <img src={christmasGarland.url} alt="" aria-hidden="true" className="auth-season-garland" />
+        <div className="auth-season-lights" aria-hidden="true">
+          {Array.from({ length: 20 }, (_, i) => <span key={i} />)}
+        </div>
+        <div className="auth-season-gifts" aria-hidden="true">
+          <img src={christmasGiftsImg} alt="" className="auth-gifts-photo" />
+          <img src={christmasGiftsImg} alt="" className="auth-gifts-photo auth-gifts-photo--mirror" />
+        </div>
+        <div className="w-full max-w-lg relative z-30">
           <div className="text-center mb-8">
             <div className="flex justify-center mb-5">
               <div className="p-4 rounded-2xl shadow-xl" style={{ background: '#04382a', border: '1px solid rgba(201,168,76,0.25)' }}>
@@ -677,12 +684,13 @@ const Auth = () => {
             >
               Welcome back
             </h1>
+            <p className="text-xs uppercase tracking-[0.3em] mb-2" style={{ color: '#c9a84c' }}>✦ Christmas Season ✦</p>
             <p style={{ color: 'rgba(245,240,224,0.7)' }}>Choose which workspace to enter</p>
           </div>
 
           <div
             className="rounded-2xl p-6 space-y-3 shadow-2xl"
-            style={{ background: '#04382a', border: '1px solid rgba(201,168,76,0.2)' }}
+            style={{ background: '#04382a', border: '1px solid rgba(201,168,76,0.35)', borderTop: '3px solid #a3192e', boxShadow: '0 0 40px rgba(201,168,76,0.15), 0 25px 50px rgba(0,0,0,0.4)' }}
           >
             <button
               onClick={() => handleSystemSelection('v1')}
