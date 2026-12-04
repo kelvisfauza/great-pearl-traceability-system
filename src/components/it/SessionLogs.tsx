@@ -173,7 +173,7 @@ const SessionLogs = () => {
             <Badge variant="secondary">{stats.uniqueUsers} users</Badge>
             <Badge variant="secondary">{stats.totalSessions} sessions</Badge>
             {stats.activeSessions > 0 && (
-              <Badge className="bg-green-100 text-green-800">{stats.activeSessions} active now</Badge>
+              <Badge variant="secondary">{stats.activeSessions} without sign-out</Badge>
             )}
             <Badge variant="outline">{formatDuration(stats.totalDuration)} total</Badge>
           </div>
@@ -189,6 +189,7 @@ const SessionLogs = () => {
         {!loading && !readError && filtered.length === 0 && <div className="text-sm text-muted-foreground">No session logs for this date.</div>}
         {!loading && !readError && filtered.length > 0 && <section className="space-y-3">
           <div className="flex flex-wrap items-center gap-2"><h3 className="font-semibold">Sign-in locations</h3><Badge variant="outline">{locationPoints.length} recorded</Badge><Badge variant="secondary">{filtered.length - locationPoints.length} unavailable</Badge><span className="text-xs text-muted-foreground">Uganda time (EAT)</span></div>
+          <p className="text-xs text-muted-foreground">Older records may contain a later session location; new sessions retain the position captured at sign-in.</p>
           {locationPoints.length > 0 ? <SavedLocationMap points={locationPoints} selectedId={locationPoints.some(p => p.id === selectedLogId) ? selectedLogId : null} onSelect={setSelectedLogId} /> : <p className="text-sm text-muted-foreground">No GPS coordinates were recorded for these sign-ins.</p>}
         </section>}
 
@@ -221,7 +222,7 @@ const SessionLogs = () => {
                 {/* Location */}
                 {log.location_address && (
                   <p className="text-xs text-muted-foreground flex items-center gap-1">
-                    <MapPin className="h-3 w-3 text-red-500 flex-shrink-0" />
+                    <MapPin className="h-3 w-3 text-primary flex-shrink-0" />
                     <span className="truncate">{log.location_address}</span>
                     {savedCoordinate(log.latitude, log.longitude) && (
                       <span className="text-[10px] text-muted-foreground/60">
