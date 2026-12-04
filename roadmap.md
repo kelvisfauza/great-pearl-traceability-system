@@ -3,7 +3,8 @@
 # Google Maps sign-in locations
 - [x] Added Google Maps over saved coordinates in IT Session Logs and the existing location viewer, with record selection, missing-location counts, Uganda times and read-error handling; new sign-in positions no longer change with later presence updates. Re-linked the existing Google Maps connection to sync its public browser configuration.
 - [x] Eight coordinate/time/permission tests passed; today's saved records include coordinates for 28 of 29 sessions. Phone sign-in protection renders without overflow or runtime errors; build clean. No added background tracking, geocoding calls or access-rule changes.
-- [ ] Verify signed-in Session Logs and live Google Maps on the published origin — blocked: user-managed Supabase cannot mint an agent session, and live Google Maps checks are unsupported in the sandbox.
+- [x] Fixed blank maps caused by missing public browser settings by re-linking the managed Google Maps connection; both required VITE browser values are now configured and the build is clean.
+- [ ] Verify signed-in Session Logs and live Google Maps on an authorized published origin — live Google Maps checks are unsupported in the sandbox.
 
 # WhatsApp provider choice
 - [x] Kept Yoola WhatsApp first for withdrawal codes with Yoola SMS/email fallback; stopped company-number onboarding, refreshed twofa-verification after unlinking the unused Meta test connection, and passed all eight existing no-send delivery tests. No new message or withdrawal executed.
