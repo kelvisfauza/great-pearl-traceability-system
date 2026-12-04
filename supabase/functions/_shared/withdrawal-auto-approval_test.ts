@@ -32,3 +32,10 @@ Deno.test('admin limit of 10,000 sends 20,000 to normal approval', () => assertE
 Deno.test('two per day allowed: second automatic withdrawal approved', () => assertEquals(ev({ ...base, otherWithdrawalsToday: 1, automaticWithdrawalsToday: 1, maxPerDay: 2 }).decision, 'approve'));
 Deno.test('exactly 30,000 (charge excluded) is approved', () => assertEquals(ev({ ...base, amount: 30000, fee: 1600, walletBalance: 40000, availableBalance: 40000, limit: 30000 }).decision, 'approve'));
 Deno.test('30,001 goes to normal approval', () => assertEquals(ev({ ...base, amount: 30001, walletBalance: 40000, availableBalance: 40000, limit: 30000 }).decision, 'manual'));
+Deno.test('only short GosentePay money gives the single funding reason (waits for funding)', () => {
+  const d = ev({ ...base, payoutBalance: 10000 });
+  assertEquals(d.decision, 'manual'); assertEquals(d.reasons, ['Not enough money on GosentePay']);
+});
+Deno.test('short GosentePay plus another problem does not wait for funding', () => {
+  assertEquals(ev({ ...base, payoutBalance: 10000, onLeave: true }).reasons.length, 2);
+});

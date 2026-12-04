@@ -75,6 +75,13 @@ serve(async (req) => {
       } catch { console.error("Legacy payout needs provider/accounting review", payment.id); }
     }
 
+    // Waiting GosentePay withdrawals: pay if funded, cancel after 12h; low-balance alert.
+    try {
+      const q = await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/gosente-funding-queue`, { method: "POST",
+        headers: { Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`, "Content-Type": "application/json" }, body: "{}" });
+      results.funding_queue = await q.json().catch(() => null);
+    } catch (e) { console.error("funding queue", e); }
+
     // A failed sync must not manufacture a new real-money mismatch from stale data.
     const { data: sync, error: syncError } = await supabase.functions.invoke("sync-yo-balance", { body: {} });
     if (syncError || sync?.ok !== true) throw new Error("Yo balance refresh failed; reconciliation was not updated");

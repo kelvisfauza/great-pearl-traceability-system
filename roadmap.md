@@ -119,3 +119,7 @@
 - [x] Created and visually verified the branded signed PDF asking Yo to enable PKI authentication; delivered a simple, precise v4 whose stamp date uses the supplied stamp’s sampled blue ink, subtle ink variation and border-aligned counter-clockwise angle, without a white replacement box; no payout or provider configuration change.
 - [x] Preserved the approved v4 stamp texture and placement, changed only its date to red, visually verified the one-page v5 and close-up with no clipping or layout issues, and saved the approved format preference.
 - [ ] When Yo replies, validate the supplied instructions and files, store private material only as protected secrets, implement signing across all Yo request paths, and test in sandbox or with non-payment calls before any live payout.
+
+# GosentePay funding wait
+- [x] Alert below UGX 30,000; automatic withdrawals short only on GosentePay wait up to 12h, paid when funded, else cancelled; that person blocked from new withdrawals while waiting. Tests pass; deployed; safe no-payout run OK.
+- [ ] Not live-tested with a real waiting withdrawal (no real money sent).

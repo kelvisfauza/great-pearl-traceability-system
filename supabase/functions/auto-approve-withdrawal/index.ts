@@ -10,6 +10,8 @@ const reply = (body: Record<string, unknown>) =>
   new Response(JSON.stringify(body), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 const OWNER_EMAIL = "fauzakusa@greatpearlcoffee.com";
 const AUTO = "AUTO System approval";
+const GOSENTE_SHORT = "Not enough money on GosentePay";
+const FUNDING_WAIT_HOURS = 12;
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -29,8 +31,10 @@ Deno.serve(async (req) => {
     const details = (r.details || {}) as Record<string, any>;
     if (!caller.internal && String(r.requestedby || "").toLowerCase() === caller.email) return reply({ ok: false, error: "You cannot review your own request" });
     if (r.type !== "Withdrawal Request" || details.request_type !== "withdrawal") return reply({ ok: false, error: "Not a wallet withdrawal" });
-    if (r.status !== "Pending Admin" || (details.auto_review && !recheck)) return reply({ ok: true, decision: "manual", message: "Already reviewed" });
-    if (!recheck && Date.now() - new Date(r.created_at).getTime() > 15 * 60_000) return reply({ ok: true, decision: "manual", message: "Too old for automatic review" });
+    const waiting = r.status === "Pending Funding";
+    if (waiting && !recheck) return reply({ ok: true, decision: "wait", message: "Waiting for GosentePay funding" });
+    if ((r.status !== "Pending Admin" && !waiting) || (details.auto_review && !recheck)) return reply({ ok: true, decision: "manual", message: "Already reviewed" });
+    if (!recheck && !waiting && Date.now() - new Date(r.created_at).getTime() > 15 * 60_000) return reply({ ok: true, decision: "manual", message: "Too old for automatic review" });
 
     const controls = await readAutomationControls(db);
     if (!controls.withdrawalAuto) {
@@ -111,13 +115,25 @@ Deno.serve(async (req) => {
 
     if (d.decision === "reject") {
       const why = d.reasons.join("; ");
-      await db.from("approval_requests").update({ status: "Rejected", approval_stage: "rejected", rejection_reason: `Automatic check: ${why}`, details: { ...details, auto_review: review }, updated_at: new Date().toISOString() }).eq("id", requestId).eq("status", "Pending Admin");
+      await db.from("approval_requests").update({ status: "Rejected", approval_stage: "rejected", rejection_reason: `Automatic check: ${why}`, details: { ...details, auto_review: review }, updated_at: new Date().toISOString() }).eq("id", requestId).eq("status", r.status);
       await sms((emp as any)?.phone, `Dear ${name}, your withdrawal of UGX ${amount.toLocaleString()} was declined: money received from a fellow employee cannot be withdrawn. Great Agro Coffee.`, name);
       await notifyOwner(`Auto-check REJECTED ${name}'s withdrawal UGX ${amount.toLocaleString()}: ${why}.`);
       return reply({ ok: true, decision: "reject", message: why });
     }
+    const onlyFunding = d.decision === "manual" && d.reasons.length === 1 && d.reasons[0] === GOSENTE_SHORT;
+    if (onlyFunding) {
+      if (waiting) return reply({ ok: true, decision: "wait", message: "Still waiting for GosentePay funding" });
+      const expires = new Date(Date.now() + FUNDING_WAIT_HOURS * 3600_000).toISOString();
+      const { data: held } = await db.from("approval_requests").update({
+        status: "Pending Funding", details: { ...details, auto_review: review, funding_wait: { since: new Date().toISOString(), expires_at: expires } }, updated_at: new Date().toISOString(),
+      }).eq("id", requestId).eq("status", "Pending Admin").select("id").maybeSingle();
+      if (!held) return reply({ ok: true, decision: "manual", message: "Already being handled" });
+      await sms((emp as any)?.phone, `Dear ${name}, your withdrawal of UGX ${amount.toLocaleString()} is accepted and will be sent as soon as the payout account is funded. If not sent within ${FUNDING_WAIT_HOURS} hours it will be cancelled and your money stays in your wallet. Great Agro Coffee.`, name);
+      await notifyOwner(`GosentePay needs funding: ${name}'s withdrawal UGX ${amount.toLocaleString()} is waiting and will be sent automatically once funded. Cancels in ${FUNDING_WAIT_HOURS}h.`);
+      return reply({ ok: true, decision: "wait", message: "Waiting for GosentePay funding" });
+    }
     if (d.decision === "manual") {
-      await db.from("approval_requests").update({ details: { ...details, auto_review: review } }).eq("id", requestId);
+      await db.from("approval_requests").update({ status: "Pending Admin", details: { ...details, auto_review: review } }).eq("id", requestId).eq("status", r.status);
       if (d.watch) await notifyOwner(`Watch: ${name} requested UGX ${amount.toLocaleString()}, withdrawal number ${otherToday + 1} today. Sent for normal approval.`);
       return reply({ ok: true, decision: "manual", message: d.reasons.join("; ") });
     }
@@ -127,7 +143,7 @@ Deno.serve(async (req) => {
       status: "Approved", approval_stage: "approved", admin_approved: true, finance_approved: true,
       admin_approved_by: AUTO, finance_approved_by: AUTO, admin_approved_at: now, finance_approved_at: now,
       details: { ...details, auto_review: review }, updated_at: now,
-    }).eq("id", requestId).eq("status", "Pending Admin").select("id").maybeSingle();
+    }).eq("id", requestId).eq("status", r.status).select("id").maybeSingle();
     if (!claimed) return reply({ ok: true, decision: "manual", message: "Already being handled" });
 
     const res = await fetch(`${url}/functions/v1/disburse-approval-request`, {
