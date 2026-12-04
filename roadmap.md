@@ -101,3 +101,7 @@
 - [ ] Complete independent self-benefit approval for airtime batches (lov_finding_d8358fe31f23b951) — recipient/amount checks applied; real administrator workflow requires signed-in verification.
 - [ ] Identify owners of three preserved historical payslips — blocked: unmatched employee identities; administrator-only recovery retained.
 - [x] Report selected fixes and remaining verification limits; leave unrelated findings unchanged.
+
+# Yo PKI server-side payout request
+- [x] Created and visually verified the one-page branded signed PDF asking Yo to enable PKI authentication and provide exact server-integration instructions; corrected the clipped logo and signature spacing; no payout or provider configuration change.
+- [ ] When Yo replies, validate the supplied instructions and files, store private material only as protected secrets, implement signing across all Yo request paths, and test in sandbox or with non-payment calls before any live payout.
