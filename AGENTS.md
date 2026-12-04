@@ -79,4 +79,4 @@
 - treasury_account_post funds lending from Invest & Earn then User Wallets (50% cap), blocks business-account funding and returns repaid principal to Invest & Earn, so lending uses only staff money.
 
 - remote_work_tasks: staff edit status/note only via RPC.
-- Narrow report access uses the "Operational Reports" permission and /operational-reports page; never grant general "Reports" for operational-only staff, because it exposes finance and business-wide reports.
+- Operational-only staff get "Operational Reports", never general "Reports" (exposes finance data).
