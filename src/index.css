@@ -190,11 +190,10 @@
   .auth-season-department:nth-child(even) .auth-season-card-star { color: hsl(var(--festive-gold)); }
   .auth-season-card-title { font-family: 'DM Serif Display', Georgia, serif; color: hsl(var(--festive-gold)); }
   .auth-season-form-panel {
-    padding: 160px 40px 64px;
+    padding: 160px 40px 172px;
     background: hsl(var(--festive-paper));
     border-left: 1px solid hsl(var(--festive-gold) / 0.35);
     padding-top: 160px;
-    padding-bottom: 64px;
   }
   .auth-season-mobile-logo { background: hsl(var(--festive-evergreen)); border: 1px solid hsl(var(--festive-gold)); }
   .auth-season-welcome {
@@ -261,13 +260,118 @@
     0%, 100% { opacity: 0.65; transform: rotate(-4deg); }
     50% { opacity: 1; transform: rotate(4deg); box-shadow: 0 0 12px 3px hsl(var(--bulb) / 0.9), 0 0 30px 7px hsl(var(--bulb) / 0.4); }
   }
+  /* --- Gift boxes along the bottom edge --- */
+  .auth-season-gifts {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 138px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 0 clamp(18px, 4vw, 58px);
+    pointer-events: none;
+    z-index: 22;
+    overflow: hidden;
+  }
+  .auth-season-gifts::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 58px;
+    background: linear-gradient(to top, hsl(var(--festive-ink) / 0.32), transparent);
+  }
+  .auth-gift {
+    --gift: hsl(var(--festive-evergreen));
+    --gift-lid: hsl(164 78% 8%);
+    --ribbon: hsl(var(--festive-gold));
+    position: relative;
+    flex: 0 0 auto;
+    width: var(--w, 70px);
+    height: var(--h, 54px);
+    background: var(--gift);
+    border-radius: 3px;
+    box-shadow:
+      inset 0 0 0 1px hsl(var(--festive-gold) / 0.5),
+      inset 0 -16px 22px -16px hsl(var(--festive-ink) / 0.8),
+      inset 0 2px 0 hsl(var(--festive-paper) / 0.10),
+      0 12px 20px -14px hsl(var(--festive-ink) / 0.65);
+    animation: authGiftBob 5.4s ease-in-out infinite;
+    animation-delay: var(--d, 0s);
+  }
+  .auth-gift::before {
+    content: '';
+    position: absolute;
+    left: -7%;
+    right: -7%;
+    top: -15px;
+    height: 15px;
+    background: var(--gift-lid);
+    border-radius: 3px;
+    box-shadow: inset 0 1px 0 hsl(var(--festive-paper) / 0.22), inset 0 0 0 1px hsl(var(--festive-gold) / 0.45);
+  }
+  .auth-gift::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -15px;
+    bottom: 0;
+    width: 13px;
+    transform: translateX(-50%);
+    background: var(--ribbon);
+    box-shadow: inset 1px 0 0 hsl(var(--festive-ink) / 0.12), inset -1px 0 0 hsl(var(--festive-ink) / 0.12);
+  }
+  .auth-gift-band {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 44%;
+    height: 9px;
+    background: var(--ribbon);
+    opacity: 0.92;
+  }
+  .auth-gift-bow {
+    position: absolute;
+    left: 50%;
+    top: -36px;
+    width: 38px;
+    height: 19px;
+    transform: translateX(-50%);
+  }
+  .auth-gift-bow::before,
+  .auth-gift-bow::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    width: 17px;
+    height: 18px;
+    border-radius: 62% 62% 50% 50%;
+    background: var(--ribbon);
+    box-shadow: inset 0 -5px 8px -5px hsl(var(--festive-ink) / 0.55);
+  }
+  .auth-gift-bow::before { left: 0; transform: rotate(-18deg); }
+  .auth-gift-bow::after { right: 0; transform: rotate(18deg); }
+  .auth-gift--ribbon { --gift: hsl(var(--festive-ribbon)); --gift-lid: hsl(350 64% 30%); --ribbon: hsl(var(--festive-gold)); }
+  .auth-gift--gold { --gift: hsl(var(--festive-gold)); --gift-lid: hsl(43 62% 57%); --ribbon: hsl(var(--festive-ribbon)); }
+  .auth-gift--paper { --gift: hsl(var(--festive-paper)); --gift-lid: hsl(45 45% 88%); --ribbon: hsl(var(--festive-ribbon)); }
+  .auth-gift--green { --gift: hsl(var(--festive-evergreen)); --gift-lid: hsl(164 78% 8%); --ribbon: hsl(var(--festive-gold)); }
+  @keyframes authGiftBob {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-5px) rotate(-1.4deg); }
+  }
   @media (max-width: 1023px) {
-    .auth-season-form-panel { padding: 150px 24px 48px; border-left: 0; }
+    .auth-season-form-panel { padding: 150px 24px 150px; border-left: 0; }
     .auth-season-garland { height: 140px; }
     .auth-season-welcome p { font-size: 32px; }
+    .auth-season-gifts { height: 112px; gap: 8px; padding: 0 18px; }
+    .auth-season-gifts .auth-gift:nth-child(even) { display: none; }
+    .auth-gift { width: calc(var(--w, 70px) * 0.78); height: calc(var(--h, 54px) * 0.78); }
   }
   @media (prefers-reduced-motion: reduce) {
     .auth-season-lights span { animation: none; }
+    .auth-gift { animation: none; }
     .auth-season-department:hover, .auth-season-submit:hover { transform: none; }
   }
   .auth-christmas-eyebrow {

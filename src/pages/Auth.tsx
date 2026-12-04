@@ -734,7 +734,7 @@ const Auth = () => {
         {Array.from({ length: 20 }, (_, i) => <span key={i} />)}
       </div>
       {/* LEFT — Brand panel */}
-      <div className="auth-season-brand relative hidden lg:flex flex-col justify-between gap-12 p-12 xl:p-14">
+      <div className="auth-season-brand relative hidden lg:flex flex-col justify-between gap-12 px-12 pt-12 pb-[176px] xl:px-14 xl:pt-14 xl:pb-[196px]">
         <div className="auth-rise flex items-center gap-4 pt-20">
           <div className="auth-season-logo p-2.5 rounded-lg">
             <img src={YEDA_LOGO_URL} alt="Great Agro Coffee" className="h-10 w-auto object-contain" />
@@ -1197,6 +1197,28 @@ const Auth = () => {
           </Card>
         </div>
       )}
+
+      {/* Christmas gift boxes along the bottom edge */}
+      <div className="auth-season-gifts" aria-hidden="true">
+        {[
+          ['auth-gift--green', 78, 58, '0s'],
+          ['auth-gift--ribbon', 60, 44, '-1.1s'],
+          ['auth-gift--gold', 88, 64, '-2.2s'],
+          ['auth-gift--paper', 54, 40, '-0.6s'],
+          ['auth-gift--ribbon', 72, 52, '-3.1s'],
+          ['auth-gift--green', 62, 46, '-1.7s'],
+          ['auth-gift--gold', 50, 38, '-2.7s'],
+        ].map(([variant, w, h, d], i) => (
+          <div
+            key={i}
+            className={`auth-gift ${variant}`}
+            style={{ '--w': `${w}px`, '--h': `${h}px`, '--d': d } as React.CSSProperties}
+          >
+            <span className="auth-gift-band" />
+            <span className="auth-gift-bow" />
+          </div>
+        ))}
+      </div>
     </div>
   );
 };
