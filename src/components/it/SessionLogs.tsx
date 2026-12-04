@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { Calendar, Clock, MapPin, Monitor, Smartphone, Tablet, Globe, ChevronLeft, ChevronRight, Download } from 'lucide-react';
 import { format, subDays } from 'date-fns';
+import SavedLocationMap from './SavedLocationMap';
+import { savedCoordinate, kampalaLoginDate, kampalaLoginTime } from '@/lib/loginLocations';
 
 interface SessionLog {
   id: string;
@@ -47,23 +49,30 @@ const formatDuration = (mins: number | null) => {
 const SessionLogs = () => {
   const [logs, setLogs] = useState<SessionLog[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedDate, setSelectedDate] = useState(format(new Date(), 'yyyy-MM-dd'));
+  const [selectedDate, setSelectedDate] = useState(kampalaLoginDate());
   const [q, setQ] = useState('');
+  const [readError, setReadError] = useState('');
+  const [selectedLogId, setSelectedLogId] = useState<string | null>(null);
 
   const fetchLogs = async (date: string) => {
     setLoading(true);
+    setReadError('');
+    setLogs([]);
+    setSelectedLogId(null);
     try {
-      const { data, error } = await supabase
-        .from('user_session_logs')
-        .select('*')
-        .eq('session_date', date)
-        .order('login_at', { ascending: false });
-
-      if (!error && data) {
-        setLogs(data as SessionLog[]);
+      const collected: SessionLog[] = [];
+      for (let offset = 0; ; offset += 1000) {
+        const { data, error } = await supabase
+          .from('user_session_logs').select('*').eq('session_date', date)
+          .order('login_at', { ascending: false }).order('id').range(offset, offset + 999);
+        if (error) throw error;
+        collected.push(...(data as SessionLog[] || []));
+        if (!data || data.length < 1000) break;
       }
+      setLogs(collected);
     } catch (err) {
       console.error('Error fetching session logs:', err);
+      setReadError('Sign-in records could not be loaded. Try again.');
     } finally {
       setLoading(false);
     }
@@ -86,6 +95,11 @@ const SessionLogs = () => {
     );
   }, [logs, q]);
 
+  const locationPoints = useMemo(() => filtered.filter(log => savedCoordinate(log.latitude, log.longitude)).map(log => ({
+    id: log.id, latitude: log.latitude, longitude: log.longitude,
+    label: `${log.employee_name || 'Employee'} · ${kampalaLoginTime(log.login_at)} EAT`,
+  })), [filtered]);
+
   const stats = useMemo(() => {
     const uniqueUsers = new Set(logs.map(l => l.user_id)).size;
     const totalDuration = logs.reduce((sum, l) => sum + (l.session_duration_minutes || 0), 0);
@@ -105,8 +119,8 @@ const SessionLogs = () => {
       l.session_date || '',
       l.employee_name || '',
       l.employee_email || '',
-      l.login_at ? format(new Date(l.login_at), 'HH:mm:ss') : '',
-      l.logout_at ? format(new Date(l.logout_at), 'HH:mm:ss') : 'Active',
+      l.login_at ? kampalaLoginTime(l.login_at) : '',
+      l.logout_at ? kampalaLoginTime(l.logout_at) : 'Not recorded',
       formatDuration(l.session_duration_minutes),
       l.device_model || '',
       l.browser || '',
@@ -151,7 +165,7 @@ const SessionLogs = () => {
               className="w-auto h-8"
             />
             <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => goDay(1)}
-              disabled={selectedDate >= format(new Date(), 'yyyy-MM-dd')}>
+              disabled={selectedDate >= kampalaLoginDate()}>
               <ChevronRight className="h-4 w-4" />
             </Button>
           </div>
@@ -171,25 +185,30 @@ const SessionLogs = () => {
         <Input placeholder="Search by name, email, location, device, IP..." value={q} onChange={(e) => setQ(e.target.value)} />
 
         {loading && <div className="text-sm text-muted-foreground">Loading logs...</div>}
-        {!loading && filtered.length === 0 && <div className="text-sm text-muted-foreground">No session logs for this date.</div>}
+        {readError && <div role="alert" className="flex flex-wrap items-center gap-3 text-sm text-destructive">{readError}<Button variant="outline" size="sm" onClick={() => fetchLogs(selectedDate)}>Retry</Button></div>}
+        {!loading && !readError && filtered.length === 0 && <div className="text-sm text-muted-foreground">No session logs for this date.</div>}
+        {!loading && !readError && filtered.length > 0 && <section className="space-y-3">
+          <div className="flex flex-wrap items-center gap-2"><h3 className="font-semibold">Sign-in locations</h3><Badge variant="outline">{locationPoints.length} recorded</Badge><Badge variant="secondary">{filtered.length - locationPoints.length} unavailable</Badge><span className="text-xs text-muted-foreground">Uganda time (EAT)</span></div>
+          {locationPoints.length > 0 ? <SavedLocationMap points={locationPoints} selectedId={locationPoints.some(p => p.id === selectedLogId) ? selectedLogId : null} onSelect={setSelectedLogId} /> : <p className="text-sm text-muted-foreground">No GPS coordinates were recorded for these sign-ins.</p>}
+        </section>}
 
         <div className="space-y-2 max-h-[500px] overflow-y-auto">
           {!loading && filtered.map((log) => (
-            <div key={log.id} className="flex items-start justify-between p-3 border rounded-lg gap-3">
+            <div key={log.id} className={`flex flex-wrap items-start justify-between p-3 border rounded-lg gap-3 ${selectedLogId === log.id ? 'border-primary bg-accent' : ''}`}>
               <div className="min-w-0 flex-1 space-y-1">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <p className="font-medium text-sm truncate">{log.employee_name || 'Unknown'}</p>
-                  <span className="text-xs text-muted-foreground">{log.employee_email}</span>
+                  <span className="break-all text-xs text-muted-foreground">{log.employee_email}</span>
                 </div>
 
                 {/* Time info */}
                 <div className="flex items-center gap-3 text-xs text-muted-foreground">
                   <span className="flex items-center gap-1">
                     <Clock className="h-3 w-3" />
-                    {format(new Date(log.login_at), 'HH:mm:ss')}
+                    {kampalaLoginTime(log.login_at)}
                     {' → '}
-                    {log.logout_at ? format(new Date(log.logout_at), 'HH:mm:ss') : (
-                      <Badge className="bg-green-100 text-green-800 text-[10px] px-1 py-0">Active</Badge>
+                    {log.logout_at ? kampalaLoginTime(log.logout_at) : (
+                      <Badge variant="secondary" className="text-[10px] px-1 py-0">No sign-out recorded</Badge>
                     )}
                   </span>
                   {log.session_duration_minutes && (
@@ -204,9 +223,9 @@ const SessionLogs = () => {
                   <p className="text-xs text-muted-foreground flex items-center gap-1">
                     <MapPin className="h-3 w-3 text-red-500 flex-shrink-0" />
                     <span className="truncate">{log.location_address}</span>
-                    {log.latitude && log.longitude && (
+                    {savedCoordinate(log.latitude, log.longitude) && (
                       <span className="text-[10px] text-muted-foreground/60">
-                        ({log.latitude.toFixed(4)}, {log.longitude.toFixed(4)})
+                        ({log.latitude?.toFixed(4)}, {log.longitude?.toFixed(4)})
                       </span>
                     )}
                   </p>
@@ -232,6 +251,7 @@ const SessionLogs = () => {
                 </div>
               </div>
 
+              {savedCoordinate(log.latitude, log.longitude) && <Button variant="outline" size="sm" onClick={() => setSelectedLogId(log.id)}><MapPin className="h-4 w-4" />View location</Button>}
               <Badge variant="outline" className="text-[10px] shrink-0">
                 <DeviceIcon type={log.device_type} />
                 <span className="ml-1">{log.device_type || 'Unknown'}</span>

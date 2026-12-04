@@ -1,0 +1,2 @@
+- Render saved sign-in and presence coordinates with the shared Google Maps browser-key loader; never expose server connector secrets or geocode on page view.
+- Session locations are captured at sign-in; later GPS updates belong only to presence/history so movement cannot rewrite the sign-in record.

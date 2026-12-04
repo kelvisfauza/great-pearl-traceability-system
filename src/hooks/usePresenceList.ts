@@ -73,7 +73,8 @@ export const usePresenceList = () => {
             activeDays: new Set(),
           });
         }
-        const entry = loginMap.get(key)!;
+        const entry = loginMap.get(key);
+        if (!entry) return;
         entry.totalLogins++;
         entry.activeDays.add(row.login_date);
         if (row.login_date > entry.lastDate) {
@@ -118,8 +119,8 @@ export const usePresenceList = () => {
           device_type: p?.device_type || null,
           device_model: p?.device_model || null,
           location_address: p?.location_address || null,
-          latitude: p?.latitude || null,
-          longitude: p?.longitude || null,
+          latitude: p?.latitude ?? null,
+          longitude: p?.longitude ?? null,
         });
       });
 

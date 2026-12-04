@@ -4,6 +4,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { MapPin, Monitor, Smartphone, Tablet, ExternalLink } from 'lucide-react';
 import type { PresenceRecord } from '@/hooks/usePresenceList';
+import SavedLocationMap from './SavedLocationMap';
+import { savedCoordinate } from '@/lib/loginLocations';
 
 interface UserLocationMapProps {
   users: PresenceRecord[];
@@ -20,11 +22,6 @@ const DeviceLabel = ({ type, model }: { type?: string | null; model?: string | n
   );
 };
 
-const isValidCoordinate = (value: unknown, min: number, max: number) => {
-  const num = Number(value);
-  return Number.isFinite(num) && num >= min && num <= max;
-};
-
 const getStatusTone = (status: string) => {
   if (status === 'online') return 'default';
   if (status === 'away') return 'secondary';
@@ -37,17 +34,6 @@ const getStatusLabel = (status: string) => {
   return 'Offline';
 };
 
-const buildEmbedUrl = (latitude: number, longitude: number) => {
-  const latOffset = 0.015;
-  const lonOffset = 0.02;
-  const left = longitude - lonOffset;
-  const right = longitude + lonOffset;
-  const top = latitude + latOffset;
-  const bottom = latitude - latOffset;
-
-  return `https://www.openstreetmap.org/export/embed.html?bbox=${left}%2C${bottom}%2C${right}%2C${top}&layer=mapnik&marker=${latitude}%2C${longitude}`;
-};
-
 const buildExternalMapUrl = (latitude: number, longitude: number) =>
   `https://www.google.com/maps?q=${latitude},${longitude}`;
 
@@ -57,8 +43,7 @@ const UserLocationMap = ({ users }: UserLocationMapProps) => {
       users
         .filter(
           (user) =>
-            isValidCoordinate(user.latitude, -90, 90) &&
-            isValidCoordinate(user.longitude, -180, 180)
+            savedCoordinate(user.latitude, user.longitude) !== null
         )
         .map((user) => ({
           ...user,
@@ -94,13 +79,11 @@ const UserLocationMap = ({ users }: UserLocationMapProps) => {
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
           <MapPin className="h-5 w-5 text-primary" />
-          User Location Viewer
+          Latest Recorded Locations
         </CardTitle>
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <Badge variant="secondary" className="text-[10px]">{onlineCount} online</Badge>
           <Badge variant="outline" className="text-[10px]">{usersWithLocation.length} with coordinates</Badge>
-          <span>•</span>
-          <span>Select a user to see the exact location on the map.</span>
         </div>
       </CardHeader>
 
@@ -136,13 +119,10 @@ const UserLocationMap = ({ users }: UserLocationMapProps) => {
                     </div>
                   </div>
 
-                  <iframe
-                    key={selectedUser.id}
-                    title={`Location of ${selectedUser.name || selectedUser.email || 'user'}`}
-                    src={buildEmbedUrl(selectedUser.latitude, selectedUser.longitude)}
-                    className="h-[420px] w-full"
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
+                  <SavedLocationMap
+                    points={usersWithLocation.map(user => ({ id: user.id, latitude: user.latitude, longitude: user.longitude, label: user.name || user.email || 'User' }))}
+                    selectedId={selectedUser.id}
+                    onSelect={setSelectedUserId}
                   />
                 </>
               ) : null}
@@ -153,15 +133,16 @@ const UserLocationMap = ({ users }: UserLocationMapProps) => {
                 const isSelected = user.id === selectedUser?.id;
 
                 return (
-                  <button
+                  <Button
                     key={user.id}
                     type="button"
                     onClick={() => setSelectedUserId(user.id)}
-                    className={`w-full rounded-lg border p-3 text-left transition-colors ${
+                    variant="outline"
+                    className={`h-auto w-full justify-start whitespace-normal rounded-lg border p-3 text-left transition-colors ${
                       isSelected ? 'border-primary bg-primary/5' : 'hover:bg-muted/40'
                     }`}
                   >
-                    <div className="flex items-start justify-between gap-3">
+                    <div className="flex w-full flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0 space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <p className="truncate text-sm font-medium">{user.name || user.email || 'User'}</p>
@@ -180,7 +161,7 @@ const UserLocationMap = ({ users }: UserLocationMapProps) => {
                         {user.latitude.toFixed(4)}, {user.longitude.toFixed(4)}
                       </span>
                     </div>
-                  </button>
+                  </Button>
                 );
               })}
             </div>

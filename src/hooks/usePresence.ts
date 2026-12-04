@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { getInCall, onInCallChange } from '@/lib/callPresence';
+import { loginLocationSnapshot } from '@/lib/loginLocations';
 
 interface LocationInfo {
   ip: string;
@@ -282,9 +283,7 @@ export const usePresence = (userId?: string) => {
             ip_address: ipData.ip,
             city: ipData.city,
             country: ipData.country,
-            latitude: gpsData?.latitude || null,
-            longitude: gpsData?.longitude || null,
-            location_address: gpsData?.address || null,
+            ...loginLocationSnapshot(gpsData),
             browser,
             os,
             device_type: deviceType,
@@ -310,23 +309,12 @@ export const usePresence = (userId?: string) => {
       updatePresenceDB(busy ? 'busy' : document.hidden ? 'away' : 'online');
     });
 
-    // Location tracking every 5 minutes — refresh GPS, update session & log history
+    // Existing five-minute presence updates must never overwrite the sign-in snapshot.
     const trackLocation = async () => {
       try {
         const freshGps = await fetchPreciseLocation();
         if (freshGps) {
           gpsRef.current = freshGps;
-          // Update session log with latest location
-          if (sessionLogIdRef.current) {
-            await supabase
-              .from('user_session_logs')
-              .update({
-                latitude: freshGps.latitude,
-                longitude: freshGps.longitude,
-                location_address: freshGps.address,
-              })
-              .eq('id', sessionLogIdRef.current);
-          }
           // Insert historical location tracking log
           await supabase
             .from('location_tracking_logs')

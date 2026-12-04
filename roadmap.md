@@ -1,5 +1,9 @@
 # Roadmap — Microsoft 365
 
+# Google Maps sign-in locations
+- [ ] Show saved sign-in coordinates in IT Session Logs and Google Maps in the existing user location viewer; preserve access rules and separate sign-in positions from later presence updates.
+- [ ] Test coordinate rules and inspect the non-Maps flow; Google Maps live rendering requires validation on an authorized deployed origin.
+
 # WhatsApp provider choice
 - [x] Kept Yoola WhatsApp first for withdrawal codes with Yoola SMS/email fallback; stopped company-number onboarding, refreshed twofa-verification after unlinking the unused Meta test connection, and passed all eight existing no-send delivery tests. No new message or withdrawal executed.
 
