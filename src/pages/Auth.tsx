@@ -581,8 +581,8 @@ const Auth = () => {
         className="min-h-screen w-full flex items-center justify-center relative overflow-hidden"
         style={{
           background:
-            'radial-gradient(900px 600px at 50% 30%, rgba(201,168,76,0.18) 0%, transparent 60%), linear-gradient(160deg, #022911 0%, #03361b 55%, #021a0c 100%)',
-          fontFamily: "'Work Sans', sans-serif",
+            'radial-gradient(900px 600px at 50% 30%, rgba(201,168,76,0.18) 0%, transparent 60%), linear-gradient(160deg, #04382a 0%, #064e3b 55%, #021a0c 100%)',
+          fontFamily: "'Fira Sans', system-ui, sans-serif",
         }}
       >
         <div
@@ -597,7 +597,7 @@ const Auth = () => {
         <div className="relative z-10 flex flex-col items-center text-center px-6 splash-fade-in">
           <div
             className="p-6 rounded-3xl shadow-2xl mb-8 splash-logo-pop"
-            style={{ background: '#022911', border: '1px solid rgba(201,168,76,0.3)' }}
+            style={{ background: '#04382a', border: '1px solid rgba(201,168,76,0.3)' }}
           >
             <img
               src={YEDA_LOGO_URL}
@@ -614,7 +614,7 @@ const Auth = () => {
           <h1
             className="text-5xl md:text-6xl mb-6"
             style={{
-              fontFamily: "'Instrument Serif', serif",
+              fontFamily: "'DM Serif Display', Georgia, serif",
               color: '#f5f0e0',
               letterSpacing: '-0.02em',
               lineHeight: 1.05,
@@ -628,7 +628,7 @@ const Auth = () => {
           />
           <p
             className="text-2xl md:text-3xl capitalize"
-            style={{ fontFamily: "'Instrument Serif', serif", color: 'rgba(245,240,224,0.92)' }}
+            style={{ fontFamily: "'DM Serif Display', Georgia, serif", color: 'rgba(245,240,224,0.92)' }}
           >
             Hello, {welcomeName}
           </p>
@@ -660,18 +660,18 @@ const Auth = () => {
     return (
       <div
         className="min-h-screen flex items-center justify-center p-6"
-        style={{ background: '#03361b', fontFamily: "'Work Sans', sans-serif" }}
+        style={{ background: '#064e3b', fontFamily: "'Fira Sans', system-ui, sans-serif" }}
       >
         <div className="w-full max-w-lg">
           <div className="text-center mb-8">
             <div className="flex justify-center mb-5">
-              <div className="p-4 rounded-2xl shadow-xl" style={{ background: '#022911', border: '1px solid rgba(201,168,76,0.25)' }}>
+              <div className="p-4 rounded-2xl shadow-xl" style={{ background: '#04382a', border: '1px solid rgba(201,168,76,0.25)' }}>
                 <img src={YEDA_LOGO_URL} alt="Great Agro Coffee" className="h-16 w-auto object-contain" />
               </div>
             </div>
             <h1
               className="text-4xl mb-2"
-              style={{ fontFamily: "'Instrument Serif', serif", color: '#f5f0e0', letterSpacing: '-0.01em' }}
+              style={{ fontFamily: "'DM Serif Display', Georgia, serif", color: '#f5f0e0', letterSpacing: '-0.01em' }}
             >
               Welcome back
             </h1>
@@ -680,26 +680,26 @@ const Auth = () => {
 
           <div
             className="rounded-2xl p-6 space-y-3 shadow-2xl"
-            style={{ background: '#022911', border: '1px solid rgba(201,168,76,0.2)' }}
+            style={{ background: '#04382a', border: '1px solid rgba(201,168,76,0.2)' }}
           >
             <button
               onClick={() => handleSystemSelection('v1')}
               className="w-full h-20 rounded-xl text-lg font-medium transition-all hover:opacity-95 hover:-translate-y-0.5"
-              style={{ background: 'linear-gradient(135deg, #c9a84c 0%, #b08e2e 100%)', color: '#03361b', fontFamily: "'Work Sans', sans-serif" }}
+              style={{ background: 'linear-gradient(135deg, #c9a84c 0%, #b08e2e 100%)', color: '#064e3b', fontFamily: "'Fira Sans', system-ui, sans-serif" }}
             >
               Enter V1 System
             </button>
             <button
               onClick={() => handleSystemSelection('v2')}
               className="w-full h-20 rounded-xl text-lg font-medium transition-all hover:bg-[rgba(201,168,76,0.08)]"
-              style={{ border: '1px solid rgba(201,168,76,0.4)', color: '#f5f0e0', background: 'transparent', fontFamily: "'Work Sans', sans-serif" }}
+              style={{ border: '1px solid rgba(201,168,76,0.4)', color: '#f5f0e0', background: 'transparent', fontFamily: "'Fira Sans', system-ui, sans-serif" }}
             >
               Enter V2 System
             </button>
             <button
               onClick={() => handleSystemSelection('v3')}
               className="w-full h-20 rounded-xl text-lg font-medium transition-all hover:bg-[rgba(201,168,76,0.08)]"
-              style={{ border: '1px solid rgba(201,168,76,0.4)', color: '#f5f0e0', background: 'transparent', fontFamily: "'Work Sans', sans-serif" }}
+              style={{ border: '1px solid rgba(201,168,76,0.4)', color: '#f5f0e0', background: 'transparent', fontFamily: "'Fira Sans', system-ui, sans-serif" }}
             >
               <span className="block">Enter V3 — Export Site</span>
               <span className="block text-xs mt-1" style={{ color: 'rgba(245,240,224,0.6)' }}>Receiving, quality lab, stores, production, trade & export</span>
@@ -715,78 +715,151 @@ const Auth = () => {
 
     <div
       className="min-h-screen w-full grid lg:grid-cols-2 relative overflow-hidden"
-      style={{ background: '#022911', fontFamily: "'Work Sans', sans-serif" }}
+      style={{ background: '#f5f0e0', fontFamily: "'Fira Sans', system-ui, sans-serif" }}
     >
+      <style>{`
+        @keyframes authRise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+        @keyframes authOrb { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(34px, -28px, 0) scale(1.08); } }
+        @keyframes authTrace { from { stroke-dashoffset: 700; } to { stroke-dashoffset: 0; } }
+        .auth-rise { animation: authRise 720ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+        .auth-orb { animation: authOrb 18s ease-in-out infinite; }
+        .auth-trace-path { stroke-dasharray: 700; animation: authTrace 2.8s ease-out 0.35s both; }
+        .auth-input::placeholder { color: rgba(6, 78, 59, 0.35); }
+        @media (prefers-reduced-motion: reduce) {
+          .auth-rise, .auth-orb, .auth-trace-path { animation: none !important; }
+        }
+      `}</style>
       {/* LEFT — Brand panel */}
       <div
-        className="relative hidden lg:flex flex-col justify-between p-12 overflow-hidden"
+        className="relative hidden lg:flex flex-col justify-between p-12 xl:p-14 overflow-hidden"
         style={{
           background:
-            'radial-gradient(1100px 700px at -10% -10%, rgba(201,168,76,0.18) 0%, transparent 60%), radial-gradient(800px 600px at 110% 110%, rgba(10,90,48,0.45) 0%, transparent 55%), linear-gradient(160deg, #022911 0%, #03361b 55%, #021a0c 100%)',
+            'radial-gradient(900px 620px at 6% -8%, rgba(201,168,76,0.20) 0%, transparent 62%), radial-gradient(760px 560px at 108% 112%, rgba(13,122,95,0.55) 0%, transparent 58%), linear-gradient(165deg, #04382a 0%, #064e3b 52%, #02231a 100%)',
         }}
       >
-        {/* subtle gold grid */}
+        {/* fine gold grid, faded toward the edges */}
         <div
           aria-hidden
-          className="absolute inset-0 opacity-[0.06] pointer-events-none"
+          className="absolute inset-0 opacity-[0.05] pointer-events-none"
           style={{
             backgroundImage:
-              'linear-gradient(rgba(201,168,76,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(201,168,76,0.6) 1px, transparent 1px)',
-            backgroundSize: '56px 56px',
+              'linear-gradient(rgba(201,168,76,0.7) 1px, transparent 1px), linear-gradient(90deg, rgba(201,168,76,0.7) 1px, transparent 1px)',
+            backgroundSize: '64px 64px',
+            maskImage: 'radial-gradient(circle at 28% 42%, #000 0%, transparent 76%)',
+            WebkitMaskImage: 'radial-gradient(circle at 28% 42%, #000 0%, transparent 76%)',
           }}
         />
-        {/* gold orb */}
+        {/* drifting gold light */}
         <div
           aria-hidden
-          className="absolute -bottom-32 -left-24 w-[480px] h-[480px] rounded-full blur-3xl opacity-25"
+          className="auth-orb absolute -bottom-36 -left-28 w-[520px] h-[520px] rounded-full blur-3xl opacity-25 pointer-events-none"
           style={{ background: 'radial-gradient(circle, #c9a84c 0%, transparent 70%)' }}
         />
+        {/* traceability path motif: farm -> quality -> finance -> export */}
+        <svg
+          aria-hidden
+          className="absolute -right-12 top-[16%] w-[440px] h-[440px] opacity-[0.18] pointer-events-none"
+          viewBox="0 0 400 400"
+          fill="none"
+        >
+          <path
+            className="auth-trace-path"
+            d="M28 372 C 120 344, 96 232, 178 196 S 258 122, 306 72 L 372 24"
+            stroke="#c9a84c"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+          {[[28, 372], [178, 196], [306, 72], [372, 24]].map(([cx, cy], i) => (
+            <circle key={i} cx={cx} cy={cy} r={i === 3 ? 5 : 3.5} fill="#c9a84c" />
+          ))}
+        </svg>
 
-        <div className="relative z-10 flex items-center gap-3">
-          <div className="p-2 rounded-xl" style={{ background: 'rgba(245,240,224,0.06)', border: '1px solid rgba(201,168,76,0.3)' }}>
+        <div className="auth-rise relative z-10 flex items-center gap-4">
+          <div
+            className="p-2.5 rounded-2xl"
+            style={{
+              background: 'rgba(245,240,224,0.07)',
+              border: '1px solid rgba(201,168,76,0.32)',
+              boxShadow: 'inset 0 1px 0 rgba(245,240,224,0.10)',
+            }}
+          >
             <img src={YEDA_LOGO_URL} alt="Great Agro Coffee" className="h-10 w-auto object-contain" />
           </div>
-          <span className="text-sm tracking-widest uppercase" style={{ color: 'rgba(245,240,224,0.7)' }}>
+          <span className="text-sm uppercase tracking-[0.32em]" style={{ color: 'rgba(245,240,224,0.82)' }}>
             Great Agro Coffee
           </span>
         </div>
 
         <div className="relative z-10 max-w-lg">
           <h2
-            className="text-6xl xl:text-7xl leading-[1.05] mb-6"
-            style={{ fontFamily: "'Instrument Serif', serif", color: '#f5f0e0', letterSpacing: '-0.02em' }}
+            className="auth-rise text-6xl xl:text-7xl leading-[1.04] mb-6"
+            style={{
+              fontFamily: "'DM Serif Display', Georgia, serif",
+              color: '#f5f0e0',
+              letterSpacing: '-0.01em',
+              animationDelay: '110ms',
+            }}
           >
             From farm to <em style={{ color: '#c9a84c', fontStyle: 'italic' }}>export</em>, <br />
             every step traced.
           </h2>
-          <p className="text-lg leading-relaxed" style={{ color: 'rgba(245,240,224,0.7)' }}>
+          <p
+            className="auth-rise text-lg leading-relaxed max-w-md"
+            style={{ color: 'rgba(245,240,224,0.82)', animationDelay: '220ms' }}
+          >
             The internal operations workspace for procurement, quality, finance and field teams — built around precision, accountability and craft.
           </p>
         </div>
 
-        <div className="relative z-10 grid grid-cols-2 gap-3 max-w-lg">
+        <div className="relative z-10 grid grid-cols-2 gap-5 max-w-lg">
           {[
             ['Procurement', 'Suppliers, deliveries and contracts'],
             ['Quality', 'Assessments and analysis'],
             ['Finance', 'Payments and treasury'],
             ['Field & Store', 'Batches and traceability'],
-          ].map(([t, d]) => (
-            <div key={t} className="rounded-2xl p-4 backdrop-blur-sm" style={{ background: 'rgba(245,240,224,0.05)', border: '1px solid rgba(201,168,76,0.22)' }}>
-              <p className="text-xl" style={{ fontFamily: "'Instrument Serif', serif", color: '#c9a84c' }}>{t}</p>
-              <p className="text-xs mt-1" style={{ color: 'rgba(245,240,224,0.6)' }}>{d}</p>
+          ].map(([t, d], i) => (
+            <div
+              key={t}
+              className="auth-rise group relative overflow-hidden rounded-2xl p-5 transition-transform duration-300 hover:-translate-y-1"
+              style={{
+                background: 'linear-gradient(160deg, rgba(245,240,224,0.10) 0%, rgba(245,240,224,0.04) 100%)',
+                border: '1px solid rgba(201,168,76,0.26)',
+                boxShadow: 'inset 0 1px 0 rgba(245,240,224,0.08)',
+                animationDelay: `${320 + i * 90}ms`,
+              }}
+            >
+              <div
+                aria-hidden
+                className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                style={{
+                  background: 'radial-gradient(120% 100% at 0% 0%, rgba(201,168,76,0.16) 0%, transparent 62%)',
+                  boxShadow: 'inset 0 0 0 1px rgba(201,168,76,0.5)',
+                }}
+              />
+              <span className="relative z-10 block h-px w-7 mb-3" style={{ background: 'rgba(201,168,76,0.75)' }} />
+              <p className="relative z-10 text-2xl leading-none" style={{ fontFamily: "'DM Serif Display', Georgia, serif", color: '#e3c273' }}>{t}</p>
+              <p className="relative z-10 text-xs mt-2 leading-relaxed" style={{ color: 'rgba(245,240,224,0.82)' }}>{d}</p>
             </div>
           ))}
         </div>
 
-        <div className="relative z-10 flex items-center justify-between text-xs uppercase tracking-widest" style={{ color: 'rgba(245,240,224,0.5)' }}>
+        <div className="auth-rise relative z-10 flex items-center gap-4 text-[10px] uppercase tracking-[0.3em]" style={{ color: 'rgba(245,240,224,0.55)', animationDelay: '640ms' }}>
           <span>EUDR Ready</span>
-          <span className="h-px flex-1 mx-4" style={{ background: 'rgba(201,168,76,0.3)' }} />
+          <span className="h-px flex-1" style={{ background: 'linear-gradient(90deg, rgba(201,168,76,0.45) 0%, rgba(201,168,76,0.08) 100%)' }} />
           <span>Est. Uganda</span>
         </div>
       </div>
 
       {/* RIGHT — Form panel */}
-      <div className="flex items-center justify-center p-6 sm:p-10 relative" style={{ background: '#f5f0e0' }}>
+      <div
+        className="flex items-center justify-center p-6 sm:p-10 relative"
+        style={{ background: 'radial-gradient(760px 520px at 50% 0%, rgba(201,168,76,0.12) 0%, transparent 62%), #f5f0e0' }}
+      >
+        <div
+          aria-hidden
+          className="absolute inset-y-0 left-0 w-px hidden lg:block pointer-events-none"
+          style={{ background: 'linear-gradient(180deg, transparent 0%, rgba(201,168,76,0.5) 45%, transparent 100%)' }}
+        />
         {isHoliday && holiday && (
           <div className="absolute inset-0 pointer-events-none overflow-hidden">
             {Array.from({ length: 12 }).map((_, i) => (
@@ -809,21 +882,24 @@ const Auth = () => {
         <div className="w-full max-w-md relative z-10">
           {/* Mobile-only brand header */}
           <div className="lg:hidden text-center mb-8">
-            <div className="inline-flex p-3 rounded-2xl mb-3" style={{ background: '#03361b' }}>
+            <div
+              className="inline-flex p-3 rounded-2xl"
+              style={{ background: '#064e3b', border: '1px solid rgba(201,168,76,0.35)', boxShadow: '0 14px 30px -16px rgba(6,78,59,0.6)' }}
+            >
               <img src={YEDA_LOGO_URL} alt="Great Agro Coffee" className="h-12 w-auto object-contain" />
             </div>
-            <p className="text-3xl" style={{ fontFamily: "'Instrument Serif', serif", color: '#03361b' }}>
-              Great Agro Coffee
-            </p>
           </div>
 
-          <div className="mb-8">
-            <p className="text-xs uppercase tracking-[0.25em] mb-3" style={{ color: '#0a5a30' }}>
-              Sign in
-            </p>
+          <div className="mb-8 auth-rise">
+            <div className="flex items-center gap-3 mb-3">
+              <span className="h-px w-8" style={{ background: 'rgba(201,168,76,0.75)' }} />
+              <p className="text-[10px] uppercase tracking-[0.32em]" style={{ color: '#0d7a5f' }}>
+                Sign in
+              </p>
+            </div>
             <h1
-              className="text-5xl mb-3"
-              style={{ fontFamily: "'Instrument Serif', serif", color: '#03361b', letterSpacing: '-0.02em', lineHeight: 1.05 }}
+              className="text-4xl sm:text-5xl mb-3"
+              style={{ fontFamily: "'DM Serif Display', Georgia, serif", color: '#064e3b', letterSpacing: '-0.01em', lineHeight: 1.08 }}
             >
               Great Agro Coffee — Staff Sign In
             </h1>
@@ -831,87 +907,109 @@ const Auth = () => {
           </div>
 
           {isHoliday && holiday && (
-            <div className="mb-6 p-3 rounded-xl text-center" style={{ background: 'rgba(201,168,76,0.15)', border: '1px solid rgba(201,168,76,0.4)', color: '#03361b' }}>
+            <div className="mb-6 p-3 rounded-xl text-center" style={{ background: 'rgba(201,168,76,0.15)', border: '1px solid rgba(201,168,76,0.4)', color: '#064e3b' }}>
               <p className="text-sm font-medium">{holiday.emoji} {holiday.greeting_title}</p>
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div className="space-y-2">
-              <label htmlFor="email" className="text-xs uppercase tracking-wider font-medium" style={{ color: '#03361b' }}>
-                Email
-              </label>
-              <div className="relative">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: '#0a5a30' }} />
-                <input
-                  id="email"
-                  type="email"
-                  placeholder="you@greatagrocoffee.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  onFocus={() => setFocusedField('email')}
-                  onBlur={() => setFocusedField(null)}
-
-                  required
-                  disabled={loading}
-                  className="w-full h-12 pl-11 pr-4 rounded-xl outline-none transition-all focus:ring-2"
-                  style={{
-                    background: '#ffffff',
-                    border: '1px solid rgba(6,78,59,0.15)',
-                    color: '#03361b',
-                    fontFamily: "'Work Sans', sans-serif",
-                  }}
-                />
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <label htmlFor="password" className="text-xs uppercase tracking-wider font-medium" style={{ color: '#03361b' }}>
-                  Password
+          <form onSubmit={handleSubmit} className="space-y-5 auth-rise" style={{ animationDelay: '140ms' }}>
+            <div
+              className="rounded-3xl p-6 space-y-5"
+              style={{
+                background: '#fffdf7',
+                border: '1px solid rgba(6,78,59,0.10)',
+                boxShadow: '0 26px 54px -30px rgba(6,78,59,0.40)',
+              }}
+            >
+              <div className="space-y-2">
+                <label htmlFor="email" className="text-[11px] uppercase tracking-[0.18em] font-medium" style={{ color: 'rgba(6,78,59,0.75)' }}>
+                  Email
                 </label>
-                <button
-                  type="button"
-                  className="text-xs font-medium hover:underline"
-                  style={{ color: '#0a5a30' }}
-                  onClick={() => setShowForgotPassword(true)}
-                >
-                  Forgot?
-                </button>
-              </div>
-              <div className="relative">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: '#0a5a30' }} />
-                <input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  onFocus={() => setFocusedField('password')}
-                  onBlur={() => setFocusedField(null)}
+                <div className="relative">
+                  <span
+                    aria-hidden
+                    className="absolute left-3 top-1/2 -translate-y-1/2 grid place-items-center h-7 w-7 rounded-lg pointer-events-none"
+                    style={{ background: focusedField === 'email' ? 'rgba(201,168,76,0.16)' : 'rgba(13,122,95,0.10)' }}
+                  >
+                    <Mail className="h-4 w-4" style={{ color: '#0d7a5f' }} />
+                  </span>
+                  <input
+                    id="email"
+                    type="email"
+                    placeholder="you@greatagrocoffee.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    onFocus={() => setFocusedField('email')}
+                    onBlur={() => setFocusedField(null)}
 
-                  required
-                  disabled={loading}
-                  className="w-full h-12 pl-11 pr-11 rounded-xl outline-none transition-all focus:ring-2"
-                  style={{
-                    background: '#ffffff',
-                    border: '1px solid rgba(6,78,59,0.15)',
-                    color: '#03361b',
-                    fontFamily: "'Work Sans', sans-serif",
-                  }}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2"
-                  style={{ color: '#0a5a30' }}
-                  tabIndex={-1}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
+                    required
+                    disabled={loading}
+                    className="auth-input w-full h-12 pl-12 pr-4 rounded-xl outline-none transition-all duration-200"
+                    style={{
+                      background: '#ffffff',
+                      border: `1px solid ${focusedField === 'email' ? 'rgba(201,168,76,0.75)' : 'rgba(6,78,59,0.14)'}`,
+                      boxShadow: focusedField === 'email' ? '0 0 0 3px rgba(201,168,76,0.16)' : 'none',
+                      color: '#064e3b',
+                      fontFamily: "'Fira Sans', system-ui, sans-serif",
+                    }}
+                  />
+                </div>
               </div>
-            </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label htmlFor="password" className="text-[11px] uppercase tracking-[0.18em] font-medium" style={{ color: 'rgba(6,78,59,0.75)' }}>
+                    Password
+                  </label>
+                  <button
+                    type="button"
+                    className="text-xs font-medium hover:underline"
+                    style={{ color: '#0d7a5f' }}
+                    onClick={() => setShowForgotPassword(true)}
+                  >
+                    Forgot?
+                  </button>
+                </div>
+                <div className="relative">
+                  <span
+                    aria-hidden
+                    className="absolute left-3 top-1/2 -translate-y-1/2 grid place-items-center h-7 w-7 rounded-lg pointer-events-none"
+                    style={{ background: focusedField === 'password' ? 'rgba(201,168,76,0.16)' : 'rgba(13,122,95,0.10)' }}
+                  >
+                    <Lock className="h-4 w-4" style={{ color: '#0d7a5f' }} />
+                  </span>
+                  <input
+                    id="password"
+                    type={showPassword ? 'text' : 'password'}
+                    placeholder="••••••••"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    onFocus={() => setFocusedField('password')}
+                    onBlur={() => setFocusedField(null)}
+
+                    required
+                    disabled={loading}
+                    className="auth-input w-full h-12 pl-12 pr-11 rounded-xl outline-none transition-all duration-200"
+                    style={{
+                      background: '#ffffff',
+                      border: `1px solid ${focusedField === 'password' ? 'rgba(201,168,76,0.75)' : 'rgba(6,78,59,0.14)'}`,
+                      boxShadow: focusedField === 'password' ? '0 0 0 3px rgba(201,168,76,0.16)' : 'none',
+                      color: '#064e3b',
+                      fontFamily: "'Fira Sans', system-ui, sans-serif",
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="absolute right-4 top-1/2 -translate-y-1/2"
+                    style={{ color: '#0d7a5f' }}
+                    tabIndex={-1}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
 
             {error && (
               <div
@@ -926,7 +1024,7 @@ const Auth = () => {
             {loading && !error && (
               <div
                 className="flex items-center gap-2 p-3 rounded-xl text-sm"
-                style={{ background: 'rgba(10,90,48,0.08)', border: '1px solid rgba(10,90,48,0.25)', color: '#03361b' }}
+                style={{ background: 'rgba(13,122,95,0.10)', border: '1px solid rgba(13,122,95,0.28)', color: '#064e3b' }}
               >
                 <Loader2 className="h-4 w-4 animate-spin" />
                 <span>
@@ -938,12 +1036,12 @@ const Auth = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full h-12 rounded-xl font-medium transition-all hover:-translate-y-0.5 hover:shadow-lg disabled:opacity-60 disabled:translate-y-0 flex items-center justify-center gap-2"
+              className="w-full h-12 rounded-xl font-medium transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-14px_rgba(201,168,76,0.6)] disabled:opacity-60 disabled:translate-y-0 flex items-center justify-center gap-2"
               style={{
-                background: 'linear-gradient(135deg, #03361b 0%, #0a5a30 100%)',
+                background: 'linear-gradient(135deg, #064e3b 0%, #0d7a5f 100%)',
                 color: '#f5f0e0',
-                fontFamily: "'Work Sans', sans-serif",
-                boxShadow: '0 10px 30px -10px rgba(6,78,59,0.5)',
+                fontFamily: "'Fira Sans', system-ui, sans-serif",
+                boxShadow: '0 12px 28px -12px rgba(6,78,59,0.55)',
               }}
             >
               {loading ? (
@@ -955,14 +1053,15 @@ const Auth = () => {
                 'Sign in'
               )}
             </button>
+            </div>
 
             {/* Divider */}
             <div className="flex items-center gap-3 py-1">
-              <div className="flex-1 h-px" style={{ background: 'rgba(6,78,59,0.15)' }} />
-              <span className="text-[11px] uppercase tracking-[0.2em]" style={{ color: 'rgba(6,78,59,0.5)' }}>
+              <div className="flex-1 h-px" style={{ background: 'linear-gradient(90deg, transparent, rgba(6,78,59,0.22))' }} />
+              <span className="text-[10px] uppercase tracking-[0.28em]" style={{ color: 'rgba(6,78,59,0.5)' }}>
                 or
               </span>
-              <div className="flex-1 h-px" style={{ background: 'rgba(6,78,59,0.15)' }} />
+              <div className="flex-1 h-px" style={{ background: 'linear-gradient(90deg, rgba(6,78,59,0.22), transparent)' }} />
             </div>
 
             {/* Microsoft company account sign-in (in addition to passwords); shown only once the provider is enabled */}
@@ -973,8 +1072,8 @@ const Auth = () => {
                 const { error } = await supabase.auth.signInWithOAuth({ provider: 'azure', options: { scopes: 'email openid profile', redirectTo: `${window.location.origin}/` } });
                 if (error) toast({ title: 'Microsoft sign-in unavailable', description: 'Please use your email and password for now.', variant: 'destructive' });
               }}
-              className="w-full h-12 rounded-xl font-medium transition-all hover:-translate-y-0.5 hover:shadow-md disabled:opacity-60 flex items-center justify-center gap-2"
-              style={{ background: '#ffffff', color: '#03361b', border: '1px solid rgba(6,78,59,0.2)', fontFamily: "'Work Sans', sans-serif" }}
+              className="w-full h-12 rounded-xl font-medium transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-18px_rgba(6,78,59,0.55)] disabled:opacity-60 flex items-center justify-center gap-2"
+              style={{ background: '#ffffff', color: '#064e3b', border: '1px solid rgba(6,78,59,0.16)', fontFamily: "'Fira Sans', system-ui, sans-serif" }}
             >
               <svg viewBox="0 0 21 21" className="h-4 w-4" aria-hidden="true"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>
               Sign in with Microsoft
@@ -985,15 +1084,15 @@ const Auth = () => {
               type="button"
               onClick={openFaceLogin}
               disabled={loading}
-              className="w-full h-12 rounded-xl font-medium transition-all hover:-translate-y-0.5 hover:shadow-md disabled:opacity-60 flex items-center justify-center gap-2"
+              className="w-full h-12 rounded-xl font-medium transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-18px_rgba(6,78,59,0.55)] disabled:opacity-60 flex items-center justify-center gap-2"
               style={{
                 background: '#ffffff',
-                color: '#03361b',
-                border: '1px solid rgba(6,78,59,0.2)',
-                fontFamily: "'Work Sans', sans-serif",
+                color: '#064e3b',
+                border: '1px solid rgba(6,78,59,0.16)',
+                fontFamily: "'Fira Sans', system-ui, sans-serif",
               }}
             >
-              <ScanFace className="h-5 w-5" style={{ color: '#0a5a30' }} />
+              <ScanFace className="h-5 w-5" style={{ color: '#0d7a5f' }} />
               Sign in with Face ID
             </button>
 
@@ -1002,18 +1101,18 @@ const Auth = () => {
               type="button"
               onClick={handleFingerprintLogin}
               disabled={loading || fingerBusy}
-              className="w-full h-12 rounded-xl font-medium transition-all hover:-translate-y-0.5 hover:shadow-md disabled:opacity-60 flex items-center justify-center gap-2"
+              className="w-full h-12 rounded-xl font-medium transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-18px_rgba(6,78,59,0.55)] disabled:opacity-60 flex items-center justify-center gap-2"
               style={{
                 background: '#ffffff',
-                color: '#03361b',
-                border: '1px solid rgba(6,78,59,0.2)',
-                fontFamily: "'Work Sans', sans-serif",
+                color: '#064e3b',
+                border: '1px solid rgba(6,78,59,0.16)',
+                fontFamily: "'Fira Sans', system-ui, sans-serif",
               }}
             >
               {fingerBusy ? (
-                <Loader2 className="h-5 w-5 animate-spin" style={{ color: '#0a5a30' }} />
+                <Loader2 className="h-5 w-5 animate-spin" style={{ color: '#0d7a5f' }} />
               ) : (
-                <Fingerprint className="h-5 w-5" style={{ color: '#0a5a30' }} />
+                <Fingerprint className="h-5 w-5" style={{ color: '#0d7a5f' }} />
               )}
               {fingerBusy ? 'Waiting for fingerprint…' : 'Sign in with fingerprint'}
             </button>
@@ -1022,44 +1121,52 @@ const Auth = () => {
                 {fingerError}
               </p>
             )}
-            <p className="text-[11px] text-center" style={{ color: 'rgba(6,78,59,0.55)' }}>
+            <p className="text-[11px] text-center leading-relaxed" style={{ color: 'rgba(6,78,59,0.68)' }}>
               Enrol your face or fingerprint once in Settings → Profile, then sign in instantly
               without a password. Enter your email above before using fingerprint.
             </p>
           </form>
 
           {/* IT support — minimal footer */}
-          <div className="mt-10 pt-6" style={{ borderTop: '1px solid rgba(6,78,59,0.12)' }}>
-            <p className="text-xs uppercase tracking-widest mb-3" style={{ color: 'rgba(6,78,59,0.5)' }}>
+          <div className="mt-10 pt-6 auth-rise" style={{ borderTop: '1px solid rgba(6,78,59,0.12)', animationDelay: '420ms' }}>
+            <p className="text-[10px] uppercase tracking-[0.3em] mb-3" style={{ color: 'rgba(6,78,59,0.5)' }}>
               Need help?
             </p>
-            <div className="grid gap-2 text-sm" style={{ color: 'rgba(6,78,59,0.8)' }}>
-              <a href="tel:+256393001626" className="flex items-center gap-2 hover:underline whitespace-nowrap">
-                <Phone className="h-3.5 w-3.5 shrink-0" style={{ color: '#c9a84c' }} />
+            <div className="grid gap-2.5 text-sm" style={{ color: 'rgba(6,78,59,0.8)' }}>
+              <a href="tel:+256393001626" className="flex items-center gap-2.5 hover:underline whitespace-nowrap">
+                <span aria-hidden className="grid place-items-center h-6 w-6 rounded-md shrink-0" style={{ background: 'rgba(201,168,76,0.16)' }}>
+                  <Phone className="h-3.5 w-3.5" style={{ color: '#a8842f' }} />
+                </span>
                 <span>+256 393 001 626</span>
                 <span className="text-xs" style={{ color: 'rgba(6,78,59,0.5)' }}>· Main</span>
               </a>
-              <a href="tel:+256393101103" className="flex items-center gap-2 hover:underline whitespace-nowrap">
-                <Phone className="h-3.5 w-3.5 shrink-0" style={{ color: '#c9a84c' }} />
+              <a href="tel:+256393101103" className="flex items-center gap-2.5 hover:underline whitespace-nowrap">
+                <span aria-hidden className="grid place-items-center h-6 w-6 rounded-md shrink-0" style={{ background: 'rgba(201,168,76,0.16)' }}>
+                  <Phone className="h-3.5 w-3.5" style={{ color: '#a8842f' }} />
+                </span>
                 <span>+256 393 101 103</span>
                 <span className="text-xs" style={{ color: 'rgba(6,78,59,0.5)' }}>· Operations</span>
               </a>
-              <a href="mailto:it.support@greatagrocoffee.com" className="flex items-center gap-2 hover:underline break-all">
-                <Mail className="h-3.5 w-3.5 shrink-0" style={{ color: '#c9a84c' }} />
+              <a href="mailto:it.support@greatagrocoffee.com" className="flex items-center gap-2.5 hover:underline break-all">
+                <span aria-hidden className="grid place-items-center h-6 w-6 rounded-md shrink-0" style={{ background: 'rgba(201,168,76,0.16)' }}>
+                  <Mail className="h-3.5 w-3.5" style={{ color: '#a8842f' }} />
+                </span>
                 <span>it.support@greatagrocoffee.com</span>
               </a>
             </div>
             <p className="text-xs mt-3" style={{ color: 'rgba(6,78,59,0.45)' }}>
               New employees: accounts are created by your administrator.
             </p>
-            <div className="mt-4 pt-3 text-xs" style={{ borderTop: '1px dashed rgba(6,78,59,0.12)', color: 'rgba(6,78,59,0.6)' }}>
-              <span className="uppercase tracking-widest" style={{ fontSize: '10px', color: 'rgba(6,78,59,0.45)' }}>Customers & partners</span>
-              <div className="mt-1 grid gap-1.5">
-                <a href="/support" className="flex items-center gap-2 hover:underline font-medium" style={{ color: 'rgba(6,78,59,0.85)' }}>
-                  <Mail className="h-3.5 w-3.5 shrink-0" style={{ color: '#c9a84c' }} />
+            <div className="mt-4 pt-3 text-xs" style={{ borderTop: '1px dashed rgba(6,78,59,0.14)', color: 'rgba(6,78,59,0.6)' }}>
+              <span className="uppercase tracking-[0.28em]" style={{ fontSize: '10px', color: 'rgba(6,78,59,0.45)' }}>Customers & partners</span>
+              <div className="mt-2 grid gap-1.5">
+                <a href="/support" className="flex items-center gap-2.5 hover:underline font-medium" style={{ color: 'rgba(6,78,59,0.85)' }}>
+                  <span aria-hidden className="grid place-items-center h-6 w-6 rounded-md shrink-0" style={{ background: 'rgba(201,168,76,0.16)' }}>
+                    <Mail className="h-3.5 w-3.5" style={{ color: '#a8842f' }} />
+                  </span>
                   Contact customer support
                 </a>
-                <a href="mailto:support@greatpearlcoffee.com" className="hover:underline break-all pl-5.5" style={{ color: 'rgba(6,78,59,0.7)' }}>
+                <a href="mailto:support@greatpearlcoffee.com" className="hover:underline break-all pl-8.5" style={{ color: 'rgba(6,78,59,0.7)' }}>
                   support@greatpearlcoffee.com
                 </a>
               </div>
@@ -1088,7 +1195,7 @@ const Auth = () => {
             </button>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <ScanFace className="h-5 w-5" style={{ color: '#0a5a30' }} />
+                <ScanFace className="h-5 w-5" style={{ color: '#0d7a5f' }} />
                 Sign in with Face ID
               </CardTitle>
               <CardDescription>
