@@ -103,5 +103,5 @@
 - [x] Report selected fixes and remaining verification limits; leave unrelated findings unchanged.
 
 # Yo PKI server-side payout request
-- [x] Created and visually verified the branded signed PDF asking Yo to enable PKI authentication; delivered a simple, precise v3 with the system’s exact solid-crimson bold Arial stamp date, white replacement field and 3-degree angle; no payout or provider configuration change.
+- [x] Created and visually verified the branded signed PDF asking Yo to enable PKI authentication; delivered a simple, precise v4 whose stamp date uses the supplied stamp’s sampled blue ink, subtle ink variation and border-aligned counter-clockwise angle, without a white replacement box; no payout or provider configuration change.
 - [ ] When Yo replies, validate the supplied instructions and files, store private material only as protected secrets, implement signing across all Yo request paths, and test in sandbox or with non-payment calls before any live payout.
