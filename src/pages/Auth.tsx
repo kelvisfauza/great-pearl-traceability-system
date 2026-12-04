@@ -17,6 +17,7 @@ import { Heart } from 'lucide-react';
 import { useHolidayTheme } from '@/hooks/useHolidayTheme';
 import { FaceCapture } from '@/components/auth/FaceCapture';
 import yedaLogoAsset from '@/assets/yeda-logo.png.asset.json';
+import christmasGiftsImg from '@/assets/christmas-gifts.png';
 import christmasGarland from '@/assets/christmas-garland.png.asset.json';
 const YEDA_LOGO_URL = yedaLogoAsset.url;
 
@@ -1200,24 +1201,8 @@ const Auth = () => {
 
       {/* Christmas gift boxes along the bottom edge */}
       <div className="auth-season-gifts" aria-hidden="true">
-        {[
-          ['auth-gift--green', 78, 58, '0s'],
-          ['auth-gift--ribbon', 60, 44, '-1.1s'],
-          ['auth-gift--gold', 88, 64, '-2.2s'],
-          ['auth-gift--paper', 54, 40, '-0.6s'],
-          ['auth-gift--ribbon', 72, 52, '-3.1s'],
-          ['auth-gift--green', 62, 46, '-1.7s'],
-          ['auth-gift--gold', 50, 38, '-2.7s'],
-        ].map(([variant, w, h, d], i) => (
-          <div
-            key={i}
-            className={`auth-gift ${variant}`}
-            style={{ '--w': `${w}px`, '--h': `${h}px`, '--d': d } as React.CSSProperties}
-          >
-            <span className="auth-gift-band" />
-            <span className="auth-gift-bow" />
-          </div>
-        ))}
+        <img src={christmasGiftsImg} alt="" className="auth-gifts-photo" />
+        <img src={christmasGiftsImg} alt="" className="auth-gifts-photo auth-gifts-photo--mirror" />
       </div>
     </div>
   );
