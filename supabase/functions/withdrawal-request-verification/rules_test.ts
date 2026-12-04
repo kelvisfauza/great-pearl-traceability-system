@@ -1,5 +1,5 @@
 import { assertEquals, assertMatch } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import { deliverWithdrawalCode, withdrawalCodeSms } from './rules.ts';
+import { deliverWithdrawalCode, whatsappNumber, withdrawalCodeSms, yoolaWhatsAppAccepted } from './rules.ts';
 
 Deno.test('withdrawal code SMS contains the code, expiry and sharing warning', () => {
   const message = withdrawalCodeSms('Alex Tumwine', '12345');
@@ -26,4 +26,28 @@ Deno.test('failed SMS falls back to email', async () => {
 Deno.test('failed SMS and email report no delivery', async () => {
   const result = await deliverWithdrawalCode(async () => false, async () => false);
   assertEquals(result, { ok: false, channel: null });
+});
+
+Deno.test('accepted WhatsApp is tried first and skips SMS and email', async () => {
+  let others = 0;
+  const result = await deliverWithdrawalCode(async () => { others++; return true; }, async () => { others++; return true; }, async () => true);
+  assertEquals(result, { ok: true, channel: 'whatsapp' });
+  assertEquals(others, 0);
+});
+
+Deno.test('failed WhatsApp falls back to SMS', async () => {
+  const result = await deliverWithdrawalCode(async () => true, async () => true, async () => false);
+  assertEquals(result, { ok: true, channel: 'sms' });
+});
+
+Deno.test('Uganda numbers are normalised for WhatsApp', () => {
+  assertEquals(whatsappNumber('0781 121639'), '256781121639');
+  assertEquals(whatsappNumber('+256781121639'), '256781121639');
+  assertEquals(whatsappNumber('12345'), null);
+});
+
+Deno.test('Yoola WhatsApp counts only real successful sends', () => {
+  assertEquals(yoolaWhatsAppAccepted(true, { status: 'success', successful: 1 }), true);
+  assertEquals(yoolaWhatsAppAccepted(true, { status: 'success', successful: 0 }), false);
+  assertEquals(yoolaWhatsAppAccepted(false, { status: 'success', successful: 1 }), false);
 });

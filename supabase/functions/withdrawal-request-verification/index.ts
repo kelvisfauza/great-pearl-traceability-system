@@ -4,7 +4,7 @@ import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { requireStaff } from '../_shared/internal-auth.ts';
 import { deliveryAccepted } from '../_shared/message-policy.ts';
 import { fiveDigitCode } from '../_shared/secure-random.ts';
-import { deliverWithdrawalCode, withdrawalCodeSms } from './rules.ts';
+import { deliverWithdrawalCode, whatsappNumber, withdrawalCodeSms, yoolaWhatsAppAccepted } from './rules.ts';
 
 const json = (body: Record<string, unknown>, status = 200) => new Response(
   JSON.stringify(body),
@@ -104,6 +104,25 @@ Deno.serve(async (req) => {
       }
     };
 
+    const sendWhatsApp = async () => {
+      const to = whatsappNumber(employee.phone || '');
+      const apiKey = Deno.env.get('YOOLA_SMS_API_KEY');
+      if (!to || !apiKey) return false;
+      try {
+        const response = await fetch('https://yoolasms.com/api/v1/send-whatsapp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ api_key: apiKey, phone: to, template_name: 'yoola_otp_verification', template_params: [code], consent: 'yes' }),
+          signal: AbortSignal.timeout(10000),
+        });
+        const accepted = yoolaWhatsAppAccepted(response.ok, await response.json().catch(() => null));
+        if (!accepted) console.warn('Yoola WhatsApp code not accepted; falling back to SMS');
+        return accepted;
+      } catch {
+        return false;
+      }
+    };
+
     const sendEmail = async () => {
       try {
         const response = await fetch(`${supabaseUrl}/functions/v1/send-transactional-email`, {
@@ -128,7 +147,7 @@ Deno.serve(async (req) => {
       }
     };
 
-    const delivery = await deliverWithdrawalCode(sendSms, sendEmail);
+    const delivery = await deliverWithdrawalCode(sendSms, sendEmail, sendWhatsApp);
     if (!delivery.ok) {
       return json({ ok: false, success: false, error: 'The code could not be delivered by SMS or email. Please try again.' });
     }
@@ -138,7 +157,7 @@ Deno.serve(async (req) => {
       success: true,
       delivery: delivery.channel,
       expiresAt: issued.expires_at,
-      message: delivery.channel === 'sms' ? 'Withdrawal code sent to your phone.' : 'SMS failed, so the code was sent to your email.',
+      message: delivery.channel === 'whatsapp' ? 'Withdrawal code sent to your WhatsApp.' : delivery.channel === 'sms' ? 'Withdrawal code sent to your phone.' : 'SMS failed, so the code was sent to your email.',
     });
   } catch (error) {
     console.error('Withdrawal verification failed:', error instanceof Error ? error.message : 'unknown error');
