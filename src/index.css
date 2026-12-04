@@ -80,6 +80,11 @@
     --festive-gold: 43 65% 70%;
     --festive-ribbon: 350 64% 38%;
     --festive-paper: 45 60% 96%;
+    --festive-surface: 45 55% 98%;
+    --festive-ink: 164 70% 16%;
+    --festive-light-red: 350 85% 66%;
+    --festive-light-green: 148 70% 65%;
+    --festive-light-gold: 43 100% 76%;
   }
 
   .dark {
@@ -141,15 +146,129 @@
 }
 
 @layer components {
-  .auth-christmas-canopy {
+  .auth-season {
+    background: hsl(var(--festive-evergreen));
+    font-family: 'Fira Sans', system-ui, sans-serif;
+  }
+  .auth-season-garland {
     position: absolute;
     inset: 0 0 auto;
     width: 100%;
-    height: 190px;
+    height: 170px;
     object-fit: cover;
     object-position: top;
     pointer-events: none;
+    z-index: 20;
     mask-image: linear-gradient(to bottom, hsl(0 0% 0%) 55%, transparent);
+  }
+  .auth-season-brand {
+    color: hsl(var(--festive-paper));
+    min-height: 1050px;
+  }
+  .auth-season-logo {
+    border: 1px solid hsl(var(--festive-gold) / 0.4);
+    background: hsl(var(--festive-paper) / 0.08);
+  }
+  .auth-season-heading { font-family: 'DM Serif Display', Georgia, serif; letter-spacing: 0; }
+  .auth-season-copy { color: hsl(var(--festive-paper) / 0.76); }
+  .auth-season-ribbon {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-top: 32px;
+    color: hsl(var(--festive-gold));
+  }
+  .auth-season-ribbon span { height: 1px; width: 80px; background: hsl(var(--festive-gold) / 0.4); }
+  .auth-season-department {
+    position: relative;
+    border: 1px solid hsl(var(--festive-gold) / 0.3);
+    background: hsl(var(--festive-paper) / 0.05);
+    transition: transform 250ms, border-color 250ms;
+  }
+  .auth-season-department:hover { transform: translateY(-4px); border-color: hsl(var(--festive-gold)); }
+  .auth-season-card-star { display: block; margin-bottom: 10px; color: hsl(var(--festive-light-red)); }
+  .auth-season-department:nth-child(even) .auth-season-card-star { color: hsl(var(--festive-gold)); }
+  .auth-season-card-title { font-family: 'DM Serif Display', Georgia, serif; color: hsl(var(--festive-gold)); }
+  .auth-season-form-panel {
+    padding: 160px 40px 64px;
+    background: hsl(var(--festive-paper));
+    border-left: 1px solid hsl(var(--festive-gold) / 0.35);
+    padding-top: 160px;
+    padding-bottom: 64px;
+  }
+  .auth-season-mobile-logo { background: hsl(var(--festive-evergreen)); border: 1px solid hsl(var(--festive-gold)); }
+  .auth-season-welcome {
+    text-align: center;
+    padding: 0 0 24px;
+    margin-bottom: 28px;
+    border-bottom: 1px solid hsl(var(--festive-ribbon) / 0.3);
+    color: hsl(var(--festive-ink));
+  }
+  .auth-season-welcome-star { color: hsl(var(--festive-ribbon)); font-size: 26px; }
+  .auth-season-welcome p { font-family: 'DM Serif Display', Georgia, serif; font-size: 36px; line-height: 1.2; color: hsl(var(--festive-ribbon)); margin: 6px 0; }
+  .auth-season-welcome > span:last-child { font-size: 12px; }
+  .auth-season-fields {
+    background: hsl(var(--festive-surface));
+    border: 1px solid hsl(var(--festive-gold) / 0.6);
+    border-top: 3px solid hsl(var(--festive-ribbon));
+    border-radius: 8px;
+    box-shadow: 0 18px 38px -28px hsl(var(--festive-ink) / 0.4);
+  }
+  .auth-season-submit {
+    background-image: none;
+    background: hsl(var(--festive-ribbon));
+    color: hsl(var(--festive-paper));
+    box-shadow: 0 8px 20px -10px hsl(var(--festive-ribbon) / 0.65);
+  }
+  .auth-season-submit:hover { background: hsl(var(--festive-ribbon) / 0.92); transform: translateY(-1px); }
+  .auth-season-lights {
+    position: absolute;
+    top: 18px;
+    left: 0;
+    width: 100%;
+    height: 74px;
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
+    z-index: 21;
+    pointer-events: none;
+    border-top: 1px solid hsl(var(--festive-gold) / 0.6);
+  }
+  .auth-season-lights span {
+    --bulb: var(--festive-light-gold);
+    position: relative;
+    width: 9px;
+    height: 15px;
+    margin-top: 22px;
+    border-radius: 45% 45% 50% 50%;
+    background: hsl(var(--bulb));
+    box-shadow: 0 0 8px 2px hsl(var(--bulb) / 0.7), 0 0 24px 5px hsl(var(--bulb) / 0.3);
+    animation: authFestiveGlow 3.6s ease-in-out infinite;
+    transform-origin: 50% -22px;
+  }
+  .auth-season-lights span::before {
+    content: '';
+    position: absolute;
+    bottom: 100%;
+    left: 4px;
+    width: 1px;
+    height: 22px;
+    background: hsl(var(--festive-gold) / 0.65);
+  }
+  .auth-season-lights span:nth-child(3n) { --bulb: var(--festive-light-red); animation-delay: -1.2s; margin-top: 36px; }
+  .auth-season-lights span:nth-child(3n + 2) { --bulb: var(--festive-light-green); animation-delay: -2.4s; }
+  @keyframes authFestiveGlow {
+    0%, 100% { opacity: 0.65; transform: rotate(-4deg); }
+    50% { opacity: 1; transform: rotate(4deg); box-shadow: 0 0 12px 3px hsl(var(--bulb) / 0.9), 0 0 30px 7px hsl(var(--bulb) / 0.4); }
+  }
+  @media (max-width: 1023px) {
+    .auth-season-form-panel { padding: 150px 24px 48px; border-left: 0; }
+    .auth-season-garland { height: 140px; }
+    .auth-season-welcome p { font-size: 32px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .auth-season-lights span { animation: none; }
+    .auth-season-department:hover, .auth-season-submit:hover { transform: none; }
   }
   .auth-christmas-eyebrow {
     color: hsl(var(--festive-gold));

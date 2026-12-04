@@ -715,8 +715,7 @@ const Auth = () => {
   return (
 
     <div
-      className="min-h-screen w-full grid lg:grid-cols-2 relative overflow-hidden"
-      style={{ background: '#f5f0e0', fontFamily: "'Fira Sans', system-ui, sans-serif" }}
+      className="auth-season min-h-screen w-full grid lg:grid-cols-2 relative overflow-hidden"
     >
       <style>{`
         @keyframes authRise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
@@ -730,169 +729,66 @@ const Auth = () => {
           .auth-rise, .auth-orb, .auth-trace-path { animation: none !important; }
         }
       `}</style>
+      <img src={christmasGarland.url} alt="" aria-hidden="true" className="auth-season-garland" />
+      <div className="auth-season-lights" aria-hidden="true">
+        {Array.from({ length: 20 }, (_, i) => <span key={i} />)}
+      </div>
       {/* LEFT — Brand panel */}
-      <div
-        className="relative hidden lg:flex flex-col justify-between p-12 xl:p-14 overflow-hidden"
-        style={{
-          background:
-            'radial-gradient(900px 620px at 6% -8%, rgba(201,168,76,0.20) 0%, transparent 62%), radial-gradient(760px 560px at 108% 112%, rgba(13,122,95,0.55) 0%, transparent 58%), linear-gradient(165deg, #04382a 0%, #064e3b 52%, #02231a 100%)',
-        }}
-      >
-        {/* fine gold grid, faded toward the edges */}
-        <div
-          aria-hidden
-          className="absolute inset-0 opacity-[0.05] pointer-events-none"
-          style={{
-            backgroundImage:
-              'linear-gradient(rgba(201,168,76,0.7) 1px, transparent 1px), linear-gradient(90deg, rgba(201,168,76,0.7) 1px, transparent 1px)',
-            backgroundSize: '64px 64px',
-            maskImage: 'radial-gradient(circle at 28% 42%, #000 0%, transparent 76%)',
-            WebkitMaskImage: 'radial-gradient(circle at 28% 42%, #000 0%, transparent 76%)',
-          }}
-        />
-        <img src={christmasGarland.url} alt="" aria-hidden="true" className="auth-christmas-canopy" />
-        {/* traceability path motif: farm -> quality -> finance -> export */}
-        <svg
-          aria-hidden
-          className="absolute -right-12 top-[16%] w-[440px] h-[440px] opacity-[0.18] pointer-events-none"
-          viewBox="0 0 400 400"
-          fill="none"
-        >
-          <path
-            className="auth-trace-path"
-            d="M28 372 C 120 344, 96 232, 178 196 S 258 122, 306 72 L 372 24"
-            stroke="#c9a84c"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-          />
-          {[[28, 372], [178, 196], [306, 72], [372, 24]].map(([cx, cy], i) => (
-            <circle key={i} cx={cx} cy={cy} r={i === 3 ? 5 : 3.5} fill="#c9a84c" />
-          ))}
-        </svg>
-
-        <div className="auth-rise relative z-10 flex items-center gap-4 pt-20">
-          <div
-            className="p-2.5 rounded-2xl"
-            style={{
-              background: 'rgba(245,240,224,0.07)',
-              border: '1px solid rgba(201,168,76,0.32)',
-              boxShadow: 'inset 0 1px 0 rgba(245,240,224,0.10)',
-            }}
-          >
+      <div className="auth-season-brand relative hidden lg:flex flex-col justify-between gap-12 p-12 xl:p-14">
+        <div className="auth-rise flex items-center gap-4 pt-20">
+          <div className="auth-season-logo p-2.5 rounded-lg">
             <img src={YEDA_LOGO_URL} alt="Great Agro Coffee" className="h-10 w-auto object-contain" />
           </div>
-          <span className="text-sm uppercase tracking-[0.32em]" style={{ color: 'rgba(245,240,224,0.82)' }}>
-            Great Agro Coffee
-          </span>
+          <span className="text-sm">Great Agro Coffee</span>
         </div>
-
-        <div className="relative z-10 max-w-lg">
-          <p className="auth-christmas-eyebrow mb-4">Together this Christmas</p>
-          <h2
-            className="auth-rise text-6xl xl:text-7xl leading-[1.04] mb-6"
-            style={{
-              fontFamily: "'DM Serif Display', Georgia, serif",
-              color: '#f5f0e0',
-              letterSpacing: '-0.01em',
-              animationDelay: '110ms',
-            }}
-          >
-            A season of <em className="auth-christmas-gold">joy</em>, <br />
-            a team to celebrate.
+        <div className="auth-rise max-w-lg">
+          <p className="auth-christmas-eyebrow mb-5">Christmas Season · 2026</p>
+          <h2 className="auth-season-heading text-6xl xl:text-7xl leading-[1.08] mb-6">
+            A little <em className="auth-christmas-gold">sparkle.</em><br />
+            A lot of togetherness.
           </h2>
-          <p
-            className="auth-rise text-lg leading-relaxed max-w-md"
-            style={{ color: 'rgba(245,240,224,0.82)', animationDelay: '220ms' }}
-          >
-            Wishing our Great Agro Coffee family a Merry Christmas and a bright New Year.
+          <p className="auth-season-copy text-lg leading-relaxed max-w-md">
+            Celebrating the people behind every harvest. Warm seasonal wishes to our Great Agro Coffee family.
           </p>
+          <div className="auth-season-ribbon" aria-hidden="true"><span />✦<span /></div>
         </div>
-
-        <div className="relative z-10 grid grid-cols-2 gap-5 max-w-lg">
+        <div className="relative grid grid-cols-2 gap-4 max-w-lg">
           {[
             ['Procurement', 'Suppliers, deliveries and contracts'],
             ['Quality', 'Assessments and analysis'],
             ['Finance', 'Payments and treasury'],
             ['Field & Store', 'Batches and traceability'],
           ].map(([t, d], i) => (
-            <div
-              key={t}
-              className="auth-rise group relative overflow-hidden rounded-2xl p-5 transition-transform duration-300 hover:-translate-y-1"
-              style={{
-                background: 'linear-gradient(160deg, rgba(245,240,224,0.10) 0%, rgba(245,240,224,0.04) 100%)',
-                border: '1px solid rgba(201,168,76,0.26)',
-                boxShadow: 'inset 0 1px 0 rgba(245,240,224,0.08)',
-                animationDelay: `${320 + i * 90}ms`,
-              }}
-            >
-              <div
-                aria-hidden
-                className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                style={{
-                  background: 'radial-gradient(120% 100% at 0% 0%, rgba(201,168,76,0.16) 0%, transparent 62%)',
-                  boxShadow: 'inset 0 0 0 1px rgba(201,168,76,0.5)',
-                }}
-              />
-              <span className="relative z-10 block h-px w-7 mb-3" style={{ background: 'rgba(201,168,76,0.75)' }} />
-              <p className="relative z-10 text-2xl leading-none" style={{ fontFamily: "'DM Serif Display', Georgia, serif", color: '#e3c273' }}>{t}</p>
-              <p className="relative z-10 text-xs mt-2 leading-relaxed" style={{ color: 'rgba(245,240,224,0.82)' }}>{d}</p>
+            <div key={t} className="auth-season-department auth-rise p-5 rounded-lg" style={{ animationDelay: `${320 + i * 90}ms` }}>
+              <span className="auth-season-card-star" aria-hidden="true">✦</span>
+              <p className="auth-season-card-title text-2xl leading-tight">{t}</p>
+              <p className="auth-season-copy text-xs mt-2 leading-relaxed">{d}</p>
             </div>
           ))}
         </div>
-
-        <div className="auth-rise relative z-10 flex items-center gap-4 text-[10px] uppercase tracking-[0.3em]" style={{ color: 'rgba(245,240,224,0.55)', animationDelay: '640ms' }}>
-          <span>EUDR Ready</span>
-          <span className="h-px flex-1" style={{ background: 'linear-gradient(90deg, rgba(201,168,76,0.45) 0%, rgba(201,168,76,0.08) 100%)' }} />
-          <span>Est. Uganda</span>
+        <div className="auth-season-copy flex items-center justify-between text-xs">
+          <span>EUDR Ready</span><span>Rooted in Uganda</span>
         </div>
       </div>
 
       {/* RIGHT — Form panel */}
       <div
-        className="flex items-center justify-center p-6 sm:p-10 relative"
-        style={{ background: 'radial-gradient(760px 520px at 50% 0%, rgba(201,168,76,0.12) 0%, transparent 62%), #f5f0e0' }}
+        className="auth-season-form-panel flex items-center justify-center relative"
       >
-        <div
-          aria-hidden
-          className="absolute inset-y-0 left-0 w-px hidden lg:block pointer-events-none"
-          style={{ background: 'linear-gradient(180deg, transparent 0%, rgba(201,168,76,0.5) 45%, transparent 100%)' }}
-        />
-        {isHoliday && holiday && (
-          <div className="absolute inset-0 pointer-events-none overflow-hidden">
-            {Array.from({ length: 12 }).map((_, i) => (
-              <div
-                key={i}
-                className="absolute animate-fall opacity-30"
-                style={{
-                  left: `${Math.random() * 100}%`,
-                  animationDuration: `${6 + Math.random() * 8}s`,
-                  animationDelay: `${Math.random() * 5}s`,
-                  fontSize: `${16 + Math.random() * 20}px`,
-                }}
-              >
-                {holiday.emoji}
-              </div>
-            ))}
-          </div>
-        )}
-
         <div className="w-full max-w-md relative z-10">
           {/* Mobile-only brand header */}
           <div className="lg:hidden text-center mb-5">
             <div
-              className="inline-flex p-3 rounded-2xl"
-              style={{ background: '#064e3b', border: '1px solid rgba(201,168,76,0.35)', boxShadow: '0 14px 30px -16px rgba(6,78,59,0.6)' }}
+              className="auth-season-mobile-logo inline-flex p-3 rounded-lg"
             >
               <img src={YEDA_LOGO_URL} alt="Great Agro Coffee" className="h-12 w-auto object-contain" />
             </div>
           </div>
 
-          <div className="auth-christmas-greeting auth-rise">
-            <img src={christmasGarland.url} alt="Evergreen Christmas branches with red ribbons and gold ornaments" />
-            <div>
-              <p>Merry Christmas</p>
-              <span>Warm wishes to our Great Agro Coffee family</span>
-            </div>
+          <div className="auth-season-welcome auth-rise">
+            <span className="auth-season-welcome-star" aria-hidden="true">✦</span>
+            <p>Christmas Season</p>
+            <span>A season of warmth, gratitude & togetherness</span>
           </div>
 
           <div className="mb-8 auth-rise">
@@ -919,12 +815,7 @@ const Auth = () => {
 
           <form onSubmit={handleSubmit} className="space-y-5 auth-rise" style={{ animationDelay: '140ms' }}>
             <div
-              className="rounded-3xl p-6 space-y-5"
-              style={{
-                background: '#fffdf7',
-                border: '1px solid rgba(6,78,59,0.10)',
-                boxShadow: '0 26px 54px -30px rgba(6,78,59,0.40)',
-              }}
+              className="auth-season-fields p-5 sm:p-6 space-y-5"
             >
               <div className="space-y-2">
                 <label htmlFor="email" className="text-[11px] uppercase tracking-[0.18em] font-medium" style={{ color: 'rgba(6,78,59,0.75)' }}>
@@ -966,14 +857,14 @@ const Auth = () => {
                   <label htmlFor="password" className="text-[11px] uppercase tracking-[0.18em] font-medium" style={{ color: 'rgba(6,78,59,0.75)' }}>
                     Password
                   </label>
-                  <button
-                    type="button"
-                    className="text-xs font-medium hover:underline"
+                  <Button
+                    type="button" variant="ghost"
+                    className="h-auto min-h-0 p-0 text-xs font-medium hover:underline"
                     style={{ color: '#0d7a5f' }}
                     onClick={() => setShowForgotPassword(true)}
                   >
                     Forgot?
-                  </button>
+                  </Button>
                 </div>
                 <div className="relative">
                   <span
@@ -1003,16 +894,16 @@ const Auth = () => {
                       fontFamily: "'Fira Sans', system-ui, sans-serif",
                     }}
                   />
-                  <button
-                    type="button"
+                  <Button
+                    type="button" variant="ghost"
                     onClick={() => setShowPassword((v) => !v)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 h-9 w-9 p-0"
                     style={{ color: '#0d7a5f' }}
                     tabIndex={-1}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
+                  </Button>
                 </div>
               </div>
 
@@ -1038,16 +929,10 @@ const Auth = () => {
               </div>
             )}
 
-            <button
+            <Button
               type="submit"
               disabled={loading}
-              className="w-full h-12 rounded-xl font-medium transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-14px_rgba(201,168,76,0.6)] disabled:opacity-60 disabled:translate-y-0 flex items-center justify-center gap-2"
-              style={{
-                background: 'linear-gradient(135deg, #064e3b 0%, #0d7a5f 100%)',
-                color: '#f5f0e0',
-                fontFamily: "'Fira Sans', system-ui, sans-serif",
-                boxShadow: '0 12px 28px -12px rgba(6,78,59,0.55)',
-              }}
+              className="auth-season-submit w-full h-12 rounded-lg font-medium gap-2"
             >
               {loading ? (
                 <>
@@ -1057,7 +942,7 @@ const Auth = () => {
               ) : (
                 'Sign in'
               )}
-            </button>
+            </Button>
             </div>
 
             {/* Divider */}
@@ -1070,8 +955,8 @@ const Auth = () => {
             </div>
 
             {/* Microsoft company account sign-in (in addition to passwords); shown only once the provider is enabled */}
-            {microsoftEnabled && <button
-              type="button"
+            {microsoftEnabled && <Button
+              type="button" variant="ghost"
               disabled={loading}
               onClick={async () => {
                 const { error } = await supabase.auth.signInWithOAuth({ provider: 'azure', options: { scopes: 'email openid profile', redirectTo: `${window.location.origin}/` } });
@@ -1082,11 +967,11 @@ const Auth = () => {
             >
               <svg viewBox="0 0 21 21" className="h-4 w-4" aria-hidden="true"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>
               Sign in with Microsoft
-            </button>}
+            </Button>}
 
             {/* Face ID sign-in */}
-            <button
-              type="button"
+            <Button
+              type="button" variant="ghost"
               onClick={openFaceLogin}
               disabled={loading}
               className="w-full h-12 rounded-xl font-medium transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-18px_rgba(6,78,59,0.55)] disabled:opacity-60 flex items-center justify-center gap-2"
@@ -1099,11 +984,11 @@ const Auth = () => {
             >
               <ScanFace className="h-5 w-5" style={{ color: '#0d7a5f' }} />
               Sign in with Face ID
-            </button>
+            </Button>
 
             {/* Fingerprint sign-in */}
-            <button
-              type="button"
+            <Button
+              type="button" variant="ghost"
               onClick={handleFingerprintLogin}
               disabled={loading || fingerBusy}
               className="w-full h-12 rounded-xl font-medium transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-18px_rgba(6,78,59,0.55)] disabled:opacity-60 flex items-center justify-center gap-2"
@@ -1120,7 +1005,7 @@ const Auth = () => {
                 <Fingerprint className="h-5 w-5" style={{ color: '#0d7a5f' }} />
               )}
               {fingerBusy ? 'Waiting for fingerprint…' : 'Sign in with fingerprint'}
-            </button>
+            </Button>
             {fingerError && (
               <p className="text-[11px] text-center" style={{ color: '#b91c1c' }}>
                 {fingerError}
