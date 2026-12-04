@@ -17,6 +17,7 @@ import { Heart } from 'lucide-react';
 import { useHolidayTheme } from '@/hooks/useHolidayTheme';
 import { FaceCapture } from '@/components/auth/FaceCapture';
 import yedaLogoAsset from '@/assets/yeda-logo.png.asset.json';
+import christmasGarland from '@/assets/christmas-garland.png.asset.json';
 const YEDA_LOGO_URL = yedaLogoAsset.url;
 
 
@@ -749,12 +750,7 @@ const Auth = () => {
             WebkitMaskImage: 'radial-gradient(circle at 28% 42%, #000 0%, transparent 76%)',
           }}
         />
-        {/* drifting gold light */}
-        <div
-          aria-hidden
-          className="auth-orb absolute -bottom-36 -left-28 w-[520px] h-[520px] rounded-full blur-3xl opacity-25 pointer-events-none"
-          style={{ background: 'radial-gradient(circle, #c9a84c 0%, transparent 70%)' }}
-        />
+        <img src={christmasGarland.url} alt="" aria-hidden="true" className="auth-christmas-canopy" />
         {/* traceability path motif: farm -> quality -> finance -> export */}
         <svg
           aria-hidden
@@ -774,7 +770,7 @@ const Auth = () => {
           ))}
         </svg>
 
-        <div className="auth-rise relative z-10 flex items-center gap-4">
+        <div className="auth-rise relative z-10 flex items-center gap-4 pt-20">
           <div
             className="p-2.5 rounded-2xl"
             style={{
@@ -791,6 +787,7 @@ const Auth = () => {
         </div>
 
         <div className="relative z-10 max-w-lg">
+          <p className="auth-christmas-eyebrow mb-4">Together this Christmas</p>
           <h2
             className="auth-rise text-6xl xl:text-7xl leading-[1.04] mb-6"
             style={{
@@ -800,14 +797,14 @@ const Auth = () => {
               animationDelay: '110ms',
             }}
           >
-            From farm to <em style={{ color: '#c9a84c', fontStyle: 'italic' }}>export</em>, <br />
-            every step traced.
+            A season of <em className="auth-christmas-gold">joy</em>, <br />
+            a team to celebrate.
           </h2>
           <p
             className="auth-rise text-lg leading-relaxed max-w-md"
             style={{ color: 'rgba(245,240,224,0.82)', animationDelay: '220ms' }}
           >
-            The internal operations workspace for procurement, quality, finance and field teams — built around precision, accountability and craft.
+            Wishing our Great Agro Coffee family a Merry Christmas and a bright New Year.
           </p>
         </div>
 
@@ -881,12 +878,20 @@ const Auth = () => {
 
         <div className="w-full max-w-md relative z-10">
           {/* Mobile-only brand header */}
-          <div className="lg:hidden text-center mb-8">
+          <div className="lg:hidden text-center mb-5">
             <div
               className="inline-flex p-3 rounded-2xl"
               style={{ background: '#064e3b', border: '1px solid rgba(201,168,76,0.35)', boxShadow: '0 14px 30px -16px rgba(6,78,59,0.6)' }}
             >
               <img src={YEDA_LOGO_URL} alt="Great Agro Coffee" className="h-12 w-auto object-contain" />
+            </div>
+          </div>
+
+          <div className="auth-christmas-greeting auth-rise">
+            <img src={christmasGarland.url} alt="Evergreen Christmas branches with red ribbons and gold ornaments" />
+            <div>
+              <p>Merry Christmas</p>
+              <span>Warm wishes to our Great Agro Coffee family</span>
             </div>
           </div>
 
