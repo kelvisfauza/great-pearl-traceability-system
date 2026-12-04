@@ -108,6 +108,7 @@ const AppSidebar = ({ isCollapsed, onToggle }: AppSidebarProps) => {
         { name: "Reports", icon: FileText, path: "/reports", permission: "Reports", children: [
           { name: "Excel Reports", icon: FileSpreadsheet, path: "/admin/excel-reports", requiresAdmin: true },
         ] },
+        { name: "Operational Reports", icon: FileText, path: "/operational-reports", permission: "Operational Reports" },
         { name: "Document Manager", icon: HardDrive, path: "/admin/documents", permission: null, requiresAdmin: true },
         { name: "Microsoft 365", icon: Users, path: "/admin/microsoft-365", permission: null, requiresAdmin: true },
         { name: "Settings", icon: Settings, path: "/settings", permission: null },

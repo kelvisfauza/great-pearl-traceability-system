@@ -108,6 +108,7 @@ const Navigation = () => {
         { name: "My Daily Reports", icon: FileCheck, path: "/user-daily-reports", permission: null },
         { name: "Work Tasks", icon: FileCheck, path: "/work-tasks", permission: null },
         { name: "Reports", icon: FileText, path: "/reports", permission: "Reports" },
+        { name: "Operational Reports", icon: FileText, path: "/operational-reports", permission: "Operational Reports" },
         { name: "Settings", icon: Settings, path: "/settings", permission: "Reports" },
         { name: "Logistics", icon: Truck, path: "/logistics", permission: "Logistics" },
       ]

@@ -167,6 +167,7 @@ const DEPARTMENT_NAV_CONFIG: Record<string, {
   'Reports': [
     { section: "Reports", items: [
       { icon: FileText, label: "Reports", path: "/reports", permission: "Reports", children: [{ icon: FileSpreadsheet, label: "Excel Reports", path: "/admin/excel-reports", adminOnly: true }] },
+      { icon: FileText, label: "Operational Reports", path: "/operational-reports", permission: "Operational Reports" },
     ] },
   ],
   'IT': [

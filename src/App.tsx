@@ -51,6 +51,7 @@ import SalesMarketing from "./pages/SalesMarketing";
 import Finance from "./pages/Finance";
 import HumanResources from "./pages/HumanResources";
 import Reports from "./pages/Reports";
+import OperationalReports from "./pages/OperationalReports";
 import Communications from "./pages/Communications";
 import ExcelLoyalty from "./pages/ExcelLoyalty";
 import Settings from "./pages/Settings";
@@ -433,6 +434,11 @@ const App: React.ComponentType = () => {
                 <Route path="/reports" element={
                   <ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>
                     <Reports />
+                  </ProtectedRoute>
+                } />
+                <Route path="/operational-reports" element={
+                  <ProtectedRoute requiredPermissions={["Operational Reports"]}>
+                    <OperationalReports />
                   </ProtectedRoute>
                 } />
                 <Route path="/communications" element={

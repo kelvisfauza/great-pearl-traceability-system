@@ -73,6 +73,7 @@ const MobileNavigation = ({ isOpen, onClose }: MobileNavigationProps) => {
         { name: "Reports", icon: FileText, path: "/reports", permission: "Reports", children: [
           { name: "Excel Reports", icon: FileSpreadsheet, path: "/admin/excel-reports", requiresAdmin: true },
         ] },
+        { name: "Operational Reports", icon: FileText, path: "/operational-reports", permission: "Operational Reports" },
         { name: "Settings", icon: Settings, path: "/settings", permission: null },
         { name: "Logistics", icon: Truck, path: "/logistics", permission: "Logistics" },
       ]
