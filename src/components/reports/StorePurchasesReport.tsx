@@ -32,7 +32,7 @@ const monthRange = (ym: string) => {
 };
 const fmt = (n: number) => n.toLocaleString("en-UG", { maximumFractionDigits: 2 });
 
-const StorePurchasesReport = () => {
+const StorePurchasesReport = ({ viewOnly = false }: { viewOnly?: boolean }) => {
   const { toast } = useToast();
   const now = new Date();
   const defMonth = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`;
@@ -185,20 +185,20 @@ const StorePurchasesReport = () => {
           <>
             <div className="flex flex-wrap gap-3 items-center">
               <Input className="max-w-xs" placeholder="Search batch, supplier code or name" value={search} onChange={(e) => setSearch(e.target.value)} />
-              <span className="text-sm text-muted-foreground">{filtered.length} deliveries · {fmt(totalKg)} kg · UGX {fmt(Math.round(totalValue))}{unpriced ? ` · ${unpriced} without price` : ""}</span>
-              <Button variant="outline" onClick={print} disabled={!filtered.length} className="ml-auto"><Printer className="h-4 w-4 mr-2" />Print</Button>
+              <span className="text-sm text-muted-foreground">{filtered.length} deliveries · {fmt(totalKg)} kg{!viewOnly && <> · UGX {fmt(Math.round(totalValue))}{unpriced ? ` · ${unpriced} without price` : ""}</>}</span>
+              {!viewOnly && <Button variant="outline" onClick={print} disabled={!filtered.length} className="ml-auto"><Printer className="h-4 w-4 mr-2" />Print</Button>}
             </div>
             <div className="overflow-auto max-h-[500px] border rounded-md">
               <table className="w-full text-sm">
                 <thead className="bg-muted sticky top-0">
-                  <tr>{["Date", "Batch", "Code", "Supplier", "Coffee", "Kgs", "Price/kg", "Quality remarks", "Status"].map((h) => <th key={h} className="text-left p-2 font-medium">{h}</th>)}</tr>
+                  <tr>{["Date", "Batch", "Code", "Supplier", "Coffee", "Kgs", ...(viewOnly ? [] : ["Price/kg"]), "Quality remarks", "Status"].map((h) => <th key={h} className="text-left p-2 font-medium">{h}</th>)}</tr>
                 </thead>
                 <tbody>
                   {filtered.map((r) => (
                     <tr key={r.id} className="border-t">
                       <td className="p-2 whitespace-nowrap">{r.date}</td><td className="p-2">{r.batch}</td><td className="p-2">{r.supplierCode}</td>
                       <td className="p-2">{r.supplierName}</td><td className="p-2">{r.coffeeType}</td><td className="p-2 text-right">{fmt(r.kgs)}</td>
-                      <td className="p-2 text-right">{r.price != null ? fmt(r.price) : ""}</td><td className="p-2">{r.remarks}</td><td className="p-2">{r.status}</td>
+                      {!viewOnly && <td className="p-2 text-right">{r.price != null ? fmt(r.price) : ""}</td>}<td className="p-2">{r.remarks}</td><td className="p-2">{r.status}</td>
                     </tr>
                   ))}
                   {!filtered.length && <tr><td colSpan={9} className="p-4 text-center text-muted-foreground">No purchases in this period.</td></tr>}

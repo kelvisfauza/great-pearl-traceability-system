@@ -23,7 +23,7 @@ const monthRange = (ym: string) => {
 };
 const fmt = (n: number) => n.toLocaleString("en-UG", { maximumFractionDigits: 2 });
 
-const InventoryBatchesReport = () => {
+const InventoryBatchesReport = ({ viewOnly = false }: { viewOnly?: boolean }) => {
   const { toast } = useToast();
   const now = new Date();
   const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
@@ -142,7 +142,7 @@ const InventoryBatchesReport = () => {
                 <SelectContent><SelectItem value="all">All coffee</SelectItem>{coffees.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
               </Select>
               <span className="text-sm text-muted-foreground">{filtered.length} batches · {fmt(t.total)} kg in · {fmt(t.remaining)} kg left</span>
-              <Button variant="outline" onClick={print} disabled={!filtered.length} className="ml-auto"><Printer className="h-4 w-4 mr-2" />Print</Button>
+              {!viewOnly && <Button variant="outline" onClick={print} disabled={!filtered.length} className="ml-auto"><Printer className="h-4 w-4 mr-2" />Print</Button>}
             </div>
             <div className="overflow-auto max-h-[500px] border rounded-md">
               <table className="w-full text-sm">
