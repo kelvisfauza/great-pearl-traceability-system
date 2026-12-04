@@ -104,7 +104,8 @@ Deno.serve(async (req) => {
       }
     };
 
-    const sendWhatsApp = async () => {
+    // Paused 4 Dec 2026: Yoola reported success but the test never arrived.
+    const _sendWhatsApp = async () => {
       const to = whatsappNumber(employee.phone || '');
       const apiKey = Deno.env.get('YOOLA_SMS_API_KEY');
       if (!to || !apiKey) return false;
@@ -147,7 +148,7 @@ Deno.serve(async (req) => {
       }
     };
 
-    const delivery = await deliverWithdrawalCode(sendSms, sendEmail, sendWhatsApp);
+    const delivery = await deliverWithdrawalCode(sendSms, sendEmail);
     if (!delivery.ok) {
       return json({ ok: false, success: false, error: 'The code could not be delivered by SMS or email. Please try again.' });
     }
