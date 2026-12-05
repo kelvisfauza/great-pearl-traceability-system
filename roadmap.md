@@ -123,3 +123,9 @@
 # GosentePay funding wait
 - [x] Alert below UGX 30,000; automatic withdrawals short only on GosentePay wait up to 12h, paid when funded, else cancelled; that person blocked from new withdrawals while waiting. Tests pass; deployed; safe no-payout run OK.
 - [ ] Not live-tested with a real waiting withdrawal (no real money sent).
+
+# Weekly personal performance reports
+- [x] Built individual weekly summaries with transparent scores up to 100%, written achievements, task outcomes, blockers and next steps; leave, holidays, pre-employment days and unavailable evidence excluded. Work Tasks has an administrator-only Weekly Performance tab and durable review-only drafts.
+- [x] Passed 15 scoring tests and phone/tablet report visual checks; deployed trusted no-send preview generated 24 real staff reports for 30 Nov–6 Dec, HTTP 200, zero messages and zero saved drafts. No new security findings; existing unrelated findings unchanged.
+- [ ] Signed-in administrator preview/save/read-back — unavailable because this user-managed Supabase project cannot mint a test sign-in.
+- [ ] Staff email delivery and scheduling — held for owner review of the reports and scoring; review-only was confirmed, so no sending controls or scheduled messages are enabled.

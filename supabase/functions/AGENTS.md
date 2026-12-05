@@ -1,5 +1,7 @@
 # Payment accounting
 
+- Weekly performance reports are review-only, administrator-authorized snapshots of staff-reported tasks and daily reporting; normalize available weights, label limited evidence, exempt approved absences and open days, and never score clicks/sign-ins or send messages before owner review.
+
 - Daily remote-work summaries reuse the existing 8 PM operations email and service-only remote_work_daily_summary snapshot; keep staff reports separate from activity counts and do not infer hours, productivity or Microsoft activity from sign-ins. Per-person timelines come from service-only remote_work_daily_timeline; saved records are logged by non-blocking triggers into staff_record_actions.
 
 - HR queues salaries at full net after NSSF/PAYE; Finance releases one salary through a row-locked private routine that credits that full net from General, then debits planned advances from the wallet as separate internal salary_advance_recovery entries back to General (shortfalls use the normal overdraft); loans and overdraft recovery stay with their existing wallet processes. Committed releases wake salary email delivery and bulk salary payouts are disabled.

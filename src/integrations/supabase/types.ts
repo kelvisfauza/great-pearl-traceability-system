@@ -18549,6 +18549,71 @@ export type Database = {
         }
         Relationships: []
       }
+      weekly_performance_deliveries: {
+        Row: {
+          created_at: string
+          employee_id: string | null
+          error: string | null
+          id: string
+          recipient_email: string
+          recipient_key: string
+          score: number | null
+          snapshot: NonNullable<Json>
+          status: string
+          updated_at: string
+          week_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          employee_id?: string | null
+          error?: string | null
+          id?: string
+          recipient_email: string
+          recipient_key: string
+          score?: number | null
+          snapshot: NonNullable<Json>
+          status?: string
+          updated_at?: string
+          week_start: string
+        }
+        Update: {
+          created_at?: string
+          employee_id?: string | null
+          error?: string | null
+          id?: string
+          recipient_email?: string
+          recipient_key?: string
+          score?: number | null
+          snapshot?: NonNullable<Json>
+          status?: string
+          updated_at?: string
+          week_start?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "weekly_performance_deliveries_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "weekly_performance_deliveries_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees_payroll_safe"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "weekly_performance_deliveries_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees_payroll_view"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       weekly_reports: {
         Row: {
           created_at: string | null
@@ -21548,6 +21613,10 @@ export type Database = {
       }
       verify_withdrawal_request_otp: {
         Args: { p_code: string; p_user_id: string }
+        Returns: Json
+      }
+      weekly_performance_source: {
+        Args: { p_week_start: string }
         Returns: Json
       }
       withdrawal_service_charge: { Args: { p_amount: number }; Returns: number }

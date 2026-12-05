@@ -14,6 +14,8 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { ClipboardList, Trash2 } from 'lucide-react';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import WeeklyPerformanceReports from '@/components/reports/WeeklyPerformanceReports';
 
 type Task = { id: string; employee_id: string; title: string; details: string | null; due_date: string; status: string; completion_note: string | null; completed_at: string | null };
 const today = () => format(new Date(), 'yyyy-MM-dd');
@@ -69,6 +71,7 @@ export default function WorkTasks() {
   const [params, setParams] = useSearchParams();
   const date = params.get('date') || today();
   const [form, setForm] = useState({ who: 'all', title: '', details: '', due: today() });
+  const [view, setView] = useState('tasks');
 
   const staffQ = useQuery({
     queryKey: ['wt-staff'], enabled: admin,
@@ -104,6 +107,8 @@ export default function WorkTasks() {
 
   return (
     <Layout title="Work Tasks" subtitle="Work-from-home tasks for each person">
+      {admin && <Tabs value={view} onValueChange={setView} className="mb-6"><TabsList><TabsTrigger value="tasks">Work Tasks</TabsTrigger><TabsTrigger value="weekly">Weekly Performance</TabsTrigger></TabsList></Tabs>}
+      {admin && view === 'weekly' ? <div className="max-w-5xl"><WeeklyPerformanceReports /></div> : (
       <div className="space-y-6 max-w-4xl">
         {admin && (
           <Card>
@@ -141,6 +146,7 @@ export default function WorkTasks() {
           </CardContent>
         </Card>
       </div>
+      )}
     </Layout>
   );
 }
