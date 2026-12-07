@@ -7801,6 +7801,124 @@ export type Database = {
         }
         Relationships: []
       }
+      lunch_allowance_batches: {
+        Row: {
+          admin_approved_at: string | null
+          admin_approved_by: string | null
+          allowance_date: string
+          amount_per_person: number
+          created_at: string
+          created_by_email: string
+          created_by_name: string | null
+          fee_per_person: number
+          finance_released_at: string | null
+          finance_released_by: string | null
+          id: string
+          notes: string | null
+          rejected_at: string | null
+          rejected_by: string | null
+          rejection_reason: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_approved_at?: string | null
+          admin_approved_by?: string | null
+          allowance_date: string
+          amount_per_person?: number
+          created_at?: string
+          created_by_email: string
+          created_by_name?: string | null
+          fee_per_person?: number
+          finance_released_at?: string | null
+          finance_released_by?: string | null
+          id?: string
+          notes?: string | null
+          rejected_at?: string | null
+          rejected_by?: string | null
+          rejection_reason?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          admin_approved_at?: string | null
+          admin_approved_by?: string | null
+          allowance_date?: string
+          amount_per_person?: number
+          created_at?: string
+          created_by_email?: string
+          created_by_name?: string | null
+          fee_per_person?: number
+          finance_released_at?: string | null
+          finance_released_by?: string | null
+          id?: string
+          notes?: string | null
+          rejected_at?: string | null
+          rejected_by?: string | null
+          rejection_reason?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      lunch_allowance_items: {
+        Row: {
+          amount: number
+          batch_id: string
+          created_at: string
+          employee_email: string | null
+          employee_id: string
+          employee_name: string
+          error: string | null
+          id: string
+          phone: string
+          provider_ref: string | null
+          sent_at: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          batch_id: string
+          created_at?: string
+          employee_email?: string | null
+          employee_id: string
+          employee_name: string
+          error?: string | null
+          id?: string
+          phone: string
+          provider_ref?: string | null
+          sent_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          batch_id?: string
+          created_at?: string
+          employee_email?: string | null
+          employee_id?: string
+          employee_name?: string
+          error?: string | null
+          id?: string
+          phone?: string
+          provider_ref?: string | null
+          sent_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lunch_allowance_items_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "lunch_allowance_batches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       market_data: {
         Row: {
           change_percentage: number | null
@@ -19754,6 +19872,10 @@ export type Database = {
         Args: { p_bonus_id: string; p_reference?: string }
         Returns: Json
       }
+      claim_lunch_allowance_release: {
+        Args: { p_batch_id: string; p_finance_email: string }
+        Returns: Json
+      }
       claim_settings_alerts: {
         Args: Record<PropertyKey, never>
         Returns: unknown[]
@@ -19822,6 +19944,15 @@ export type Database = {
         }
         Returns: Json
       }
+      create_lunch_allowance_batch: {
+        Args: {
+          p_amount: number
+          p_date: string
+          p_items: Json
+          p_notes: string
+        }
+        Returns: Json
+      }
       create_timothy_auth_account: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -19874,6 +20005,10 @@ export type Database = {
           p_reason?: string
           p_request_id: string
         }
+        Returns: Json
+      }
+      decide_lunch_allowance_batch: {
+        Args: { p_batch_id: string; p_decision: string; p_reason: string }
         Returns: Json
       }
       decline_loan_counter_offer: { Args: { p_loan_id: string }; Returns: Json }

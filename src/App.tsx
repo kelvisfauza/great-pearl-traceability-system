@@ -153,6 +153,7 @@ import SystemTransactions from "./pages/admin/SystemTransactions";
 import AdminInitiateWithdrawal from "./pages/admin/AdminInitiateWithdrawal";
 import Treasury from "./pages/admin/Treasury";
 import PayoutStatus from "./pages/admin/PayoutStatus";
+import LunchAllowances from "./pages/admin/LunchAllowances";
 import LeaveRequests from "./pages/admin/LeaveRequests";
 import ExcelReports from "./pages/admin/ExcelReports";
 import UserStatement from "./pages/admin/UserStatement";
@@ -695,6 +696,11 @@ const App: React.ComponentType = () => {
                 <Route path="/admin/treasury" element={
                   <ProtectedRoute requiredRoles={['Administrator', 'Super Admin']}>
                     <Treasury />
+                  </ProtectedRoute>
+                } />
+                <Route path="/admin/lunch-allowances" element={
+                  <ProtectedRoute requiredRoles={['Administrator', 'Super Admin', 'Finance']}>
+                    <LunchAllowances />
                   </ProtectedRoute>
                 } />
                 <Route path="/admin/payout-status" element={

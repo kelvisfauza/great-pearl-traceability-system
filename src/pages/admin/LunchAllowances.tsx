@@ -1,0 +1,199 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Textarea } from "@/components/ui/textarea";
+import { toast } from "sonner";
+
+type Emp = { id: string; name: string; email: string; phone: string | null; department: string | null };
+type Batch = any;
+type Item = any;
+
+const fmt = (n: number) => `UGX ${Number(n || 0).toLocaleString()}`;
+const FEE = 1600;
+const kampalaToday = () => new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10);
+
+const STATUS: Record<string, { label: string; variant: "default" | "secondary" | "destructive" | "outline" }> = {
+  pending_admin: { label: "Waiting for Admin", variant: "outline" },
+  pending_finance: { label: "Waiting for Finance", variant: "secondary" },
+  releasing: { label: "Sending", variant: "secondary" },
+  completed: { label: "Sent", variant: "default" },
+  partial: { label: "Partly sent", variant: "destructive" },
+  failed: { label: "Failed", variant: "destructive" },
+  rejected: { label: "Rejected", variant: "outline" },
+};
+
+const errText = async (error: any) => {
+  try { if (error?.context?.text) return await error.context.text(); } catch { /* ignore */ }
+  return error?.message || "Something went wrong";
+};
+
+export default function LunchAllowances() {
+  const { employee, isAdmin } = useAuth();
+  const admin = isAdmin();
+  const [emps, setEmps] = useState<Emp[]>([]);
+  const [picked, setPicked] = useState<Record<string, string>>({}); // id -> phone
+  const [amount, setAmount] = useState(3000);
+  const [date, setDate] = useState(kampalaToday());
+  const [notes, setNotes] = useState("");
+  const [search, setSearch] = useState("");
+  const [batches, setBatches] = useState<Batch[]>([]);
+  const [items, setItems] = useState<Record<string, Item[]>>({});
+  const [open, setOpen] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    const { data, error } = await (supabase as any).from("lunch_allowance_batches").select("*").order("created_at", { ascending: false }).limit(50);
+    if (error) { setLoadError(error.message); return; }
+    setLoadError(null);
+    setBatches(data || []);
+    const ids = (data || []).map((b: Batch) => b.id);
+    if (ids.length) {
+      const { data: its } = await (supabase as any).from("lunch_allowance_items").select("*").in("batch_id", ids).order("employee_name");
+      const g: Record<string, Item[]> = {};
+      (its || []).forEach((i: Item) => { (g[i.batch_id] ||= []).push(i); });
+      setItems(g);
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+    if (admin) {
+      supabase.from("employees").select("id,name,email,phone,department").eq("status", "Active").or("disabled.is.null,disabled.eq.false").order("name")
+        .then(({ data }) => setEmps((data as Emp[]) || []));
+    }
+  }, [admin, load]);
+
+  const shown = useMemo(() => emps.filter(e => `${e.name} ${e.department ?? ""}`.toLowerCase().includes(search.toLowerCase())), [emps, search]);
+  const count = Object.keys(picked).length;
+
+  const toggle = (e: Emp, on: boolean) => setPicked(p => { const n = { ...p }; if (on) n[e.id] = e.phone || ""; else delete n[e.id]; return n; });
+
+  const create = async () => {
+    setBusy("create");
+    const { data, error } = await (supabase as any).rpc("create_lunch_allowance_batch", {
+      p_date: date, p_amount: amount, p_notes: notes,
+      p_items: Object.entries(picked).map(([employee_id, phone]) => ({ employee_id, phone })),
+    });
+    setBusy(null);
+    if (error) return toast.error(error.message);
+    toast.success(`Lunch list created for ${data?.count} people — waiting for another Admin to approve`);
+    setPicked({}); setNotes(""); load();
+  };
+
+  const decide = async (b: Batch, decision: "approve" | "reject") => {
+    let reason: string | null = null;
+    if (decision === "reject") { reason = window.prompt("Reason for rejecting this list?"); if (!reason) return; }
+    setBusy(b.id);
+    const { error } = await (supabase as any).rpc("decide_lunch_allowance_batch", { p_batch_id: b.id, p_decision: decision, p_reason: reason });
+    setBusy(null);
+    if (error) return toast.error(error.message);
+    toast.success(decision === "approve" ? "Approved — now waiting for Finance" : "List rejected");
+    load();
+  };
+
+  const release = async (b: Batch) => {
+    const n = (items[b.id] || []).length;
+    if (!window.confirm(`Send ${fmt(b.amount_per_person)} to ${n} people via GosentePay? Total ${fmt(n * b.amount_per_person)} plus about ${fmt(n * FEE)} in fees.`)) return;
+    setBusy(b.id);
+    const { data, error } = await supabase.functions.invoke("lunch-allowance-release", { body: { batch_id: b.id } });
+    setBusy(null);
+    if (error) return toast.error(await errText(error));
+    if (!data?.ok) return toast.error(data?.error || "Release failed");
+    toast.success(`Sent to ${data.sent}${data.failed ? `, ${data.failed} failed` : ""}`);
+    load(); setOpen(b.id);
+  };
+
+  const me = (employee?.email || "").toLowerCase();
+
+  return (
+    <div className="container mx-auto p-4 space-y-4">
+      <div>
+        <h1 className="text-2xl font-bold">Lunch Allowances</h1>
+        <p className="text-sm text-muted-foreground">Money goes straight to each person's phone through GosentePay — not to their wallet. Admin marks people, another Admin approves, Finance releases.</p>
+      </div>
+
+      {admin && (
+        <Card>
+          <CardHeader><CardTitle>New lunch list</CardTitle><CardDescription>Tick who should receive lunch money.</CardDescription></CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div><Label htmlFor="la-date">Lunch date</Label><Input id="la-date" type="date" value={date} onChange={e => setDate(e.target.value)} /></div>
+              <div><Label htmlFor="la-amount">Amount per person (UGX)</Label><Input id="la-amount" type="number" min={500} value={amount} onChange={e => setAmount(Number(e.target.value))} /></div>
+              <div><Label htmlFor="la-search">Find employee</Label><Input id="la-search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Name or department" /></div>
+            </div>
+            <div className="flex gap-2">
+              <Button variant="outline" size="sm" onClick={() => setPicked(Object.fromEntries(shown.map(e => [e.id, e.phone || ""])))}>Tick all shown</Button>
+              <Button variant="outline" size="sm" onClick={() => setPicked({})}>Clear</Button>
+            </div>
+            <div className="max-h-80 overflow-auto border rounded-md divide-y">
+              {shown.map(e => (
+                <div key={e.id} className="flex flex-wrap items-center gap-3 p-2">
+                  <Checkbox id={`la-${e.id}`} checked={e.id in picked} onCheckedChange={v => toggle(e, !!v)} />
+                  <label htmlFor={`la-${e.id}`} className="flex-1 min-w-[10rem] text-sm">{e.name} <span className="text-muted-foreground">· {e.department || "—"}</span></label>
+                  {e.id in picked && (
+                    <Input aria-label={`Phone for ${e.name}`} className="w-40 h-8" value={picked[e.id]} onChange={ev => setPicked(p => ({ ...p, [e.id]: ev.target.value }))} placeholder="Phone number" />
+                  )}
+                </div>
+              ))}
+            </div>
+            <Textarea placeholder="Note (optional)" value={notes} onChange={e => setNotes(e.target.value)} />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-sm"><b>{count}</b> people · {fmt(count * amount)} to staff · about {fmt(count * FEE)} in GosentePay fees (paid by the company)</div>
+              <Button disabled={!count || busy === "create"} onClick={create}>Submit for approval</Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      <Card>
+        <CardHeader><CardTitle>Lunch lists</CardTitle></CardHeader>
+        <CardContent className="space-y-2">
+          {loadError && <p className="text-sm text-destructive">Couldn't load lunch lists: {loadError}</p>}
+          {!loadError && batches.length === 0 && <p className="text-sm text-muted-foreground">No lunch lists yet.</p>}
+          {batches.map(b => {
+            const its = items[b.id] || [];
+            const st = STATUS[b.status] || { label: b.status, variant: "outline" as const };
+            const own = (b.created_by_email || "").toLowerCase() === me;
+            return (
+              <div key={b.id} className="border rounded-md p-3 space-y-2">
+                <div className="flex flex-wrap items-center gap-2 justify-between">
+                  <button className="text-left" onClick={() => setOpen(open === b.id ? null : b.id)}>
+                    <div className="font-medium">{b.allowance_date} · {its.length} people · {fmt(its.length * b.amount_per_person)}</div>
+                    <div className="text-xs text-muted-foreground">By {b.created_by_name || b.created_by_email}{b.admin_approved_by ? ` · approved by ${b.admin_approved_by}` : ""}{b.finance_released_by ? ` · released by ${b.finance_released_by}` : ""}{b.rejection_reason ? ` · rejected: ${b.rejection_reason}` : ""}</div>
+                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant={st.variant}>{st.label}</Badge>
+                    {b.status === "pending_admin" && admin && !own && <Button size="sm" disabled={busy === b.id} onClick={() => decide(b, "approve")}>Approve</Button>}
+                    {b.status === "pending_admin" && own && <span className="text-xs text-muted-foreground">Another Admin must approve</span>}
+                    {b.status === "pending_finance" && <Button size="sm" disabled={busy === b.id} onClick={() => release(b)}>Release via GosentePay</Button>}
+                    {["pending_admin", "pending_finance"].includes(b.status) && <Button size="sm" variant="outline" disabled={busy === b.id} onClick={() => decide(b, "reject")}>Reject</Button>}
+                  </div>
+                </div>
+                {open === b.id && (
+                  <div className="divide-y text-sm">
+                    {its.map(i => (
+                      <div key={i.id} className="flex flex-wrap justify-between gap-2 py-1">
+                        <span>{i.employee_name} · {i.phone}</span>
+                        <span className="flex items-center gap-2">{fmt(i.amount)}
+                          <Badge variant={i.status === "sent" ? "default" : i.status === "pending" ? "outline" : "destructive"}>{i.status === "uncertain" ? "Check with GosentePay" : i.status}</Badge>
+                          {i.error && <span className="text-xs text-destructive max-w-xs truncate" title={i.error}>{i.error}</span>}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

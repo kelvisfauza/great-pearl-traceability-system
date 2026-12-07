@@ -53,6 +53,7 @@ const MobileNavigation = ({ isOpen, onClose }: MobileNavigationProps) => {
         { name: "Suppliers", icon: UserCheck, path: "/suppliers", permission: null },
         { name: "Sales & Marketing", icon: TrendingUp, path: "/sales-marketing", permission: "Sales Marketing" },
         { name: "Finance", icon: Banknote, path: "/finance", permission: "Finance" },
+        { name: "Lunch Allowances", icon: Banknote, path: "/admin/lunch-allowances", permission: "Finance" },
         { name: "Company Forms", icon: DollarSign, path: "/my-expenses", permission: null },
         { name: "Apply for Leave", icon: CalendarDays, path: "/apply-leave", permission: null },
         { name: "Quick Loans", icon: Banknote, path: "/quick-loans", permission: null, requiresAdmin: true },
