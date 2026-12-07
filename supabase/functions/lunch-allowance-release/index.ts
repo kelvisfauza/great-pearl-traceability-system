@@ -52,6 +52,23 @@ Deno.serve(async (req) => {
     } catch (e) { console.error("lunch passthrough record failed", e); }
   };
 
+  const { data: batchRow } = await svc.from("lunch_allowance_batches").select("*").eq("id", batchId).maybeSingle();
+  const rawDate = String((batchRow as any)?.allowance_date ?? (batchRow as any)?.date ?? "").slice(0, 10);
+  const lunchDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate)
+    ? new Date(rawDate + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
+    : new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Kampala" });
+  // Confirmation to staff after a successful payout; delivery problems never affect the payment.
+  const notifyReceived = async (it: any, amount: number, ref: string) => {
+    const first = String(it.employee_name || "Staff").split(" ")[0];
+    const amt = `UGX ${amount.toLocaleString("en-US")}`;
+    const text = `Dear ${first}, you have received lunch allowance for ${lunchDate} of ${amt} to your mobile number ${it.phone}. Ref: ${ref}. Great Agro Coffee`;
+    const tasks: Promise<unknown>[] = [];
+    if (it.phone) tasks.push(svc.functions.invoke("send-sms", { body: { phone: it.phone, message: text, userName: it.employee_name, recipientEmail: it.employee_email, messageType: "tx:lunch-allowance-received", idempotency_key: `sms-lunch-${it.id}` } }));
+    if (it.employee_email) tasks.push(svc.functions.invoke("send-transactional-email", { body: { templateName: "general-notification", recipientEmail: it.employee_email, idempotencyKey: `lunch-received-${it.id}`, skipSms: true, templateData: { subject: "Lunch allowance received", title: "Lunch allowance received", recipientName: it.employee_name, message: `Dear ${it.employee_name}, you have received lunch allowance for ${lunchDate} of ${amt} to your mobile number ${it.phone}.\n\nReference: ${ref}` } } }));
+    const res = await Promise.allSettled(tasks);
+    res.forEach((r) => { if (r.status === "rejected") console.error("lunch confirmation failed", r.reason); });
+  };
+
   const { data: items } = await svc.from("lunch_allowance_items").select("*").eq("batch_id", batchId).eq("status", "pending");
   let sent = 0, failed = 0;
   for (const it of items ?? []) {
@@ -77,6 +94,7 @@ Deno.serve(async (req) => {
       if (isGosenteSuccess(status, body)) {
         sent++;
         await recordPassThrough(it, amount, ref);
+        await notifyReceived(it, amount, ref);
         await svc.from("lunch_allowance_items").update({ status: "sent", provider_ref: ref, sent_at: new Date().toISOString(), error: null, updated_at: new Date().toISOString() }).eq("id", it.id);
         continue;
       }
