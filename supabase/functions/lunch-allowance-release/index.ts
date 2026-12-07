@@ -1,6 +1,7 @@
 // Finance release of an Admin-approved lunch allowance list.
 // Pays each person straight to their phone through GosentePay, drawing from
-// the Operations treasury account. Nothing is credited to staff wallets.
+// the Operations treasury account. Each paid allowance is shown in the staff
+// wallet statement as a credit and an immediate matching payout (net zero).
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 import { treasuryReserve, treasuryRelease } from "../_shared/treasury.ts";
 import { gosenteWithdraw, isGosenteSuccess, reverseGosentePayout } from "../_shared/gosentepay.ts";
@@ -37,6 +38,20 @@ Deno.serve(async (req) => {
   if (cErr) return json({ ok: false, error: cErr.message });
   if (!(claim as any)?.ok) return json(claim);
 
+  // Wallet pass-through: credit then immediate payout, both marked internal so the
+  // Operations draw above stays the only treasury movement (no double counting).
+  const recordPassThrough = async (it: any, amount: number, ref: string) => {
+    try {
+      const { data: uid } = await svc.rpc("get_unified_user_id", { input_email: it.employee_email });
+      if (!uid) return;
+      const base = { type: "internal_transfer_credit", subtype: "lunch_allowance_passthrough", bypass_treasury_accounts: true, bypass_treasury_check: true, lunch_allowance_item_id: it.id, batch_id: batchId, phone: it.phone, provider_ref: ref };
+      await svc.from("ledger_entries").insert([
+        { user_id: String(uid), entry_type: "DEPOSIT", amount, source_category: "ALLOWANCE", reference: `LUNCH-IN-${it.id}`, metadata: { ...base, description: "Lunch allowance received" } },
+        { user_id: String(uid), entry_type: "WITHDRAWAL", amount: -amount, source_category: "WITHDRAWAL", reference: `LUNCH-OUT-${it.id}`, metadata: { ...base, description: `Lunch allowance sent to ${it.phone}` } },
+      ]);
+    } catch (e) { console.error("lunch passthrough record failed", e); }
+  };
+
   const { data: items } = await svc.from("lunch_allowance_items").select("*").eq("batch_id", batchId).eq("status", "pending");
   let sent = 0, failed = 0;
   for (const it of items ?? []) {
@@ -61,6 +76,7 @@ Deno.serve(async (req) => {
       });
       if (isGosenteSuccess(status, body)) {
         sent++;
+        await recordPassThrough(it, amount, ref);
         await svc.from("lunch_allowance_items").update({ status: "sent", provider_ref: ref, sent_at: new Date().toISOString(), error: null, updated_at: new Date().toISOString() }).eq("id", it.id);
         continue;
       }
