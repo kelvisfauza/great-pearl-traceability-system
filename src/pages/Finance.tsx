@@ -6,6 +6,7 @@ import { FinanceOvertimePayments } from '@/components/finance/FinanceOvertimePay
 import { FinanceInitiateWithdrawal } from '@/components/finance/FinanceInitiateWithdrawal';
 import FinanceQuotationPayments from '@/components/finance/FinanceQuotationPayments';
 import FinanceSamplingOrderPayments from '@/components/finance/FinanceSamplingOrderPayments';
+import LunchAllowances from '@/pages/admin/LunchAllowances';
 import React, { useState, lazy, Suspense } from 'react';
 import Layout from '@/components/Layout';
 import { Card, CardContent } from '@/components/ui/card';
@@ -109,6 +110,7 @@ const Finance = () => {
       case 'action':
         return (
           <div className="space-y-6">
+            <LunchAllowances financeOnly />
             <PendingCashDeposits />
             <AwaitingDisbursementPanel />
             <FinanceSalaryPayments />

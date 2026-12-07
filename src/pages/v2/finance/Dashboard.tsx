@@ -26,6 +26,7 @@ import { useIsGrnInputOnly } from "@/hooks/useGrnInputRole";
 import PendingApprovalRequests from "@/components/finance/PendingApprovalRequests";
 import { AwaitingDisbursementPanel } from "@/components/approval/AwaitingDisbursementPanel";
 import PaymentReceiptsTab from "@/components/v2/finance/tabs/PaymentReceiptsTab";
+import LunchAllowances from "@/pages/admin/LunchAllowances";
 
 const allTabs = [
   { id: "overview", label: "Overview", icon: Wallet },
@@ -76,13 +77,13 @@ const FinanceDashboard = () => {
                   </TabsTrigger>
                 ))}
               </TabsList>
-              <TabsContent value="overview"><FinanceOverviewTab /></TabsContent>
+              <TabsContent value="overview"><FinanceOverviewTab />{!scanOnly && <div className="mt-4"><LunchAllowances financeOnly /></div>}</TabsContent>
               <TabsContent value="payments"><PendingPaymentsTab /></TabsContent>
               <TabsContent value="referrals"><GrnReferralsTab /></TabsContent>
               <TabsContent value="receipts"><PaymentReceiptsTab /></TabsContent>
               {!scanOnly && (
                 <>
-                  <TabsContent value="release"><div className="space-y-6"><FinanceSalaryPayments /><PoolMomoDepositsPanel canDeposit={false} /><FinanceWalletOpsAndBalances /><FinanceOvertimePayments /><FinanceInitiateWithdrawal /><FinanceProviderReleases /><FinancePaymentHistory /><FinanceQuotationPayments /><FinanceSamplingOrderPayments /><AwaitingDisbursementPanel /><PendingApprovalRequests /></div></TabsContent>
+                  <TabsContent value="release"><div className="space-y-6"><LunchAllowances financeOnly /><FinanceSalaryPayments /><PoolMomoDepositsPanel canDeposit={false} /><FinanceWalletOpsAndBalances /><FinanceOvertimePayments /><FinanceInitiateWithdrawal /><FinanceProviderReleases /><FinancePaymentHistory /><FinanceQuotationPayments /><FinanceSamplingOrderPayments /><AwaitingDisbursementPanel /><PendingApprovalRequests /></div></TabsContent>
                   <TabsContent value="history"><PaymentHistory /></TabsContent>
                   <TabsContent value="reconciliation"><TransactionReconciliationTab /></TabsContent>
                   <TabsContent value="advances"><AdvancesRecoveriesTab /></TabsContent>

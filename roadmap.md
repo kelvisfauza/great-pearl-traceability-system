@@ -1,6 +1,7 @@
 # Roadmap — Microsoft 365
 
 # Lunch submission approval
+- [x] Show approved lunch lists in V2 Finance Overview/Release Payments and V1 Action needed, reusing the existing release workflow; preserve separate Finance release and add refresh/read-error handling.
 - [x] Count Admin submission as the single approval and move Fauza's existing 7 December list to Finance without payment.
 - [x] Rollback-only approval, audit, separation, replay and non-Admin checks passed; saved list verified pending_finance for 10 people, UGX 30,000, with no release; build clean.
 - [ ] Signed-in lunch page verification — external Supabase cannot mint a preview session.

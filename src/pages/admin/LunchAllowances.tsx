@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, RefreshCw } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 type Emp = { id: string; name: string; email: string; phone: string | null; department: string | null };
@@ -35,7 +35,7 @@ const errText = async (error: any) => {
   return error?.message || "Something went wrong";
 };
 
-export default function LunchAllowances() {
+export default function LunchAllowances({ financeOnly = false }: { financeOnly?: boolean }) {
   const { employee, isAdmin } = useAuth();
   const admin = isAdmin();
   const [emps, setEmps] = useState<Emp[]>([]);
@@ -51,26 +51,32 @@ export default function LunchAllowances() {
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const { data, error } = await (supabase as any).from("lunch_allowance_batches").select("*").order("created_at", { ascending: false }).limit(50);
+    let query = (supabase as any).from("lunch_allowance_batches").select("*").order("created_at", { ascending: false });
+    if (financeOnly) query = query.in("status", ["pending_finance", "releasing"]);
+    else query = query.limit(50);
+    const { data, error } = await query;
     if (error) { setLoadError(error.message); return; }
     setLoadError(null);
     setBatches(data || []);
     const ids = (data || []).map((b: Batch) => b.id);
     if (ids.length) {
-      const { data: its } = await (supabase as any).from("lunch_allowance_items").select("*").in("batch_id", ids).order("employee_name");
+      const { data: its, error: itemError } = await (supabase as any).from("lunch_allowance_items").select("*").in("batch_id", ids).order("employee_name");
+      if (itemError) { setLoadError(itemError.message); setItems({}); return; }
       const g: Record<string, Item[]> = {};
       (its || []).forEach((i: Item) => { (g[i.batch_id] ||= []).push(i); });
       setItems(g);
-    }
-  }, []);
+    } else setItems({});
+  }, [financeOnly]);
 
   useEffect(() => {
     load();
-    if (admin) {
+    if (admin && !financeOnly) {
       supabase.from("employees").select("id,name,email,phone,department").eq("status", "Active").or("disabled.is.null,disabled.eq.false").order("name")
         .then(({ data }) => setEmps((data as Emp[]) || []));
     }
-  }, [admin, load]);
+    const timer = window.setInterval(load, 30000);
+    return () => window.clearInterval(timer);
+  }, [admin, financeOnly, load]);
 
   const shown = useMemo(() => emps.filter(e => `${e.name} ${e.department ?? ""}`.toLowerCase().includes(search.toLowerCase())), [emps, search]);
   const count = Object.keys(picked).length;
@@ -116,8 +122,8 @@ export default function LunchAllowances() {
   const me = (employee?.email || "").toLowerCase();
 
   return (
-    <div className="container mx-auto p-4 space-y-4">
-      <div className="flex items-start gap-3">
+    <div className={financeOnly ? "space-y-4" : "container mx-auto p-4 space-y-4"}>
+      {!financeOnly && <div className="flex items-start gap-3">
         <Button variant="ghost" size="icon" aria-label="Go back" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/"))}>
           <ArrowLeft className="h-5 w-5" />
         </Button>
@@ -125,9 +131,9 @@ export default function LunchAllowances() {
         <h1 className="text-2xl font-bold">Lunch Allowances</h1>
         <p className="text-sm text-muted-foreground">Admin submission counts as approval; a separate Finance person releases. Lunch money passes through each wallet and immediately goes to the allocated phone via GosentePay.</p>
         </div>
-      </div>
+      </div>}
 
-      {admin && (
+      {admin && !financeOnly && (
         <Card>
           <CardHeader><CardTitle>New lunch list</CardTitle><CardDescription>Tick who should receive lunch money.</CardDescription></CardHeader>
           <CardContent className="space-y-4">
@@ -161,10 +167,13 @@ export default function LunchAllowances() {
       )}
 
       <Card>
-        <CardHeader><CardTitle>Lunch lists</CardTitle></CardHeader>
+        <CardHeader className="flex flex-row items-center justify-between gap-2">
+          <CardTitle>{financeOnly ? "Lunch Allowances — Finance release" : "Lunch lists"}</CardTitle>
+          <Button variant="ghost" size="icon" aria-label="Refresh lunch lists" onClick={() => load()}><RefreshCw className="h-4 w-4" /></Button>
+        </CardHeader>
         <CardContent className="space-y-2">
           {loadError && <p className="text-sm text-destructive">Couldn't load lunch lists: {loadError}</p>}
-          {!loadError && batches.length === 0 && <p className="text-sm text-muted-foreground">No lunch lists yet.</p>}
+          {!loadError && batches.length === 0 && <p className="text-sm text-muted-foreground">{financeOnly ? "No approved lunch lists awaiting Finance." : "No lunch lists yet."}</p>}
           {batches.map(b => {
             const its = items[b.id] || [];
             const st = STATUS[b.status] || { label: b.status, variant: "outline" as const };
@@ -172,15 +181,15 @@ export default function LunchAllowances() {
             return (
               <div key={b.id} className="border rounded-md p-3 space-y-2">
                 <div className="flex flex-wrap items-center gap-2 justify-between">
-                  <button className="text-left" onClick={() => setOpen(open === b.id ? null : b.id)}>
+                  <Button variant="ghost" className="h-auto text-left whitespace-normal block min-w-0 max-w-full" onClick={() => setOpen(open === b.id ? null : b.id)}>
                     <div className="font-medium">{b.allowance_date} · {its.length} people · {fmt(its.length * b.amount_per_person)}</div>
                     <div className="text-xs text-muted-foreground">By {b.created_by_name || b.created_by_email}{b.admin_approved_by ? ` · approved by ${b.admin_approved_by}` : ""}{b.finance_released_by ? ` · released by ${b.finance_released_by}` : ""}{b.rejection_reason ? ` · rejected: ${b.rejection_reason}` : ""}</div>
-                  </button>
+                  </Button>
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge variant={st.variant}>{st.label}</Badge>
                     {b.status === "pending_admin" && admin && !own && <Button size="sm" disabled={busy === b.id} onClick={() => decide(b, "approve")}>Approve</Button>}
                     {b.status === "pending_admin" && own && <span className="text-xs text-muted-foreground">Another Admin must approve</span>}
-                    {b.status === "pending_finance" && !own && (b.admin_approved_by || "").toLowerCase() !== me && <Button size="sm" disabled={busy === b.id} onClick={() => release(b)}>Release via GosentePay</Button>}
+                    {b.status === "pending_finance" && !own && (b.admin_approved_by || "").toLowerCase() !== me && <Button size="sm" disabled={busy === b.id || !!loadError || !its.length} onClick={() => release(b)}>Release via GosentePay</Button>}
                     {b.status === "pending_finance" && (own || (b.admin_approved_by || "").toLowerCase() === me) && <span className="text-xs text-muted-foreground">A separate Finance person must release</span>}
                     {["pending_admin", "pending_finance"].includes(b.status) && <Button size="sm" variant="outline" disabled={busy === b.id} onClick={() => decide(b, "reject")}>Reject</Button>}
                   </div>
