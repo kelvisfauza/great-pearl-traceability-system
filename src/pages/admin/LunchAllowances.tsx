@@ -85,7 +85,7 @@ export default function LunchAllowances() {
     });
     setBusy(null);
     if (error) return toast.error(error.message);
-    toast.success(`Lunch list created for ${data?.count} people — waiting for another Admin to approve`);
+    toast.success(`Lunch list approved for ${data?.count} people — waiting for Finance`);
     setPicked({}); setNotes(""); load();
   };
 
@@ -123,7 +123,7 @@ export default function LunchAllowances() {
         </Button>
         <div>
         <h1 className="text-2xl font-bold">Lunch Allowances</h1>
-        <p className="text-sm text-muted-foreground">Money goes straight to each person's phone through GosentePay — not to their wallet. Admin marks people, another Admin approves, Finance releases.</p>
+        <p className="text-sm text-muted-foreground">Admin submission counts as approval; a separate Finance person releases. Lunch money passes through each wallet and immediately goes to the allocated phone via GosentePay.</p>
         </div>
       </div>
 
@@ -154,7 +154,7 @@ export default function LunchAllowances() {
             <Textarea placeholder="Note (optional)" value={notes} onChange={e => setNotes(e.target.value)} />
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-sm"><b>{count}</b> people · {fmt(count * amount)} to staff · about {fmt(count * FEE)} in GosentePay fees (paid by the company)</div>
-              <Button disabled={!count || busy === "create"} onClick={create}>Submit for approval</Button>
+              <Button disabled={!count || busy === "create"} onClick={create}>Approve & send to Finance</Button>
             </div>
           </CardContent>
         </Card>
@@ -180,7 +180,8 @@ export default function LunchAllowances() {
                     <Badge variant={st.variant}>{st.label}</Badge>
                     {b.status === "pending_admin" && admin && !own && <Button size="sm" disabled={busy === b.id} onClick={() => decide(b, "approve")}>Approve</Button>}
                     {b.status === "pending_admin" && own && <span className="text-xs text-muted-foreground">Another Admin must approve</span>}
-                    {b.status === "pending_finance" && <Button size="sm" disabled={busy === b.id} onClick={() => release(b)}>Release via GosentePay</Button>}
+                    {b.status === "pending_finance" && !own && (b.admin_approved_by || "").toLowerCase() !== me && <Button size="sm" disabled={busy === b.id} onClick={() => release(b)}>Release via GosentePay</Button>}
+                    {b.status === "pending_finance" && (own || (b.admin_approved_by || "").toLowerCase() === me) && <span className="text-xs text-muted-foreground">A separate Finance person must release</span>}
                     {["pending_admin", "pending_finance"].includes(b.status) && <Button size="sm" variant="outline" disabled={busy === b.id} onClick={() => decide(b, "reject")}>Reject</Button>}
                   </div>
                 </div>

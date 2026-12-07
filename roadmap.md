@@ -1,5 +1,10 @@
 # Roadmap — Microsoft 365
 
+# Lunch submission approval
+- [x] Count Admin submission as the single approval and move Fauza's existing 7 December list to Finance without payment.
+- [x] Rollback-only approval, audit, separation, replay and non-Admin checks passed; saved list verified pending_finance for 10 people, UGX 30,000, with no release; build clean.
+- [ ] Signed-in lunch page verification — external Supabase cannot mint a preview session.
+
 # Reagan operational read-only reporting
 - [x] Added the Operational Reports page (Store purchases, Inventory batches, Quality assessments; view/print only) and granted only that permission to Reagan, audited; existing data rules unchanged. Three access tests and build pass.
 - [ ] Reagan confirms signed-in viewing and printing — agent cannot sign in as him.
