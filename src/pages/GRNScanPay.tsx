@@ -394,7 +394,7 @@ export default function GRNScanPay() {
   };
 
   const [printPromptOpen, setPrintPromptOpen] = useState(false);
-  const printPaymentOrder = async (source = entry) => {
+  const printPaymentOrder = async (source = entry, mode: 'order' | 'grn' = 'order') => {
     const lot = source?.lot;
     const entryRecord = source?.record;
     if (!lot) return;
@@ -406,7 +406,7 @@ export default function GRNScanPay() {
     }
     const w = window.open('', '', 'width=1000,height=1200');
     if (!w) return;
-    w.document.write('<html><body style="font-family:Arial;padding:24px">Preparing payment order…</body></html>');
+    w.document.write(`<html><body style="font-family:Arial;padding:24px">Preparing ${mode === 'grn' ? 'GRN' : 'payment order'}…</body></html>`);
     const base: any = {
       grnNumber: `GRN-${lot.batch_number}`,
       supplierId: lot.supplier_id,
@@ -423,7 +423,9 @@ export default function GRNScanPay() {
     };
     const [data] = await enrichGRNListWithSuppliers([base]);
     w.document.open();
-    w.document.write(getGRNPrintDocumentHTML([data || base], `Payment Order - ${base.grnNumber}`, { paymentOrderOnly: true }));
+    w.document.write(mode === 'grn'
+      ? getGRNPrintDocumentHTML([data || base], base.grnNumber)
+      : getGRNPrintDocumentHTML([data || base], `Payment Order - ${base.grnNumber}`, { paymentOrderOnly: true }));
     w.document.close();
   };
 
@@ -1177,9 +1179,10 @@ export default function GRNScanPay() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Paid — print documents</DialogTitle>
-            <DialogDescription>This purchase is now marked as paid. Print the Payment Order and the payment receipt.</DialogDescription>
+            <DialogDescription>This purchase is now marked as paid. Print the GRN, the Payment Order and the payment receipt.</DialogDescription>
           </DialogHeader>
           <div className="grid gap-2">
+            <Button disabled={!paidPrintEntry} variant="outline" onClick={() => printPaymentOrder(paidPrintEntry, 'grn')}><Printer className="mr-2 h-4 w-4" />Print GRN</Button>
             <Button disabled={!paidPrintEntry} onClick={() => printPaymentOrder(paidPrintEntry)}><Printer className="mr-2 h-4 w-4" />Print Payment Order</Button>
             <Button disabled={!paidPrintEntry} variant="secondary" onClick={() => receipt(paidPrintEntry)}><Printer className="mr-2 h-4 w-4" />Print payment receipt</Button>
           </div>
