@@ -1,5 +1,8 @@
 # Roadmap — Microsoft 365
 
+# Denis processing responsibilities
+- [x] Assign Denis as an additional processor for per diem, salaries/payroll, lunch allowances and airtime requests; his existing active Administrator account and full permissions already cover these workflows, so no database or code change is needed. Existing Admin/Finance access and approval safeguards remain unchanged.
+
 # Lunch submission approval
 - [x] Show approved lunch lists in V2 Finance Overview/Release Payments and V1 Action needed, reusing the existing release workflow; preserve separate Finance release and add refresh/read-error handling.
 - [x] Count Admin submission as the single approval and move Fauza's existing 7 December list to Finance without payment.
