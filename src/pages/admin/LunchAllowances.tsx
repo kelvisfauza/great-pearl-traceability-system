@@ -9,6 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
+import { ArrowLeft } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 type Emp = { id: string; name: string; email: string; phone: string | null; department: string | null };
 type Batch = any;
@@ -110,13 +112,19 @@ export default function LunchAllowances() {
     load(); setOpen(b.id);
   };
 
+  const navigate = useNavigate();
   const me = (employee?.email || "").toLowerCase();
 
   return (
     <div className="container mx-auto p-4 space-y-4">
-      <div>
+      <div className="flex items-start gap-3">
+        <Button variant="ghost" size="icon" aria-label="Go back" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/"))}>
+          <ArrowLeft className="h-5 w-5" />
+        </Button>
+        <div>
         <h1 className="text-2xl font-bold">Lunch Allowances</h1>
         <p className="text-sm text-muted-foreground">Money goes straight to each person's phone through GosentePay — not to their wallet. Admin marks people, another Admin approves, Finance releases.</p>
+        </div>
       </div>
 
       {admin && (
