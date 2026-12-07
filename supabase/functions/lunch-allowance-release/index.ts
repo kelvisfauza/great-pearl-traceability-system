@@ -29,9 +29,10 @@ Deno.serve(async (req) => {
   const meRow = Array.isArray(me) ? me[0] : me;
   if (!meRow?.email || meRow.disabled || meRow.status !== "Active") return json({ ok: false, error: "Your staff account is not active" });
 
-  let batchId = "";
-  try { batchId = String((await req.json())?.batch_id ?? ""); } catch { /* invalid */ }
+  let batchId = "", mode = "";
+  try { const b = await req.json(); batchId = String(b?.batch_id ?? ""); mode = String(b?.payment_mode ?? ""); } catch { /* invalid */ }
   if (!/^[0-9a-f-]{36}$/i.test(batchId)) return json({ ok: false, error: "Invalid list" });
+  if (mode !== "phone" && mode !== "wallet") return json({ ok: false, error: "Choose a payment mode" });
 
   const svc = createClient(url, serviceKey, { auth: { persistSession: false } });
   const { data: claim, error: cErr } = await svc.rpc("claim_lunch_allowance_release", { p_batch_id: batchId, p_finance_email: meRow.email });
@@ -86,6 +87,30 @@ Deno.serve(async (req) => {
     });
     if (!reserved.ok) { await fail(reserved.error || "Operations account cannot cover this payment"); continue; }
     const ref = `LA${String(it.id).replace(/-/g, "").slice(0, 24)}`;
+    if (mode === "wallet") {
+      // Wallet credit funded by the Operations draw above; no provider payout or fee now.
+      // Staff pay the normal withdrawal service charge when they later withdraw.
+      const { data: uid } = await svc.rpc("get_unified_user_id", { input_email: it.employee_email });
+      const { error: wErr } = uid ? await svc.from("ledger_entries").insert({
+        user_id: String(uid), entry_type: "DEPOSIT", amount, source_category: "ALLOWANCE", reference: `LUNCH-WALLET-${it.id}`,
+        metadata: { description: `Lunch allowance ${lunchDate}`, subtype: "lunch_allowance_wallet", bypass_treasury_accounts: true, bypass_treasury_check: true, treasury_account: "operations", lunch_allowance_item_id: it.id, batch_id: batchId },
+      }) : { error: { message: "No wallet account found" } };
+      if (wErr) {
+        await treasuryRelease({ account: "operations", amount, reference, description: `Lunch allowance wallet credit failed — returned (${it.employee_name})`, performedBy: meRow.email });
+        await fail(String(wErr.message).slice(0, 300));
+        continue;
+      }
+      sent++;
+      const first = String(it.employee_name || "Staff").split(" ")[0];
+      const amt = `UGX ${amount.toLocaleString("en-US")}`;
+      const text = `Dear ${first}, you have received lunch allowance for ${lunchDate} of ${amt} to your Great Agro Coffee wallet. Ref: ${ref}. Withdrawal charges apply when you withdraw.`;
+      await Promise.allSettled([
+        it.phone ? svc.functions.invoke("send-sms", { body: { phone: it.phone, message: text, userName: it.employee_name, recipientEmail: it.employee_email, messageType: "tx:lunch-allowance-received", idempotency_key: `sms-lunch-${it.id}` } }) : null,
+        it.employee_email ? svc.functions.invoke("send-transactional-email", { body: { templateName: "general-notification", recipientEmail: it.employee_email, idempotencyKey: `lunch-received-${it.id}`, skipSms: true, templateData: { subject: "Lunch allowance received", title: "Lunch allowance received", recipientName: it.employee_name, message: `Dear ${it.employee_name}, you have received lunch allowance for ${lunchDate} of ${amt} to your wallet.\n\nWithdrawal charges apply when you withdraw.\n\nReference: ${ref}` } } }) : null,
+      ]);
+      await svc.from("lunch_allowance_items").update({ status: "sent", provider_ref: ref, sent_at: new Date().toISOString(), error: null, updated_at: new Date().toISOString() }).eq("id", it.id);
+      continue;
+    }
     try {
       const { status, body } = await gosenteWithdraw({
         phone: it.phone, amount, email: it.employee_email || "system@greatagrocoffee.com",
@@ -110,6 +135,6 @@ Deno.serve(async (req) => {
   }
   const finalStatus = failed === 0 ? "completed" : sent === 0 ? "failed" : "partial";
   await svc.from("lunch_allowance_batches").update({ status: finalStatus, updated_at: new Date().toISOString() }).eq("id", batchId);
-  await svc.from("audit_logs").insert({ action: "lunch_allowance_released", table_name: "lunch_allowance_batches", record_id: batchId, performed_by: meRow.email, record_data: { sent, failed } });
+  await svc.from("audit_logs").insert({ action: "lunch_allowance_released", table_name: "lunch_allowance_batches", record_id: batchId, performed_by: meRow.email, record_data: { sent, failed, payment_mode: mode } });
   return json({ ok: true, sent, failed, status: finalStatus });
 });

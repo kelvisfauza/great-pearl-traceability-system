@@ -9,6 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { ArrowLeft, RefreshCw } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
@@ -106,11 +108,14 @@ export default function LunchAllowances({ financeOnly = false }: { financeOnly?:
     load();
   };
 
-  const release = async (b: Batch) => {
-    const n = (items[b.id] || []).length;
-    if (!window.confirm(`Send ${fmt(b.amount_per_person)} to ${n} people via GosentePay? Total ${fmt(n * b.amount_per_person)} plus about ${fmt(n * FEE)} in fees.`)) return;
+  const [modeFor, setModeFor] = useState<Batch | null>(null);
+  const [mode, setMode] = useState<"phone" | "wallet">("phone");
+  const release = async (b: Batch) => { setMode("phone"); setModeFor(b); };
+  const doRelease = async () => {
+    const b = modeFor; if (!b) return;
+    setModeFor(null);
     setBusy(b.id);
-    const { data, error } = await supabase.functions.invoke("lunch-allowance-release", { body: { batch_id: b.id } });
+    const { data, error } = await supabase.functions.invoke("lunch-allowance-release", { body: { batch_id: b.id, payment_mode: mode } });
     setBusy(null);
     if (error) return toast.error(await errText(error));
     if (!data?.ok) return toast.error(data?.error || "Release failed");
@@ -121,8 +126,24 @@ export default function LunchAllowances({ financeOnly = false }: { financeOnly?:
   const navigate = useNavigate();
   const me = (employee?.email || "").toLowerCase();
 
+  const mn = modeFor ? (items[modeFor.id] || []).length : 0;
+  const modeDialog = (
+    <Dialog open={!!modeFor} onOpenChange={(o) => !o && setModeFor(null)}>
+      <DialogContent>
+        <DialogHeader><DialogTitle>Choose payment mode</DialogTitle></DialogHeader>
+        <RadioGroup value={mode} onValueChange={(v) => setMode(v as any)} className="space-y-3">
+          <label className="flex gap-3 items-start border rounded p-3 cursor-pointer"><RadioGroupItem value="phone" className="mt-1" /><div><div className="font-medium">Send to phone (GosentePay)</div><div className="text-xs text-muted-foreground">Company pays about {fmt(mn * FEE)} in fees.</div></div></label>
+          <label className="flex gap-3 items-start border rounded p-3 cursor-pointer"><RadioGroupItem value="wallet" className="mt-1" /><div><div className="font-medium">Credit staff wallets</div><div className="text-xs text-muted-foreground">No fee now. Staff pay the normal withdrawal charge when they withdraw.</div></div></label>
+        </RadioGroup>
+        <div className="text-sm">{mn} people · {fmt(mn * Number(modeFor?.amount_per_person || 0))} from Operations</div>
+        <DialogFooter><Button variant="outline" onClick={() => setModeFor(null)}>Cancel</Button><Button onClick={doRelease}>Release</Button></DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+
   return (
     <div className={financeOnly ? "space-y-4" : "container mx-auto p-4 space-y-4"}>
+      {modeDialog}
       {!financeOnly && <div className="flex items-start gap-3">
         <Button variant="ghost" size="icon" aria-label="Go back" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/"))}>
           <ArrowLeft className="h-5 w-5" />
@@ -189,7 +210,7 @@ export default function LunchAllowances({ financeOnly = false }: { financeOnly?:
                     <Badge variant={st.variant}>{st.label}</Badge>
                     {b.status === "pending_admin" && admin && !own && <Button size="sm" disabled={busy === b.id} onClick={() => decide(b, "approve")}>Approve</Button>}
                     {b.status === "pending_admin" && own && <span className="text-xs text-muted-foreground">Another Admin must approve</span>}
-                    {b.status === "pending_finance" && !own && (b.admin_approved_by || "").toLowerCase() !== me && <Button size="sm" disabled={busy === b.id || !!loadError || !its.length} onClick={() => release(b)}>Release via GosentePay</Button>}
+                    {b.status === "pending_finance" && !own && (b.admin_approved_by || "").toLowerCase() !== me && <Button size="sm" disabled={busy === b.id || !!loadError || !its.length} onClick={() => release(b)}>Release</Button>}
                     {b.status === "pending_finance" && (own || (b.admin_approved_by || "").toLowerCase() === me) && <span className="text-xs text-muted-foreground">A separate Finance person must release</span>}
                     {["pending_admin", "pending_finance"].includes(b.status) && <Button size="sm" variant="outline" disabled={busy === b.id} onClick={() => decide(b, "reject")}>Reject</Button>}
                   </div>
