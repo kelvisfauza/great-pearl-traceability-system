@@ -110,6 +110,6 @@ Deno.serve(async (req) => {
   }
   const finalStatus = failed === 0 ? "completed" : sent === 0 ? "failed" : "partial";
   await svc.from("lunch_allowance_batches").update({ status: finalStatus, updated_at: new Date().toISOString() }).eq("id", batchId);
-  await svc.from("audit_logs").insert({ action: "lunch_allowance_released", table_name: "lunch_allowance_batches", record_id: batchId, performed_by: meRow.email, new_values: { sent, failed } });
+  await svc.from("audit_logs").insert({ action: "lunch_allowance_released", table_name: "lunch_allowance_batches", record_id: batchId, performed_by: meRow.email, record_data: { sent, failed } });
   return json({ ok: true, sent, failed, status: finalStatus });
 });
