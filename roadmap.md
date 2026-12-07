@@ -1,5 +1,8 @@
 # Roadmap — Microsoft 365
 
+# Yo letter company contacts
+- [x] Update Word/PDF letterhead with official company telephone 03931001626 and confirmed Director sign-off; retain signature, approved stamp and named individual contacts; visually check both outputs.
+
 # Denis processing responsibilities
 - [x] Assign Denis as an additional processor for per diem, salaries/payroll, lunch allowances and airtime requests; his existing active Administrator account and full permissions already cover these workflows, so no database or code change is needed. Existing Admin/Finance access and approval safeguards remain unchanged.
 
