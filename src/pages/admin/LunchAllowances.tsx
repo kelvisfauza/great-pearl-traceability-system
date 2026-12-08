@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { ArrowLeft, RefreshCw } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -129,13 +129,26 @@ export default function LunchAllowances({ financeOnly = false }: { financeOnly?:
   const mn = modeFor ? (items[modeFor.id] || []).length : 0;
   const modeDialog = (
     <Dialog open={!!modeFor} onOpenChange={(o) => !o && setModeFor(null)}>
-      <DialogContent>
-        <DialogHeader><DialogTitle>Choose payment mode</DialogTitle></DialogHeader>
-        <RadioGroup value={mode} onValueChange={(v) => setMode(v as any)} className="space-y-3">
-          <label className="flex gap-3 items-start border rounded p-3 cursor-pointer"><RadioGroupItem value="phone" className="mt-1" /><div><div className="font-medium">Send to phone (GosentePay)</div><div className="text-xs text-muted-foreground">Company pays about {fmt(mn * FEE)} in fees.</div></div></label>
-          <label className="flex gap-3 items-start border rounded p-3 cursor-pointer"><RadioGroupItem value="wallet" className="mt-1" /><div><div className="font-medium">Credit staff wallets</div><div className="text-xs text-muted-foreground">No fee now. Staff pay the normal withdrawal charge when they withdraw.</div></div></label>
+      <DialogContent
+        className="max-h-[90vh] w-[calc(100%-2rem)] overflow-y-auto bg-card text-card-foreground opacity-100 data-[state=open]:animate-none data-[state=closed]:animate-none sm:max-w-md"
+        style={{ animation: "none", transform: "translate(-50%, -50%)" }}
+        aria-describedby="lunch-payment-mode-description"
+      >
+        <DialogHeader>
+          <DialogTitle>Choose payment method</DialogTitle>
+          <DialogDescription id="lunch-payment-mode-description">Select where Finance should send this lunch allowance.</DialogDescription>
+        </DialogHeader>
+        <RadioGroup value={mode} onValueChange={(v) => setMode(v as "phone" | "wallet")} className="space-y-3" aria-label="Lunch allowance payment method">
+          <label htmlFor="lunch-payment-phone" className="flex gap-3 items-start rounded-md border bg-background p-4 cursor-pointer has-[button[data-state=checked]]:border-primary has-[button[data-state=checked]]:bg-primary/5">
+            <RadioGroupItem id="lunch-payment-phone" value="phone" className="mt-1" />
+            <div><div className="font-medium">Send to phone (GosentePay)</div><div className="text-xs text-muted-foreground">Company pays about {fmt(mn * FEE)} in fees.</div></div>
+          </label>
+          <label htmlFor="lunch-payment-wallet" className="flex gap-3 items-start rounded-md border bg-background p-4 cursor-pointer has-[button[data-state=checked]]:border-primary has-[button[data-state=checked]]:bg-primary/5">
+            <RadioGroupItem id="lunch-payment-wallet" value="wallet" className="mt-1" />
+            <div><div className="font-medium">Credit staff wallets</div><div className="text-xs text-muted-foreground">No fee now. Staff pay the normal withdrawal charge when they withdraw.</div></div>
+          </label>
         </RadioGroup>
-        <div className="text-sm">{mn} people · {fmt(mn * Number(modeFor?.amount_per_person || 0))} from Operations</div>
+        <div className="text-sm font-medium">{mn} people · {fmt(mn * Number(modeFor?.amount_per_person || 0))} from Operations</div>
         <DialogFooter><Button variant="outline" onClick={() => setModeFor(null)}>Cancel</Button><Button onClick={doRelease}>Release</Button></DialogFooter>
       </DialogContent>
     </Dialog>
