@@ -1,5 +1,11 @@
 # Roadmap — Microsoft 365
 
+# Loyalty arrears reconciliation
+- [x] Reconciled and credited the frozen UGX 86,975 across 537 accruals to 15 canonical employee wallets, with matching Loyalty Rewards Fund draws, exact accrual links, immutable receipts, audited authorization and replay protection; existing daily credits and routine settings unchanged. Today's separate UGX 2,000 remains outside the authorized snapshot.
+- [x] Confirmed each employee's saved amount and earning period; all 15 emails and 15 BulkSMS messages accepted with saved logs after credit. Initial pre-dispatch 401 failures recovered only after no-outbound checks and a verified private worker connection; unknown delivery is never auto-resent.
+- [x] Rollback-only full reconciliation, funding, suspension, replay, preservation and daily late-accrual checks passed; 11 notification/authentication tests and Deno checks passed. Worker drains in three-recipient chunks with no recurring polling.
+- [ ] Signed-in employee wallet statement verification — external Supabase cannot mint a preview session; exact saved credits and Treasury draws were verified directly.
+
 # Yo letter company contacts
 - [x] Update Word/PDF letterhead with official company telephone 03931001626 and confirmed Director sign-off; retain signature, approved stamp and named individual contacts; visually check both outputs.
 

@@ -7,6 +7,7 @@ import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3';
 import { prepareBrowserSms } from '../_shared/browser-sms.ts';
 import { registeredPhone, deliveryAccepted, employeePhoneBlocked } from '../_shared/message-policy.ts';
+import { requireStaff } from '../_shared/internal-auth.ts';
 
 async function sendInfobipSmsFallback(phone: string, message: string, supabase: any, meta: any) {
   try {
@@ -386,8 +387,16 @@ serve(async (req) => {
   }
 
   // --- Authentication check for direct SMS sending ---
+  // Scheduled workers authenticate with the same verified private header used
+  // elsewhere; secret API keys are not caller JWTs and may omit Authorization.
+  let trustedInternal = false;
+  if (req.headers.get('x-internal-secret')) {
+    const caller = await requireStaff(req, corsHeaders);
+    if (caller instanceof Response) return caller;
+    trustedInternal = caller.internal;
+  }
   const authHeader = req.headers.get('Authorization')
-  if (!authHeader?.startsWith('Bearer ')) {
+  if (!trustedInternal && !authHeader?.startsWith('Bearer ')) {
     return new Response(
       JSON.stringify({ error: 'Authentication required' }),
       { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -395,13 +404,13 @@ serve(async (req) => {
   }
 
   // Allow service-role key calls (from other edge functions / cron jobs)
-  const token = authHeader.replace('Bearer ', '')
-  const isServiceRole = token === serviceRoleKey
+  const token = authHeader?.replace('Bearer ', '') || ''
+  const isServiceRole = trustedInternal || token === serviceRoleKey
 
   let userId = 'system'
   if (!isServiceRole) {
     const supabaseAuth = createClient(supabaseUrl, supabaseAnonKey, {
-      global: { headers: { Authorization: authHeader } }
+      global: { headers: { Authorization: authHeader || '' } }
     })
 
     const { data: { user }, error: userError } = await supabaseAuth.auth.getUser()

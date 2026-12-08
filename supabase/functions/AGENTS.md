@@ -1,5 +1,7 @@
 # Payment accounting
 
+- Loyalty arrears use a frozen owner-authorized accrual manifest and service-only, serialized reconciliation; canonical wallets, immutable receipts, exact Treasury draws and saved-credit claims precede email/SMS, and uncertain delivery is never automatically retried. Existing daily credits and routine loyalty settings remain unchanged.
+
 - Weekly performance reports are review-only, administrator-authorized snapshots of staff-reported tasks and daily reporting; normalize available weights, label limited evidence, exempt approved absences and open days, and never score clicks/sign-ins or send messages before owner review.
 
 - Daily remote-work summaries reuse the existing 8 PM operations email and service-only remote_work_daily_summary snapshot; keep staff reports separate from activity counts and do not infer hours, productivity or Microsoft activity from sign-ins. Per-person timelines come from service-only remote_work_daily_timeline; saved records are logged by non-blocking triggers into staff_record_actions.

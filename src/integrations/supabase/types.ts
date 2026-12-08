@@ -7755,6 +7755,140 @@ export type Database = {
         }
         Relationships: []
       }
+      loyalty_arrears_receipts: {
+        Row: {
+          accrual_ids: string[]
+          amount: number
+          claimed_at: string | null
+          created_at: string
+          email_result: Json | null
+          email_state: string
+          employee_email: string
+          employee_id: string
+          employee_name: string
+          id: string
+          items: number
+          ledger_id: string
+          ledger_reference: string
+          period_from: string
+          period_to: string
+          run_id: string
+          sms_result: Json | null
+          sms_state: string
+          updated_at: string
+          wallet_user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          accrual_ids: string[]
+          amount: number
+          claimed_at?: string | null
+          created_at?: string
+          email_result?: Json | null
+          email_state?: string
+          employee_email: string
+          employee_id: string
+          employee_name: string
+          id?: string
+          items: number
+          ledger_id: string
+          ledger_reference: string
+          period_from: string
+          period_to: string
+          run_id: string
+          sms_result?: Json | null
+          sms_state?: string
+          updated_at?: string
+          wallet_user_id: string
+        }
+        Update: {
+          accrual_ids?: string[]
+          amount?: number
+          claimed_at?: string | null
+          created_at?: string
+          email_result?: Json | null
+          email_state?: string
+          employee_email?: string
+          employee_id?: string
+          employee_name?: string
+          id?: string
+          items?: number
+          ledger_id?: string
+          ledger_reference?: string
+          period_from?: string
+          period_to?: string
+          run_id?: string
+          sms_result?: Json | null
+          sms_state?: string
+          updated_at?: string
+          wallet_user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "loyalty_arrears_receipts_ledger_id_fkey"
+            columns: ["ledger_id"]
+            isOneToOne: false
+            referencedRelation: "ledger_entries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "loyalty_arrears_receipts_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "loyalty_arrears_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      loyalty_arrears_runs: {
+        Row: {
+          authorized_by: string
+          captured_before: string
+          created_at: string
+          credited_amount: number
+          credited_recipients: number
+          cutoff_date: string
+          expected_amount: number
+          expected_items: number
+          id: string
+          snapshot: NonNullable<Json>
+          snapshot_hash: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          authorized_by: string
+          captured_before: string
+          created_at?: string
+          credited_amount?: number
+          credited_recipients?: number
+          cutoff_date: string
+          expected_amount: number
+          expected_items: number
+          id?: string
+          snapshot: NonNullable<Json>
+          snapshot_hash: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          authorized_by?: string
+          captured_before?: string
+          created_at?: string
+          credited_amount?: number
+          credited_recipients?: number
+          cutoff_date?: string
+          expected_amount?: number
+          expected_items?: number
+          id?: string
+          snapshot?: NonNullable<Json>
+          snapshot_hash?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       loyalty_daily_accruals: {
         Row: {
           accrual_date: string
@@ -19668,6 +19802,7 @@ export type Database = {
         }
         Returns: string
       }
+      apply_loyalty_arrears: { Args: { p_run_id: string }; Returns: Json }
       apply_overdraft_recovery: {
         Args: {
           p_credit_amount: number
@@ -19871,6 +20006,37 @@ export type Database = {
       claim_bonus: {
         Args: { p_bonus_id: string; p_reference?: string }
         Returns: Json
+      }
+      claim_loyalty_arrears_notice: {
+        Args: { p_run_id: string }
+        Returns: {
+          accrual_ids: string[]
+          amount: number
+          claimed_at: string | null
+          created_at: string
+          email_result: Json | null
+          email_state: string
+          employee_email: string
+          employee_id: string
+          employee_name: string
+          id: string
+          items: number
+          ledger_id: string
+          ledger_reference: string
+          period_from: string
+          period_to: string
+          run_id: string
+          sms_result: Json | null
+          sms_state: string
+          updated_at: string
+          wallet_user_id: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "loyalty_arrears_receipts"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       claim_lunch_allowance_release: {
         Args: { p_batch_id: string; p_finance_email: string }
@@ -21749,6 +21915,10 @@ export type Database = {
       verify_withdrawal_request_otp: {
         Args: { p_code: string; p_user_id: string }
         Returns: Json
+      }
+      wake_loyalty_arrears_notices: {
+        Args: { p_run_id: string }
+        Returns: number
       }
       weekly_performance_source: {
         Args: { p_week_start: string }

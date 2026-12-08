@@ -1,0 +1,4 @@
+DO $$ DECLARE request_id bigint; BEGIN
+ request_id:=net.http_post(url:='https://pudfybkyfedeggmokhco.supabase.co/functions/v1/loyalty-arrears-notify',headers:=private_edge.header()||'{"Content-Type":"application/json"}'::jsonb,body:='{"run_id":"b2cbe2ed-28ed-4d76-a43f-6c3e1a027c81","preview":true}'::jsonb,timeout_milliseconds:=60000);
+ INSERT INTO public.audit_logs(action,table_name,record_id,record_data,reason,performed_by) VALUES('loyalty_arrears_notification_preview','loyalty_arrears_runs','b2cbe2ed-28ed-4d76-a43f-6c3e1a027c81',jsonb_build_object('http_request_id',request_id),'No-send verification of the deployed confirmation worker','managed system verification');
+END $$;
