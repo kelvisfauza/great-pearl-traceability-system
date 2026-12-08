@@ -1943,6 +1943,86 @@ export type Database = {
         }
         Relationships: []
       }
+      christmas_gift_awards: {
+        Row: {
+          amount: number
+          claimed_at: string | null
+          created_at: string
+          employee_id: string
+          finance_at: string | null
+          finance_by: string | null
+          id: string
+          ledger_id: string | null
+          performance_score: number
+          reference: string | null
+          review_evidence: string
+          reviewed_by: string
+          reviewed_email: string
+          status: string
+          updated_at: string
+          year: number
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          claimed_at?: string | null
+          created_at?: string
+          employee_id: string
+          finance_at?: string | null
+          finance_by?: string | null
+          id?: string
+          ledger_id?: string | null
+          performance_score: number
+          reference?: string | null
+          review_evidence: string
+          reviewed_by: string
+          reviewed_email: string
+          status?: string
+          updated_at?: string
+          year?: number
+        }
+        Update: {
+          amount?: number
+          claimed_at?: string | null
+          created_at?: string
+          employee_id?: string
+          finance_at?: string | null
+          finance_by?: string | null
+          id?: string
+          ledger_id?: string | null
+          performance_score?: number
+          reference?: string | null
+          review_evidence?: string
+          reviewed_by?: string
+          reviewed_email?: string
+          status?: string
+          updated_at?: string
+          year?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "christmas_gift_awards_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "christmas_gift_awards_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees_payroll_safe"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "christmas_gift_awards_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees_payroll_view"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       christmas_vouchers: {
         Row: {
           christmas_message: string
@@ -20003,6 +20083,17 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      christmas_gift_action: {
+        Args: {
+          p_action: string
+          p_award_id?: string
+          p_employee_id?: string
+          p_evidence?: string
+          p_score?: number
+        }
+        Returns: Json
+      }
+      christmas_gift_date_open: { Args: { p_now: string }; Returns: boolean }
       claim_bonus: {
         Args: { p_bonus_id: string; p_reference?: string }
         Returns: Json

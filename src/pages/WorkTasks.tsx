@@ -16,6 +16,7 @@ import { useToast } from '@/hooks/use-toast';
 import { ClipboardList, Trash2 } from 'lucide-react';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import WeeklyPerformanceReports from '@/components/reports/WeeklyPerformanceReports';
+import ChristmasGiftAwards from '@/components/ChristmasGiftAwards';
 
 type Task = { id: string; employee_id: string; title: string; details: string | null; due_date: string; status: string; completion_note: string | null; completed_at: string | null };
 const today = () => format(new Date(), 'yyyy-MM-dd');
@@ -85,7 +86,8 @@ export default function WorkTasks() {
     enabled: !!employee,
     queryFn: async () => {
       let q = (supabase as any).from('remote_work_tasks').select('*').order('created_at');
-      q = admin ? q.eq('due_date', date) : q.eq('employee_id', employee!.id).or(`status.neq.done,due_date.gte.${today()}`);
+      if (!employee) return [];
+      q = admin ? q.eq('due_date', date) : q.eq('employee_id', employee.id).or(`status.neq.done,due_date.gte.${today()}`);
       const { data, error } = await q; if (error) throw error; return (data ?? []) as Task[];
     },
   });
@@ -107,8 +109,8 @@ export default function WorkTasks() {
 
   return (
     <Layout title="Work Tasks" subtitle="Work-from-home tasks for each person">
-      {admin && <Tabs value={view} onValueChange={setView} className="mb-6"><TabsList><TabsTrigger value="tasks">Work Tasks</TabsTrigger><TabsTrigger value="weekly">Weekly Performance</TabsTrigger></TabsList></Tabs>}
-      {admin && view === 'weekly' ? <div className="max-w-5xl"><WeeklyPerformanceReports /></div> : (
+      <Tabs value={view} onValueChange={setView} className="mb-6 overflow-x-auto"><TabsList><TabsTrigger value="tasks">Work Tasks</TabsTrigger>{admin && <TabsTrigger value="weekly">Weekly Performance</TabsTrigger>}<TabsTrigger value="gifts">Christmas Gifts</TabsTrigger></TabsList></Tabs>
+      {view === 'gifts' ? <ChristmasGiftAwards /> : admin && view === 'weekly' ? <div className="max-w-5xl"><WeeklyPerformanceReports /></div> : (
       <div className="space-y-6 max-w-4xl">
         {admin && (
           <Card>

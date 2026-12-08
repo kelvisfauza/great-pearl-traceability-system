@@ -1,0 +1,1 @@
+DO $$ DECLARE d text; BEGIN d:=pg_get_functiondef('christmas_gifts_private.christmas_gift_action(text,uuid,numeric,text,uuid)'::regprocedure); IF position('''BONUS'',a.amount,''BONUS''' in d)=0 THEN RAISE EXCEPTION 'Expected gift accounting statement not found'; END IF; d:=replace(d,'''BONUS'',a.amount,''BONUS''','''BONUS'',a.amount,''ALLOWANCE'''); EXECUTE d; END $$;
