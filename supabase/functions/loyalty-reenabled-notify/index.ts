@@ -98,13 +98,13 @@ Deno.serve(async (req) => {
             },
           })
           if (emailError) {
-            console.error(`Email failed for ${emp.name}:`, emailError)
+            console.error(`Email failed for employee:`, emailError)
             failed++
           } else {
             emailsSent++
           }
         } catch (e) {
-          console.error(`Email error for ${emp.name}:`, e)
+          console.error(`Email error for employee:`, e)
           failed++
         }
       }
@@ -119,7 +119,7 @@ Deno.serve(async (req) => {
             body: { phone: emp.phone, message: sms, to: emp.phone, messageType: 'loyalty_reenabled', recipientEmail: emp.email },
           })
           if (smsError) {
-            console.error(`SMS failed for ${emp.name}:`, smsError)
+            console.error(`SMS failed for employee:`, smsError)
             failed++
           } else {
             smsSent++

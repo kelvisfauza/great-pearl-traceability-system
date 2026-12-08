@@ -113,14 +113,14 @@ serve(async (req) => {
           });
 
           if (smsError) {
-            console.error(`SMS error for ${analyst.name}:`, smsError);
+            console.error(`SMS error for employee:`, smsError);
             smsResults.push({ analyst: analyst.name, success: false, error: smsError.message });
           } else {
-            console.log(`SMS sent to ${analyst.name}`);
+            console.log(`SMS sent to employee`);
             smsResults.push({ analyst: analyst.name, success: true });
           }
         } catch (smsErr) {
-          console.error(`SMS exception for ${analyst.name}:`, smsErr);
+          console.error(`SMS exception for employee:`, smsErr);
           smsResults.push({ analyst: analyst.name, success: false, error: String(smsErr) });
         }
       }

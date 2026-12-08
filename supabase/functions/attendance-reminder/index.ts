@@ -100,14 +100,14 @@ Deno.serve(async (req) => {
 
         if (!smsRes.ok) {
           const errText = await smsRes.text()
-          console.error(`Failed to send to ${recipient.name}: ${errText}`)
+          console.error(`Failed to send to employee: ${errText}`)
           failCount++
         } else {
           await smsRes.text()
           sentCount++
         }
       } catch (err) {
-        console.error(`Error sending to ${recipient.name}:`, err)
+        console.error(`Error sending to employee:`, err)
         failCount++
       }
     }

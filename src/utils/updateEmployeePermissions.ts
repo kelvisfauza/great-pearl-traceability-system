@@ -9,7 +9,7 @@ export const updateEmployeePermissions = async (email: string, updates: {
   department?: string;
   disabled?: boolean;
 }) => {
-  console.log('Updating employee permissions for:', email, updates);
+  
 
   // Primary: Supabase (source of truth)
   const { data: employee, error: findError } = await supabase

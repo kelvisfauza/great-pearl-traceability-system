@@ -14,6 +14,8 @@ const EXCLUDED_NAME_PATTERNS = [/daphine/i, /daphne/i, /recheal/i, /rachel/i]
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders })
 
+  { const __deny = await requireInternalOrAdmin(req, corsHeaders); if (__deny) return __deny; }
+
   const supabase = createClient(
     Deno.env.get('SUPABASE_URL')!,
     Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
@@ -27,11 +29,9 @@ Deno.serve(async (req) => {
     .not('email', 'is', null)
 
   if (error) {
-    return new Response(JSON.stringify({ ok: false, error: error.message }),
+    return new Response(JSON.stringify({ ok: false, error: 'Could not load employees' }),
       { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
   }
-
-  { const __deny = await requireInternalOrAdmin(req, corsHeaders); if (__deny) return __deny; }
 
   const recipients = (employees || []).filter((e: any) =>
     !EXCLUDED_NAME_PATTERNS.some(rx => rx.test(e.name || ''))

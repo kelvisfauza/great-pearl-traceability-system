@@ -191,10 +191,17 @@ Deno.serve(async (req) => {
 
     if (action === "suspend") {
       const {
-        reason, details, payStatus = "half_pay",
+        reason: rawReason, details: rawDetails, payStatus = "half_pay",
         startDate, endDate, reportBackDate,
       } = body;
       const { id: employeeId, name: employeeName, email: employeeEmail, phone: employeePhone } = target;
+      const clean = (v: unknown, max: number) => typeof v === "string"
+        ? v.replace(/[<>]/g, "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").trim().slice(0, max) : "";
+      const reason = clean(rawReason, 300);
+      const details = clean(rawDetails, 2000);
+      if (!["half_pay", "full_pay", "no_pay"].includes(String(payStatus))) {
+        return respond(false, { error: "Invalid pay status" });
+      }
 
       if (!employeeEmail || !reason || !startDate || !endDate) {
         return respond(false, { error: "employeeEmail, reason, startDate and endDate are required" });

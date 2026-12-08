@@ -74,6 +74,9 @@ Deno.serve(async (req) => {
       .select("ref_code")
       .eq("email", mail.toLowerCase())
       .eq("job_applied_for", position)
+      // Phone is part of the key so a caller using their own number cannot
+      // learn whether someone else's email recently applied.
+      .eq("phone", tel)
       .gte("created_at", since)
       .limit(1);
     if (dupe && dupe.length > 0) {

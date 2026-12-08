@@ -50,9 +50,9 @@ const SalaryPaymentRequestsManager = () => {
             if (emp.phone) {
               try {
                 // This would be implemented with the SMS service
-                console.log(`Sending SMS to ${emp.name} at ${emp.phone}: Dear ${emp.name}, your ${paymentRequest.details.payment_type === "mid-month" ? "mid month" : "end of month"} salary of UGX ${emp.salary.toLocaleString()} has been initialized. Once approved you will receive it ASAP.`);
+                
               } catch (smsError) {
-                console.error('SMS notification failed for:', emp.name, smsError);
+                console.error('SMS notification failed');
               }
             }
           }

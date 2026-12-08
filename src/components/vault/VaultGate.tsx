@@ -9,7 +9,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, ShieldCheck, Lock, KeyRound } from 'lucide-react';
 
-type Status = { has_pin: boolean; locked_until: string | null } | null;
+type Status = { has_pin: boolean; locked_until: string | null; server_unlocked?: boolean } | null;
 type Mode = 'loading' | 'setup' | 'unlock' | 'reset' | 'confirmFee' | 'revealed' | 'change';
 
 const Digits = ({ value, onChange, onComplete, disabled }: {
@@ -46,7 +46,7 @@ const VaultGate: React.FC<{ children: React.ReactNode; title?: string }> = ({ ch
       setMode('unlock');
       return;
     }
-    const s = data as unknown as { has_pin: boolean; locked_until: string | null };
+    const s = data as unknown as { has_pin: boolean; locked_until: string | null; server_unlocked?: boolean };
     setStatus(s);
     setMode(s?.has_pin ? 'unlock' : 'setup');
   };
@@ -68,6 +68,7 @@ const VaultGate: React.FC<{ children: React.ReactNode; title?: string }> = ({ ch
     }
     markVaultUnlocked();
     setPin('');
+    await loadStatus();
   };
 
   const handleSetPin = async () => {
@@ -126,7 +127,8 @@ const VaultGate: React.FC<{ children: React.ReactNode; title?: string }> = ({ ch
     setPin(''); setConfirmPin('');
   };
 
-  if (unlocked) return <>{children}</>;
+  // The browser flag alone is not trusted: the server must confirm a recent PIN check.
+  if (unlocked && status?.server_unlocked === true) return <>{children}</>;
 
   if (mode === 'loading') {
     return <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>;

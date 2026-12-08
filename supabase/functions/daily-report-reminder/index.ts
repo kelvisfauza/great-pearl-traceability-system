@@ -103,7 +103,7 @@ serve(async (req) => {
     let smsCount = 0;
     for (const emp of employeesWithoutReports) {
       if (!emp.phone) {
-        console.log(`No phone number for ${emp.name}, skipping SMS`);
+        console.log(`No phone number for employee, skipping SMS`);
         continue;
       }
 
@@ -121,9 +121,9 @@ serve(async (req) => {
         });
 
         if (smsResponse.error) {
-          console.error(`SMS failed for ${emp.name}:`, smsResponse.error);
+          console.error(`SMS failed for employee:`, smsResponse.error);
         } else {
-          console.log(`SMS sent to ${emp.name}`);
+          console.log(`SMS sent to employee`);
           smsCount++;
         }
 

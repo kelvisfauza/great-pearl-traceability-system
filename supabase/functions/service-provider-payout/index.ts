@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { treasuryReserve, treasuryRelease } from "../_shared/treasury.ts";
 import { yoPayout, normalizePhone } from "../_shared/yo-payments.ts";
 import { gosenteWithdraw, isGosenteSuccess } from "../_shared/gosentepay.ts";
-import { requireInternalOrAdmin } from "../_shared/internal-auth.ts";
+import { requireInternalOrAdministrator as requireInternalOrAdmin } from "../_shared/internal-auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -41,6 +41,16 @@ serve(async (req) => {
       return new Response(
         JSON.stringify({ error: "Invalid phone number format" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Payouts go only to a provider already saved in the service provider list.
+    const { data: savedProviders } = await supabase.from("service_providers").select("phone");
+    const known = (savedProviders || []).some((p: any) => p?.phone && normalizePhone(String(p.phone)) === cleanPhone);
+    if (!known) {
+      return new Response(
+        JSON.stringify({ success: false, error: "Save this service provider before paying them by mobile money." }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 

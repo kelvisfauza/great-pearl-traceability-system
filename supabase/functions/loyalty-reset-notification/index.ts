@@ -41,13 +41,13 @@ Deno.serve(async (req) => {
           body: { phone: emp.phone, message, to: emp.phone }
         })
         if (smsError) {
-          console.error(`SMS failed for ${emp.name}:`, smsError)
+          console.error(`SMS failed for employee:`, smsError)
           failed++
         } else {
           sent++
         }
       } catch (e) {
-        console.error(`SMS error for ${emp.name}:`, e)
+        console.error(`SMS error for employee:`, e)
         failed++
       }
     }

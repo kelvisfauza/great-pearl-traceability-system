@@ -155,7 +155,7 @@ const JobApplicationsManager = () => {
           },
         },
       });
-      console.log(`📧 Status email sent to ${app.email} for ${status}`);
+      
     } catch (e) {
       console.error("Status email failed:", e);
     }

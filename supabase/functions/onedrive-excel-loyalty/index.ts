@@ -75,7 +75,8 @@ Deno.serve(async (req) => {
       .maybeSingle()
 
     const cfg = (settingRow?.setting_value ?? {}) as Record<string, any>
-    const folderPath = String((body.folderPath as string) ?? cfg.folder_path ?? '').replace(/^\/+|\/+$/g, '')
+    // Folder comes only from saved Settings; request bodies cannot redirect the scan.
+    const folderPath = String(cfg.folder_path ?? '').replace(/^\/+|\/+$/g, '')
     const includeShared = (body.includeShared as boolean) ?? cfg.include_shared === true
     const amountPerRow = Number(cfg.amount_per_row ?? 1000)
     const dailyCap = Number(cfg.daily_cap_per_user ?? 20000)

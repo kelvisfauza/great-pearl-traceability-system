@@ -153,7 +153,7 @@ Deno.serve(async (req) => {
         })
 
       if (ledgerError) {
-        console.error(`Failed to deduct for ${data.name}:`, ledgerError)
+        console.error(`Failed to deduct for employee:`, ledgerError)
         continue
       }
 
@@ -184,7 +184,7 @@ Deno.serve(async (req) => {
             body: JSON.stringify({ phone: emp.phone, to: emp.phone, message }),
           })
         } catch (smsErr) {
-          console.error(`SMS failed for ${data.name}:`, smsErr)
+          console.error(`SMS failed for employee:`, smsErr)
         }
       }
 

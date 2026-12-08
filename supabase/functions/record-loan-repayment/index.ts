@@ -52,6 +52,14 @@ Deno.serve(async (req) => {
       });
     }
 
+    // Cash and bank-deposit repayments must be confirmed by Finance/Admin staff;
+    // borrowers may only repay from their own wallet balance.
+    if (method !== "wallet" && !__caller.isAdmin) {
+      return new Response(JSON.stringify({ ok: false, error: "Only Finance can record cash or bank deposit repayments." }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200,
+      });
+    }
+
     // 1) Load loan
     const { data: loan, error: loanErr } = await supabase
       .from("loans")

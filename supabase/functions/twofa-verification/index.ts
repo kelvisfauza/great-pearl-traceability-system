@@ -28,6 +28,20 @@ Deno.serve(async (req) => {
       }
     );
 
+    // Only the signed-in owner of the account may request or check its codes,
+    // so anonymous callers cannot probe accounts or trigger messages.
+    {
+      const t = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '').trim();
+      const { data: who } = t ? await supabaseAdmin.auth.getUser(t) : { data: { user: null } } as any;
+      const signedInEmail = String(who?.user?.email || '').toLowerCase();
+      if (!signedInEmail || typeof email !== 'string' || signedInEmail !== email.trim().toLowerCase()) {
+        return new Response(
+          JSON.stringify({ success: false, error: 'Please sign in to continue.' }),
+          { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+    }
+
     // Codes only ever go to the phone saved on the employee's own record,
     // never to a number supplied in the request.
     if (action === 'send_code') {

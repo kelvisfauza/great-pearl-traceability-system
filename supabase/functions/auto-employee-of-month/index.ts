@@ -350,7 +350,7 @@ Deno.serve(async (req) => {
           .limit(1);
         if (existing && existing.length > 0) {
           walletCredited = true;
-          console.log(`Skipping duplicate EOTM credit for ${emp.employee_name} (${monthTag})`);
+          console.log(`Skipping duplicate EOTM credit for employee (${monthTag})`);
         } else {
           await supabase.from("ledger_entries").insert({
           user_id: authUserId,
@@ -364,10 +364,10 @@ Deno.serve(async (req) => {
           },
         });
           walletCredited = true;
-          console.log(`Wallet credited for ${emp.employee_name}: UGX ${bonusAmount}`);
+          console.log(`Wallet credited for employee`);
         }
       } else {
-        console.warn(`No auth user found for ${emp.employee_email}, wallet not credited`);
+        console.warn(`No auth user found for employee, wallet not credited`);
       }
 
       // Award bonus record

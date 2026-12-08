@@ -297,13 +297,18 @@ Deno.serve(async (req) => {
       if (review.recommended_admin_email) {
         const { data: adm } = await supabase
           .from('employees')
-          .select('name,email,phone')
+          .select('name,email,phone,role,disabled,status')
           .ilike('email', review.recommended_admin_email)
           .maybeSingle()
+        // Only an active, enabled administrator on the staff list may receive the notice.
+        if (!adm || adm.disabled === true || String(adm.status || '').toLowerCase() !== 'active'
+          || !String(adm.role || '').toLowerCase().includes('admin')) {
+          return json({ ok: false, error: 'Recommended administrator is not an active administrator.' })
+        }
         recipients = [{
-          name: adm?.name || review.recommended_admin_name || 'Administrator',
-          email: String(review.recommended_admin_email).toLowerCase(),
-          phone: adm?.phone || '',
+          name: adm.name || 'Administrator',
+          email: String(adm.email).toLowerCase(),
+          phone: adm.phone || '',
         }]
       } else {
         const { data: admins } = await supabase

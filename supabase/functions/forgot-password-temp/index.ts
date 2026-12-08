@@ -68,7 +68,7 @@ serve(async (req) => {
     }
 
     if (!employee) {
-      console.log("[forgot-password-temp] no employee for", email);
+      console.log("[forgot-password-temp] no matching employee");
       return new Response(JSON.stringify(genericResponse), {
         status: 200,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -76,7 +76,7 @@ serve(async (req) => {
     }
 
     if (employee.disabled === true || (employee.status && employee.status !== "Active")) {
-      console.log("[forgot-password-temp] account disabled/inactive:", email);
+      console.log("[forgot-password-temp] account disabled/inactive");
       return new Response(JSON.stringify(genericResponse), {
         status: 200,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -84,7 +84,19 @@ serve(async (req) => {
     }
 
     if (!employee.auth_user_id) {
-      console.log("[forgot-password-temp] no auth_user_id for", email);
+      console.log("[forgot-password-temp] no linked sign-in account");
+      return new Response(JSON.stringify(genericResponse), {
+        status: 200,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // At most one reset notice per account every 15 minutes, so the public
+    // form cannot be used to flood an employee with emails and texts.
+    const { data: recent } = await supabaseAdmin.from("audit_logs").select("id")
+      .eq("action", "password_reset_temp_sent").eq("record_id", employee.id)
+      .gte("created_at", new Date(Date.now() - 15 * 60 * 1000).toISOString()).limit(1);
+    if (recent?.length) {
       return new Response(JSON.stringify(genericResponse), {
         status: 200,
         headers: { ...corsHeaders, "Content-Type": "application/json" },

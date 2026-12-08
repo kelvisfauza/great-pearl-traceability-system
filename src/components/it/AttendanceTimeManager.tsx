@@ -315,6 +315,13 @@ const AttendanceTimeManager = () => {
     return computeRankingsImpl();
   };
 
+  // Neutralise spreadsheet formulas and quote cells that contain separators.
+  const csvCell = (v: unknown) => {
+    let t = String(v ?? '');
+    if (/^[=+\-@\t\r]/.test(t)) t = `'${t}`;
+    return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+  };
+
   const downloadCsvTemplate = () => {
     const today = format(new Date(), 'yyyy-MM-dd');
     // Headers match attendance_time_records schema. Computed columns
@@ -324,7 +331,7 @@ const AttendanceTimeManager = () => {
 
     const rows = allAttendanceList.length > 0
       ? allAttendanceList
-          .map(p => `${p.id},${p.name},${p.email},${today},08:00,17:30,08:00,17:30,present,`)
+          .map(p => `${csvCell(p.id)},${csvCell(p.name)},${csvCell(p.email)},${today},08:00,17:30,08:00,17:30,present,`)
           .join('\n')
       : `EMP001,John Doe,john@example.com,${today},08:00,17:30,08:00,17:30,present,\nEMP002,Jane Smith,jane@example.com,${today},08:15,17:30,08:00,17:30,present,Late by 15 min`;
 

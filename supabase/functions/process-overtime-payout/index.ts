@@ -77,6 +77,18 @@ serve(async (req) => {
     } else if (review.status !== "pending") {
       return fail("This overtime has already been decided");
     }
+    // Nobody may approve or release their own overtime.
+    {
+      const tok = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").trim();
+      if (tok && tok !== Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")) {
+        const { data: cu } = await supabase.auth.getUser(tok);
+        const ce = String(cu?.user?.email || "").toLowerCase();
+        if (!ce) return fail("Please sign in again");
+        if (ce === String(review.employee_email || "").toLowerCase()) {
+          return fail("You cannot approve or release your own overtime");
+        }
+      }
+    }
     const amount = Number(review.adjusted_pay ?? review.calculated_pay ?? 0);
     if (!amount || amount <= 0) return fail("Amount is zero — nothing to pay");
 

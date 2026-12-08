@@ -18,7 +18,7 @@ Deno.serve(async (req) => {
     const today = new Date().toISOString().split("T")[0];
     const { data: entries, error } = await admin
       .from("ledger_entries")
-      .select("reference, metadata")
+      .select("reference, metadata, user_id")
       .like("reference", `LATE-MONDAY-${today}-%`);
     if (error) throw error;
 
@@ -26,14 +26,15 @@ Deno.serve(async (req) => {
     for (const e of entries || []) {
       const meta: any = e.metadata || {};
       const name = meta.employee_name;
-      const email = meta.employee_email;
-      if (!email) { results.push({ name, status: "no_email" }); continue; }
-
+      // Recipient comes from the employee record linked to the ledger owner,
+      // never from editable entry metadata.
       const { data: emp } = await admin
         .from("employees")
-        .select("phone")
-        .eq("email", email)
+        .select("phone, email")
+        .eq("auth_user_id", (e as any).user_id)
         .maybeSingle();
+      const email = emp?.email;
+      if (!email) { results.push({ name, status: "no_email" }); continue; }
       const phone = emp?.phone;
 
       const html = `<p>Dear ${name},</p>

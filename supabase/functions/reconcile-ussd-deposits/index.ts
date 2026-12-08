@@ -145,7 +145,7 @@ Deno.serve(async (req) => {
           }
 
           summary.deposits_repaired++;
-          console.log(`[Reconcile USSD] ✅ Credited ${emp.name} +UGX ${amount} (ref ${expectedRef})`);
+          console.log(`[Reconcile USSD] ✅ Credited employee (ref ${expectedRef})`);
 
           // Best-effort SMS + email + notification (non-blocking)
           const shortRef = externalRef.slice(-6).toUpperCase();
@@ -253,7 +253,7 @@ Deno.serve(async (req) => {
           const allLoans = directLoans || [];
           if (allLoans.length === 0) {
             summary.skipped++;
-            console.log(`[Reconcile USSD] No active loan for ${emp.name} (ref ${externalRef})`);
+            console.log(`[Reconcile USSD] No active loan for employee (ref ${externalRef})`);
             continue;
           }
 
@@ -366,7 +366,7 @@ Deno.serve(async (req) => {
           if (totalApplied <= 0) { summary.skipped++; continue; }
 
           summary.repayments_repaired++;
-          console.log(`[Reconcile USSD] ✅ Loan repayment for ${emp.name}: UGX ${totalApplied} (ref ${externalRef})`);
+          console.log(`[Reconcile USSD] ✅ Loan repayment for employee (ref ${externalRef})`);
 
           // Re-read outstanding total for accurate notification
           const { data: postLoans } = await supabase

@@ -107,7 +107,7 @@ const AdminExpenseRequestsManager: React.FC<AdminExpenseRequestsManagerProps> = 
             }
           }
         } catch (error) {
-          console.error('Error fetching profile for', email, error);
+          console.error('Error fetching profile', error);
         }
       }
 
@@ -272,7 +272,7 @@ const AdminExpenseRequestsManager: React.FC<AdminExpenseRequestsManagerProps> = 
           // Get user details from employees table for SMS notification
           if (selectedRequest.department === 'Field Operations' || selectedRequest.type === 'Field Financing Request') {
             try {
-              console.log('🔍 Fetching employee data for SMS, email:', selectedRequest.requestedby);
+              
               
               const { data: employeeData, error: employeeError } = await supabase
                 .from('employees')
@@ -295,7 +295,7 @@ const AdminExpenseRequestsManager: React.FC<AdminExpenseRequestsManagerProps> = 
                   variant: "destructive"
                 });
               } else {
-                console.log('📱 Sending field financing approval SMS to:', employeeData.name, 'Phone:', employeeData.phone);
+                
                 const smsSuccess = await sendFieldFinancingApprovalSMS(
                   employeeData.name || selectedRequest.requestedby,
                   employeeData.phone,

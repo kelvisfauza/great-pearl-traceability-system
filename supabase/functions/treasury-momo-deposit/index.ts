@@ -87,6 +87,11 @@ Deno.serve(async (req) => {
     if (!provider) return json({ ok: false, error: "Choose Yo Payments or GosentePay" });
     if (!amount || amount < 500) return json({ ok: false, error: "Amount must be at least UGX 500" });
     if (phone.length !== 12) return json({ ok: false, error: "Enter a valid phone number" });
+    // The payment prompt may only go to the signed-in administrator's own registered phone.
+    const { data: me } = await svc.from("employees").select("phone").ilike("email", email).maybeSingle();
+    if (!me?.phone || normalizePhone(String(me.phone)) !== phone) {
+      return json({ ok: false, error: "Use the phone number registered on your own staff profile" });
+    }
 
     const reference = `POOLDEP-${Date.now()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
     await svc.from("treasury_momo_deposits").insert({ reference, provider, phone, amount, account_code: account, note, initiated_by: email });

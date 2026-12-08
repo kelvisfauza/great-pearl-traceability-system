@@ -128,6 +128,17 @@ serve(async (req) => {
     );
 
     if (!trustedCallback) {
+      // Only references this system issued may trigger provider status lookups.
+      const [iw, mm, gp] = await Promise.all([
+        supabaseClient.from("instant_withdrawals").select("id").eq("payout_ref", ref).limit(1),
+        supabaseClient.from("mobile_money_transactions").select("id").eq("transaction_ref", ref).limit(1),
+        supabaseClient.from("gosentepay_payout_receipts").select("reference").eq("reference", ref).limit(1),
+      ]);
+      if (!(iw.data?.length || mm.data?.length || gp.data?.length)) {
+        return new Response(JSON.stringify({ ok: false, error: "Unknown transaction reference" }), {
+          status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
       let confirmed: "successful" | "failed" | "pending" = "pending";
       try {
         const g = await gosenteStatus(ref);

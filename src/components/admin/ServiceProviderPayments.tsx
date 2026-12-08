@@ -143,6 +143,19 @@ const ServiceProviderPayments = () => {
         return;
       }
 
+      // Mobile-money payouts are only allowed to saved providers.
+      const alreadySaved = savedProviders.some((p: any) => p.phone === form.receiverPhone);
+      if (!alreadySaved) {
+        if (!form.receiverName) throw new Error('Enter the provider name so they can be saved before payment');
+        const { error: saveErr } = await (supabase.from('service_providers') as any).insert({
+          name: form.receiverName,
+          phone: form.receiverPhone || null,
+          email: form.email || null,
+        });
+        if (saveErr) throw saveErr;
+        queryClient.invalidateQueries({ queryKey: ['saved-service-providers'] });
+      }
+
       const { data, error } = await supabase.functions.invoke('service-provider-payout', {
         body: {
           phone: form.receiverPhone,

@@ -1,5 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import { requireInternalOrAdmin } from "../_shared/internal-auth.ts";
+import { requireInternalOrAdministrator as requireInternalOrAdmin } from "../_shared/internal-auth.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -82,7 +82,7 @@ Deno.serve(async (req) => {
       const { error: smsErr } = await supabase.functions.invoke('send-sms', {
         body: { phone: loan.employee_phone, message, userName: loan.employee_name, messageType: 'loan_reminder' }
       })
-      if (smsErr) { console.error(`SMS failed for ${loan.employee_name}:`, smsErr) } else { sentCount++; console.log(`Reminder sent to ${loan.employee_name}`) }
+      if (smsErr) { console.error(`SMS failed for employee:`, smsErr) } else { sentCount++; console.log(`Reminder sent to employee`) }
 
       // Send email reminder
       const emailTemplate = diffDays < 0 ? 'loan-overdue-reminder' : 'loan-reminder'
@@ -103,13 +103,10 @@ Deno.serve(async (req) => {
       })
 
       messages.push({
-        employee: loan.employee_name,
-        phone: loan.employee_phone,
         installment: inst.installment_number,
         amount: remaining,
         due_date: inst.due_date,
         days_before: diffDays,
-        message,
         sent: !smsErr
       })
     }

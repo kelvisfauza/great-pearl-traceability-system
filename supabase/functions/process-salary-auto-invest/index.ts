@@ -35,7 +35,7 @@ Deno.serve(async (req) => {
       if (cfg.last_processed_at) {
         const lastMonth = cfg.last_processed_at.slice(0, 7);
         if (lastMonth === currentMonth) {
-          console.log(`⏭️ Already processed ${cfg.user_email} this month`);
+          console.log(`⏭️ Already processed employee this month`);
           skipped++;
           continue;
         }
@@ -70,14 +70,14 @@ Deno.serve(async (req) => {
 
       // Enforce minimum
       if (investAmount < 100000) {
-        console.log(`⚠️ ${cfg.user_email}: computed amount ${investAmount} below minimum 100k, skipping`);
+        console.log(`⚠️ employee: computed amount below minimum 100k, skipping`);
         skipped++;
         continue;
       }
 
       // Check balance
       if (investAmount > available) {
-        console.log(`⚠️ ${cfg.user_email}: insufficient balance (${available} < ${investAmount}), skipping`);
+        console.log(`⚠️ employee: insufficient balance, skipping`);
         skipped++;
         continue;
       }
@@ -101,7 +101,7 @@ Deno.serve(async (req) => {
       }]);
 
       if (debitErr) {
-        console.error(`❌ Failed to debit ${cfg.user_email}:`, debitErr);
+        console.error(`❌ Failed to debit employee:`, debitErr);
         continue;
       }
 
@@ -119,7 +119,7 @@ Deno.serve(async (req) => {
       }]);
 
       if (investErr) {
-        console.error(`❌ Failed to create investment for ${cfg.user_email}:`, investErr);
+        console.error(`❌ Failed to create investment for employee:`, investErr);
         continue;
       }
 
@@ -148,7 +148,7 @@ Deno.serve(async (req) => {
           },
         });
       } catch (emailErr) {
-        console.warn(`Email failed for ${cfg.user_email}:`, emailErr);
+        console.warn(`Email failed for employee:`, emailErr);
       }
 
       processed++;
