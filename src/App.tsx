@@ -194,6 +194,7 @@ import BirthdaySplash from "./components/BirthdaySplash";
 import ContractRenewalGate from "./components/ContractRenewalGate";
 import MeetingRewardsTeaserPopup from "./components/MeetingRewardsTeaserPopup";
 import OffSeasonDirectivePopup from "./components/OffSeasonDirectivePopup";
+import ChristmasGiftCardPopup from "./components/ChristmasGiftCardPopup";
 import PayslipAccess from "./pages/PayslipAccess";
 
 import SeasonalAdvisoryModal from "./components/SeasonalAdvisoryModal";
@@ -279,6 +280,7 @@ const App: React.ComponentType = () => {
                 <ContractRenewalGate />
                 <MeetingRewardsTeaserPopup />
                 <OffSeasonDirectivePopup />
+                <ChristmasGiftCardPopup />
                 <SeasonalAdvisoryModal />
               </NonTraineeOnly>
               
