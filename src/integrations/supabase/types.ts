@@ -21148,6 +21148,18 @@ export type Database = {
         Returns: Json
       }
       patricia_cooking_requests: { Args: { p_month: string }; Returns: Json }
+      post_grn_cash_settlement: {
+        Args: {
+          p_expected_amount: number
+          p_idempotency_key: string
+          p_lot_id: string
+          p_method: string
+          p_notes?: string
+          p_settlement_date: string
+          p_voucher_ref: string
+        }
+        Returns: Json
+      }
       post_treasury_profit: {
         Args: {
           p_amount: number

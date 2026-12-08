@@ -14,6 +14,9 @@ import { Loader2, CheckCircle2, CreditCard, Printer, ArrowLeft, History, FlaskCo
 import { toast } from 'sonner';
 import { printGrnPaymentReceipt } from '@/utils/grnPaymentReceipt';
 import { bindGrnReceipt, assertGrnPaymentTarget, captureGrnPaymentEntry, previousConfirmedGrnPayments } from '@/lib/grnReceiptBinding';
+import { kampalaToday, readGrnSettlementResult } from '@/lib/grnSettlement';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { getGRNPrintDocumentHTML } from '@/utils/grnPrintTemplate';
 import { enrichGRNListWithSuppliers } from '@/utils/enrichGRNSupplier';
 import { useActivityTracker } from '@/hooks/useActivityTracker';
@@ -77,6 +80,9 @@ export default function GRNScanPay() {
   const [scanOpen, setScanOpen] = useState(false);
   const [method, setMethod] = useState('CASH');
   const [notes, setNotes] = useState('');
+  const [voucherRef, setVoucherRef] = useState('');
+  const [settlementDate, setSettlementDate] = useState(() => kampalaToday());
+  const settlementKey = useRef<string | null>(null);
   const [processing, setProcessing] = useState(false);
   const [queue, setQueue] = useState(() => getQueue());
   // A batch number can legitimately carry more than one finance lot (historical
@@ -447,62 +453,29 @@ export default function GRNScanPay() {
       const lot = source.lot;
       const payer = employee?.name || user?.email || 'Finance Department';
 
-      const { error: updErr } = await supabase
-        .from('finance_coffee_lots')
-        .update({
-          finance_status: 'PAID' as any,
-          finance_notes: notes || `Paid via ${method} (QR scan)`,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', lot.id);
-      if (updErr) throw updErr;
-
-      const { data: savedPayment, error: payErr } = await supabase.from('supplier_payments').insert({
-        supplier_id: lot.supplier_id,
-        lot_id: lot.id,
-        amount_paid_ugx: lot.total_amount_ugx,
-        gross_payable_ugx: lot.total_amount_ugx,
-        method: method as any,
-        notes: notes || `Paid via QR scan of ${lot.batch_number || batch}`,
-        requested_by: payer,
-      }).select('*').single();
-      if (payErr) throw payErr;
-      if (!savedPayment) throw new Error('The saved payment could not be read back.');
+      if (!voucherRef.trim()) throw new Error('Enter the voucher or reference number. No payment was recorded.');
+      if (!settlementKey.current) settlementKey.current = crypto.randomUUID();
+      const { data: posted, error: postErr } = await (supabase as any).rpc('post_grn_cash_settlement', {
+        p_lot_id: lot.id,
+        p_expected_amount: lot.total_amount_ugx,
+        p_method: method,
+        p_settlement_date: settlementDate,
+        p_voucher_ref: voucherRef.trim(),
+        p_idempotency_key: settlementKey.current,
+        p_notes: notes || null,
+      });
+      if (postErr) throw new Error(`${postErr.message}. Nothing was recorded; refresh before trying again.`);
+      const result = readGrnSettlementResult(posted);
+      const savedPayment = result.payment;
       bindGrnReceipt(lot, savedPayment);
       setPaidPrintEntry(captureGrnPaymentEntry({
         ...source,
+        lot: { ...lot, ...result.lot },
         payment: savedPayment,
         payments: [savedPayment, ...(source?.payments || [])],
         paidByName: payer,
       }));
-
-      const { data: balance } = await supabase.from('finance_cash_balance').select('*').maybeSingle();
-      if (balance) {
-        const before = (balance as any).current_balance || 0;
-        await (supabase as any)
-          .from('finance_cash_balance')
-          .update({ current_balance: before - lot.total_amount_ugx, updated_at: new Date().toISOString() })
-          .eq('id', (balance as any).id);
-        await (supabase as any).from('finance_cash_transactions').insert({
-          transaction_type: 'outbound',
-          amount: lot.total_amount_ugx,
-          description: `Supplier payment (QR): ${entry?.supplierName} - ${lot.batch_number || batch}`,
-          reference_number: lot.batch_number || batch,
-          performed_by: payer,
-          balance_before: before,
-          balance_after: before - lot.total_amount_ugx,
-        });
-      }
-
-      await supabase.from('audit_logs').insert({
-        action: 'SUPPLIER_PAYMENT_QR',
-        table_name: 'finance_coffee_lots',
-        record_id: lot.id,
-        performed_by: payer,
-        department: 'Finance',
-        reason: `Paid ${entry?.supplierName} ${money(lot.total_amount_ugx)} via ${method} (GRN QR scan)`,
-        record_data: { batch: lot.batch_number || batch, amount: lot.total_amount_ugx, method },
-      });
+      settlementKey.current = null;
 
       toast.success(`Payment of ${money(lot.total_amount_ugx)} recorded`);
       trackActivity('transaction', `paying supplier for GRN ${lot.batch_number || batch}`, {
@@ -1062,12 +1035,23 @@ export default function GRNScanPay() {
                 <SelectItem value="MOBILE_MONEY">Mobile money</SelectItem>
               </SelectContent>
             </Select>
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <Label htmlFor="grn-settlement-date">Settlement date</Label>
+                <Input id="grn-settlement-date" type="date" max={kampalaToday()} value={settlementDate} onChange={(e) => setSettlementDate(e.target.value)} disabled={processing} />
+              </div>
+              <div>
+                <Label htmlFor="grn-voucher">Voucher / reference</Label>
+                <Input id="grn-voucher" value={voucherRef} onChange={(e) => setVoucherRef(e.target.value)} disabled={processing} placeholder="e.g. PV-0123" />
+              </div>
+            </div>
+            <p className="text-xs text-muted-foreground">This records a settlement only. It does not send money.</p>
             <Textarea placeholder="Notes (optional)" value={notes} onChange={(e) => setNotes(e.target.value)} />
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setPayOpen(false)} disabled={processing}>Cancel</Button>
             <Button onClick={handlePay} disabled={processing}>
-              {processing && <Loader2 className="h-4 w-4 mr-2 animate-spin" />} Confirm &amp; pay
+              {processing && <Loader2 className="h-4 w-4 mr-2 animate-spin" />} Record payment
             </Button>
           </DialogFooter>
         </DialogContent>
