@@ -6,12 +6,28 @@ import { Badge } from "@/components/ui/badge";
 import { Loader2, BarChart3 } from "lucide-react";
 
 const SupplierAnalysisTab = () => {
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, error } = useQuery({
     queryKey: ['analyst-supplier-analysis'],
     queryFn: async () => {
-      const { data: assessments, error } = await supabase.from('quality_assessments')
-        .select('supplier_name, moisture, outturn, group1_defects, suggested_price, final_price, status');
-      if (error) throw error;
+      // quality_assessments has no supplier column: read it from the linked Store delivery.
+      const assessments: any[] = [];
+      for (let from = 0; ; from += 1000) {
+        const { data: page, error } = await supabase.from('quality_assessments')
+          .select('store_record_id, moisture, outturn, group1_defects, suggested_price, final_price, status')
+          .range(from, from + 999);
+        if (error) throw error;
+        assessments.push(...(page || []));
+        if (!page || page.length < 1000) break;
+      }
+      const ids = [...new Set(assessments.map((a) => a.store_record_id).filter(Boolean))];
+      const supplierById = new Map<string, string>();
+      for (let i = 0; i < ids.length; i += 200) {
+        const { data: recs, error } = await supabase.from('coffee_records')
+          .select('id, supplier_name').in('id', ids.slice(i, i + 200));
+        if (error) throw error;
+        recs?.forEach((r: any) => supplierById.set(r.id, r.supplier_name));
+      }
+      assessments.forEach((a) => { a.supplier_name = supplierById.get(a.store_record_id); });
 
       const supplierMap = new Map<string, { count: number; moisture: number[]; outturn: number[]; defects: number[]; prices: number[]; rejected: number }>();
       assessments?.forEach((a: any) => {
@@ -43,6 +59,8 @@ const SupplierAnalysisTab = () => {
 
   if (isLoading) return <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin" /></div>;
 
+  if (error) return <p className="mt-4 text-sm text-destructive">Could not load supplier analysis: {(error as Error).message}</p>;
+
   return (
     <div className="space-y-4 mt-4">
       <h3 className="text-lg font-semibold flex items-center gap-2"><BarChart3 className="h-5 w-5" />Supplier Quality & Pricing Analysis</h3>
@@ -52,6 +70,7 @@ const SupplierAnalysisTab = () => {
             <TableHead>Supplier</TableHead><TableHead>Lots</TableHead><TableHead>Avg Moisture</TableHead><TableHead>Avg Outturn</TableHead><TableHead>Avg Defects</TableHead><TableHead>Avg Price</TableHead><TableHead>Rejection</TableHead>
           </TableRow></TableHeader>
           <TableBody>
+            {data?.length === 0 && <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground">No saved assessments yet.</TableCell></TableRow>}
             {data?.map(s => (
               <TableRow key={s.name}>
                 <TableCell className="font-medium">{s.name}</TableCell>
