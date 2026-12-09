@@ -65,7 +65,7 @@ Deno.serve(async (req) => {
 
     const { data: taxProfiles } = await supabase
       .from('employee_tax_profile')
-      .select('employee_id, nssf_exempt, paye_exempt, tin, nssf_number');
+      .select('employee_id, nssf_exempt, paye_exempt, non_resident, tin, nssf_number');
     const profileMap = new Map<string, any>();
     for (const p of taxProfiles || []) profileMap.set(String(p.employee_id), p);
 
@@ -81,7 +81,7 @@ Deno.serve(async (req) => {
       const salaryAdjustmentPercentage = salaryAdjustment ? Number(salaryAdjustment.pay_percentage) : 100;
       const adjustedGross = Math.round(baseGross * salaryAdjustmentPercentage / 100);
       const salaryAdjustmentAmount = Math.max(0, baseGross - adjustedGross);
-      const calc = calculatePayroll(adjustedGross, { nssfExempt: !!profile.nssf_exempt, payeExempt: !!profile.paye_exempt });
+      const calc = calculatePayroll(adjustedGross, { nssfExempt: !!profile.nssf_exempt, payeExempt: !!profile.paye_exempt, nonResident: !!profile.non_resident, month: payrollDate });
       preview.push({
         employee_id: emp.employee_id || emp.id,
         employee_uuid: emp.id,

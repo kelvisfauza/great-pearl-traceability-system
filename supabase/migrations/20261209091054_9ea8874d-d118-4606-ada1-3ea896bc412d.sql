@@ -1,0 +1,1 @@
+ALTER TABLE public.employee_tax_profile ADD COLUMN IF NOT EXISTS non_resident boolean NOT NULL DEFAULT false;

@@ -18,26 +18,54 @@ export function calculateNSSF(gross: number, exempt = false): NSSFBreakdown {
 }
 
 /**
- * Uganda Revenue Authority monthly PAYE bands (resident individuals).
- *  ≤ 235,000                     → 0
- *  235,001 – 335,000             → 10% of (x − 235,000)
- *  335,001 – 410,000             → 10,000 + 20% of (x − 335,000)
- *  410,001 – 10,000,000          → 25,000 + 30% of (x − 410,000)
- *  > 10,000,000                  → above + additional 10% of (x − 10,000,000)
+ * URA monthly PAYE (Income Tax (Amendment) Act 2026, effective 1 July 2026).
+ * Bands are chosen by payroll month so earlier months keep the old schedule.
  */
-export function calculatePAYE(taxable: number, exempt = false): number {
-  if (exempt || taxable <= 235_000) return 0;
-  let tax = 0;
-  if (taxable <= 335_000) {
-    tax = 0.10 * (taxable - 235_000);
-  } else if (taxable <= 410_000) {
-    tax = 10_000 + 0.20 * (taxable - 335_000);
-  } else if (taxable <= 10_000_000) {
-    tax = 25_000 + 0.30 * (taxable - 410_000);
-  } else {
-    const base = 25_000 + 0.30 * (10_000_000 - 410_000);
-    tax = base + 0.30 * (taxable - 10_000_000) + 0.10 * (taxable - 10_000_000);
-  }
+export const PAYE_2026_EFFECTIVE = '2026-07-01';
+
+export interface PayeOptions {
+  exempt?: boolean;
+  nonResident?: boolean;
+  /** Payroll month, e.g. "December 2026", or an ISO date. Defaults to the new bands. */
+  month?: string | Date;
+}
+
+function isBefore2026Change(month?: string | Date): boolean {
+  if (!month) return false;
+  const d = month instanceof Date ? month : new Date(/^\d{4}-\d{2}/.test(month) ? month : `${month} 1`);
+  if (Number.isNaN(d.getTime())) return false;
+  const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
+  return key < PAYE_2026_EFFECTIVE;
+}
+
+const surcharge = (x: number) => (x > 10_000_000 ? 0.10 * (x - 10_000_000) : 0);
+
+function residentOld(x: number): number {
+  if (x <= 235_000) return 0;
+  if (x <= 335_000) return 0.10 * (x - 235_000);
+  if (x <= 410_000) return 10_000 + 0.20 * (x - 335_000);
+  return 25_000 + 0.30 * (x - 410_000) + surcharge(x);
+}
+
+function residentNew(x: number): number {
+  if (x <= 335_000) return 0;
+  if (x <= 410_000) return 0.20 * (x - 335_000);
+  if (x <= 485_000) return 15_000 + 0.25 * (x - 410_000);
+  return 33_750 + 0.30 * (x - 485_000) + surcharge(x);
+}
+
+/** Non-resident schedule (not amended in 2026; no tax-free threshold). */
+function nonResident(x: number): number {
+  if (x <= 335_000) return 0.10 * x;
+  if (x <= 410_000) return 33_500 + 0.20 * (x - 335_000);
+  return 48_500 + 0.30 * (x - 410_000) + surcharge(x);
+}
+
+export function calculatePAYE(taxable: number, opts: PayeOptions | boolean = {}): number {
+  const o: PayeOptions = typeof opts === 'boolean' ? { exempt: opts } : opts;
+  const x = Math.max(0, Number(taxable) || 0);
+  if (o.exempt || x <= 0) return 0;
+  const tax = o.nonResident ? nonResident(x) : isBefore2026Change(o.month) ? residentOld(x) : residentNew(x);
   return Math.round(tax);
 }
 
@@ -55,13 +83,15 @@ export interface PayrollBreakdown {
 export interface PayrollOptions {
   nssfExempt?: boolean;
   payeExempt?: boolean;
+  nonResident?: boolean;
+  month?: string | Date;
 }
 
 export function calculatePayroll(gross: number, opts: PayrollOptions = {}): PayrollBreakdown {
   const g = Math.max(0, Number(gross) || 0);
   const nssf = calculateNSSF(g, opts.nssfExempt);
   const taxable = Math.max(0, g - nssf.employee);
-  const paye = calculatePAYE(taxable, opts.payeExempt);
+  const paye = calculatePAYE(taxable, { exempt: opts.payeExempt, nonResident: opts.nonResident, month: opts.month });
   const statutory = nssf.employee + paye;
   return {
     gross: g,
