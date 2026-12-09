@@ -7547,6 +7547,8 @@ export type Database = {
           revision_signed_at: string | null
           revision_terms_version: string | null
           revision_total_repayable: number | null
+          risk_cover_fee: number
+          risk_cover_rate: number
           start_date: string | null
           status: string
           terms_accepted: boolean
@@ -7623,6 +7625,8 @@ export type Database = {
           revision_signed_at?: string | null
           revision_terms_version?: string | null
           revision_total_repayable?: number | null
+          risk_cover_fee?: number
+          risk_cover_rate?: number
           start_date?: string | null
           status?: string
           terms_accepted?: boolean
@@ -7698,6 +7702,8 @@ export type Database = {
           revision_signed_at?: string | null
           revision_terms_version?: string | null
           revision_total_repayable?: number | null
+          risk_cover_fee?: number
+          risk_cover_rate?: number
           start_date?: string | null
           status?: string
           terms_accepted?: boolean
