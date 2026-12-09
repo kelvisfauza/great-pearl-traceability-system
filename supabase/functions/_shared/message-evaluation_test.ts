@@ -19,3 +19,19 @@ Deno.test("codes are never blocked as repeats", () => {
 Deno.test("nothing sent before means no repeat", () => {
   assertEquals(isRepeat(reminder, "attendance_reminder", []), false);
 });
+import { usesBulkSms, isAiBlockExempt } from "./message-evaluation.ts";
+
+Deno.test("money messages and company announcements use BulkSMS", () => {
+  assertEquals(usesBulkSms("salary_credited"), true);
+  assertEquals(usesBulkSms("tx:admin-wallet-operation"), true);
+  assertEquals(usesBulkSms("company_broadcast"), true);
+});
+Deno.test("reminders, loyalty, job and approval-code texts no longer use BulkSMS", () => {
+  for (const t of ["attendance_reminder", "loyalty_daily_credit", "job_application", "admin_approval_code", "procurement_reminder", "quotation_reply", "loan_reminder"])
+    assertEquals(usesBulkSms(t), false, t);
+});
+Deno.test("AI may never block codes or money messages", () => {
+  assertEquals(isAiBlockExempt("login_verification"), true);
+  assertEquals(isAiBlockExempt("salary_credited"), true);
+  assertEquals(isAiBlockExempt("attendance_reminder"), false);
+});

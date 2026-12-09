@@ -29,3 +29,22 @@ export function isRepeat(message: string, type: string | null | undefined, recen
   if (!key) return false;
   return recent.some(r => repeatKey(r.message_content) === key);
 }
+
+/** Owner's choice (9 Dec 2026): only money received/paid and company announcements may use BulkSMS. */
+export const BULKSMS_TYPES = new Set([
+  'loan_repayment', 'loan_recovery', 'loan_disbursed', 'loan_paid_off', 'guarantor_recovery',
+  'overtime_reward', 'overtime_award', 'per_diem_award', 'per_diem', 'perdiem',
+  'salary_credited', 'wallet_deposit_credited', 'payment_receipt', 'investment_confirmation', 'bank_deposit_approved',
+  'admin_wallet_operation', 'admin_wallet_operation_failed',
+  'service_provider_payment', 'provider_payment', 'meal_disbursement', 'meal_payment',
+  'company_broadcast',
+]);
+
+export function usesBulkSms(type?: string | null): boolean {
+  return BULKSMS_TYPES.has((type || '').toLowerCase()) || BULKSMS_TYPES.has(normalizeType(type));
+}
+
+/** Codes and money messages always go through; the AI may never block them. */
+export function isAiBlockExempt(type?: string | null): boolean {
+  return isRepeatExempt(type) || usesBulkSms(type);
+}

@@ -1,4 +1,4 @@
-// AI review of outgoing messages. Flag only: the result is saved for admins and never blocks a send.
+// AI review of outgoing messages. Returns the verdict; the caller decides whether to block (never codes or money).
 import type {} from "./ai-gateway/models.d.ts";
 import { streamResponse, GatewayError } from "npm:@lovable.dev/ai-gateway@0.1.22";
 
@@ -19,7 +19,9 @@ Routine reminders and notices should use the cheaper YoolaSMS route. Say "not_ne
 Rate importance and say whether it repeats one of the recent messages to the same person (same meaning, even if worded differently; new amounts or references are new).
 Keep the reason under 20 words. Never include phone numbers or names in the reason.`;
 
-export async function aiCheckMessage(db: any, evalId: string, msg: { message: string; type: string; route: string; recent: string[] }) {
+export type AiVerdict = { importance: string; looks_repeated: boolean; suggested_route: string; reason: string } | null;
+
+export async function aiCheckMessage(db: any, evalId: string, msg: { message: string; type: string; route: string; recent: string[] }): Promise<AiVerdict> {
   try {
     const stream = await streamResponse({
       model: "openai/gpt-6-astra",
@@ -36,9 +38,11 @@ export async function aiCheckMessage(db: any, evalId: string, msg: { message: st
       ai_importance: r.importance, ai_repeat: r.looks_repeated, ai_suggested_route: r.suggested_route,
       ai_reason: String(r.reason).slice(0, 300), ai_status: "done",
     }).eq("id", evalId);
+    return r;
   } catch (e) {
     const code = e instanceof GatewayError ? e.code : "error";
     console.error("AI message check failed:", code);
     await db.from("sms_evaluations").update({ ai_status: "failed", ai_reason: `AI check unavailable (${code})` }).eq("id", evalId);
+    return null;
   }
 }

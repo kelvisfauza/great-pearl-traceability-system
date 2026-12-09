@@ -2,7 +2,7 @@ import "../_shared/redact-logs.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { loadProviderSettings } from "../_shared/provider-settings.ts"
-import { isRepeat, REPEAT_WINDOW_HOURS } from "../_shared/message-evaluation.ts"
+import { isRepeat, REPEAT_WINDOW_HOURS, BULKSMS_TYPES, isAiBlockExempt, isRepeatExempt } from "../_shared/message-evaluation.ts"
 import { aiCheckMessage } from "../_shared/message-ai-check.ts"
 import { compactLegacyPriceSms } from "../_shared/compact-price-sms.ts"
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
@@ -127,75 +127,9 @@ async function sendBulkSmsPremium(phone: string, message: string, supabase: any,
 }
 
 // Message types that should be routed via BulkSMS Premium first (high-priority)
-const PREMIUM_SMS_TYPES = new Set([
-  // NOTE: 'loan_reminder' is intentionally excluded — reminders go via YoolaSMS.
-  'loan_guarantor_request',
-  'loan_repayment',
-  'loan_recovery',
-  'loan_overdue',
-  'loan_default',
-  'loan_disbursed',
-  'loan_paid_off',
-  'loan_approved',
-  'loan_approval_details',
-  'loan_guarantor_code',
-  'loan_guarantor_response',
-  'loan',
-  'guarantor_recovery',
-  'job_application',
-  'job_application_received',
-  'job_application_shortlisted',
-  'job_application_interview',
-  'job_application_offer',
-  'job_application_rejected',
-  'job_application_status',
-  'application_status',
-  'interview_invite',
-  'hr_notification',
-  'loyalty_daily_credit',
-  'overtime_reward',
-  'overtime_award',
-  'per_diem_award',
-  'per_diem',
-  'perdiem',
-  'salary_credited',
-  'wallet_deposit_credited',
-  'payment_receipt',
-  'investment_confirmation',
-  'termination_notice',
-  'bank_deposit_approved',
-  // Admin wallet operations (credit / debit / transfer / withdraw) — premium
-  // BulkSMS route so users always receive the confirmation.
-  'admin_wallet_operation',
-  'admin_wallet_operation_failed',
-  // Admin approval codes — user requires delivery via BulkSMS.com
-  'admin_approval_code',
-  // Procurement follow-up reminders to suppliers — BulkSMS.com route
-  'procurement_reminder',
-  // Service provider / meal-plan notices and payouts — BulkSMS.com route
-  'service_provider_invite',
-  'service_provider_notice',
-  'service_provider_message',
-  'service_provider_payment',
-  'service_provider_request',
-  'provider_notice',
-  'provider_message',
-  'provider_payment',
-  'provider_request',
-  'provider_request_approved',
-  'provider_request_rejected',
-  'meal_plan',
-  'meal_plan_request',
-  'meal_disbursement',
-  'meal_payment',
-  // Trainee / intern price broadcasts — BulkSMS.com route
-  'price_update_intern',
-  'price_correction_intern',
-  // Company-wide communications to staff and suppliers — BulkSMS.com route
-  'company_broadcast',
-  // Replies to companies about their quotations — BulkSMS.com route
-  'quotation_reply',
-]);
+// Owner's choice (9 Dec 2026): BulkSMS only for money received/paid and company announcements.
+// List lives in _shared/message-evaluation.ts so the AI checker exempts the same money messages.
+const PREMIUM_SMS_TYPES = BULKSMS_TYPES;
 
 
 // Verification / OTP codes must NEVER use the BulkSMS Premium route —
@@ -861,27 +795,42 @@ serve(async (req) => {
       NON_PREMIUM_SMS_TYPES.has((messageType || '').toLowerCase()) ||
       NON_PREMIUM_SMS_TYPES.has(normalizeSmsType(messageType));
     const isPremium = !isNonPremium && (
-      callerPriority === 'premium' ||
       PREMIUM_SMS_TYPES.has((messageType || '').toLowerCase()) ||
       PREMIUM_SMS_TYPES.has(normalizeSmsType(messageType))
     );
     const usePremiumRoute = isPremium && smsCfg.bulksms_premium !== false;
 
-    // AI review (flag only, never blocks). Skipped for codes so they are not sent to the AI.
+    // AI review (owner allowed blocking, 9 Dec 2026): for messages that are not codes or money,
+    // wait for the AI and stop the send if it judges it repeated or not needed. AI failure never blocks.
     try {
-      const { isRepeatExempt } = await import("../_shared/message-evaluation.ts")
       const route = usePremiumRoute ? 'bulksms' : 'yoola'
+      const exempt = isAiBlockExempt(messageType)
       const { data: evalRow } = await supabase.from('sms_evaluations').insert({
         recipient_phone: formattedPhone, message_type: messageType || 'general', message_preview: (message || '').substring(0, 160),
         route, rule_decision: 'sent', ai_status: isRepeatExempt(messageType) ? 'skipped' : 'pending',
       }).select('id').single()
       if (evalRow?.id && !isRepeatExempt(messageType)) {
         const job = aiCheckMessage(supabase, evalRow.id, { message, type: messageType || 'general', route, recent: recentTexts })
-        const rt = (globalThis as any).EdgeRuntime
-        if (rt?.waitUntil) rt.waitUntil(job); else job.catch(() => {})
+        if (exempt) {
+          const rt = (globalThis as any).EdgeRuntime
+          if (rt?.waitUntil) rt.waitUntil(job); else job.catch(() => {})
+        } else {
+          const verdict = await job
+          if (verdict && (verdict.looks_repeated || verdict.suggested_route === 'not_needed')) {
+            await supabase.from('sms_evaluations').update({ rule_decision: 'blocked_ai', route: 'none', rule_reason: verdict.looks_repeated ? 'AI: repeats a recent message' : 'AI: not needed' }).eq('id', evalRow.id)
+            await supabase.from('sms_logs').insert({
+              recipient_phone: formattedPhone, recipient_name: userName, recipient_email: recipientEmail,
+              message_content: (message || '').substring(0, 60) + ' [ai-blocked]',
+              message_type: messageType || 'general', status: 'duplicate_suppressed', provider: 'MESSAGE_CHECKER_AI',
+              credits_used: 0, department, triggered_by: triggeredBy, request_id: requestId,
+            })
+            return new Response(JSON.stringify({ success: true, deduplicated: true, reason: 'Message checker judged this message repeated or not needed.' }),
+              { headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+          }
+        }
       }
     } catch (evalErr) {
-      console.error('Message check record failed (continuing):', (evalErr as Error).message)
+      console.error('Message check failed (continuing to send):', (evalErr as Error).message)
     }
 
     // 🟢 WHATSAPP MIRROR (opt-in): only when WHATSAPP_MIRROR_ENABLED=true, and

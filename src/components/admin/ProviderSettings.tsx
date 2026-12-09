@@ -267,7 +267,7 @@ export default function ProviderSettings() {
             setS((p) => ({ ...p, sms: { ...p.sms, yoola_enabled: v } })))}
           {toggle("Infobip fallback", "Automatically retry through Infobip when YoolaSMS fails.", s.sms.infobip_fallback, (v) =>
             setS((p) => ({ ...p, sms: { ...p.sms, infobip_fallback: v } })))}
-          {toggle("BulkSMS Premium routing", "Use BulkSMS first for OTP and other critical messages.", s.sms.bulksms_premium, (v) =>
+          {toggle("BulkSMS Premium routing", "Use BulkSMS for money messages and company announcements only.", s.sms.bulksms_premium, (v) =>
             setS((p) => ({ ...p, sms: { ...p.sms, bulksms_premium: v } })))}
           <div className="grid gap-4 sm:grid-cols-2">
             {num("Duplicate suppression window (seconds)", s.sms.dedup_window_seconds, (v) =>
