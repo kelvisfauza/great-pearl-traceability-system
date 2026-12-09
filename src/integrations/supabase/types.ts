@@ -1638,9 +1638,12 @@ export type Database = {
           quality: string
           quality_terms: string | null
           seller_name: string | null
+          signed: boolean
+          signed_at: string | null
           status: string
           total_quantity: number
           updated_at: string
+          weight_basis: string | null
         }
         ComputedFields: never
         Insert: {
@@ -1664,9 +1667,12 @@ export type Database = {
           quality: string
           quality_terms?: string | null
           seller_name?: string | null
+          signed?: boolean
+          signed_at?: string | null
           status?: string
           total_quantity: number
           updated_at?: string
+          weight_basis?: string | null
         }
         Update: {
           allocated_quantity?: number
@@ -1689,9 +1695,12 @@ export type Database = {
           quality?: string
           quality_terms?: string | null
           seller_name?: string | null
+          signed?: boolean
+          signed_at?: string | null
           status?: string
           total_quantity?: number
           updated_at?: string
+          weight_basis?: string | null
         }
         Relationships: []
       }
@@ -2375,6 +2384,60 @@ export type Database = {
             columns: ["contract_id"]
             isOneToOne: false
             referencedRelation: "supplier_contracts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      contract_extensions: {
+        Row: {
+          contract_id: string
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          extra_kg: number
+          id: string
+          new_end_date: string | null
+          reason: string
+          requested_by: string
+          requested_by_uid: string
+          signed_document_path: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          contract_id: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          extra_kg?: number
+          id?: string
+          new_end_date?: string | null
+          reason: string
+          requested_by: string
+          requested_by_uid: string
+          signed_document_path: string
+          status?: string
+        }
+        Update: {
+          contract_id?: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          extra_kg?: number
+          id?: string
+          new_end_date?: string | null
+          reason?: string
+          requested_by?: string
+          requested_by_uid?: string
+          signed_document_path?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contract_extensions_contract_id_fkey"
+            columns: ["contract_id"]
+            isOneToOne: false
+            referencedRelation: "buyer_contracts"
             referencedColumns: ["id"]
           },
         ]
@@ -16114,6 +16177,154 @@ export type Database = {
           },
         ]
       }
+      trade_allocation_entries: {
+        Row: {
+          business_date: string
+          clearance_id: string | null
+          contract_id: string | null
+          created_at: string
+          created_by: string
+          id: string
+          kg: number
+          request_key: string
+          reversal_reason: string | null
+          reversed_at: string | null
+          reversed_by: string | null
+          sale_id: string | null
+          spot_reason: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          business_date: string
+          clearance_id?: string | null
+          contract_id?: string | null
+          created_at?: string
+          created_by: string
+          id?: string
+          kg: number
+          request_key: string
+          reversal_reason?: string | null
+          reversed_at?: string | null
+          reversed_by?: string | null
+          sale_id?: string | null
+          spot_reason?: string | null
+          status?: string
+        }
+        Update: {
+          business_date?: string
+          clearance_id?: string | null
+          contract_id?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          kg?: number
+          request_key?: string
+          reversal_reason?: string | null
+          reversed_at?: string | null
+          reversed_by?: string | null
+          sale_id?: string | null
+          spot_reason?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trade_allocation_entries_clearance_id_fkey"
+            columns: ["clearance_id"]
+            isOneToOne: false
+            referencedRelation: "store_clearance_forms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trade_allocation_entries_contract_id_fkey"
+            columns: ["contract_id"]
+            isOneToOne: false
+            referencedRelation: "buyer_contracts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trade_allocation_entries_sale_id_fkey"
+            columns: ["sale_id"]
+            isOneToOne: false
+            referencedRelation: "sales_transactions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trade_exceptions: {
+        Row: {
+          clearance_id: string | null
+          contract_id: string | null
+          created_at: string
+          created_by: string
+          details: string | null
+          due_date: string | null
+          id: string
+          kind: string
+          owner: string | null
+          resolution: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          sale_id: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          clearance_id?: string | null
+          contract_id?: string | null
+          created_at?: string
+          created_by: string
+          details?: string | null
+          due_date?: string | null
+          id?: string
+          kind: string
+          owner?: string | null
+          resolution?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          sale_id?: string | null
+          status?: string
+        }
+        Update: {
+          clearance_id?: string | null
+          contract_id?: string | null
+          created_at?: string
+          created_by?: string
+          details?: string | null
+          due_date?: string | null
+          id?: string
+          kind?: string
+          owner?: string | null
+          resolution?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          sale_id?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trade_exceptions_clearance_id_fkey"
+            columns: ["clearance_id"]
+            isOneToOne: false
+            referencedRelation: "store_clearance_forms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trade_exceptions_contract_id_fkey"
+            columns: ["contract_id"]
+            isOneToOne: false
+            referencedRelation: "buyer_contracts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trade_exceptions_sale_id_fkey"
+            columns: ["sale_id"]
+            isOneToOne: false
+            referencedRelation: "sales_transactions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       trainee_progress: {
         Row: {
           completed_at: string | null
@@ -21610,6 +21821,70 @@ export type Database = {
           has_qc_create: boolean
           has_qc_general: boolean
         }[]
+      }
+      trade_allocate: {
+        Args: {
+          p_contract_id: string
+          p_item_id: string
+          p_kg: number
+          p_kind: string
+          p_request_key: string
+          p_spot_reason?: string
+        }
+        Returns: Json
+      }
+      trade_allocation_queue: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          allocated_kg: number
+          bucket: string
+          business_date: string
+          buyer: string
+          item_id: string
+          item_kind: string
+          kg: number
+          quality: string
+          ref: string
+          remaining_kg: number
+        }[]
+      }
+      trade_contract_limits: {
+        Args: { p_contract: string }
+        Returns: Record<string, unknown>
+      }
+      trade_decide_extension: {
+        Args: { p_approve: boolean; p_id: string }
+        Returns: Json
+      }
+      trade_raise_exception: {
+        Args: {
+          p_clearance: string
+          p_contract: string
+          p_details: string
+          p_due: string
+          p_kind: string
+          p_owner: string
+          p_sale: string
+        }
+        Returns: Json
+      }
+      trade_request_extension: {
+        Args: {
+          p_contract: string
+          p_doc: string
+          p_extra_kg: number
+          p_new_end: string
+          p_reason: string
+        }
+        Returns: Json
+      }
+      trade_resolve_exception: {
+        Args: { p_id: string; p_resolution: string }
+        Returns: Json
+      }
+      trade_reverse_allocation: {
+        Args: { p_id: string; p_reason: string }
+        Returns: Json
       }
       transfer_wallet_funds: {
         Args: {

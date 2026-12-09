@@ -21,12 +21,16 @@ import DailyProcurementReport from "@/components/procurement/DailyProcurementRep
 import QuotationReviewPanel from "@/components/quotations/QuotationReviewPanel";
 import ClearanceConfirmations from "@/components/procurement/ClearanceConfirmations";
 import MealPlanRequests from "@/components/procurement/MealPlanRequests";
+import AllocationQueue from "@/components/trade/AllocationQueue";
+import TradeOversight from "@/components/trade/TradeOversight";
 
 const tabs = [
   { id: "overview", label: "Overview", icon: ShoppingBag },
   { id: "meal-plans", label: "Meal Plans", icon: FileText },
   { id: "action-center", label: "Action Center", icon: AlertTriangle },
   { id: "clearance-confirmations", label: "Clearance Confirmations", icon: FileCheck },
+  { id: "allocation-queue", label: "Allocation Queue", icon: GitCompare },
+  { id: "trade-oversight", label: "Trade Oversight", icon: BarChart3 },
   { id: "quotations", label: "Quotations", icon: FileText },
   { id: "sales-contracts", label: "Sales Contracts", icon: FileText },
   { id: "supplier-contracts", label: "Supplier Contracts", icon: Handshake },
@@ -73,6 +77,8 @@ const ProcurementDashboard = () => {
                 <DailyProcurementReport />
                 <ProcurementActionCenter />
               </TabsContent>
+              <TabsContent value="allocation-queue"><AllocationQueue /></TabsContent>
+              <TabsContent value="trade-oversight"><TradeOversight /></TabsContent>
               <TabsContent value="quotations"><QuotationReviewPanel /></TabsContent>
               <TabsContent value="sales-contracts"><BuyerContractsTab /></TabsContent>
               <TabsContent value="supplier-contracts"><SupplierContractsTab /></TabsContent>
