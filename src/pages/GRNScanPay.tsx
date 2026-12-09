@@ -453,14 +453,13 @@ export default function GRNScanPay() {
       const lot = source.lot;
       const payer = employee?.name || user?.email || 'Finance Department';
 
-      if (!voucherRef.trim()) throw new Error('Enter the voucher or reference number. No payment was recorded.');
       if (!settlementKey.current) settlementKey.current = crypto.randomUUID();
       const { data: posted, error: postErr } = await (supabase as any).rpc('post_grn_cash_settlement', {
         p_lot_id: lot.id,
         p_expected_amount: lot.total_amount_ugx,
         p_method: method,
         p_settlement_date: settlementDate,
-        p_voucher_ref: voucherRef.trim(),
+        p_voucher_ref: voucherRef.trim() || null,
         p_idempotency_key: settlementKey.current,
         p_notes: notes || null,
       });
@@ -477,7 +476,8 @@ export default function GRNScanPay() {
       }));
       settlementKey.current = null;
 
-      toast.success(`Payment of ${money(lot.total_amount_ugx)} recorded`);
+      toast.success(`Payment of ${money(lot.total_amount_ugx)} recorded · voucher ${savedPayment?.reference || ''}`);
+      setVoucherRef('');
       trackActivity('transaction', `paying supplier for GRN ${lot.batch_number || batch}`, {
         form_name: 'GRN Scan Payment',
         batch: lot.batch_number || batch,
@@ -1041,8 +1041,8 @@ export default function GRNScanPay() {
                 <Input id="grn-settlement-date" type="date" max={kampalaToday()} value={settlementDate} onChange={(e) => setSettlementDate(e.target.value)} disabled={processing} />
               </div>
               <div>
-                <Label htmlFor="grn-voucher">Voucher / reference</Label>
-                <Input id="grn-voucher" value={voucherRef} onChange={(e) => setVoucherRef(e.target.value)} disabled={processing} placeholder="e.g. PV-0123" />
+                <Label htmlFor="grn-voucher">Voucher / reference (optional)</Label>
+                <Input id="grn-voucher" value={voucherRef} onChange={(e) => setVoucherRef(e.target.value)} disabled={processing} placeholder="Leave blank to issue the next PV number" />
               </div>
             </div>
             <p className="text-xs text-muted-foreground">This records a settlement only. It does not send money.</p>
