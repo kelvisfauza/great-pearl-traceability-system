@@ -3762,6 +3762,7 @@ export type Database = {
           created_at: string
           employee_id: string
           id: string
+          non_resident: boolean
           nssf_exempt: boolean
           nssf_number: string | null
           paye_exempt: boolean
@@ -3773,6 +3774,7 @@ export type Database = {
           created_at?: string
           employee_id: string
           id?: string
+          non_resident?: boolean
           nssf_exempt?: boolean
           nssf_number?: string | null
           paye_exempt?: boolean
@@ -3783,6 +3785,7 @@ export type Database = {
           created_at?: string
           employee_id?: string
           id?: string
+          non_resident?: boolean
           nssf_exempt?: boolean
           nssf_number?: string | null
           paye_exempt?: boolean
