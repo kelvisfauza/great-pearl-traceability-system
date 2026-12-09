@@ -811,7 +811,7 @@ const QuickLoans = ({ approvalDesk = false }: { approvalDesk?: boolean }) => {
       ? pendingGuarantorLoan.guarantor2_approval_code
       : pendingGuarantorLoan.guarantor_approval_code;
 
-    if (approve && guarantorCode !== expectedCode) {
+    if (approve && guarantorCode.replace(/\D/g, '') !== String(expectedCode ?? '').replace(/\D/g, '')) {
       toast({ title: "Error", description: "Invalid approval code", variant: "destructive" });
       return;
     }
