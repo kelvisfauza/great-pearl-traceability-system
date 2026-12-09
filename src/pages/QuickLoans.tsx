@@ -1,5 +1,6 @@
 import { escapeHtml, escapeStrings } from "@/lib/escapeHtml";
 import { riskCoverFee, riskCoverRate } from '@/lib/loanRiskCover';
+import { assessTopUp } from '@/lib/loanTopUpRules';
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSalaryAdvanceApprovals } from '@/hooks/useSalaryAdvanceApprovals';
@@ -917,8 +918,19 @@ const QuickLoans = ({ approvalDesk = false }: { approvalDesk?: boolean }) => {
         const isTopUpLoan = !!(loan as any).is_topup;
         const RISK_FEE = isTopUpLoan ? 0 : Number((loan as any).risk_cover_fee || 0);
         const requestedDisbursement = isTopUpLoan
-          ? Math.max(0, (loan.original_loan_amount || loan.loan_amount) - EVAL_FEE)
+          ? Math.max(0, (loan.original_loan_amount || loan.loan_amount) - EVAL_FEE - Number((loan as any).topup_installment_deduction || 0))
           : Math.max(0, loan.loan_amount - EVAL_FEE - RISK_FEE);
+
+        if (isTopUpLoan && (loan as any).parent_loan_id) {
+          const settled: string[] = (loan as any).topup_settled_installments || [];
+          const todayIso = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Kampala' });
+          const { data: od, error: odErr } = await supabase.from('loan_repayments').select('id')
+            .eq('loan_id', (loan as any).parent_loan_id).in('status', ['pending', 'partial', 'overdue']).lt('due_date', todayIso);
+          if (odErr) throw odErr;
+          if ((od || []).some((r: any) => !settled.includes(r.id))) {
+            throw new Error('The borrower now has an overdue installment on the loan being topped up. Ask them to pay it and request the top-up again.');
+          }
+        }
 
         // Update loan status
         const { error } = await supabase.from('loans').update({
@@ -1043,6 +1055,14 @@ const QuickLoans = ({ approvalDesk = false }: { approvalDesk?: boolean }) => {
             remaining_balance: 0,
           } as any).eq('id', parentLoanId);
           
+          // Installments due within 7 days were paid from the top-up money
+          const settledIds: string[] = (loan as any).topup_settled_installments || [];
+          if (settledIds.length) {
+            const { data: sRows } = await supabase.from('loan_repayments').select('id,amount_due').in('id', settledIds);
+            for (const r of (sRows || []) as any[]) {
+              await supabase.from('loan_repayments').update({ status: 'paid', amount_paid: r.amount_due, paid_date: new Date().toISOString().split('T')[0], deducted_from: 'topup', payment_reference: 'TOPUP-' + loanId } as any).eq('id', r.id);
+            }
+          }
           // Delete remaining installments for parent loan
           await supabase.from('loan_repayments').delete()
             .eq('loan_id', parentLoanId)
@@ -1775,8 +1795,15 @@ const QuickLoans = ({ approvalDesk = false }: { approvalDesk?: boolean }) => {
       return;
     }
 
-    // New principal = remaining balance of old loan + additional amount
-    const newPrincipal = (topUpLoan.remaining_balance || 0) + additionalAmount;
+    // Top-up rules: no overdue installments; installments due within 7 days are paid from the
+    // top-up money; only unpaid principal plus interest accrued to date is rolled over.
+    const { data: parentInst, error: instErr } = await supabase.from('loan_repayments')
+      .select('id,due_date,amount_due,amount_paid,status').eq('loan_id', topUpLoan.id);
+    if (instErr) { toast({ title: "Error", description: "Could not check your installments. Try again.", variant: "destructive" }); return; }
+    const todayIso = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Kampala' });
+    const topUp = assessTopUp(topUpLoan, (parentInst || []) as any, todayIso, additionalAmount, 10000);
+    if (topUp.blocked) { toast({ title: "Top-up not allowed", description: topUp.blocked, variant: "destructive" }); return; }
+    const newPrincipal = topUp.newPrincipal;
     
     // Check 5x salary limit
     const salary = employee.salary || 0;
@@ -1831,6 +1858,9 @@ const QuickLoans = ({ approvalDesk = false }: { approvalDesk?: boolean }) => {
         is_topup: true,
         parent_loan_id: topUpLoan.id,
         original_loan_amount: additionalAmount,
+        topup_installment_deduction: topUp.deduction,
+        topup_settled_installments: topUp.settledIds,
+        topup_rollover_amount: topUp.rollover,
       } as any);
 
       if (error) throw error;
@@ -1839,13 +1869,13 @@ const QuickLoans = ({ approvalDesk = false }: { approvalDesk?: boolean }) => {
       await supabase.functions.invoke('send-sms', {
         body: {
           phone: guarantor.phone,
-          message: `Dear ${guarantor.name}, ${employee.name} has requested you to guarantee a LOAN TOP-UP of UGX ${newPrincipal.toLocaleString()} (existing balance UGX ${topUpLoan.remaining_balance?.toLocaleString()} + additional UGX ${additionalAmount.toLocaleString()}) for ${months} month(s). Your approval code is: ${approvalCode}. Log into the system to approve or decline.`,
+          message: `Dear ${guarantor.name}, ${employee.name} has requested you to guarantee a LOAN TOP-UP of UGX ${newPrincipal.toLocaleString()} (carried-over balance UGX ${topUp.rollover.toLocaleString()} + additional UGX ${additionalAmount.toLocaleString()}) for ${months} month(s). Your approval code is: ${approvalCode}. Log into the system to approve or decline.`,
           userName: guarantor.name,
           messageType: 'loan_guarantor_request'
         }
       });
 
-      toast({ title: "Top-Up Requested", description: "Guarantor has been notified via SMS" });
+      toast({ title: "Top-Up Requested", description: `Guarantor notified. Carried over: UGX ${topUp.rollover.toLocaleString()}.${topUp.deduction > 0 ? ` UGX ${topUp.deduction.toLocaleString()} for the installment due soon will be taken from the top-up.` : ''} You will receive about UGX ${topUp.payout.toLocaleString()}.` });
       setShowTopUpDialog(false);
       setTopUpLoan(null);
       setTopUpAmount('');

@@ -7555,6 +7555,9 @@ export type Database = {
           terms_accepted_at: string | null
           terms_signature: string | null
           terms_version: string | null
+          topup_installment_deduction: number
+          topup_rollover_amount: number | null
+          topup_settled_installments: NonNullable<Json>
           total_repayable: number
           total_weeks: number | null
           updated_at: string
@@ -7633,6 +7636,9 @@ export type Database = {
           terms_accepted_at?: string | null
           terms_signature?: string | null
           terms_version?: string | null
+          topup_installment_deduction?: number
+          topup_rollover_amount?: number | null
+          topup_settled_installments?: NonNullable<Json>
           total_repayable: number
           total_weeks?: number | null
           updated_at?: string
@@ -7710,6 +7716,9 @@ export type Database = {
           terms_accepted_at?: string | null
           terms_signature?: string | null
           terms_version?: string | null
+          topup_installment_deduction?: number
+          topup_rollover_amount?: number | null
+          topup_settled_installments?: NonNullable<Json>
           total_repayable?: number
           total_weeks?: number | null
           updated_at?: string
