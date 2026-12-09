@@ -222,3 +222,6 @@ verify_jwt = false
 
 [functions.quality-outlook-sync]
 verify_jwt = false
+
+[functions.loan-topup-alert]
+verify_jwt = false

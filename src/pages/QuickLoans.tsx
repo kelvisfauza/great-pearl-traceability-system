@@ -1063,6 +1063,7 @@ const QuickLoans = ({ approvalDesk = false }: { approvalDesk?: boolean }) => {
               await supabase.from('loan_repayments').update({ status: 'paid', amount_paid: r.amount_due, paid_date: new Date().toISOString().split('T')[0], deducted_from: 'topup', payment_reference: 'TOPUP-' + loanId } as any).eq('id', r.id);
             }
           }
+          if (settledIds.length) supabase.functions.invoke('loan-topup-alert', { body: { event: 'topup_deducted', loan_id: loanId } }).catch(() => {});
           // Delete remaining installments for parent loan
           await supabase.from('loan_repayments').delete()
             .eq('loan_id', parentLoanId)
@@ -1802,7 +1803,10 @@ const QuickLoans = ({ approvalDesk = false }: { approvalDesk?: boolean }) => {
     if (instErr) { toast({ title: "Error", description: "Could not check your installments. Try again.", variant: "destructive" }); return; }
     const todayIso = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Kampala' });
     const topUp = assessTopUp(topUpLoan, (parentInst || []) as any, todayIso, additionalAmount, 10000);
-    if (topUp.blocked) { toast({ title: "Top-up not allowed", description: topUp.blocked, variant: "destructive" }); return; }
+    if (topUp.blocked) {
+      if (topUp.overdueCount > 0) supabase.functions.invoke('loan-topup-alert', { body: { event: 'topup_blocked', parent_loan_id: topUpLoan.id } }).catch(() => {});
+      toast({ title: "Top-up not allowed", description: topUp.blocked, variant: "destructive" }); return;
+    }
     const newPrincipal = topUp.newPrincipal;
     
     // Check 5x salary limit
