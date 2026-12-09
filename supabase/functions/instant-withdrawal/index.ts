@@ -466,7 +466,7 @@ serve(async (req) => {
     if (empData?.wallet_frozen) {
       console.warn(`[instant-withdrawal] Blocked frozen wallet for ${userEmail}`);
       return respond(false, {
-        error: `Your wallet has been frozen by an administrator${empData.wallet_frozen_reason ? `: ${empData.wallet_frozen_reason}` : '.'} Please contact support.`,
+        error: `Your wallet has been frozen by an administrator${empData.wallet_frozen_reason ? `: ${empData.wallet_frozen_reason}` : '.'} Please contact admin.`,
       });
     }
 

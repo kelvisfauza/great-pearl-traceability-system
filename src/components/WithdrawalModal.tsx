@@ -270,7 +270,7 @@ export const WithdrawalModal: React.FC<WithdrawalModalProps> = ({
     if (isWalletFrozen) {
       toast({
         title: '🧊 Wallet Frozen',
-        description: 'Your wallet is currently frozen. Withdrawals are not allowed.',
+        description: 'Your wallet is currently frozen. Withdrawals are not allowed. Please contact admin.',
         variant: 'destructive',
       });
       return;
@@ -465,7 +465,7 @@ export const WithdrawalModal: React.FC<WithdrawalModalProps> = ({
     if (isWalletFrozen) {
       toast({
         title: 'Wallet Frozen',
-        description: 'Your wallet is currently frozen. Withdrawals are not allowed.',
+        description: 'Your wallet is currently frozen. Withdrawals are not allowed. Please contact admin.',
         variant: 'destructive',
       });
       return;
@@ -511,7 +511,7 @@ export const WithdrawalModal: React.FC<WithdrawalModalProps> = ({
     if (isWalletFrozen) {
       toast({
         title: 'Wallet Frozen',
-        description: 'Your wallet is currently frozen. Withdrawals are not allowed.',
+        description: 'Your wallet is currently frozen. Withdrawals are not allowed. Please contact admin.',
         variant: 'destructive',
       });
       return;
@@ -657,7 +657,7 @@ export const WithdrawalModal: React.FC<WithdrawalModalProps> = ({
       toast({
         title: isWalletFrozen ? 'Wallet Frozen' : 'Withdrawals Disabled',
         description: isWalletFrozen
-          ? 'Your wallet is currently frozen. Withdrawals are not allowed.'
+          ? 'Your wallet is currently frozen. Withdrawals are not allowed. Please contact admin.'
           : (withdrawalStatus.reason || 'Withdrawals are temporarily paused.'),
         variant: 'destructive',
       });
@@ -758,7 +758,7 @@ export const WithdrawalModal: React.FC<WithdrawalModalProps> = ({
                       <div className="text-xs mt-1">
                         Reason: {(employee as any)?.wallet_frozen_reason || 'No reason provided'}
                       </div>
-                      <div className="text-xs">Deposits and rewards still apply. Contact HR for assistance.</div>
+                      <div className="text-xs">Deposits and rewards still apply. Please contact admin.</div>
                     </AlertDescription>
                   </Alert>
                 )}
