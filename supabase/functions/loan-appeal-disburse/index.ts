@@ -99,7 +99,17 @@ serve(async (req) => {
     if (!emp) return ok({ ok: false, error: "Borrower employee not found" });
 
     // Compute loan terms based on loan_type
-    const principal = Number(appeal.final_amount);
+    // Appeal loans carry the same fees as normal loans: 10k evaluation fee added to the
+    // principal, risk cover fee (by evaluation score) cut from the payout. Loans created
+    // under the old no-fee appeal terms keep them.
+    const requestedAmt = Number(appeal.final_amount);
+    const oldTerms = !!existingLoan && Number(existingLoan.loan_amount) === requestedAmt;
+    const EVAL_FEE = oldTerms ? 0 : 10000;
+    const score = Number(appeal.evaluation_snapshot?.risk_score);
+    const riskRate = oldTerms || !Number.isFinite(score) ? 0 : score >= 70 ? 0 : score >= 40 ? 0.05 : 0.1;
+    const RISK_FEE = Math.round(requestedAmt * riskRate);
+    const principal = requestedAmt + EVAL_FEE;
+    const payout = Math.max(0, requestedAmt - RISK_FEE);
     const months = Number(appeal.final_term_months || appeal.requested_term_months || 1);
     const loanType = String(appeal.loan_type || "quick");
     const isPureSalary = loanType === "pure_salary";
@@ -128,6 +138,9 @@ serve(async (req) => {
       employee_name: emp.name,
       employee_phone: emp.phone || "",
       loan_amount: principal,
+      original_loan_amount: requestedAmt,
+      risk_cover_rate: riskRate,
+      risk_cover_fee: RISK_FEE,
       interest_rate: monthlyRate,
       daily_interest_rate: dailyRate,
       total_repayable: totalRepayable,
@@ -249,12 +262,12 @@ serve(async (req) => {
     }
     await supabase.from("loan_repayments").insert(repayments);
 
-    // Disburse to wallet (full principal — no eval fee on appeal disbursements)
+    // Disburse the requested amount minus the risk cover fee; fees move in Treasury via trigger
     if (emp.auth_user_id) {
       await supabase.from("ledger_entries").insert({
         user_id: emp.auth_user_id,
         entry_type: "DEPOSIT",
-        amount: principal,
+        amount: payout,
         reference: "LOAN-APPEAL-DISBURSE-" + loanId,
         // Loan money is lent from Treasury's Loans & Overdrafts account, never the loyalty fund.
         source_category: "LOAN_DISBURSEMENT",
@@ -265,6 +278,8 @@ serve(async (req) => {
           duration_months: months,
           interest_rate: monthlyRate,
           principal,
+          evaluation_fee: EVAL_FEE,
+          risk_cover_fee: RISK_FEE,
           repayment_frequency: "monthly",
           motivated_by_admins: votersForRecord.map((v: any) => ({ name: v.name, reason: v.reason })),
         },
