@@ -46,7 +46,7 @@ export const buildLoanTerms = (a: LoanTermsApplication): { title: string; body: 
   },
   {
     title: '2. Principal, Fees & Interest',
-    body: `The requested amount is ${fmt(a.requestedAmount)}. A non-refundable evaluation/processing fee of ${fmt(a.evaluationFee)} is capitalised into the principal${a.riskCoverFee ? `, together with a non-refundable risk cover fee of ${fmt(a.riskCoverFee)} set by the evaluation risk score and held in the Loan Insurance Reserve` : ''}, bringing the contractual principal to ${fmt(a.principal)}. Interest accrues at ${a.monthlyRate}% per month (approximately ${a.dailyRate.toFixed(3)}% per day) on a flat basis, with total interest over the life of the loan capped at ${a.maxRate}% of principal. Total interest payable on this facility is ${fmt(a.totalInterest)} and the total amount repayable is ${fmt(a.totalRepayable)}.`,
+    body: `The requested amount is ${fmt(a.requestedAmount)}. A non-refundable evaluation/processing fee of ${fmt(a.evaluationFee)} is capitalised into the principal${a.riskCoverFee ? `. A non-refundable risk cover fee of ${fmt(a.riskCoverFee)}, set by the evaluation risk score, is deducted from the amount paid out and held in the Loan Insurance Reserve, so the borrower receives ${fmt(a.requestedAmount - a.riskCoverFee)}` : ''}, bringing the contractual principal to ${fmt(a.principal)}. Interest accrues at ${a.monthlyRate}% per month (approximately ${a.dailyRate.toFixed(3)}% per day) on a flat basis, with total interest over the life of the loan capped at ${a.maxRate}% of principal. Total interest payable on this facility is ${fmt(a.totalInterest)} and the total amount repayable is ${fmt(a.totalRepayable)}.`,
   },
   {
     title: '3. Repayment Schedule',
@@ -145,7 +145,7 @@ const LoanTermsDialog: React.FC<Props> = ({ open, onOpenChange, application, sub
     <h2>B. Facility Applied For</h2>
     <table>
       <tr><td class="l">Loan Product</td><td>${escapeHtml(a.loanTypeLabel)}</td><td class="l">Requested Amount</td><td>${fmt(a.requestedAmount)}</td></tr>
-      <tr><td class="l">Evaluation Fee (capitalised)</td><td>${fmt(a.evaluationFee)}${a.riskCoverFee ? ` + risk cover ${fmt(a.riskCoverFee)}` : ''}</td><td class="l">Contract Principal</td><td>${fmt(a.principal)}</td></tr>
+      <tr><td class="l">Evaluation Fee (capitalised)</td><td>${fmt(a.evaluationFee)}${a.riskCoverFee ? ` (risk cover ${fmt(a.riskCoverFee)} deducted from payout)` : ''}</td><td class="l">Contract Principal</td><td>${fmt(a.principal)}</td></tr>
       <tr><td class="l">Interest Rate</td><td>${escapeHtml(a.monthlyRate)}% / month (${escapeHtml(a.dailyRate.toFixed(3))}% / day)</td><td class="l">Interest Cap</td><td>${escapeHtml(a.maxRate)}% of principal</td></tr>
       <tr><td class="l">Duration</td><td>${escapeHtml(a.durationMonths)} month(s)</td><td class="l">Repayment</td><td>${escapeHtml(a.frequency)}, ${escapeHtml(a.numInstallments)} installment(s)</td></tr>
       <tr><td class="l">Installment</td><td>${fmt(a.installmentAmount)}</td><td class="l">First Due Date</td><td>${escapeHtml(a.firstRepaymentDate)}</td></tr>
@@ -196,7 +196,7 @@ const LoanTermsDialog: React.FC<Props> = ({ open, onOpenChange, application, sub
                 <span className="text-muted-foreground">Product</span><span>{a.loanTypeLabel}</span>
                 <span className="text-muted-foreground">Requested</span><span>{fmt(a.requestedAmount)}</span>
                 <span className="text-muted-foreground">Evaluation fee</span><span>{fmt(a.evaluationFee)} (added to principal)</span>
-                {!!a.riskCoverFee && <><span className="text-muted-foreground">Risk cover fee</span><span>{fmt(a.riskCoverFee)} (added to principal)</span></>}
+                {!!a.riskCoverFee && <><span className="text-muted-foreground">Risk cover fee</span><span>{fmt(a.riskCoverFee)} (deducted from payout)</span><span className="text-muted-foreground">You receive</span><span>{fmt(a.requestedAmount - a.riskCoverFee)}</span></>}
                 <span className="text-muted-foreground">Principal</span><span>{fmt(a.principal)}</span>
                 <span className="text-muted-foreground">Interest</span><span>{a.monthlyRate}%/month ({a.dailyRate.toFixed(3)}%/day), cap {a.maxRate}%</span>
                 <span className="text-muted-foreground">Duration</span><span>{a.durationMonths} month(s)</span>

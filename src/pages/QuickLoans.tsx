@@ -418,7 +418,7 @@ const QuickLoans = ({ approvalDesk = false }: { approvalDesk?: boolean }) => {
     const FEE = 10000;
     const riskRate = riskCoverRate(evaluation.risk_score);
     const riskFee = riskCoverFee(requested, evaluation.risk_score);
-    const amount = requested + FEE + riskFee; // evaluation fee and risk cover added to principal
+    const amount = requested + FEE; // evaluation fee added to principal; risk cover is cut from the payout
     const dailyRate = getDailyRate(loanType);
     const monthlyRate = cfg.monthlyRate;
     const maxRate = cfg.maxRate;
@@ -648,9 +648,9 @@ const QuickLoans = ({ approvalDesk = false }: { approvalDesk?: boolean }) => {
             }
           });
         }
-        toast({ title: "Loan Requested", description: `${guarantor2 ? 'Both guarantors' : 'Guarantor'} notified by SMS. UGX ${FEE.toLocaleString()} evaluation fee${riskFee > 0 ? ` and UGX ${riskFee.toLocaleString()} risk cover fee` : ''} added to principal.` });
+        toast({ title: "Loan Requested", description: `${guarantor2 ? 'Both guarantors' : 'Guarantor'} notified by SMS. UGX ${FEE.toLocaleString()} evaluation fee${riskFee > 0 ? ` and UGX ${riskFee.toLocaleString()} risk cover fee will be taken from the payout` : ''} — evaluation fee added to principal.` });
       } else {
-        toast({ title: "Loan Requested", description: `Pure Salary Loan submitted for admin approval. UGX ${FEE.toLocaleString()} evaluation fee${riskFee > 0 ? ` and UGX ${riskFee.toLocaleString()} risk cover fee` : ''} added to principal.` });
+        toast({ title: "Loan Requested", description: `Pure Salary Loan submitted for admin approval. UGX ${FEE.toLocaleString()} evaluation fee${riskFee > 0 ? ` and UGX ${riskFee.toLocaleString()} risk cover fee will be taken from the payout` : ''} — evaluation fee added to principal.` });
       }
       setShowRequestDialog(false);
       setShowTermsDialog(false);
