@@ -14179,6 +14179,55 @@ export type Database = {
         }
         Relationships: []
       }
+      sms_evaluations: {
+        Row: {
+          ai_importance: string | null
+          ai_reason: string | null
+          ai_repeat: boolean | null
+          ai_status: string
+          ai_suggested_route: string | null
+          created_at: string
+          id: string
+          message_preview: string | null
+          message_type: string | null
+          recipient_phone: string
+          route: string | null
+          rule_decision: string
+          rule_reason: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          ai_importance?: string | null
+          ai_reason?: string | null
+          ai_repeat?: boolean | null
+          ai_status?: string
+          ai_suggested_route?: string | null
+          created_at?: string
+          id?: string
+          message_preview?: string | null
+          message_type?: string | null
+          recipient_phone: string
+          route?: string | null
+          rule_decision: string
+          rule_reason?: string | null
+        }
+        Update: {
+          ai_importance?: string | null
+          ai_reason?: string | null
+          ai_repeat?: boolean | null
+          ai_status?: string
+          ai_suggested_route?: string | null
+          created_at?: string
+          id?: string
+          message_preview?: string | null
+          message_type?: string | null
+          recipient_phone?: string
+          route?: string | null
+          rule_decision?: string
+          rule_reason?: string | null
+        }
+        Relationships: []
+      }
       sms_failures: {
         Row: {
           created_at: string

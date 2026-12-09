@@ -2,6 +2,8 @@ import "../_shared/redact-logs.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { loadProviderSettings } from "../_shared/provider-settings.ts"
+import { isRepeat, REPEAT_WINDOW_HOURS } from "../_shared/message-evaluation.ts"
+import { aiCheckMessage } from "../_shared/message-ai-check.ts"
 import { compactLegacyPriceSms } from "../_shared/compact-price-sms.ts"
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3';
@@ -820,6 +822,40 @@ serve(async (req) => {
       console.error('Dedup check failed (continuing to send):', dedupErr)
     }
 
+    // MESSAGE CHECKER: block the same wording to the same phone within REPEAT_WINDOW_HOURS
+    // (codes exempt), then let the AI review the message in the background (flag only).
+    let recentTexts: string[] = []
+    try {
+      const { data: recent, error: recentErr } = await supabase
+        .from('sms_logs')
+        .select('message_content, created_at')
+        .eq('recipient_phone', formattedPhone)
+        .in('status', ['sent', 'redirected_to_email'])
+        .gte('created_at', new Date(Date.now() - 72 * 3600 * 1000).toISOString())
+        .order('created_at', { ascending: false })
+        .limit(30)
+      if (recentErr) throw recentErr
+      recentTexts = (recent || []).map((r: any) => r.message_content || '')
+      const windowStart = Date.now() - REPEAT_WINDOW_HOURS * 3600 * 1000
+      const inWindow = (recent || []).filter((r: any) => Date.parse(r.created_at) >= windowStart)
+      if (isRepeat(message, messageType, inWindow)) {
+        await supabase.from('sms_logs').insert({
+          recipient_phone: formattedPhone, recipient_name: userName, recipient_email: recipientEmail,
+          message_content: (message || '').substring(0, 60) + ' [repeat-blocked]',
+          message_type: messageType || 'general', status: 'duplicate_suppressed', provider: 'MESSAGE_CHECKER',
+          credits_used: 0, department, triggered_by: triggeredBy, request_id: requestId,
+        })
+        await supabase.from('sms_evaluations').insert({
+          recipient_phone: formattedPhone, message_type: messageType || 'general', message_preview: (message || '').substring(0, 160),
+          route: 'none', rule_decision: 'blocked_repeat', rule_reason: `Same message already sent within ${REPEAT_WINDOW_HOURS} hours`, ai_status: 'skipped',
+        })
+        return new Response(JSON.stringify({ success: true, deduplicated: true, reason: `Same message already sent within ${REPEAT_WINDOW_HOURS} hours.` }),
+          { headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+      }
+    } catch (checkErr) {
+      console.error('Message checker could not read recent messages (continuing):', (checkErr as Error).message)
+    }
+
     const callerPriority = (parsedBody.priority || '').toString().toLowerCase();
     const isNonPremium =
       NON_PREMIUM_SMS_TYPES.has((messageType || '').toLowerCase()) ||
@@ -830,6 +866,23 @@ serve(async (req) => {
       PREMIUM_SMS_TYPES.has(normalizeSmsType(messageType))
     );
     const usePremiumRoute = isPremium && smsCfg.bulksms_premium !== false;
+
+    // AI review (flag only, never blocks). Skipped for codes so they are not sent to the AI.
+    try {
+      const { isRepeatExempt } = await import("../_shared/message-evaluation.ts")
+      const route = usePremiumRoute ? 'bulksms' : 'yoola'
+      const { data: evalRow } = await supabase.from('sms_evaluations').insert({
+        recipient_phone: formattedPhone, message_type: messageType || 'general', message_preview: (message || '').substring(0, 160),
+        route, rule_decision: 'sent', ai_status: isRepeatExempt(messageType) ? 'skipped' : 'pending',
+      }).select('id').single()
+      if (evalRow?.id && !isRepeatExempt(messageType)) {
+        const job = aiCheckMessage(supabase, evalRow.id, { message, type: messageType || 'general', route, recent: recentTexts })
+        const rt = (globalThis as any).EdgeRuntime
+        if (rt?.waitUntil) rt.waitUntil(job); else job.catch(() => {})
+      }
+    } catch (evalErr) {
+      console.error('Message check record failed (continuing):', (evalErr as Error).message)
+    }
 
     // 🟢 WHATSAPP MIRROR (opt-in): only when WHATSAPP_MIRROR_ENABLED=true, and
     // never for OTP / verification / bulk price-update traffic — those would be
