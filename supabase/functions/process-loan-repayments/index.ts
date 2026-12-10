@@ -113,6 +113,7 @@ Deno.serve(async (req) => {
           const { error: walletInsErr } = await supabase.from('ledger_entries').insert({
             user_id: borrowerUserId,
             entry_type: 'WITHDRAWAL',
+            source_category: 'LOAN_REPAYMENT',
             amount: -deductedFromWallet,
             reference: `LOAN-REPAY-${loan.id}-${repayment.installment_number}`,
             metadata: {
