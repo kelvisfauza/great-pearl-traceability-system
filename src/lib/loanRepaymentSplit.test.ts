@@ -30,6 +30,13 @@ it("treats an amount above total repayable as profit rather than principal", () 
   );
 });
 
+it("returns all remaining principal when a discounted early payoff closes the loan", () => {
+  assert.deepEqual(
+    splitLoanRepayment({ payment: 913_034, loanAmount: 910_000, totalRepayable: 1_228_500, previouslyPaid: 0, closeLoan: true }),
+    { principal: 910_000, interest: 3_034 },
+  );
+});
+
 it("falls back to unpaid principal when an older loan has no valid total repayable", () => {
   assert.deepEqual(
     splitLoanRepayment({ payment: 40_000, loanAmount: 100_000, totalRepayable: 0, previouslyPaid: 80_000 }),

@@ -106,6 +106,8 @@ Deno.serve(async (req) => {
         loan_id,
         method,
         source: "loan_repayment_out",
+        paid_before: Number(loan.paid_amount) || 0,
+        close_loan: close_loan === true,
         notes: notes || null,
         uses_overdraft: uses_overdraft || false,
         overdraft_portion: overdraft_portion || 0,

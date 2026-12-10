@@ -405,6 +405,8 @@ serve(async (req) => {
                 source: "momo_loan_repayment_out",
                 loan_id: loanId,
                 method: "mobile_money",
+                paid_before: Number(loan.paid_amount) || 0,
+                close_loan: false,
                 phone: phone,
                 transaction_ref: ref,
                 loan_remaining_balance: newBalance,

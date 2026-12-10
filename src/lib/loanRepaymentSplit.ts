@@ -5,6 +5,7 @@ export interface LoanRepaymentSplitInput {
   loanAmount: number;
   totalRepayable: number;
   previouslyPaid: number;
+  closeLoan?: boolean;
 }
 
 export function splitLoanRepayment({
@@ -12,6 +13,7 @@ export function splitLoanRepayment({
   loanAmount,
   totalRepayable,
   previouslyPaid,
+  closeLoan = false,
 }: LoanRepaymentSplitInput) {
   const amount = Math.max(0, Number(payment) || 0);
   const principal = Math.max(0, Number(loanAmount) || 0);
@@ -24,7 +26,9 @@ export function splitLoanRepayment({
   }
 
   const principalBefore = Math.round(Math.min(paidBefore, total) * principal / total);
-  const principalAfter = Math.round(Math.min(paidBefore + amount, total) * principal / total);
+  const principalAfter = closeLoan
+    ? principal
+    : Math.round(Math.min(paidBefore + amount, total) * principal / total);
   const principalPart = Math.min(amount, Math.max(0, principalAfter - principalBefore));
 
   return { principal: principalPart, interest: amount - principalPart };

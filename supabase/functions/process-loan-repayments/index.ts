@@ -120,6 +120,7 @@ Deno.serve(async (req) => {
               loan_id: loan.id,
               installment: repayment.installment_number,
               source: 'wallet',
+              paid_before: Number(loan.paid_amount) || 0,
               penalty_included: penaltyAmount,
               bypass_treasury_check: true,
               description: `Loan repayment installment ${repayment.installment_number}${penaltyAmount > 0 ? ` (incl. penalty UGX ${penaltyAmount})` : ''}`
@@ -186,6 +187,7 @@ Deno.serve(async (req) => {
                 installment: repayment.installment_number,
                 borrower: borrowerEmail,
                 source: 'guarantor',
+                paid_before: (Number(loan.paid_amount) || 0) + deductedFromWallet + deductedFromGuarantor,
                 guarantor_slot: g.slot,
                 guarantor_equal_share: Math.ceil(shortfall / guarantorList.length),
                 bypass_treasury_check: true,
@@ -260,6 +262,7 @@ Deno.serve(async (req) => {
               loan_id: loan.id,
               installment: repayment.installment_number,
               source: 'overdraft_recovery',
+              paid_before: (Number(loan.paid_amount) || 0) + deductedFromWallet + deductedFromGuarantor + deductedFromSalary,
               penalty_included: penaltyAmount,
               bypass_treasury_check: true,
               description: `Loan recovery (overdraft) – Installment #${repayment.installment_number}. Wallet stays negative until the next deposit.`

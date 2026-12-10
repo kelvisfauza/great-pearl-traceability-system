@@ -1,3 +1,8 @@
+# Historical loan-interest correction
+- [x] Audited every repayment credited to Invest & Earn and calculated its interest portion from saved loan terms, including discounted early payoff.
+- [x] Moved verified historical loan interest of UGX 75,101 to Profits with unique audit references and replay protection.
+- [x] Corrected a separate UGX 12,666 investment-interest charge and reconciled Invest & Earn to active investor principal adjusted for recorded net lending.
+
 # Christmas wallet gifts — 2026
 - [x] Prepare one-time wallet gifts available from 18 December 2026, based on management-reviewed full-year 2026 performance; proportional to score, capped at UGX 200,000 per employee.
 - [x] Connect reviewed awards, Admin/Finance approval, atomic General Account-funded wallet credit, once-only claims and gift-box display in Work Tasks → Christmas Gifts; no real credits or notifications issued.
