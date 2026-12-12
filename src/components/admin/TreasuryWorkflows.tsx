@@ -14,7 +14,6 @@ export default function TreasuryWorkflows({ area }: { area: "loans" | "staff" })
     { title: "Loan appeals", path: "/admin/loan-appeals", icon: ShieldCheck },
     ...(hasPermission("Human Resources") ? [{ title: "Employee registry & borrower registration", path: "/human-resources", icon: Users }] : []),
   ] : [
-    { title: "Employee statements", path: "/admin/user-statement", icon: FileText },
     { title: "Wallet transactions & reversals", path: "/admin/system-transactions", icon: Wallet },
     { title: "Wallet withdrawals & deductions", path: "/admin/initiate-withdrawal", icon: Banknote },
     { title: "Wallet audit", path: "/admin/wallet-audit", icon: ShieldCheck },

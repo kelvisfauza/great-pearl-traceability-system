@@ -90,10 +90,10 @@ const TYPE_COLORS: Record<string, string> = {
   LOAN_REPAYMENT: "bg-orange-100 text-orange-800",
 };
 
-const UserStatement = () => {
+const UserStatement = ({ embedded = false, initialUserId = null }: { embedded?: boolean; initialUserId?: string | null }) => {
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
-  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
+  const [selectedUserId, setSelectedUserId] = useState<string | null>(initialUserId);
   const [detailEntry, setDetailEntry] = useState<(Entry & { running: number }) | null>(null);
   const [typeFilter, setTypeFilter] = useState<string>("all");
   const [from, setFrom] = useState<string>("");
@@ -498,11 +498,11 @@ const UserStatement = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="container mx-auto p-3">
-        <Button variant="ghost" size="sm" className="mb-1" onClick={() => navigate(-1)}>
+    <div className={embedded ? "" : "min-h-screen bg-background"}>
+      <div className={embedded ? "" : "container mx-auto p-3"}>
+        {!embedded && <Button variant="ghost" size="sm" className="mb-1" onClick={() => navigate(-1)}>
           <ArrowLeft className="h-4 w-4 mr-1" /> Back
-        </Button>
+        </Button>}
         <div className="mb-3 flex items-center gap-2">
           <FileText className="h-5 w-5 text-primary" />
           <div>

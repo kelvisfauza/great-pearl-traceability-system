@@ -1,3 +1,6 @@
+# Treasury user statements
+- [x] Embed the full employee statement workspace in Treasury and open the selected employee from wallet profiles without changing statement calculations or access rules.
+
 # Historical loan-interest correction
 - [x] Audited every repayment credited to Invest & Earn and calculated its interest portion from saved loan terms, including discounted early payoff.
 - [x] Moved verified historical loan interest of UGX 75,101 to Profits with unique audit references and replay protection.
