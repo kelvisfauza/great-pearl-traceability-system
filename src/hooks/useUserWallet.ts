@@ -5,6 +5,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { withdrawalHighValueFlag } from '@/lib/withdrawalApprovalRules';
 import { withdrawalServiceCharge } from '@/lib/withdrawalServiceCharge';
+import { assertWalletWithdrawalAllowed } from '@/lib/walletWithdrawalGuard';
 
 interface WalletData {
   balance: number;
@@ -205,6 +206,7 @@ export const useUserWallet = () => {
     }
 
     try {
+      await assertWalletWithdrawalAllowed(supabase, walletOwnerEmail);
       // Get unified user ID for withdrawal requests
       const { data: userIdData, error: userIdError } = await supabase
         .rpc('get_unified_user_id', { input_email: walletOwnerEmail });
@@ -284,7 +286,7 @@ export const useUserWallet = () => {
       console.error('Error creating withdrawal request:', error);
       toast({
         title: "Error",
-        description: "Failed to submit withdrawal request",
+        description: error?.message || "Failed to submit withdrawal request",
         variant: "destructive",
       });
     }

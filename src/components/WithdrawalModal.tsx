@@ -19,6 +19,8 @@ import { useSundayWithdrawals } from '@/hooks/useSundayWithdrawals';
 import { useWithdrawalLimits } from '@/hooks/useWithdrawalLimits';
 import { withdrawalHighValueFlag } from '@/lib/withdrawalApprovalRules';
 import { withdrawalServiceCharge } from '@/lib/withdrawalServiceCharge';
+import { assertWalletWithdrawalAllowed } from '@/lib/walletWithdrawalGuard';
+import { useWalletWithdrawalGuard } from '@/hooks/useWalletWithdrawalGuard';
 import {
   InputOTP,
   InputOTPGroup,
@@ -117,7 +119,8 @@ export const WithdrawalModal: React.FC<WithdrawalModalProps> = ({
       }
     : baseWithdrawalStatus;
   const { validateAmount: validateLimits } = useWithdrawalLimits();
-  const isWalletFrozen = !!(employee as any)?.wallet_frozen;
+  const walletGuard = useWalletWithdrawalGuard(open);
+  const isWalletFrozen = walletGuard.blocked;
   const walletLockedAmount = Math.max(0, Number((employee as any)?.wallet_locked_amount || 0));
   const walletLockedReason = (employee as any)?.wallet_locked_reason || '';
   
@@ -270,7 +273,7 @@ export const WithdrawalModal: React.FC<WithdrawalModalProps> = ({
     if (isWalletFrozen) {
       toast({
         title: '🧊 Wallet Frozen',
-        description: 'Your wallet is currently frozen. Withdrawals are not allowed. Please contact admin.',
+        description: walletGuard.message || 'Checking your wallet status. Please try again shortly.',
         variant: 'destructive',
       });
       return;
@@ -289,6 +292,7 @@ export const WithdrawalModal: React.FC<WithdrawalModalProps> = ({
     setInstantLoading(true);
     submittingRef.current = true;
     try {
+      await assertWalletWithdrawalAllowed(supabase, employee?.email || user?.email || '');
       const { data: sessionData } = await supabase.auth.getSession();
       const token = sessionData?.session?.access_token;
       if (!token) throw new Error('Not authenticated');
@@ -417,6 +421,7 @@ export const WithdrawalModal: React.FC<WithdrawalModalProps> = ({
   const generateAndSendCode = async () => {
     setSendingCode(true);
     try {
+      await assertWalletWithdrawalAllowed(supabase, employee?.email || user?.email || '');
       const { data, error } = await supabase.functions.invoke('withdrawal-request-verification', {
         body: {
           action: 'send_code',
@@ -465,7 +470,7 @@ export const WithdrawalModal: React.FC<WithdrawalModalProps> = ({
     if (isWalletFrozen) {
       toast({
         title: 'Wallet Frozen',
-        description: 'Your wallet is currently frozen. Withdrawals are not allowed. Please contact admin.',
+        description: walletGuard.message || 'Checking your wallet status. Please try again shortly.',
         variant: 'destructive',
       });
       return;
@@ -511,7 +516,7 @@ export const WithdrawalModal: React.FC<WithdrawalModalProps> = ({
     if (isWalletFrozen) {
       toast({
         title: 'Wallet Frozen',
-        description: 'Your wallet is currently frozen. Withdrawals are not allowed. Please contact admin.',
+        description: walletGuard.message || 'Checking your wallet status. Please try again shortly.',
         variant: 'destructive',
       });
       return;
@@ -519,6 +524,7 @@ export const WithdrawalModal: React.FC<WithdrawalModalProps> = ({
 
     setLoading(true);
     try {
+      await assertWalletWithdrawalAllowed(supabase, employee?.email || user?.email || '');
       const { data: verification, error: verificationError } = await supabase.functions.invoke('withdrawal-request-verification', {
         body: { action: 'verify_code', code: verificationCode },
       });
@@ -657,7 +663,7 @@ export const WithdrawalModal: React.FC<WithdrawalModalProps> = ({
       toast({
         title: isWalletFrozen ? 'Wallet Frozen' : 'Withdrawals Disabled',
         description: isWalletFrozen
-          ? 'Your wallet is currently frozen. Withdrawals are not allowed. Please contact admin.'
+          ? (walletGuard.message || 'Checking your wallet status. Please try again shortly.')
           : (withdrawalStatus.reason || 'Withdrawals are temporarily paused.'),
         variant: 'destructive',
       });
@@ -667,6 +673,7 @@ export const WithdrawalModal: React.FC<WithdrawalModalProps> = ({
 
     setBankSubmitting(true);
     try {
+      await assertWalletWithdrawalAllowed(supabase, employee?.email || user?.email || '');
       const email = employee?.email || user?.email || '';
       const { data: unified } = await supabase.rpc('get_unified_user_id', { input_email: email });
       const ref = `BNK-${new Date().toISOString().split('T')[0]}-${Date.now().toString().slice(-5)}`;
@@ -740,6 +747,9 @@ export const WithdrawalModal: React.FC<WithdrawalModalProps> = ({
         </DialogHeader>
 
         <div className="space-y-4">
+          {step === 'verify' && walletGuard.message && (
+            <Alert variant="destructive"><AlertTriangle className="h-4 w-4" /><AlertDescription>{walletGuard.message}</AlertDescription></Alert>
+          )}
           {/* Step 1: Enter Amount */}
           {step === 'amount' && (
             <>
@@ -750,15 +760,12 @@ export const WithdrawalModal: React.FC<WithdrawalModalProps> = ({
               </Alert>
 
               <div className="space-y-4">
-                {isWalletFrozen && (
+                {walletGuard.checking && <p role="status" className="text-sm text-muted-foreground">Checking wallet status…</p>}
+                {walletGuard.message && (
                   <Alert variant="destructive">
                     <AlertTriangle className="h-4 w-4" />
                     <AlertDescription>
-                      <strong>Your wallet has been frozen by an administrator.</strong>
-                      <div className="text-xs mt-1">
-                        Reason: {(employee as any)?.wallet_frozen_reason || 'No reason provided'}
-                      </div>
-                      <div className="text-xs">Deposits and rewards still apply. Please contact admin.</div>
+                      {walletGuard.message}
                     </AlertDescription>
                   </Alert>
                 )}
@@ -989,7 +996,7 @@ export const WithdrawalModal: React.FC<WithdrawalModalProps> = ({
                 </Button>
                 <Button
                   onClick={handleVerifyAndWithdraw}
-                  disabled={loading || verificationCode.length !== 5}
+                  disabled={loading || isWalletFrozen || verificationCode.length !== 5}
                 >
                   {loading ? (
                     <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Submitting...</>

@@ -1,3 +1,7 @@
+# Frozen wallet withdrawal submissions
+- [x] Block new requests at the saved-record boundary and recheck the current freeze status before submission, with a clear reason.
+- [x] Five helper tests, isolated PostgreSQL tests across all four insertion paths, and browser frozen/unfrozen/read-failure checks passed; existing requests preserved.
+
 # Per diem Finance award handoff
 - [x] Keep Admin approval, move awarding to V1 Action needed/HR payments and V2 Overview/Release Payments, and enforce active Finance authority in the secured award routine.
 - [x] Nine eligibility tests and isolated browser Admin approval/Finance award/HR-only checks passed; all real requests and payments preserved.

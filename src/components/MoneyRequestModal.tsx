@@ -23,6 +23,7 @@ import { useMonthlySalaryTracking } from '@/hooks/useMonthlySalaryTracking';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { assertWalletWithdrawalAllowed } from '@/lib/walletWithdrawalGuard';
 import { DollarSign, Calendar, AlertCircle, Phone, Banknote, Smartphone, Wallet } from 'lucide-react';
 
 interface MoneyRequestModalProps {
@@ -87,6 +88,7 @@ export const MoneyRequestModal: React.FC<MoneyRequestModalProps> = ({
 
     setLoading(true);
     try {
+      if (requestType === 'withdrawal') await assertWalletWithdrawalAllowed(supabase, employee?.email || user?.email || '');
       // For lunch/refreshment requests, check and deduct from weekly allowance
       if (requestType === 'lunch_refreshment' && user?.id) {
         if (!weeklyAllowance) {
