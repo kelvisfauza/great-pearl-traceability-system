@@ -61,9 +61,11 @@ type Section = {
 const SECTIONS: Section[] = [
   { value: 'dashboard', label: 'Dashboard', hint: 'Choose a Finance workspace from live count cards', icon: LayoutDashboard, tone: 'bg-primary/10 text-primary' },
   { value: 'action', label: 'Action needed', hint: 'Your queue and payouts waiting for Finance', icon: Zap, tone: 'bg-warning/15 text-warning' },
+  { value: 'approvals', label: 'Approvals', hint: 'Requests waiting for Finance approval', icon: Zap, tone: 'bg-warning/15 text-warning' },
   { value: 'coffee', label: 'Coffee payments', hint: 'Supplier lots ready to pay', icon: Coffee, tone: 'bg-primary/10 text-primary' },
   { value: 'receipts', label: 'Payment receipts', hint: 'Find, verify and print receipts', icon: Receipt, tone: 'bg-primary/10 text-primary' },
   { value: 'withdrawals', label: 'Withdrawals', hint: 'Staff wallet requests and payouts', icon: Wallet, tone: 'bg-accent/15 text-accent-foreground' },
+  { value: 'cash-deposits', label: 'Cash deposits', hint: 'Deposits waiting for Finance confirmation', icon: BookOpen, tone: 'bg-accent/15 text-accent-foreground' },
   { value: 'supplier-accounts', label: 'Supplier accounts', hint: 'Kilograms, payments and balances', icon: BookOpen, tone: 'bg-primary/10 text-primary' },
   { value: 'vendor-accounts', label: 'Vendor accounts', hint: 'Services, requests and payments', icon: Users, tone: 'bg-primary/10 text-primary' },
   { value: 'advances', label: 'Advances', hint: 'Supplier advances and recoveries', icon: HandCoins, tone: 'bg-warning/15 text-warning' },
@@ -149,7 +151,11 @@ const Finance = () => {
   const renderSection = () => {
     switch (current.value) {
       case 'dashboard':
-        return <FinanceDashboard onNavigate={selectSection} />;
+        return <FinanceWorkQueue onNavigate={selectSection} onOpenAdvance={() => setShowAdvanceModal(true)} />;
+      case 'approvals':
+        return <PendingApprovalRequests />;
+      case 'cash-deposits':
+        return <PendingCashDeposits />;
       case 'action':
         return (
           <div className="space-y-6">
@@ -172,10 +178,10 @@ const Finance = () => {
       case 'receipts': return <FinanceReceiptLookup />;
       case 'withdrawals': return <div className="space-y-6"><WithdrawalRequestsManager /><InstantWithdrawalHistory /></div>;
       case 'supplier-accounts': return <SupplierLedgers />;
-      case 'vendor-accounts': return <VendorAccounts />;
+      case 'vendor-accounts': return <div className="space-y-6"><VendorAccounts /><FinanceProviderReleases /></div>;
       case 'advances': return <SupplierAdvancesPage />;
       case 'expenses': return <ExpenseManagement />;
-      case 'hr': return <div className="space-y-6"><section aria-label="Finance per diem awards" className="space-y-3"><h3 className="font-semibold">Per diem — awaiting Finance award</h3><AwardPerDiemDialog financeAward /></section><FinanceSalaryPayments /><HRPayments /></div>;
+      case 'hr': return <div className="space-y-6"><section aria-label="Finance per diem awards" className="space-y-3"><h3 className="font-semibold">Per diem — awaiting Finance award</h3><AwardPerDiemDialog financeAward /></section><FinanceSalaryPayments /><FinanceOvertimePayments /><HRPayments /></div>;
       case 'daybook': return <DayBook />;
       case 'reports': return <FinanceReports />;
       case 'history':
@@ -261,6 +267,8 @@ const Finance = () => {
               {!scanOnly && <FinanceCompletedToday />}
             </div>
           </section>
+
+          {!scanOnly && <FinanceDashboard activeSection={active} onNavigate={selectSection} />}
 
           <div className="grid items-start gap-4 xl:grid-cols-[240px_minmax(0,1fr)]">
             <Card className="overflow-hidden border-border/70 shadow-sm xl:sticky xl:top-4">

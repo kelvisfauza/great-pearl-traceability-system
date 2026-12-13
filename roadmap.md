@@ -182,4 +182,5 @@
 - [x] Add and verify the oldest-first saved-request queue, waiting-work totals and quick tools on desktop and mobile.
 - [x] Make a Quality-style selectable dashboard the default view, with live count cards for approvals, coffee, HR and salaries, vendors, withdrawals, expenses, cash deposits and supplier accounts.
 - [x] Verify distinct and combined counts, workspace destinations and desktop/phone layouts with synthetic records; build passed and no real payment was attempted.
+- [x] Keep every dashboard card visible as a non-link selector, highlight the selection and verify its matching real items or tools render below on desktop and phone; all thirteen selectors passed with synthetic records.
 - [ ] Signed-in Finance verification with live records — blocked: external Supabase cannot mint a preview session; no live approval or payment was attempted.
