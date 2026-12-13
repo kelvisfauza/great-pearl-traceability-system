@@ -1,5 +1,6 @@
 import { FinanceWalletOpsAndBalances } from '@/components/finance/FinanceWalletOpsAndBalances';
 import FinanceSalaryPayments from '@/components/finance/FinanceSalaryPayments';
+import AwardPerDiemDialog from '@/components/v2/hr/AwardPerDiemDialog';
 import FinanceProviderReleases from '@/components/finance/FinanceProviderReleases';
 import FinancePaymentHistory from '@/components/finance/FinancePaymentHistory';
 import { FinanceOvertimePayments } from '@/components/finance/FinanceOvertimePayments';
@@ -110,6 +111,7 @@ const Finance = () => {
       case 'action':
         return (
           <div className="space-y-6">
+            <section aria-label="Finance per diem awards" className="space-y-3"><h3 className="font-semibold">Per diem — awaiting Finance award</h3><AwardPerDiemDialog financeAward /></section>
             <LunchAllowances financeOnly />
             <PendingCashDeposits />
             <AwaitingDisbursementPanel />
@@ -130,7 +132,7 @@ const Finance = () => {
       case 'vendor-accounts': return <VendorAccounts />;
       case 'advances': return <SupplierAdvancesPage />;
       case 'expenses': return <ExpenseManagement />;
-      case 'hr': return <div className="space-y-6"><FinanceSalaryPayments /><HRPayments /></div>;
+      case 'hr': return <div className="space-y-6"><section aria-label="Finance per diem awards" className="space-y-3"><h3 className="font-semibold">Per diem — awaiting Finance award</h3><AwardPerDiemDialog financeAward /></section><FinanceSalaryPayments /><HRPayments /></div>;
       case 'daybook': return <DayBook />;
       case 'reports': return <FinanceReports />;
       case 'history':

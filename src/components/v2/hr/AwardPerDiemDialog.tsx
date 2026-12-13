@@ -12,10 +12,10 @@ import { useToast } from "@/hooks/use-toast";
 import { Wallet, Plus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
-import { perDiemAwardable, type PerDiemRequest } from '@/lib/perDiemRequests';
+import { perDiemAwardable, perDiemFinanceAwardable, type PerDiemRequest } from '@/lib/perDiemRequests';
 import { sendPaymentReceipt } from "@/utils/sendPaymentReceipt";
 
-const AwardPerDiemDialog = () => {
+const AwardPerDiemDialog = ({ financeAward = false }: { financeAward?: boolean }) => {
   const [open, setOpen] = useState(false);
   const [selectedEmployee, setSelectedEmployee] = useState("");
   const [amount, setAmount] = useState("");
@@ -27,9 +27,20 @@ const AwardPerDiemDialog = () => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
+  const { data: financeAuthorized = false, error: permissionError } = useQuery({
+    queryKey: ['per-diem-finance-authority', employee?.id],
+    enabled: financeAward,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('can_process_finance');
+      if (error) throw error;
+      return data === true;
+    },
+  });
+
   const [requestId, setRequestId] = useState("");
   const { data: requests, error: requestsError } = useQuery({
     queryKey: ["pending-per-diem-requests"],
+    enabled: financeAward && financeAuthorized,
     queryFn: async () => {
       const { data, error } = await supabase.from("per_diem_requests").select("*").eq("status", "pending").not("approved_at", "is", null).order("submitted_at");
       if (error) throw error;
@@ -40,6 +51,7 @@ const AwardPerDiemDialog = () => {
 
   const { data: employees } = useQuery({
     queryKey: ["active-employees-for-perdiem"],
+    enabled: financeAward && financeAuthorized,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("employees")
@@ -69,7 +81,7 @@ const AwardPerDiemDialog = () => {
       const emp = employees?.find((e) => e.id === selectedEmployee);
       if (!emp) throw new Error("Employee not found");
       const request = requests?.find(r => r.id === requestId);
-      if (!request || !perDiemAwardable(request)) throw new Error("Select an administrator-approved printed request");
+      if (!request || !financeAward || !perDiemFinanceAwardable(request, financeAuthorized)) throw new Error("Finance must select an administrator-approved printed request");
       const reference = request.document_number;
       const { error: awardError } = await supabase.rpc("award_per_diem_request", { p_id: request.id });
       if (awardError) throw awardError;
@@ -104,7 +116,7 @@ const AwardPerDiemDialog = () => {
           paymentMethod: 'Wallet Credit',
           transactionId: reference,
           paidOn: new Date().toISOString(),
-          processedBy: employee?.name || 'HR',
+          processedBy: employee?.name || 'Finance',
           notes: 'Per diem credited to employee wallet.',
           recipientEmail: emp.email || undefined,
           recipientPhone: emp.phone || undefined,
@@ -130,6 +142,8 @@ const AwardPerDiemDialog = () => {
       setRequestId("");
       queryClient.invalidateQueries({ queryKey: ["pending-per-diem-requests"] });
       queryClient.invalidateQueries({ queryKey: ["per-diem-history"] });
+      queryClient.invalidateQueries({ queryKey: ["my-per-diem-requests"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-per-diem-requests"] });
     },
     onError: (err: any) => {
       toast({ title: "Error", description: err.message, variant: "destructive" });
@@ -138,9 +152,21 @@ const AwardPerDiemDialog = () => {
 
   return (
     <div className="space-y-4">
+      <p className="text-sm text-muted-foreground">Admin approves first. Finance then awards the approved amount to the employee wallet.</p>
+      {financeAward && permissionError && <p role="alert" className="text-sm text-destructive">Unable to verify Finance award permission. Please reload.</p>}
+      {financeAward && requestsError && <p role="alert" className="text-sm text-destructive">Unable to load approved per diem requests. Please reload.</p>}
+      {financeAward && financeAuthorized && !requestsError && requests?.length === 0 && <p className="text-sm text-muted-foreground">No Admin-approved per diem requests awaiting Finance award.</p>}
+      {financeAward && financeAuthorized && requests?.map(request => <div key={request.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
+        <div><p className="font-medium">{request.employee_name}</p><p className="text-xs text-muted-foreground">{request.document_number} · Admin approved</p><p className="text-sm">UGX {Number(request.amount).toLocaleString()}</p></div>
+        <Button onClick={() => {
+          setRequestId(request.id); setSelectedEmployee(request.employee_id); setRefNumber(request.document_number);
+          setAmount(String(request.amount)); setReason(request.form_data.purpose || ''); setWorkType(request.form_data.workType || 'other'); setOpen(true);
+        }}>Award per diem for {request.employee_name}</Button>
+      </div>)}
+      {financeAward && financeAuthorized && (
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
-          <Button className="gap-2">
+          <Button className="gap-2" disabled={!requests?.length}>
             <Plus className="h-4 w-4" />
             Award Per Diem
           </Button>
@@ -191,6 +217,7 @@ const AwardPerDiemDialog = () => {
           </div>
         </DialogContent>
       </Dialog>
+      )}
 
       {/* Per Diem History */}
       {perDiemHistory && perDiemHistory.length > 0 && (

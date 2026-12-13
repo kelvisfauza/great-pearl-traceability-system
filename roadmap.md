@@ -1,3 +1,8 @@
+# Per diem Finance award handoff
+- [x] Keep Admin approval, move awarding to V1 Action needed/HR payments and V2 Overview/Release Payments, and enforce active Finance authority in the secured award routine.
+- [x] Nine eligibility tests and isolated browser Admin approval/Finance award/HR-only checks passed; all real requests and payments preserved.
+- [ ] Signed-in live Finance award — external Supabase cannot mint a preview session; no live award or notification sent.
+
 # Stop Onesmus's accumulating overdraft charges
 - [x] Paused future daily overdraft interest and penalties only on Onesmus's verified account, preserved posted charges and normal loan repayments, and recorded the owner-authorized change; account and audit read-back confirmed.
 

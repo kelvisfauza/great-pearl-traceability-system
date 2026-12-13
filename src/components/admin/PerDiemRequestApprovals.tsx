@@ -41,7 +41,7 @@ export default function PerDiemRequestApprovals() {
       setRejectId(null);
       setReason('');
       toast({ title: approve ? 'Per diem approved' : 'Per diem rejected',
-        description: approve ? 'The request can now proceed to award.' : 'The request cannot proceed to award.' });
+        description: approve ? 'Finance can now award the approved amount to the employee wallet.' : 'The request cannot proceed to award.' });
     } catch (e) {
       toast({ title: 'Decision not saved', description: (e as { message?: string }).message, variant: 'destructive' });
     } finally { setBusy(null); }

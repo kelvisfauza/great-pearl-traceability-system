@@ -1,5 +1,6 @@
 import { FinanceWalletOpsAndBalances } from '@/components/finance/FinanceWalletOpsAndBalances';
 import FinanceSalaryPayments from '@/components/finance/FinanceSalaryPayments';
+import AwardPerDiemDialog from '@/components/v2/hr/AwardPerDiemDialog';
 import { FinanceOvertimePayments } from '@/components/finance/FinanceOvertimePayments';
 import { FinanceInitiateWithdrawal } from '@/components/finance/FinanceInitiateWithdrawal';
 import FinanceProviderReleases from '@/components/finance/FinanceProviderReleases';
@@ -77,13 +78,13 @@ const FinanceDashboard = () => {
                   </TabsTrigger>
                 ))}
               </TabsList>
-              <TabsContent value="overview"><FinanceOverviewTab />{!scanOnly && <div className="mt-4"><LunchAllowances financeOnly /></div>}</TabsContent>
+              <TabsContent value="overview"><FinanceOverviewTab />{!scanOnly && <div className="mt-4 space-y-4"><section aria-label="Finance per diem awards" className="space-y-3"><h3 className="font-semibold">Per diem — awaiting Finance award</h3><AwardPerDiemDialog financeAward /></section><LunchAllowances financeOnly /></div>}</TabsContent>
               <TabsContent value="payments"><PendingPaymentsTab /></TabsContent>
               <TabsContent value="referrals"><GrnReferralsTab /></TabsContent>
               <TabsContent value="receipts"><PaymentReceiptsTab /></TabsContent>
               {!scanOnly && (
                 <>
-                  <TabsContent value="release"><div className="space-y-6"><LunchAllowances financeOnly /><FinanceSalaryPayments /><PoolMomoDepositsPanel canDeposit={false} /><FinanceWalletOpsAndBalances /><FinanceOvertimePayments /><FinanceInitiateWithdrawal /><FinanceProviderReleases /><FinancePaymentHistory /><FinanceQuotationPayments /><FinanceSamplingOrderPayments /><AwaitingDisbursementPanel /><PendingApprovalRequests /></div></TabsContent>
+                  <TabsContent value="release"><div className="space-y-6"><section aria-label="Finance per diem awards" className="space-y-3"><h3 className="font-semibold">Per diem — awaiting Finance award</h3><AwardPerDiemDialog financeAward /></section><LunchAllowances financeOnly /><FinanceSalaryPayments /><PoolMomoDepositsPanel canDeposit={false} /><FinanceWalletOpsAndBalances /><FinanceOvertimePayments /><FinanceInitiateWithdrawal /><FinanceProviderReleases /><FinancePaymentHistory /><FinanceQuotationPayments /><FinanceSamplingOrderPayments /><AwaitingDisbursementPanel /><PendingApprovalRequests /></div></TabsContent>
                   <TabsContent value="history"><PaymentHistory /></TabsContent>
                   <TabsContent value="reconciliation"><TransactionReconciliationTab /></TabsContent>
                   <TabsContent value="advances"><AdvancesRecoveriesTab /></TabsContent>

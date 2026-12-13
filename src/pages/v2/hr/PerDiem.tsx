@@ -13,7 +13,7 @@ const PerDiemPage = () => {
               <Wallet className="h-8 w-8 text-orange-600" />
               <h1 className="text-4xl font-bold text-foreground">Per Diem Awards</h1>
             </div>
-            <p className="text-muted-foreground text-lg">Award per diem allowances to employees</p>
+            <p className="text-muted-foreground text-lg">Per diem history — Admin approves requests and Finance awards them</p>
           </div>
           <PriceTicker />
         </div>

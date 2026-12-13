@@ -1,6 +1,6 @@
 import { it } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { printedPerDiemNumber, perDiemAwardable } from './perDiemRequests';
+import { printedPerDiemNumber, perDiemAwardable, perDiemFinanceAwardable } from './perDiemRequests';
 
 it('requires the printed form number', () => assert.throws(() => printedPerDiemNumber('  ')));
 it('preserves the entered printed number rather than generating a new one', () => assert.equal(printedPerDiemNumber(' pd-20261028-abcd '), 'PD-20261028-ABCD'));
@@ -16,3 +16,12 @@ it('blocks awards until an administrator approves', () => {
 });
 it('a rejected request cannot proceed', () => assert.equal(perDiemAwardable({ status: 'rejected', printed_at: '2026-10-28', ...approval }), false));
 it('an awarded request cannot be awarded again', () => assert.equal(perDiemAwardable({ status: 'awarded', printed_at: '2026-10-28', ...approval }), false));
+it('Finance awards an approved printed request', () => {
+  assert.equal(perDiemFinanceAwardable({ status: 'pending', printed_at: '2026-10-28', ...approval }, true), true);
+});
+it('HR-only processors cannot award even after Admin approval', () => {
+  assert.equal(perDiemFinanceAwardable({ status: 'pending', printed_at: '2026-10-28', ...approval }, false), false);
+});
+it('Finance cannot award before Admin approval', () => {
+  assert.equal(perDiemFinanceAwardable({ status: 'pending', printed_at: '2026-10-28', approved_at: null, approved_by: null }, true), false);
+});

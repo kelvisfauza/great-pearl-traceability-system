@@ -22,3 +22,7 @@ export function printedPerDiemNumber(value: string): string {
 export function perDiemAwardable(request: Pick<PerDiemRequest, 'status' | 'printed_at' | 'approved_at' | 'approved_by'>): boolean {
   return request.status === 'pending' && Boolean(request.printed_at && request.approved_at && request.approved_by);
 }
+
+export function perDiemFinanceAwardable(request: Pick<PerDiemRequest, 'status' | 'printed_at' | 'approved_at' | 'approved_by'>, financeAuthorized: boolean): boolean {
+  return financeAuthorized && perDiemAwardable(request);
+}
