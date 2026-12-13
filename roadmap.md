@@ -1,3 +1,6 @@
+# Stop Onesmus's accumulating overdraft charges
+- [x] Paused future daily overdraft interest and penalties only on Onesmus's verified account, preserved posted charges and normal loan repayments, and recorded the owner-authorized change; account and audit read-back confirmed.
+
 # Treasury user statements
 - [x] Embed the full employee statement workspace in Treasury and open the selected employee from wallet profiles without changing statement calculations or access rules.
 

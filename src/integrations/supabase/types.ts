@@ -9704,6 +9704,10 @@ export type Database = {
           approved_by: string | null
           approved_limit: number
           auto_managed: boolean
+          charges_paused: boolean
+          charges_paused_at: string | null
+          charges_paused_by: string | null
+          charges_paused_reason: string | null
           closed_at: string | null
           created_at: string
           employee_email: string
@@ -9731,6 +9735,10 @@ export type Database = {
           approved_by?: string | null
           approved_limit?: number
           auto_managed?: boolean
+          charges_paused?: boolean
+          charges_paused_at?: string | null
+          charges_paused_by?: string | null
+          charges_paused_reason?: string | null
           closed_at?: string | null
           created_at?: string
           employee_email: string
@@ -9757,6 +9765,10 @@ export type Database = {
           approved_by?: string | null
           approved_limit?: number
           auto_managed?: boolean
+          charges_paused?: boolean
+          charges_paused_at?: string | null
+          charges_paused_by?: string | null
+          charges_paused_reason?: string | null
           closed_at?: string | null
           created_at?: string
           employee_email?: string
@@ -21289,6 +21301,10 @@ export type Database = {
           approved_by: string | null
           approved_limit: number
           auto_managed: boolean
+          charges_paused: boolean
+          charges_paused_at: string | null
+          charges_paused_by: string | null
+          charges_paused_reason: string | null
           closed_at: string | null
           created_at: string
           employee_email: string
