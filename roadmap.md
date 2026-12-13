@@ -180,4 +180,6 @@
 - [x] Confirm the full shift workspace: prioritized real work, quick tools and completed-today progress.
 - [x] Redesign the Finance V1 header, summary cards, navigation and section layout without changing approval or payment rules.
 - [x] Add and verify the oldest-first saved-request queue, waiting-work totals and quick tools on desktop and mobile.
+- [x] Make a Quality-style selectable dashboard the default view, with live count cards for approvals, coffee, HR and salaries, vendors, withdrawals, expenses, cash deposits and supplier accounts.
+- [x] Verify distinct and combined counts, workspace destinations and desktop/phone layouts with synthetic records; build passed and no real payment was attempted.
 - [ ] Signed-in Finance verification with live records — blocked: external Supabase cannot mint a preview session; no live approval or payment was attempted.

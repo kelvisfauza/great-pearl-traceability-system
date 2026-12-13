@@ -15,12 +15,13 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
   DollarSign, Wallet, Receipt, Users, Coffee, HandCoins, Loader2, Zap, History,
-  BookOpen, BarChart3, ChevronRight, Landmark, CalendarDays,
+  BookOpen, BarChart3, ChevronRight, Landmark, CalendarDays, LayoutDashboard,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useIsGrnInputOnly } from '@/hooks/useGrnInputRole';
-import { FinanceCompletedToday, FinanceStats } from '@/components/finance/FinanceStats';
+import { FinanceCompletedToday } from '@/components/finance/FinanceStats';
 import { FinanceWorkQueue } from '@/components/finance/FinanceWorkQueue';
+import { FinanceDashboard } from '@/components/finance/FinanceDashboard';
 import { PendingCashDeposits } from '@/components/finance/PendingCashDeposits';
 import { AwaitingDisbursementPanel } from '@/components/approval/AwaitingDisbursementPanel';
 import { cn } from '@/lib/utils';
@@ -58,6 +59,7 @@ type Section = {
 };
 
 const SECTIONS: Section[] = [
+  { value: 'dashboard', label: 'Dashboard', hint: 'Choose a Finance workspace from live count cards', icon: LayoutDashboard, tone: 'bg-primary/10 text-primary' },
   { value: 'action', label: 'Action needed', hint: 'Your queue and payouts waiting for Finance', icon: Zap, tone: 'bg-warning/15 text-warning' },
   { value: 'coffee', label: 'Coffee payments', hint: 'Supplier lots ready to pay', icon: Coffee, tone: 'bg-primary/10 text-primary' },
   { value: 'receipts', label: 'Payment receipts', hint: 'Find, verify and print receipts', icon: Receipt, tone: 'bg-primary/10 text-primary' },
@@ -146,6 +148,8 @@ const Finance = () => {
 
   const renderSection = () => {
     switch (current.value) {
+      case 'dashboard':
+        return <FinanceDashboard onNavigate={selectSection} />;
       case 'action':
         return (
           <div className="space-y-6">
@@ -232,7 +236,7 @@ const Finance = () => {
                   {greet}{firstName ? `, ${firstName}` : ''}
                 </h1>
                 <p className="mt-2 max-w-2xl text-sm leading-6 text-primary-foreground/80 sm:text-base">
-                  Your payments, approvals and daily records in one focused workspace. Start with the work that has waited longest.
+                  Choose the work you need from the dashboard, or start with the requests that have waited longest.
                 </p>
                 {!scanOnly && (
                   <div className="mt-5 flex flex-wrap gap-2">
@@ -257,8 +261,6 @@ const Finance = () => {
               {!scanOnly && <FinanceCompletedToday />}
             </div>
           </section>
-
-          {!scanOnly && <FinanceStats onNavigate={selectSection} />}
 
           <div className="grid items-start gap-4 xl:grid-cols-[240px_minmax(0,1fr)]">
             <Card className="overflow-hidden border-border/70 shadow-sm xl:sticky xl:top-4">

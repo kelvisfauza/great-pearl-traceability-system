@@ -1,1 +1,2 @@
 - Resolve receipt numbers against submitted requests and exact issued meal forms; keep issuance distinct from payment and never create a receipt or resend a payout merely because lookup found no PDF.
+- Finance V1 dashboard cards only read live saved counts and open existing workspaces; keep approval and payment behavior in the destination components.
