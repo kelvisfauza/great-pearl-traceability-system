@@ -35,8 +35,10 @@ export const useAutomationControls = () => {
       const { data: u } = await supabase.auth.getUser();
       const { changed_by: _a, changed_at: _b, ...base } = cur;
       const next = { ...base, ...patch, changed_by: u.user?.email || "admin", changed_at: new Date().toISOString() };
-      const { error } = await (supabase.from("system_settings" as any) as any).upsert({ setting_key: "automation_controls", setting_value: next, updated_at: new Date().toISOString(), updated_by: u.user?.id }, { onConflict: "setting_key" });
+      const { data, error } = await (supabase.from("system_settings" as any) as any).upsert({ setting_key: "automation_controls", setting_value: next, updated_at: new Date().toISOString(), updated_by: u.user?.id }, { onConflict: "setting_key" }).select("setting_value");
       if (error) throw error;
+      // A blocked save returns no rows instead of an error; confirm it was stored.
+      if (!data?.length) throw new Error("You do not have permission to change these settings.");
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["automation-controls"] }),
   });
