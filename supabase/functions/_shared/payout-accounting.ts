@@ -31,6 +31,12 @@ export async function recordedPayout(
 }
 
 export function treasuryAlertPresentation(alertTypes: string[]) {
+  if (alertTypes.includes("withdrawal_failed")) {
+    return {
+      title: "Failed withdrawals need attention",
+      instruction: "Open Treasury to review the failed transfers and provider status. Check that each refund was recorded before Finance retries; never resend an uncertain payout.",
+    };
+  }
   const funding = alertTypes.some(type => type === "insufficient" || type === "low_balance" || type === "blocked_payout");
   return {
     title: funding ? "Treasury accounts need attention" : "Treasury reconciliation needs review",

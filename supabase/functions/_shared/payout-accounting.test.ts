@@ -26,3 +26,8 @@ Deno.test("drift-only alert asks for investigation rather than funding", () => {
   assertEquals(treasuryAlertPresentation(["drift"]).title, "Treasury reconciliation needs review");
   assertEquals(treasuryAlertPresentation(["drift", "low_balance"]).title, "Treasury accounts need attention");
 });
+Deno.test("failed-withdrawal alert requires a refund check and forbids uncertain retries", () => {
+  const presentation = treasuryAlertPresentation(["withdrawal_failed"]);
+  assertEquals(presentation.title, "Failed withdrawals need attention");
+  assertEquals(presentation.instruction.includes("refund") && presentation.instruction.includes("never resend an uncertain payout"), true);
+});

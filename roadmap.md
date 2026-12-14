@@ -1,3 +1,8 @@
+# Failed withdrawal Treasury alerts
+- [x] Record a Treasury alert whenever any withdrawal channel reaches final payout failure, including provider-confirmed bounces; non-withdrawals and unresolved open alerts do not duplicate it.
+- [x] Wake the existing Treasury notification path for active admins with email and SMS, using leased claims and retrying only fully failed notification deliveries; payouts, refunds and retry rules are unchanged.
+- [x] Ten Deno checks and isolated PostgreSQL coverage passed for scoped failures, all three record types, duplicate suppression, notification claims, wording and wake-failure preservation; deployed without sending live test alerts.
+
 # Frozen wallet withdrawal submissions
 - [x] Block new requests at the saved-record boundary and recheck the current freeze status before submission, with a clear reason.
 - [x] Five helper tests, isolated PostgreSQL tests across all four insertion paths, and browser frozen/unfrozen/read-failure checks passed; existing requests preserved.

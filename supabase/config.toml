@@ -225,3 +225,6 @@ verify_jwt = false
 
 [functions.loan-topup-alert]
 verify_jwt = false
+
+[functions.treasury-monitor]
+verify_jwt = false

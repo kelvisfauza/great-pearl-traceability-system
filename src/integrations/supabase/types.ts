@@ -16685,6 +16685,9 @@ export type Database = {
           id: string
           message: string
           metadata: NonNullable<Json>
+          notification_attempts: number
+          notification_claimed_at: string | null
+          notification_last_error: string | null
           notified_at: string | null
           reference: string | null
           resolved_at: string | null
@@ -16699,6 +16702,9 @@ export type Database = {
           id?: string
           message: string
           metadata?: NonNullable<Json>
+          notification_attempts?: number
+          notification_claimed_at?: string | null
+          notification_last_error?: string | null
           notified_at?: string | null
           reference?: string | null
           resolved_at?: string | null
@@ -16712,6 +16718,9 @@ export type Database = {
           id?: string
           message?: string
           metadata?: NonNullable<Json>
+          notification_attempts?: number
+          notification_claimed_at?: string | null
+          notification_last_error?: string | null
           notified_at?: string | null
           reference?: string | null
           resolved_at?: string | null
@@ -20429,6 +20438,31 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "events"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      claim_treasury_alert_notifications: {
+        Args: { p_limit?: number }
+        Returns: {
+          account_code: string | null
+          alert_type: string
+          amount_required: number | null
+          balance_at_alert: number | null
+          created_at: string
+          id: string
+          message: string
+          metadata: NonNullable<Json>
+          notification_attempts: number
+          notification_claimed_at: string | null
+          notification_last_error: string | null
+          notified_at: string | null
+          reference: string | null
+          resolved_at: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "treasury_alerts"
           isOneToOne: false
           isSetofReturn: true
         }

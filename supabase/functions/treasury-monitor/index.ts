@@ -2,14 +2,13 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { requireInternalOrAdmin } from "../_shared/internal-auth.ts";
 import { gosenteStatus, interpretGosenteTxStatus, payoutAccountingRpc } from "../_shared/gosentepay.ts";
-import { treasuryAlertPresentation } from "../_shared/payout-accounting.ts";
+import { dispatchTreasuryAlertNotifications } from "../_shared/treasury-alert-notifications.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const APP_URL = "https://greatpearlcoffeesystem.site/admin/treasury";
 const fmt = (n: number) => `UGX ${Math.round(Number(n || 0)).toLocaleString()}`;
 
 /**
@@ -17,7 +16,7 @@ const fmt = (n: number) => `UGX ${Math.round(Number(n || 0)).toLocaleString()}`;
  *  1. Syncs the Yo Payments float.
  *  2. Flags fund accounts that are empty or below their alert level.
  *  3. Compares Yo + GosentePay against the sum of all treasury accounts (drift).
- *  4. Emails + texts the Super Admin(s) about any new/unnotified alert.
+ *  4. Emails + texts active administrators about any new/unnotified alert.
  */
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -26,8 +25,20 @@ serve(async (req) => {
 
   const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const results: Record<string, unknown> = {};
+  const requestBody = await req.json().catch(() => ({}));
 
   try {
+    // Failure triggers wake a notification-only pass, before any provider or accounting work.
+    try {
+      results.notifications = await dispatchTreasuryAlertNotifications(supabase);
+    } catch (error) {
+      results.notification_error = (error as Error)?.message || String(error);
+      console.error("treasury alert notification", error);
+    }
+    if (requestBody?.notifications_only === true) {
+      return new Response(JSON.stringify({ ok: !results.notification_error, ...results }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+
     // Accounting-only recovery: never call a payout endpoint from this watchdog.
     const { data: recovery, error: recoveryError } = await supabase.rpc("recover_gosentepay_payout_accounting");
     if (recoveryError) throw recoveryError;
@@ -154,52 +165,15 @@ serve(async (req) => {
       await supabase.from("treasury_alerts").insert(newAlerts);
     }
 
-    // 4. Notify Super Admin(s) about alerts not yet notified
-    const { data: pending } = await supabase.from("treasury_alerts").select("*").is("notified_at", null).is("resolved_at", null).order("created_at", { ascending: true }).limit(20);
-    results.pending_notifications = pending?.length || 0;
-
-    if (pending && pending.length) {
-      const { data: admins } = await supabase.from("employees").select("name, email, phone, role")
-        .eq("status", "Active").or("role.eq.Super Admin,email.ilike.fauzakusa@greatpearlcoffee.com").eq("disabled", false);
-      const recipients = (admins || []).filter((a: any) => a.email && !a.disabled);
-      const lines = pending.map((p: any) => `• ${p.message}`).join("\n");
-      const presentation = treasuryAlertPresentation(pending.map((p: any) => p.alert_type));
-      const summary = `${pending.length} treasury alert${pending.length > 1 ? "s" : ""} need your attention:\n\n${lines}\n\n${presentation.instruction}`;
-
-      for (const r of recipients) {
-        try {
-          await supabase.functions.invoke("send-transactional-email", {
-            body: {
-              templateName: "general-notification",
-              recipientEmail: r.email,
-              idempotencyKey: `treasury-alert-${pending.map((p: any) => p.id.slice(0, 8)).join("-")}-${r.email}`,
-              templateData: {
-                subject: `Treasury alert: ${pending.length} account issue${pending.length > 1 ? "s" : ""}`,
-                title: presentation.title,
-                recipientName: r.name,
-                message: summary,
-                ctaUrl: APP_URL,
-                ctaLabel: "Open Treasury",
-              },
-            },
-          });
-        } catch (e) { console.error("email failed", (e as Error)?.message ?? "unknown"); }
-        if (r.phone) {
-          try {
-            await supabase.functions.invoke("send-sms", {
-              body: {
-                phone: r.phone,
-                userName: r.name,
-                recipientEmail: r.email,
-                messageType: "treasury_alert",
-                message: `TREASURY ALERT: ${pending[0].message}${pending.length > 1 ? ` (+${pending.length - 1} more)` : ""} Review ${APP_URL}. - Great Agro Coffee`,
-              },
-            });
-          } catch (e) { console.error("sms failed", r.phone, e); }
-        }
-      }
-      await supabase.from("treasury_alerts").update({ notified_at: new Date().toISOString() }).in("id", pending.map((p: any) => p.id));
-      results.notified = recipients.map((r: any) => r.email);
+    // Notify active admins about alerts created by this reconciliation pass too.
+    try {
+      const notifications = await dispatchTreasuryAlertNotifications(supabase);
+      results.notifications_after_checks = notifications;
+      results.pending_notifications = notifications.claimed;
+      results.notified = notifications.recipients;
+    } catch (error) {
+      results.notification_after_checks_error = (error as Error)?.message || String(error);
+      console.error("treasury alert notification after checks", error);
     }
 
     return new Response(JSON.stringify({ ok: true, ...results }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
