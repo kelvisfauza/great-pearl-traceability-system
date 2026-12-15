@@ -1,3 +1,11 @@
+# Wallet payout and Treasury integrity corrections
+- [ ] Secure principal plus service charge before every approval-request and Finance-initiated wallet payout; make each attempt reference unique and keep uncertain sends funded and unretryable.
+- [ ] Reconcile only the current matching attempt, restore only its own debit, and verify a successful payout retains its principal and charge.
+- [ ] Correct Daphine's successful UGX 30,000 payout with its missing UGX 31,600 wallet charge; never resend it.
+- [ ] Restore the 21 missing lunch-wallet Treasury counterparts totaling UGX 63,000 without changing staff wallet balances, and prevent future gaps.
+- [ ] Record the exact UGX 10,500 Yo collection charge and reverse the failed withdrawal's UGX 2,200 Fees income without another wallet refund.
+- [ ] Verify with isolated synthetic database and handler tests, deploy, read back every correction and confirm the Treasury difference is cleared.
+
 # Failed withdrawal Treasury alerts
 - [x] Record a Treasury alert whenever any withdrawal channel reaches final payout failure, including provider-confirmed bounces; non-withdrawals and unresolved open alerts do not duplicate it.
 - [x] Wake the existing Treasury notification path for active admins with email and SMS, using leased claims and retrying only fully failed notification deliveries; payouts, refunds and retry rules are unchanged.

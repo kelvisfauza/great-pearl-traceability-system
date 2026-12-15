@@ -32,7 +32,13 @@ export const FinanceInitiateWithdrawal = () => {
         body: { action, employeeEmail: email, amount: Number(amount), reason, code, method, payPhone },
       });
       if (error) throw error;
-      if (!(data as any)?.ok) throw new Error((data as any)?.error || 'Failed');
+      if (!(data as any)?.ok) {
+        if ((data as any)?.payout_status === 'uncertain') {
+          toast.error('Provider outcome is uncertain. The wallet charge remains secured; do not retry. Finance must reconcile the saved reference.');
+          return;
+        }
+        throw new Error((data as any)?.error || 'Failed');
+      }
       if (action === 'send') {
         setSentTo((data as any).phone);
         setPayPhone((data as any).payPhone || '');

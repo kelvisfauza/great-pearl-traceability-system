@@ -156,20 +156,19 @@ serve(async (req) => {
       }
     }
 
+    const verifyCutoff = new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString();
     // ─── Re-verify GosentePay meal disbursements marked "success" ───
     // GosentePay's initial "accepted" response is treated as success, but the
     // payout can still bounce afterwards. Re-check recent ones so a bounced
     // payment is marked failed and the treasury hold is returned.
-    const verifyCutoff = new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString();
     // Acceptance is not delivery. Settle saved staff withdrawals against the
     // provider's final outcome, restoring principal + fee atomically on failure.
     const { data: withdrawals, error: withdrawalReadError } = await supabase
       .from("approval_requests")
       .select("id, amount, payout_ref")
       .eq("payout_provider", "gosente")
-      .in("payout_status", ["sent", "processing"])
+      .in("payout_status", ["sent", "processing", "uncertain"])
       .eq("type", "Withdrawal Request")
-      .gte("payout_attempted_at", verifyCutoff)
       .not("payout_ref", "is", null)
       .or("details->payout_verification->>status.is.null,details->payout_verification->>status.neq.successful")
       .order("payout_attempted_at", { ascending: true })

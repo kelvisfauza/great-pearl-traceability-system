@@ -86,6 +86,10 @@ export type Database = {
           created_at: string
           expires_at: string
           id: string
+          ledger_reference: string | null
+          payout_error: string | null
+          payout_reference: string | null
+          payout_status: string | null
           phone: string | null
           requested_by: string
           requested_by_email: string | null
@@ -102,6 +106,10 @@ export type Database = {
           created_at?: string
           expires_at?: string
           id?: string
+          ledger_reference?: string | null
+          payout_error?: string | null
+          payout_reference?: string | null
+          payout_status?: string | null
           phone?: string | null
           requested_by: string
           requested_by_email?: string | null
@@ -117,6 +125,10 @@ export type Database = {
           created_at?: string
           expires_at?: string
           id?: string
+          ledger_reference?: string | null
+          payout_error?: string | null
+          payout_reference?: string | null
+          payout_status?: string | null
           phone?: string | null
           requested_by?: string
           requested_by_email?: string | null
@@ -6547,7 +6559,10 @@ export type Database = {
           payout_ref: string | null
           payout_status: string | null
           phone_number: string
+          provider_evidence: Json | null
+          provider_outcome: string | null
           user_id: string
+          wallet_restored: number | null
         }
         ComputedFields: never
         Insert: {
@@ -6565,7 +6580,10 @@ export type Database = {
           payout_ref?: string | null
           payout_status?: string | null
           phone_number: string
+          provider_evidence?: Json | null
+          provider_outcome?: string | null
           user_id: string
+          wallet_restored?: number | null
         }
         Update: {
           admin_approved_at?: string | null
@@ -6582,7 +6600,10 @@ export type Database = {
           payout_ref?: string | null
           payout_status?: string | null
           phone_number?: string
+          provider_evidence?: Json | null
+          provider_outcome?: string | null
           user_id?: string
+          wallet_restored?: number | null
         }
         Relationships: []
       }
@@ -16736,10 +16757,12 @@ export type Database = {
           error_message: string | null
           id: string
           initiated_by: string
+          net_amount: number | null
           note: string | null
           phone: string
           posted: boolean
           provider: string
+          provider_fee: number
           provider_reference: string | null
           reference: string
           status: string
@@ -16754,10 +16777,12 @@ export type Database = {
           error_message?: string | null
           id?: string
           initiated_by: string
+          net_amount?: number | null
           note?: string | null
           phone: string
           posted?: boolean
           provider: string
+          provider_fee?: number
           provider_reference?: string | null
           reference: string
           status?: string
@@ -16771,10 +16796,12 @@ export type Database = {
           error_message?: string | null
           id?: string
           initiated_by?: string
+          net_amount?: number | null
           note?: string | null
           phone?: string
           posted?: boolean
           provider?: string
+          provider_fee?: number
           provider_reference?: string | null
           reference?: string
           status?: string
@@ -20203,6 +20230,10 @@ export type Database = {
         Args: { p_notes?: string; p_request_id: string }
         Returns: Json
       }
+      assert_instant_withdrawal_secured: {
+        Args: { p_instant_id: string; p_reference: string }
+        Returns: Json
+      }
       assign_reply_owner: {
         Args: { p_employee_id: string; p_kind: string; p_record_id: string }
         Returns: Json
@@ -21499,6 +21530,16 @@ export type Database = {
         }
         Returns: string
       }
+      prepare_approval_withdrawal: {
+        Args: {
+          p_actor_email: string
+          p_phone: string
+          p_provider: string
+          p_provider_reference: string
+          p_request_id: string
+        }
+        Returns: Json
+      }
       prepare_gosentepay_payout: {
         Args: { p_amount: number; p_reference: string }
         Returns: boolean
@@ -21581,6 +21622,15 @@ export type Database = {
         }
         Returns: Json
       }
+      reconcile_instant_withdrawal: {
+        Args: {
+          p_evidence: Json
+          p_instant_id: string
+          p_outcome: string
+          p_reference: string
+        }
+        Returns: Json
+      }
       record_meeting_attendance: {
         Args: { _meeting_id: string; _status: string }
         Returns: Json
@@ -21633,6 +21683,10 @@ export type Database = {
       reject_device_token: { Args: { p_token: string }; Returns: Json }
       reject_transfer_reversal: {
         Args: { p_notes?: string; p_request_id: string }
+        Returns: Json
+      }
+      release_secured_wallet_withdrawal: {
+        Args: { p_ledger_reference: string; p_reason: string }
         Returns: Json
       }
       remote_work_daily_summary: { Args: { p_date: string }; Returns: Json }
@@ -21746,6 +21800,19 @@ export type Database = {
         Returns: number
       }
       scan_system_red_flags: { Args: Record<PropertyKey, never>; Returns: Json }
+      secure_wallet_withdrawal: {
+        Args: {
+          p_actor: string
+          p_amount: number
+          p_description: string
+          p_ledger_reference: string
+          p_metadata?: Json
+          p_provider: string
+          p_provider_reference: string
+          p_user_id: string
+        }
+        Returns: Json
+      }
       selected_qr_enroll_impl: {
         Args: {
           _device_label?: string

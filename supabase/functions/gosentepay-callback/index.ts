@@ -189,46 +189,26 @@ serve(async (req) => {
         );
       }
 
-      if (instantWd.payout_status === 'success' || instantWd.payout_status === 'failed') {
-        console.log(`Instant withdrawal ${ref} already finalized: ${instantWd.payout_status}`);
-        return new Response(
-          JSON.stringify({ received: true, already_processed: true }),
-          { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
+      if (status !== "successful" && status !== "failed") {
+        return new Response(JSON.stringify({ received: true, pending: true }), {
+          status: 202, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
       }
-
-      const isSuccess = status === "successful";
-
-      if (isSuccess) {
-        await supabaseClient.from("instant_withdrawals")
-          .update({ payout_status: 'success', completed_at: new Date().toISOString() })
-          .eq("id", instantWd.id);
-        console.log(`Instant withdrawal ${ref} marked as success`);
-      } else {
-        // Refund: reverse the ledger deduction
-        await supabaseClient.from("instant_withdrawals")
-          .update({ payout_status: 'failed', completed_at: new Date().toISOString() })
-          .eq("id", instantWd.id);
-
-        if (instantWd.ledger_reference) {
-          await supabaseClient.from("ledger_entries").insert({
-            user_id: instantWd.user_id,
-            entry_type: "DEPOSIT",
-            amount: instantWd.amount,
-            reference: `REFUND-${instantWd.ledger_reference}`,
-            source_category: "SYSTEM_AWARD",
-            metadata: {
-              type: "instant_withdrawal_refund",
-              original_ref: ref,
-              reason: "Payout rejected/failed at provider",
-            },
-          });
-          console.log(`Refunded UGX ${instantWd.amount} for failed instant withdrawal ${ref}`);
-        }
+      // One row-locked routine owns the terminal transition and the exact
+      // principal + service-charge refund. Concurrent callbacks cannot refund twice.
+      const { data: reconciled, error: reconcileError } = await supabaseClient.rpc("reconcile_instant_withdrawal", {
+        p_instant_id: instantWd.id,
+        p_reference: ref,
+        p_outcome: status,
+        p_evidence: { status, callback: rawBody },
+      });
+      if (reconcileError || !(reconciled as any)?.ok) {
+        return new Response(JSON.stringify({ error: reconcileError?.message || (reconciled as any)?.error || "Instant withdrawal reconciliation needs review" }), {
+          status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
       }
-
       return new Response(
-        JSON.stringify({ received: true }),
+        JSON.stringify({ received: true, outcome: status, wallet_restored: (reconciled as any).restored || 0 }),
         { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }

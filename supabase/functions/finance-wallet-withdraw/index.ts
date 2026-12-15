@@ -1,7 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { yoPayout, normalizePhone } from "../_shared/yo-payments.ts";
-import { gosenteWithdraw, isGosenteSuccess } from "../_shared/gosentepay.ts";
-import { treasuryReserve, treasuryRelease } from "../_shared/treasury.ts";
+import { gosenteWithdraw, isGosenteSuccess, interpretGosenteTxStatus } from "../_shared/gosentepay.ts";
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 const json = (b: unknown) =>
   new Response(JSON.stringify(b), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
@@ -109,62 +108,97 @@ Deno.serve(async (req) => {
         await admin.from("admin_approval_codes").update({ attempts: (row.attempts || 0) + 1 }).eq("id", row.id);
         return json({ ok: false, error: "Incorrect code" });
       }
-      // Lock the code first so it can't be used twice
+      // Lock the code first so it cannot authorize two payout attempts.
       const { data: locked } = await admin.from("admin_approval_codes")
         .update({ used_at: new Date().toISOString() }).eq("id", row.id).is("used_at", null).select("id");
       if (!locked?.length) return json({ ok: false, error: "Code already used" });
 
-      const { data: bal } = await admin.rpc("get_user_balance_safe", { user_email: emp.email });
-      const available = Number((bal as any)?.[0]?.available_balance ?? (bal as any)?.available_balance ?? (bal as any)?.[0]?.wallet_balance ?? 0);
-      const { data: fee, error: feeError } = await admin.rpc("withdrawal_service_charge", { p_amount: amount });
-      if (feeError) return json({ ok: false, error: "Could not calculate withdrawal charge" });
-      if (available < amount + Number(fee || 0)) return json({ ok: false, error: `Insufficient wallet balance for withdrawal and charge (UGX ${available.toLocaleString()})` });
-
-      const reference = `FIN-WD-${row.id.substring(0, 8).toUpperCase()}`;
+      const reference = `FIN-WD-${row.id.substring(0, 8).toUpperCase()}-${Date.now()}`;
       const methodLabel = method === "cash" ? "cash" : method === "gosentepay" ? "GosentePay" : "Yo Payments";
-      let providerRef: string | null = null;
-      if (method !== "cash") {
-        const r = await treasuryReserve({ account: "user_wallets", amount, reference, description: `Finance wallet withdrawal to ${emp.name}`, email: emp.email, name: emp.name, performedBy: myName, metadata: { code_id: row.id } });
-        if (!r.ok) {
-          await admin.from("admin_approval_codes").update({ used_at: null }).eq("id", row.id);
-          return json({ ok: false, error: `Not sent: ${r.error || "pool account empty"}` });
-        }
-        let sent = false; let err = "";
-        try {
-          if (method === "gosentepay") {
-            const g = await gosenteWithdraw({ phone: payPhone, amount, email: emp.email, reason: `Wallet withdrawal ${reference}`, ref: reference });
-            sent = isGosenteSuccess(g.status, g.body); providerRef = reference;
-            if (!sent) err = String(g.body?.message || g.body?.data?.message || `GosentePay error ${g.status}`);
-          } else {
-            const y = await yoPayout({ phone: normalizePhone(payPhone), amount, narrative: `Wallet withdrawal ${reference}` });
-            sent = y.success; providerRef = (y as any).transactionReference || null;
-            if (!sent) err = y.errorMessage || "Yo payout failed";
-          }
-        } catch (e) { err = (e as Error).message; }
-        if (!sent) {
-          await treasuryRelease({ account: "user_wallets", amount, reference, performedBy: myName });
-          await admin.from("admin_approval_codes").update({ used_at: null }).eq("id", row.id);
-          return json({ ok: false, error: `Money not sent: ${err}. Wallet not debited — you can try again.` });
-        }
-      }
+      const provider = method === "gosentepay" ? "gosente" : method;
       const { data: unifiedId } = await admin.rpc("get_unified_user_id", { input_email: emp.email });
-      const { error: lErr } = await admin.from("ledger_entries").insert({
-        user_id: unifiedId || emp.id,
-        entry_type: "WITHDRAWAL",
-        amount: -Math.abs(amount),
-        reference,
-        source_category: "WITHDRAWAL",
-        metadata: {
-          description: `Finance withdrawal (${methodLabel}): ${reason}`,
-          payout_method: method, payout_phone: method === "cash" ? null : payPhone, provider_ref: providerRef,
+
+      // Principal and the existing tiered charge are saved atomically before any
+      // provider call. This approval code never inherits another attempt's debit.
+      const { data: secured, error: secureError } = await admin.rpc("secure_wallet_withdrawal", {
+        p_user_id: unifiedId || emp.id,
+        p_amount: amount,
+        p_provider: provider,
+        p_provider_reference: reference,
+        p_ledger_reference: reference,
+        p_actor: user.email,
+        p_description: `Finance withdrawal (${methodLabel}): ${reason}`,
+        p_metadata: {
+          payout_method: method,
+          payout_phone: method === "cash" ? null : payPhone,
           initiated_by: myName,
           initiated_by_email: user.email,
-          type: "finance_cash_withdrawal",
+          type: method === "cash" ? "finance_cash_withdrawal" : "finance_wallet_withdrawal",
           code_id: row.id,
         },
       });
-      if (lErr) return json({ ok: false, error: lErr.message });
+      if (secureError || !(secured as any)?.ok) {
+        await admin.from("admin_approval_codes").update({ used_at: null }).eq("id", row.id);
+        return json({ ok: false, error: secureError?.message || "Wallet funds could not be secured; no provider request was sent" });
+      }
 
+      const { error: stateError } = await admin.from("admin_approval_codes").update({
+        payout_reference: reference, payout_status: "processing", payout_error: null, ledger_reference: reference,
+      }).eq("id", row.id);
+      if (stateError) {
+        await admin.rpc("release_secured_wallet_withdrawal", { p_ledger_reference: reference, p_reason: "Payout state could not be saved; no provider request was sent" });
+        return json({ ok: false, error: `Payout could not be prepared: ${stateError.message}` });
+      }
+
+      let accepted = method === "cash";
+      let rejected = false;
+      let uncertain = false;
+      let outcomeError = "";
+      if (method !== "cash") {
+        try {
+          if (method === "gosentepay") {
+            const g = await gosenteWithdraw({ phone: payPhone, amount, email: emp.email, reason: `Wallet withdrawal ${reference}`, ref: reference });
+            accepted = isGosenteSuccess(g.status, g.body) && interpretGosenteTxStatus(g.body) !== "failed";
+            rejected = !accepted && ((g.status >= 400 && g.status < 500) || interpretGosenteTxStatus(g.body) === "failed");
+            uncertain = !accepted && !rejected;
+            if (!accepted) outcomeError = String(g.body?.message || g.body?.data?.message || `GosentePay error ${g.status}`);
+          } else {
+            const y = await yoPayout({ phone: normalizePhone(payPhone), amount, narrative: `Wallet withdrawal ${reference}` });
+            const pendingAuthorization = /StatusCode:\s*-22/.test(String(y.statusMessage || y.errorMessage || ""));
+            accepted = y.success || pendingAuthorization;
+            rejected = !accepted;
+            if (!accepted) outcomeError = y.errorMessage || y.statusMessage || "Yo payout failed";
+          }
+        } catch (e) {
+          uncertain = true;
+          outcomeError = (e as Error).message;
+        }
+      }
+
+      if (rejected) {
+        const { data: released, error: releaseError } = await admin.rpc("release_secured_wallet_withdrawal", {
+          p_ledger_reference: reference, p_reason: "Provider explicitly rejected the Finance withdrawal; no payout was resent",
+        });
+        const releaseFailed = releaseError || !(released as any)?.ok;
+        await admin.from("admin_approval_codes").update({
+          payout_status: "failed", payout_error: releaseFailed ? "Provider rejected the payout but wallet restoration needs review" : outcomeError,
+        }).eq("id", row.id);
+        return json({ ok: false, payout_status: "failed", error: releaseFailed
+          ? "Provider rejected the payout, but wallet restoration could not be confirmed. Do not retry; Finance must review it."
+          : `Money was not sent. Principal and charge were returned. Start a new approved withdrawal if still needed. ${outcomeError}` });
+      }
+
+      if (uncertain) {
+        const message = `Provider outcome is uncertain. Principal and charge remain secured; do not retry. Reconcile reference ${reference}. ${outcomeError}`;
+        await admin.from("admin_approval_codes").update({ payout_status: "uncertain", payout_error: message }).eq("id", row.id);
+        await admin.from("audit_logs").insert({
+          action: "finance_wallet_withdrawal_uncertain", table_name: "admin_approval_codes", record_id: row.id,
+          performed_by: user.email, reason, record_data: { employee: emp.email, amount, method, reference, outcomeError },
+        } as any).then(() => {}, () => {});
+        return json({ ok: false, payout_status: "uncertain", reference, error: message });
+      }
+
+      await admin.from("admin_approval_codes").update({ payout_status: method === "cash" ? "cash_disbursed" : "sent", payout_error: null }).eq("id", row.id);
       if (method === "cash") try {
         await admin.rpc("record_treasury_entry", {
           p_amount: amount, p_category: "withdrawal", p_channel: "cash",
@@ -178,7 +212,7 @@ Deno.serve(async (req) => {
 
       await admin.from("audit_logs").insert({
         action: "finance_wallet_withdrawal", table_name: "ledger_entries", record_id: reference,
-        performed_by: user.email, reason, new_values: { employee: emp.email, amount, method, payPhone },
+        performed_by: user.email, reason, new_values: { employee: emp.email, amount, method, payPhone, service_fee: Number((secured as any).service_fee || 0) },
       } as any).then(() => {}, () => {});
 
       await fetch(`${url}/functions/v1/send-sms`, {

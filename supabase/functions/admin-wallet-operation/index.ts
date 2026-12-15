@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { gosenteWithdraw, isGosenteSuccess } from "../_shared/gosentepay.ts";
+import { gosenteWithdraw, isGosenteSuccess, interpretGosenteTxStatus } from "../_shared/gosentepay.ts";
 import { yoPayout, normalizePhone } from "../_shared/yo-payments.ts";
 import { sixDigitCode } from "../_shared/secure-random.ts";
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
@@ -302,6 +302,7 @@ async function reverseOperationLedger(supabase: any, opId: string, note: string)
           description: `Reversal — ${note}`,
           admin_wallet_operation_id: opId,
           reverses_reference: d.reference,
+          ...(d.source_category === "WITHDRAW_FEE" ? { type: "withdrawal_fee_refund" } : {}),
           bypass_treasury_check: true,
         },
       });
@@ -538,7 +539,7 @@ serve(async (req) => {
       const { data: rows, error } = await supabase
         .from("admin_wallet_operations")
         .select("id, operation_type, amount, reason, target_email, target_name, destination_email, destination_phone, payout_provider, status, initiated_by_name, initiated_by_email, approved_by_name, approved_at, finance_released_by_name, finance_released_at, executed_at, ledger_reference, gateway_reference, execution_error, created_at")
-        .in("status", ["awaiting_finance", "completed", "failed", "rejected"])
+        .in("status", ["awaiting_finance", "completed", "failed", "rejected", "uncertain"])
         .order("created_at", { ascending: false })
         .limit(100);
       if (error) return respond(false, { error: error.message });
@@ -780,6 +781,8 @@ serve(async (req) => {
       let odPortion = 0;
 
       let externalEffectDone = false;
+      let providerAttempted = false;
+      let providerRejected = false;
       let externalGatewayRef: string | null = null;
       try {
         if (op.operation_type === "credit") {
@@ -998,6 +1001,8 @@ serve(async (req) => {
           let gatewayRef: string | null = null;
           if (op.payout_provider === "gosentepay") {
             const gwRef = `AWO${Date.now()}${op.id.slice(0, 6)}`;
+            providerAttempted = true;
+            externalGatewayRef = gwRef;
             const res = await gosenteWithdraw({
               phone: op.destination_phone,
               amount,
@@ -1007,9 +1012,11 @@ serve(async (req) => {
             });
             gatewayRef = gwRef;
             if (!isGosenteSuccess(res.status, res.body)) {
+              providerRejected = (res.status >= 400 && res.status < 500) || interpretGosenteTxStatus(res.body) === "failed";
               throw new Error(`GosentePay payout failed: ${JSON.stringify(res.body).slice(0, 300)}`);
             }
           } else if (op.payout_provider === "yo") {
+            providerAttempted = true;
             const yoRes = await yoPayout({
               phone: normalizePhone(op.destination_phone),
               amount,
@@ -1022,6 +1029,7 @@ serve(async (req) => {
             if (yoPending) {
               gatewayRef = yoRes.transactionRef || `YO-PENDING-AUTH-${Date.now()}`;
             } else if (!yoRes.success) {
+              providerRejected = true;
               throw new Error(`Yo payout failed: ${yoRes.errorMessage || "unknown error"}`);
             }
           } else {
@@ -1069,6 +1077,21 @@ serve(async (req) => {
       } catch (execErr) {
         const errMsg = (execErr as Error).message || "Execution failed";
         console.error("[admin-wallet-op] execution error:", errMsg);
+        // A timeout, server error or duplicate-preparation error is not proof
+        // that money was rejected. Retain the exact wallet debits and block a
+        // new attempt until the provider outcome is reconciled.
+        if (providerAttempted && !providerRejected && !externalEffectDone) {
+          const reviewMessage = `Provider outcome uncertain; principal and charges remain secured. Do not retry. Reconcile ${externalGatewayRef || ref}. ${errMsg}`.slice(0, 500);
+          await supabase.from("admin_wallet_operations").update({
+            status: "uncertain",
+            ledger_reference: ref,
+            gateway_reference: externalGatewayRef,
+            overdraft_access_fee: overdraftAccessFee,
+            execution_error: reviewMessage,
+            metadata: { ...(op.metadata || {}), overdraft_portion: odPortion, needs_review: true, uncertain_payout: true },
+          }).eq("id", op.id);
+          return respond(false, { payout_status: "uncertain", error: reviewMessage, reference: ref });
+        }
         // If money already left (payout accepted by the gateway, or the
         // destination wallet was credited), NEVER refund or reopen — that
         // would duplicate funds. Record it as completed with a warning.

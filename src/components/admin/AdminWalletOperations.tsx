@@ -412,9 +412,9 @@ export default function AdminWalletOperations() {
               <span className="flex-1">{op.target_name || op.target_email} — UGX {Number(op.amount).toLocaleString()}</span>
               <Badge variant={
                 op.status === "completed" ? "default" :
-                op.status === "failed" ? "destructive" :
+                ["failed", "uncertain"].includes(op.status) ? "destructive" :
                 op.status === "rejected" ? "secondary" : "outline"
-              }>{op.status === "awaiting_finance" ? "awaiting finance" : op.status}</Badge>
+              }>{op.status === "awaiting_finance" ? "awaiting finance" : op.status === "uncertain" ? "needs review — do not retry" : op.status}</Badge>
               <span className="text-xs text-muted-foreground">{new Date(op.created_at).toLocaleString()}</span>
             </div>
           ))}

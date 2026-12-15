@@ -67,9 +67,10 @@ Deno.serve(async (req) => {
         if (s === "successful") outcome = "completed";
         else if (s === "failed") { outcome = "failed"; err = String(r.body?.data?.message ?? r.body?.message ?? "Payment failed"); }
       }
-      // Give up after 30 minutes without a final answer
+      // No response is not proof of failure. Keep the original request pending so
+      // an uncertain collection is never declared failed or submitted again.
       if (outcome === "pending" && Date.now() - new Date(d.created_at).getTime() > 30 * 60_000) {
-        outcome = "failed"; err = "No confirmation from the provider within 30 minutes";
+        err = "Provider confirmation is still pending; do not submit this deposit again";
       }
       if (outcome !== "pending") {
         const { error } = await svc.rpc("finalize_treasury_momo_deposit", { p_reference: ref, p_status: outcome, p_error: err });

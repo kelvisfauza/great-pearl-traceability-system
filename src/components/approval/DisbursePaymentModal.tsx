@@ -59,9 +59,12 @@ export const DisbursePaymentModal: React.FC<Props> = ({ target, onClose, onDone,
         body: { request_id: target.requestId, provider, phone: phone.trim(), actor_email: actorEmail },
       });
       if (error || !data?.ok) {
+        const uncertain = data?.payout_status === 'uncertain';
         toast({
-          title: 'Payout Failed',
-          description: data?.error || error?.message || 'Could not release the money. You can retry.',
+          title: uncertain ? 'Payout Needs Review' : 'Payout Failed',
+          description: uncertain
+            ? 'The provider outcome is uncertain. The wallet charge remains secured; do not retry this payout.'
+            : data?.error || error?.message || 'Could not release the money. You can retry only after a confirmed failure.',
           variant: 'destructive',
         });
       } else {

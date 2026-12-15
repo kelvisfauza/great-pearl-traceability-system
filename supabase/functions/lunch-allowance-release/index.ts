@@ -93,7 +93,7 @@ Deno.serve(async (req) => {
       const { data: uid } = await svc.rpc("get_unified_user_id", { input_email: it.employee_email });
       const { error: wErr } = uid ? await svc.from("ledger_entries").insert({
         user_id: String(uid), entry_type: "DEPOSIT", amount, source_category: "ALLOWANCE", reference: `LUNCH-WALLET-${it.id}`,
-        metadata: { description: `Lunch allowance ${lunchDate}`, subtype: "lunch_allowance_wallet", bypass_treasury_accounts: true, bypass_treasury_check: true, treasury_account: "operations", lunch_allowance_item_id: it.id, batch_id: batchId },
+        metadata: { description: `Lunch allowance ${lunchDate}`, type: "lunch_allowance_wallet", subtype: "lunch_allowance_wallet", treasury_account: "operations", lunch_allowance_item_id: it.id, batch_id: batchId },
       }) : { error: { message: "No wallet account found" } };
       if (wErr) {
         await treasuryRelease({ account: "operations", amount, reference, description: `Lunch allowance wallet credit failed — returned (${it.employee_name})`, performedBy: meRow.email });

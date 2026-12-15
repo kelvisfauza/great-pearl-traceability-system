@@ -152,11 +152,15 @@ Deno.serve(async (req) => {
     });
     const out = await res.json().catch(() => ({}));
     if (out?.ok) {
-      await notifyOwner(`Auto-approved: ${name} withdrawal UGX ${amount.toLocaleString()} + charge UGX ${chg.toLocaleString()} paid via GosentePay. Ref ${out.payout_ref}.`);
+      await notifyOwner(`Auto-approved: ${name} withdrawal UGX ${amount.toLocaleString()} + charge UGX ${chg.toLocaleString()} sent via GosentePay for provider confirmation. Ref ${out.payout_ref}.`);
       return reply({ ok: true, decision: "approve", paid: true, ref: out.payout_ref });
     }
-    await notifyOwner(`Auto-approved ${name} withdrawal UGX ${amount.toLocaleString()} but GosentePay payout failed (${String(out?.error || "").slice(0, 60)}). Finance can retry.`);
-    return reply({ ok: true, decision: "approve", paid: false, message: out?.error || "Payout failed; Finance will retry" });
+    if (out?.payout_status === "uncertain") {
+      await notifyOwner(`Auto-approved ${name} withdrawal UGX ${amount.toLocaleString()}, but the GosentePay outcome is uncertain. Wallet funds remain secured; do not retry. Ref ${out?.payout_ref || requestId}.`);
+      return reply({ ok: true, decision: "approve", paid: false, payout_status: "uncertain", message: "Provider outcome uncertain; reconciliation required before any further action" });
+    }
+    await notifyOwner(`Auto-approved ${name} withdrawal UGX ${amount.toLocaleString()} but GosentePay confirmed the payout failed (${String(out?.error || "").slice(0, 60)}). Finance may retry after checking the wallet refund.`);
+    return reply({ ok: true, decision: "approve", paid: false, message: out?.error || "Confirmed payout failure; Finance will review" });
   } catch (e) {
     console.error("auto-approve-withdrawal", e);
     return reply({ ok: false, error: "Automatic review could not run; your request will follow normal approval." });

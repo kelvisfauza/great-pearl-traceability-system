@@ -147,7 +147,7 @@ export const WithdrawalRequestsManager: React.FC = () => {
         .select('*')
         .eq('status', 'approved')
         .eq('channel', 'MOBILE_MONEY')
-        .in('payout_status', ['failed', 'processing'])
+        .in('payout_status', ['failed', 'processing', 'uncertain'])
         .order('payout_attempted_at', { ascending: false })
         .limit(20);
 
@@ -195,118 +195,45 @@ export const WithdrawalRequestsManager: React.FC = () => {
     };
   }, []);
 
-  const attemptPayout = async (request: WithdrawalRequest): Promise<{ success: boolean; ref: string; error?: string }> => {
-    const phoneToNotify = request.disbursement_phone || request.phone_number || request.employee_phone;
-    if (!phoneToNotify) return { success: false, ref: '', error: 'No phone number available' };
-
-    let payoutPhone = phoneToNotify.replace(/\D/g, '');
-    if (payoutPhone.startsWith('0')) payoutPhone = '256' + payoutPhone.slice(1);
-    if (!payoutPhone.startsWith('256')) payoutPhone = '256' + payoutPhone;
-
-    // Single attempt only — no retries to avoid rate limiting and duplicate charges
-    try {
-      console.log(`GosentePay payout: ${payoutPhone}, UGX ${request.amount}`);
-      const { data: payoutData, error: payoutError } = await supabase.functions.invoke('gosentepay-payout', {
-        body: {
-          phone: payoutPhone,
-          amount: request.amount,
-          ref: request.request_ref || `WD-${request.id.slice(0, 8)}`,
-          ...(request.request_ref ? {} : { requestId: request.id }),
-          employeeName: request.employee_name
-        }
-      });
-
-      if (payoutError) {
-        return { success: false, ref: '', error: payoutError.message || 'Edge function error' };
-      }
-      
-      if (payoutData?.status === 'success') {
-        return { success: true, ref: payoutData.ref || request.request_ref };
-      }
-      
-      return { success: false, ref: '', error: payoutData?.message || payoutData?.details?.data?.message || 'Transfer rejected by provider' };
-    } catch (payoutErr: any) {
-      return { success: false, ref: '', error: payoutErr.message || 'Unknown error' };
-    }
+  const releasePayout = async (request: WithdrawalRequest, provider: 'gosente' | 'yo' | 'cash' | 'bank' = 'gosente') => {
+    const { data, error } = await supabase.functions.invoke('disburse-approval-request', {
+      body: {
+        request_id: request.id,
+        provider,
+        phone: request.disbursement_phone || request.phone_number || request.employee_phone,
+        actor_email: employee?.email,
+      },
+    });
+    const payoutStatus = String((data as any)?.payout_status || '');
+    return {
+      success: !error && !!(data as any)?.ok,
+      status: payoutStatus,
+      ref: (data as any)?.payout_ref || '',
+      error: (data as any)?.error || error?.message || 'Transfer was not confirmed',
+    };
   };
 
   const handleRetryPayout = async (request: WithdrawalRequest) => {
+    if (request.payout_status !== 'failed') {
+      toast({ title: 'Review required', description: 'Only a confirmed failed payout can be retried. An uncertain payout must be reconciled first.', variant: 'destructive' });
+      return;
+    }
     setRetrying(request.id);
     try {
-      // Mark as processing
-      await supabase.from('approval_requests' as any).update({
-        payout_status: 'processing',
-        payout_attempted_at: new Date().toISOString(),
-        payout_error: null
-      }).eq('id', request.id);
-
-      const result = await attemptPayout(request);
-
+      const result = await releasePayout(request);
       if (result.success) {
-        await supabase.from('approval_requests' as any).update({
-          payout_status: 'sent',
-          payout_ref: result.ref,
-          payout_attempted_at: new Date().toISOString(),
-          payout_error: null
-        }).eq('id', request.id);
-
-        // Deduct from tracked GosentePay balance
-        const { data: currentBal } = await supabase
-          .from('gosentepay_balance')
-          .select('balance')
-          .order('updated_at', { ascending: false })
-          .limit(1)
-          .maybeSingle();
-
-        if (currentBal) {
-          const newBal = currentBal.balance - request.amount;
-          await supabase.from('gosentepay_balance').update({
-            balance: newBal,
-            last_updated_by: employee?.name || 'Finance',
-            last_transaction_ref: result.ref,
-            last_transaction_type: 'payout_deduction',
-            updated_at: new Date().toISOString()
-          }).order('updated_at', { ascending: false }).limit(1);
-
-          await supabase.from('gosentepay_balance_log').insert({
-            previous_balance: currentBal.balance,
-            new_balance: newBal,
-            change_amount: -request.amount,
-            change_type: 'payout_deduction',
-            reference: result.ref,
-            notes: `Retry payout to ${request.phone_number}`,
-            created_by: employee?.name || 'Finance'
-          });
-        }
-
-        toast({
-          title: "Payout Sent!",
-          description: `UGX ${request.amount.toLocaleString()} sent to ${request.phone_number}. Ref: ${result.ref}`,
-        });
+        toast({ title: 'Payout Sent!', description: `UGX ${request.amount.toLocaleString()} sent to ${request.phone_number}. Ref: ${result.ref}` });
       } else {
-        await supabase.from('approval_requests' as any).update({
-          payout_status: 'failed',
-          payout_error: result.error || 'Transfer failed',
-          payout_attempted_at: new Date().toISOString()
-        }).eq('id', request.id);
-
         toast({
-          title: "Payout Failed Again",
-          description: result.error || 'GosentePay rejected the transfer. Check provider balance.',
-          variant: "destructive"
+          title: result.status === 'uncertain' ? 'Payout Needs Review' : 'Payout Failed Again',
+          description: result.status === 'uncertain' ? 'Wallet funds remain secured. Do not retry; reconcile the saved provider reference.' : result.error,
+          variant: 'destructive',
         });
       }
-
       fetchRequests();
     } catch (err: any) {
       console.error('Retry payout error:', err);
-      // CRITICAL: Always reset to 'failed' if exception occurs, never leave as 'processing'
-      await supabase.from('approval_requests' as any).update({
-        payout_status: 'failed',
-        payout_error: err?.message || 'Exception during retry',
-        payout_attempted_at: new Date().toISOString()
-      }).eq('id', request.id);
-      toast({ title: "Error", description: err.message, variant: "destructive" });
+      toast({ title: 'Payout Not Confirmed', description: `${err.message}. Do not retry unless the saved payout is confirmed failed.`, variant: 'destructive' });
       fetchRequests();
     } finally {
       setRetrying(null);
@@ -317,44 +244,12 @@ export const WithdrawalRequestsManager: React.FC = () => {
     if (!cashRequest) return;
     setProcessing(cashRequest.id);
     try {
-      const financeName = employee?.name || employee?.email || 'Finance';
-      const now = new Date().toISOString();
-      
-      // Update ALL relevant fields so the database accurately reflects cash disbursement
-      const { error } = await supabase
-        .from('approval_requests' as any)
-        .update({
-          status: 'approved',
-          channel: 'CASH',
-          payout_status: 'sent',
-          payout_error: null,
-          payout_ref: cashVoucher ? `CASH-${cashVoucher}` : `CASH-${Date.now()}`,
-          payout_attempted_at: now,
-          updated_at: now
-        } as any)
-        .eq('id', cashRequest.id);
-
-      if (error) throw error;
-
-      // Send SMS notification to employee
-      const phoneToNotify = cashRequest.disbursement_phone || cashRequest.phone_number || cashRequest.employee_phone;
-      if (phoneToNotify) {
-        const voucherInfo = cashVoucher ? ` Voucher: ${cashVoucher}.` : '';
-        const message = `Dear ${cashRequest.employee_name}, your withdrawal of UGX ${cashRequest.amount.toLocaleString()} has been PAID in CASH at the Finance office.${voucherInfo} Ref: ${cashRequest.request_ref}. Great Agro Coffee.`;
-        try {
-          await supabase.functions.invoke('send-sms', {
-            body: { phone: phoneToNotify, message }
-          });
-        } catch (smsError) {
-          console.error('SMS notification failed:', smsError);
-        }
-      }
-
+      const result = await releasePayout(cashRequest, 'cash');
+      if (!result.success) throw new Error(result.error);
       toast({
         title: "Cash Payment Completed",
-        description: `UGX ${cashRequest.amount.toLocaleString()} paid in cash to ${cashRequest.employee_name}. Record updated.`,
+        description: `UGX ${cashRequest.amount.toLocaleString()} paid in cash to ${cashRequest.employee_name}. Wallet principal and charge were recorded. Ref: ${result.ref}`,
       });
-
       setShowPayCashDialog(false);
       setCashRequest(null);
       setCashVoucher('');
@@ -401,7 +296,6 @@ export const WithdrawalRequestsManager: React.FC = () => {
       const now = new Date().toISOString();
       const channel = (selectedRequest as any).channel || (selectedRequest as any).payment_channel || 'MOBILE_MONEY';
       const isCash = channel === 'CASH';
-      const isMoMo = channel !== 'CASH' && channel !== 'BANK';
       const updateData: any = {
         finance_approved_at: now,
         finance_approved_by: financeName,
@@ -411,10 +305,8 @@ export const WithdrawalRequestsManager: React.FC = () => {
         approved_by: financeName,
         updated_at: now,
         status: 'approved',
-        payout_status: isMoMo ? 'processing' : 'sent',
-        payout_attempted_at: now,
-        ...(isCash ? { payout_ref: paymentVoucher ? `CASH-${paymentVoucher}` : 'CASH-COLLECT' } : {}),
-        ...(channel === 'BANK' ? { payout_ref: paymentVoucher ? `BANK-${paymentVoucher}` : 'BANK-MANUAL' } : {}),
+        payout_status: 'pending',
+        payout_error: null,
       };
 
       const { error } = await supabase
@@ -424,42 +316,11 @@ export const WithdrawalRequestsManager: React.FC = () => {
 
       if (error) throw error;
 
-      let releaseNote = isCash ? 'Cash ready for collection.' : 'Marked as paid.';
-      let receiptRef = (updateData as any).payout_ref || `REL-${String(selectedRequest.id).slice(0, 8).toUpperCase()}`;
-      if (isMoMo) {
-        const result = await attemptPayout(selectedRequest);
-        await supabase.from('approval_requests' as any).update(
-          result.success
-            ? { payout_status: 'sent', payout_ref: result.ref, payout_error: null, payout_attempted_at: new Date().toISOString() }
-            : { payout_status: 'failed', payout_error: result.error || 'Transfer failed', payout_attempted_at: new Date().toISOString() }
-        ).eq('id', selectedRequest.id);
-        if (result.success && result.ref) receiptRef = result.ref;
-        releaseNote = result.success
-          ? `Sent to Mobile Money. Ref: ${result.ref}`
-          : `Payout failed: ${result.error}. Retry it from Failed Payouts below.`;
-      }
-
-      // Send SMS to employee's SYSTEM phone
-      let smsPhone = selectedRequest.employee_phone || selectedRequest.phone_number;
-      if (selectedRequest.user_id) {
-        const { data: emp } = await supabase
-          .from('employees')
-          .select('phone')
-          .or(`auth_user_id.eq.${selectedRequest.user_id},email.eq.${selectedRequest.employee_email || ''}`)
-          .maybeSingle();
-        if (emp?.phone) smsPhone = emp.phone;
-      }
-
-      if (smsPhone) {
-        const message = `Dear ${selectedRequest.employee_name}, your withdrawal of UGX ${selectedRequest.amount.toLocaleString()} has been released by Finance. Ref: ${selectedRequest.request_ref}. Great Agro Coffee.`;
-        try {
-          await supabase.functions.invoke('send-sms', {
-            body: { phone: smsPhone, message }
-          });
-        } catch (smsError) {
-          console.error('SMS notification failed:', smsError);
-        }
-      }
+      const provider = isCash ? 'cash' : channel === 'BANK' ? 'bank' : 'gosente';
+      const result = await releasePayout(selectedRequest, provider);
+      if (!result.success) throw new Error(result.error);
+      const receiptRef = result.ref || `REL-${String(selectedRequest.id).slice(0, 8).toUpperCase()}`;
+      const releaseNote = isCash ? 'Cash released and wallet charged.' : channel === 'BANK' ? 'Bank release recorded and wallet charged.' : `Sent to Mobile Money. Ref: ${result.ref}`;
 
       toast({
         title: "Payment Released",
@@ -720,7 +581,7 @@ export const WithdrawalRequestsManager: React.FC = () => {
                     <Button
                       size="sm"
                       onClick={() => handleRetryPayout(request)}
-                      disabled={retrying === request.id || processing === request.id}
+                      disabled={request.payout_status !== 'failed' || retrying === request.id || processing === request.id}
                       className="bg-orange-600 hover:bg-orange-700"
                     >
                       {retrying === request.id ? (
@@ -737,7 +598,7 @@ export const WithdrawalRequestsManager: React.FC = () => {
                         setCashVoucher('');
                         setShowPayCashDialog(true);
                       }}
-                      disabled={retrying === request.id || processing === request.id}
+                      disabled={request.payout_status !== 'failed' || retrying === request.id || processing === request.id}
                       className="border-amber-500 text-amber-700 hover:bg-amber-50"
                     >
                       <Banknote className="h-4 w-4 mr-1" />

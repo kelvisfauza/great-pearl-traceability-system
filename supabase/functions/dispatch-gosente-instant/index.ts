@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { gosenteWithdraw, isGosenteSuccess } from "../_shared/gosentepay.ts";
+import { gosenteWithdraw, isGosenteSuccess, interpretGosenteTxStatus } from "../_shared/gosentepay.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -173,6 +173,16 @@ serve(async (req) => {
       return respond(false, { error: "You approved this as admin — another Finance officer must release it" });
     }
 
+    const ref = iw.payout_ref || `INSTANT-WD-${iw.id}`;
+    const amount = Number(iw.amount);
+    const { data: secured, error: securedError } = await supabase.rpc("assert_instant_withdrawal_secured", {
+      p_instant_id: iw.id,
+      p_reference: ref,
+    });
+    if (securedError || !(secured as any)?.ok) {
+      return respond(false, { error: securedError?.message || (secured as any)?.error || "Wallet principal and charge are not secured; no payout was sent" });
+    }
+
     // Finance pays the employee in cash — record it, no provider call
     if (action === "pay_cash") {
       const voucher = String(reason || "").trim().slice(0, 80);
@@ -202,35 +212,43 @@ serve(async (req) => {
       return respond(true, { success: true, ref: cashRef });
     }
 
-    const ref = iw.payout_ref || `INSTANT-WD-${iw.id}`;
-    const amount = Number(iw.amount);
-
     console.log(`[dispatch-gosente-instant] ref=${ref}`);
+    let status = 0;
+    let body: any = null;
+    try {
+      const result = await gosenteWithdraw({
+        phone: iw.phone_number,
+        amount,
+        email: reqEmp?.email || adminEmail,
+        reason: `Instant withdrawal ${ref}`.slice(0, 120),
+        ref,
+      });
+      status = result.status;
+      body = result.body;
+    } catch (e) {
+      const message = `Provider outcome is uncertain; the wallet hold remains secured. Do not retry. Reconcile ${ref}. ${(e as Error).message}`;
+      await supabase.from("instant_withdrawals").update({ payout_status: "uncertain", last_error: message.slice(0, 300) }).eq("id", iw.id).eq("payout_status", "pending_finance");
+      return respond(false, { payout_status: "uncertain", error: message });
+    }
 
-    const { status, body } = await gosenteWithdraw({
-      phone: iw.phone_number,
-      amount,
-      email: reqEmp?.email || adminEmail,
-      reason: `Instant withdrawal ${ref}`.slice(0, 120),
-      ref,
-    });
-
-    const success = isGosenteSuccess(status, body);
+    const finalOutcome = interpretGosenteTxStatus(body);
+    const success = isGosenteSuccess(status, body) && finalOutcome !== "failed";
     const inner = body?.data || body;
     const providerRef = body?.gateway_reference || inner?.ref || ref;
     const displayMsg = inner?.message || body?.message || (success ? "Payout accepted" : "Payout rejected");
 
     if (success) {
+      // Acceptance is not final delivery. Keep the exact hold and let the
+      // callback/poller settle or restore this same attempt later.
       await supabase.from("instant_withdrawals").update({
-        payout_status: "success",
+        payout_status: "sent",
         payout_ref: providerRef,
-        completed_at: new Date().toISOString(),
+        completed_at: null,
         finance_released_by: adminEmp?.name || adminEmail,
         finance_released_at: new Date().toISOString(),
         last_error: null,
-      }).eq("id", iw.id).eq("payout_status", "pending_finance");
+      }).eq("id", iw.id).eq("payout_status", "pending_finance").eq("payout_ref", ref);
 
-      // Notify requester
       if (reqEmp?.email) {
         try {
           await supabase.functions.invoke("send-transactional-email", {
@@ -238,23 +256,31 @@ serve(async (req) => {
               templateName: "instant-withdrawal-confirmation",
               recipientEmail: reqEmp.email,
               idempotencyKey: `iw-gp-approved-${iw.id}`,
-              templateData: {
-                employeeName: reqEmp.name || "there",
-                amount, phone: iw.phone_number, ref: providerRef,
-                status: "success",
-              },
+              templateData: { employeeName: reqEmp.name || "there", amount, phone: iw.phone_number, ref: providerRef, status: "sent" },
             },
           });
         } catch (_) { /* non-blocking */ }
       }
-
-      return respond(true, { success: true, ref: providerRef, message: displayMsg });
+      return respond(true, { success: true, payout_status: "sent", ref: providerRef, message: displayMsg });
     }
 
-    // Failure — keep pending_approval so admin can retry, log the error
-    await supabase.from("instant_withdrawals").update({ last_error: String(displayMsg).slice(0, 300) }).eq("id", iw.id);
-    console.warn(`[dispatch-gosente-instant] Gosente failure status=${status} body=${JSON.stringify(body)}`);
-    return respond(false, { error: `GosentePay payout failed: ${displayMsg}`, providerStatus: status });
+    const rejected = (status >= 400 && status < 500) || finalOutcome === "failed";
+    if (rejected) {
+      const { data: reconciled, error: reconcileError } = await supabase.rpc("reconcile_instant_withdrawal", {
+        p_instant_id: iw.id,
+        p_reference: ref,
+        p_outcome: "failed",
+        p_evidence: { status: "failed", reason: String(displayMsg).slice(0, 300), providerStatus: status },
+      });
+      if (reconcileError || !(reconciled as any)?.ok) {
+        return respond(false, { error: `Provider rejected the payout but wallet restoration needs review: ${reconcileError?.message || "not confirmed"}` });
+      }
+      return respond(false, { payout_status: "failed", error: `GosentePay confirmed the payout failed; principal and charge were returned once. ${displayMsg}`, providerStatus: status });
+    }
+
+    const uncertainMessage = `Provider outcome is uncertain; the wallet hold remains secured. Do not retry. Reconcile ${ref}. ${displayMsg}`;
+    await supabase.from("instant_withdrawals").update({ payout_status: "uncertain", last_error: uncertainMessage.slice(0, 300) }).eq("id", iw.id).eq("payout_status", "pending_finance").eq("payout_ref", ref);
+    return respond(false, { payout_status: "uncertain", error: uncertainMessage, providerStatus: status });
   } catch (e) {
     console.error("[dispatch-gosente-instant] Unhandled:", e);
     return respond(false, { error: (e as Error).message || "Unknown error" });

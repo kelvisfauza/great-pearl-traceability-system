@@ -56,8 +56,8 @@ serve(async (req) => {
 
     const requestId: string = body?.request_id;
     const provider: string = body?.provider; // 'yo' | 'gosente' | 'cash'
-    if (!requestId || !["yo", "gosente", "cash"].includes(provider)) {
-      return respond(false, { error: "request_id and a valid provider (yo | gosente | cash) are required" });
+    if (!requestId || !["yo", "gosente", "cash", "bank"].includes(provider)) {
+      return respond(false, { error: "request_id and a valid provider (yo | gosente | cash | bank) are required" });
     }
 
     const { data: reqRow } = await svc
@@ -83,80 +83,69 @@ serve(async (req) => {
       details.recipient_name || details.employee_name || reqRow.requestedby_name || "Recipient";
     // Payment recipients were captured on the approved request, not on release.
     const phone: string = reqRow.disbursement_phone || details.recipient_phone || details.phone || "";
-    if (provider !== "cash" && !/^256\d{9}$/.test(gsNormalize(phone))) {
+    if (!["cash", "bank"].includes(provider) && !/^256\d{9}$/.test(gsNormalize(phone))) {
       return respond(false, { error: "The approved request needs a valid saved recipient phone" });
     }
 
-    // Lock the row so a second admin can't double-pay
+    // Every attempt gets its own provider reference and its own principal + fee.
+    // For wallet withdrawals the database saves both before returning permission
+    // to call the provider, so an old failure can never refund this new attempt.
     const payoutRef = `AR-${String(reqRow.id).slice(0, 8)}-${Date.now()}`;
-    const { data: locked } = await svc
-      .from("approval_requests")
-      .update({
-        payout_status: "processing",
-        payout_provider: provider,
-        payout_phone: phone || null,
-        payout_attempted_at: new Date().toISOString(),
-        payout_error: null,
-        payment_method: provider === "cash" ? "cash" : "mobile_money",
-      })
-      .eq("id", requestId)
-      .or("payout_status.is.null,payout_status.in.(pending,failed)")
-      .select("id");
-    if (!locked || locked.length === 0) return respond(false, { error: "Payout already in progress" });
-
-    // Personal wallet withdrawals: take the money from the staff wallet exactly once.
     const isWalletWithdrawal = String(details.request_type || "").toLowerCase() === "withdrawal" ||
       /withdrawal request/i.test(String(reqRow.type || ""));
-    const walletUserId: string = details.user_id || "";
-    const walletRef = `WD-APPROVAL-${requestId}`;
+    let walletRef = "";
     let serviceFee = 0;
     let walletDebited = false;
+
+    if (isWalletWithdrawal) {
+      const { data: prepared, error: prepareError } = await svc.rpc("prepare_approval_withdrawal", {
+        p_request_id: requestId,
+        p_provider: provider,
+        p_provider_reference: payoutRef,
+        p_phone: phone,
+        p_actor_email: actorEmail,
+      });
+      if (prepareError || !(prepared as any)?.ok) {
+        return respond(false, { error: prepareError?.message || (prepared as any)?.error || "Wallet funds could not be secured; no provider request was sent" });
+      }
+      walletRef = String((prepared as any).ledger_reference);
+      serviceFee = Number((prepared as any).service_fee || 0);
+      walletDebited = true;
+    } else {
+      const { data: locked } = await svc
+        .from("approval_requests")
+        .update({
+          payout_status: "processing",
+          payout_provider: provider,
+          payout_ref: payoutRef,
+          payout_phone: phone || null,
+          payout_attempted_at: new Date().toISOString(),
+          payout_error: null,
+          payment_method: provider === "cash" ? "cash" : provider === "bank" ? "bank" : "mobile_money",
+        })
+        .eq("id", requestId)
+        .or("payout_status.is.null,payout_status.in.(pending,failed)")
+        .select("id");
+      if (!locked || locked.length === 0) return respond(false, { error: "Payout already in progress" });
+    }
+
     const restoreWallet = async (): Promise<string | null> => {
       if (!walletDebited) return null;
-      const { error } = await svc.from("ledger_entries").delete()
-        .eq("reference", walletRef).eq("user_id", walletUserId).select("id");
-      if (error) {
-        console.error("[disburse-approval-request] Wallet restoration failed:", error);
-        return `Wallet restoration failed: ${error.message}. Finance must resolve this before retrying.`;
+      const { data, error } = await svc.rpc("release_secured_wallet_withdrawal", {
+        p_ledger_reference: walletRef,
+        p_reason: "Confirmed unsuccessful provider attempt; no payout was resent",
+      });
+      if (error || !(data as any)?.ok) {
+        const message = error?.message || (data as any)?.error || "release was not confirmed";
+        console.error("[disburse-approval-request] Wallet restoration failed:", message);
+        return `Wallet restoration failed: ${message}. Finance must resolve this before retrying.`;
       }
       walletDebited = false;
       return null;
     };
-    if (isWalletWithdrawal) {
-      const { data: fee, error: feeError } = await svc.rpc("withdrawal_service_charge", { p_amount: amount });
-      if (feeError) {
-        await svc.from("approval_requests").update({ payout_status: "failed", payout_error: "Could not calculate withdrawal charge" }).eq("id", requestId);
-        return respond(false, { error: "Could not calculate withdrawal charge" });
-      }
-      serviceFee = Number(fee || 0);
-      if (!walletUserId) {
-        await svc.from("approval_requests").update({ payout_status: "failed", payout_error: "Withdrawal has no wallet owner" }).eq("id", requestId);
-        return respond(false, { error: "Withdrawal has no wallet owner" });
-      }
-      const { data: existing, error: lookupErr } = await svc.from("ledger_entries").select("id").eq("reference", walletRef).maybeSingle();
-      if (lookupErr) {
-        await svc.from("approval_requests").update({ payout_status: "failed", payout_error: `Wallet lookup failed: ${lookupErr.message}` }).eq("id", requestId);
-        return respond(false, { error: `Wallet lookup failed: ${lookupErr.message}` });
-      }
-      if (!existing) {
-        const { error: debitErr } = await svc.from("ledger_entries").insert({
-          user_id: walletUserId,
-          entry_type: "WITHDRAWAL",
-          amount: -amount,
-          reference: walletRef,
-          source_category: "WITHDRAWAL",
-          metadata: { description: `Withdrawal released by Finance (${reqRow.details?.ref || requestId})`, approval_request_id: requestId, released_by: actorEmail, provider, ...(provider === "cash" ? { type: "cash_payout" } : {}) },
-        });
-        if (debitErr) {
-          await svc.from("approval_requests").update({ payout_status: "failed", payout_error: `Wallet debit failed: ${debitErr.message}` }).eq("id", requestId);
-          return respond(false, { error: `Wallet debit failed: ${debitErr.message}` });
-        }
-      }
-      // A debit left by an earlier failed attempt must also be restored on failure.
-      walletDebited = true;
-    }
 
     let success = false;
+    let uncertain = false;
     let finalRef = payoutRef;
     let errorMessage = "";
 
@@ -185,9 +174,9 @@ serve(async (req) => {
     }
 
 
-    if (provider === "cash") {
+    if (provider === "cash" || provider === "bank") {
       success = true;
-      finalRef = `CASH-${payoutRef}`;
+      finalRef = `${provider.toUpperCase()}-${payoutRef}`;
     } else if (!phone) {
       errorMessage = "Recipient phone number is required for mobile money";
     } else if (provider === "gosente") {
@@ -200,9 +189,13 @@ serve(async (req) => {
           ref: payoutRef,
         });
         if (isGosenteSuccess(status, gsBody) && interpretGosenteTxStatus(gsBody) !== "failed") success = true;
-        else errorMessage = `GosentePay: ${JSON.stringify(gsBody).slice(0, 200)}`;
+        else {
+          uncertain = status >= 500 || status < 200;
+          errorMessage = `GosentePay: ${JSON.stringify(gsBody).slice(0, 200)}`;
+        }
       } catch (e: any) {
-        errorMessage = `GosentePay error: ${e?.message || e}`;
+        uncertain = true;
+        errorMessage = `GosentePay outcome is uncertain: ${e?.message || e}. Do not retry; reconcile reference ${payoutRef}.`;
       }
     } else {
       try {
@@ -222,17 +215,18 @@ serve(async (req) => {
           errorMessage = res.errorMessage || res.statusMessage || "Yo Payments rejected the transfer";
         }
       } catch (e: any) {
-        errorMessage = `Yo Payments error: ${e?.message || e}`;
+        uncertain = true;
+        errorMessage = `Yo Payments outcome is uncertain: ${e?.message || e}. Do not retry; reconcile reference ${payoutRef}.`;
       }
     }
 
-    if (!success && walletDebited) {
+    if (!success && !uncertain && walletDebited) {
       // Undo the wallet debit so Finance can retry cleanly.
       const restoreError = await restoreWallet();
       if (restoreError) errorMessage = `${errorMessage}; ${restoreError}`;
     }
 
-    if (!success && !isWalletWithdrawal) {
+    if (!success && !uncertain && !isWalletWithdrawal) {
       await treasuryRelease({
         account: "operations",
         amount,
@@ -242,22 +236,31 @@ serve(async (req) => {
       });
     }
 
-    await svc.from("approval_requests").update({
-      ...(isWalletWithdrawal ? { details: { ...details, service_fee: serviceFee, total_deducted: success ? amount + serviceFee : 0 } } : {}),
-      payout_status: success ? (provider === "cash" ? "cash_disbursed" : "sent") : "failed",
-      payout_ref: success ? finalRef : null,
+    const finalStatus = success ? (provider === "cash" ? "cash_disbursed" : "sent") : uncertain ? "uncertain" : "failed";
+    const { data: finalRows, error: finalWriteError } = await svc.from("approval_requests").update({
+      ...(isWalletWithdrawal ? { details: { ...details, payout_verification: null, active_payout_reference: payoutRef, wallet_ledger_reference: walletRef, service_fee: serviceFee, total_deducted: success || uncertain ? amount + serviceFee : 0 } } : {}),
+      payout_status: finalStatus,
+      payout_ref: success ? finalRef : uncertain ? payoutRef : null,
       payout_error: success ? null : errorMessage,
       payout_completed_at: success ? new Date().toISOString() : null,
-    }).eq("id", requestId);
+    }).eq("id", requestId).eq("payout_ref", payoutRef).eq("payout_status", "processing").select("id");
+    if (finalWriteError) throw new Error(`Payout state could not be saved: ${finalWriteError.message}`);
+    if (!finalRows?.length) {
+      const { data: current } = await svc.from("approval_requests").select("payout_status,payout_ref,payout_error").eq("id", requestId).maybeSingle();
+      if (current?.payout_status === "sent" || current?.payout_status === "cash_disbursed") {
+        return respond(true, { payout_status: current.payout_status, payout_ref: current.payout_ref, phone, service_fee: serviceFee, total_deducted: isWalletWithdrawal ? amount + serviceFee : 0 });
+      }
+      return respond(false, { error: current?.payout_error || "The payout was reconciled before release completed; do not retry it.", payout_status: current?.payout_status || "uncertain" });
+    }
 
     // Notify the recipient by SMS, distinguishing principal from the charge.
     const chargeNote = isWalletWithdrawal && success ? ` Service charge UGX ${serviceFee.toLocaleString()}; total wallet deduction UGX ${(amount + serviceFee).toLocaleString()}.` : "";
-    if (phone) {
+    if (phone && !uncertain) {
       const msg = success
-        ? provider === "cash"
-          ? `Dear ${recipientName}, your ${reqRow.type} of UGX ${amount.toLocaleString()} has been released by Finance as CASH. Please collect it from the office. Ref: ${finalRef}. YEDA Coffee Company Limited.`
+        ? provider === "cash" || provider === "bank"
+          ? `Dear ${recipientName}, your ${reqRow.type} of UGX ${amount.toLocaleString()} has been released by Finance as ${provider.toUpperCase()}. Ref: ${finalRef}. YEDA Coffee Company Limited.`
           : `Dear ${recipientName}, your ${reqRow.type} of UGX ${amount.toLocaleString()} has been released by Finance to your Mobile Money ${phone} via ${provider === "gosente" ? "GosentePay" : "Yo Payments"}. Ref: ${finalRef}. YEDA Coffee Company Limited.`
-        : `Dear ${recipientName}, your approved ${reqRow.type} of UGX ${amount.toLocaleString()} could not be sent (${errorMessage.slice(0, 60)}). Finance will retry shortly. YEDA Coffee Company Limited.`;
+        : `Dear ${recipientName}, your approved ${reqRow.type} of UGX ${amount.toLocaleString()} could not be sent (${errorMessage.slice(0, 60)}). Finance will review the confirmed failure before any retry. YEDA Coffee Company Limited.`;
       try {
         await svc.functions.invoke("send-sms", {
           body: {
@@ -274,8 +277,8 @@ serve(async (req) => {
       }
     }
 
-    if (!success) return respond(false, { error: errorMessage, payout_status: "failed" });
-    return respond(true, { payout_status: provider === "cash" ? "cash_disbursed" : "sent", payout_ref: finalRef, phone, service_fee: serviceFee, total_deducted: isWalletWithdrawal ? amount + serviceFee : 0 });
+    if (!success) return respond(false, { error: errorMessage, payout_status: finalStatus, payout_ref: uncertain ? payoutRef : null });
+    return respond(true, { payout_status: finalStatus, payout_ref: finalRef, phone, service_fee: serviceFee, total_deducted: isWalletWithdrawal ? amount + serviceFee : 0 });
   } catch (e: any) {
     console.error("[disburse-approval-request] error:", e);
     return respond(false, { error: e?.message || String(e) });

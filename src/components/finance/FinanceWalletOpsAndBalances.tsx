@@ -307,7 +307,7 @@ export const FinanceWalletOpsAndBalances: React.FC = () => {
                   <span className="capitalize">{op.operation_type}</span>
                   <span className="flex-1 truncate">{op.target_name || op.target_email} — {fmt(op.amount)}</span>
                   <span className="text-xs text-muted-foreground">{op.finance_released_by_name ? `Released by ${op.finance_released_by_name}` : op.approved_by_name ? `By ${op.approved_by_name}` : ''}</span>
-                  <Badge variant={op.status === 'completed' ? 'default' : op.status === 'failed' ? 'destructive' : 'secondary'}>{op.status}</Badge>
+                  <Badge variant={op.status === 'completed' ? 'default' : ['failed', 'uncertain'].includes(op.status) ? 'destructive' : 'secondary'}>{op.status === 'uncertain' ? 'needs review — do not retry' : op.status}</Badge>
                 </div>
               ))}
               {done.length > 3 && (
