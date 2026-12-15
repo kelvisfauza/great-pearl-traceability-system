@@ -168,7 +168,7 @@ serve(async (req) => {
       .select("id, amount, payout_ref")
       .eq("payout_provider", "gosente")
       .in("payout_status", ["sent", "processing", "uncertain"])
-      .eq("type", "Withdrawal Request")
+      .or("type.eq.Withdrawal Request,details->>request_type.eq.withdrawal")
       .not("payout_ref", "is", null)
       .or("details->payout_verification->>status.is.null,details->payout_verification->>status.neq.successful")
       .order("payout_attempted_at", { ascending: true })

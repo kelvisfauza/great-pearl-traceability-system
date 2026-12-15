@@ -1,10 +1,11 @@
 # Wallet payout and Treasury integrity corrections
-- [ ] Secure principal plus service charge before every approval-request and Finance-initiated wallet payout; make each attempt reference unique and keep uncertain sends funded and unretryable.
-- [ ] Reconcile only the current matching attempt, restore only its own debit, and verify a successful payout retains its principal and charge.
-- [ ] Correct Daphine's successful UGX 30,000 payout with its missing UGX 31,600 wallet charge; never resend it.
-- [ ] Restore the 21 missing lunch-wallet Treasury counterparts totaling UGX 63,000 without changing staff wallet balances, and prevent future gaps.
-- [ ] Record the exact UGX 10,500 Yo collection charge and reverse the failed withdrawal's UGX 2,200 Fees income without another wallet refund.
-- [ ] Verify with isolated synthetic database and handler tests, deploy, read back every correction and confirm the Treasury difference is cleared.
+- [x] Secure principal plus service charge before every approval-request and Finance-initiated wallet payout; make each attempt reference unique and keep uncertain sends funded and unretryable. Legacy Finance retry/cash/bank and automatic Yo releases use the same boundary; Admin wallet operations retain uncertain debits.
+- [x] Reconcile only the current matching attempt, restore only its own debit, and verify a successful payout retains its principal and charge; instant callbacks/pollers atomically restore principal plus fee once.
+- [x] Correct Daphine's successful UGX 30,000 payout with its missing UGX 31,600 wallet charge; no payout resent and the old alert resolved.
+- [x] Restore the 21 missing lunch-wallet Treasury counterparts totaling UGX 63,000 without changing staff wallet balances, and prevent future gaps.
+- [x] Record the exact UGX 10,500 Yo collection charge and reverse the failed withdrawal's UGX 2,200 Fees income without another wallet refund.
+- [x] Fifteen handler/provider-reconciliation tests, six provider-accounting tests and two isolated PostgreSQL suites pass; every correction read back and the fresh Treasury difference is UGX 0.
+- [x] Deployed all eleven changed edge functions with reported source hashes; final function type checks and application build pass. No live payout or production test transaction was sent.
 
 # Failed withdrawal Treasury alerts
 - [x] Record a Treasury alert whenever any withdrawal channel reaches final payout failure, including provider-confirmed bounces; non-withdrawals and unresolved open alerts do not duplicate it.
