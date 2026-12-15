@@ -54,6 +54,8 @@ BEGIN
 END $$;
 
 \ir ../../supabase/migrations/20261215070044_df5daf24-37fc-457c-9e51-e21d0cf54c12.sql
+\ir ../../supabase/migrations/20261215072238_109698e4-9ad2-4826-855b-f8d3359b20e6.sql
+\ir ../../supabase/migrations/20261215072316_51c725f3-57e1-455a-93a6-567540c044e6.sql
 
 CREATE FUNCTION public.reconcile_gosente_withdrawal(p_request_id uuid,p_reference text,p_outcome text,p_evidence jsonb) RETURNS jsonb LANGUAGE sql AS $$
   SELECT payout_reconciliation_private.reconcile_withdrawal(p_request_id,p_reference,p_outcome,p_evidence);
@@ -153,4 +155,59 @@ BEGIN
   IF v_refunds<>2 OR COALESCE((v->>'already_reconciled')::boolean,false)=false THEN RAISE EXCEPTION 'Duplicate callback refunded twice'; END IF;
 END $$;
 
-SELECT 'PASS: secure-before-send, unique attempts, stale-failure blocking, exact refunds, success charge checks, insufficient funds and instant callback idempotency' AS result;
+-- Historical withdrawals must be checked against the fee rule in force at debit time.
+ALTER TABLE public.ledger_entries DISABLE TRIGGER zzz_approval_withdrawal_fee_insert;
+INSERT INTO public.approval_requests(id,type,requestedby_name,amount,status,details,payout_status,payout_provider,payout_ref) VALUES
+  ('66666666-6666-6666-6666-666666666666','Withdrawal Request','Before Charges',50000,'Approved','{"user_id":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa","request_type":"withdrawal"}','sent','gosente','AR-BEFORE-FEES'),
+  ('77777777-7777-7777-7777-777777777777','Withdrawal Request','Old Fee',25000,'Approved','{"user_id":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa","request_type":"withdrawal"}','sent','gosente','AR-OLD-FEE'),
+  ('88888888-8888-8888-8888-888888888888','Withdrawal Request','Wrong Old Fee',25000,'Approved','{"user_id":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa","request_type":"withdrawal"}','sent','gosente','AR-WRONG-OLD-FEE');
+INSERT INTO public.instant_withdrawals(id,user_id,amount,phone_number,payout_ref,payout_status,payment_provider,ledger_reference,created_at) VALUES
+  ('99999999-9999-9999-9999-999999999999','aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',25000,'256700000001','INSTANT-OLD-SUCCESS','sent','gosente','INSTANT-OLD-SUCCESS','2026-11-09 16:00:00+00'),
+  ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',70000,'256700000001','INSTANT-OLD-FAILED','sent','gosente','INSTANT-OLD-FAILED','2026-11-10 16:00:00+00');
+INSERT INTO public.ledger_entries(user_id,entry_type,amount,reference,source_category,metadata,created_at) VALUES
+  ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','WITHDRAWAL',-50000,'WD-APPROVAL-66666666-6666-6666-6666-666666666666','WITHDRAWAL','{"approval_request_id":"66666666-6666-6666-6666-666666666666"}','2026-11-04 08:45:06+00'),
+  ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','WITHDRAWAL',-25000,'WD-APPROVAL-77777777-7777-7777-7777-777777777777','WITHDRAWAL','{"approval_request_id":"77777777-7777-7777-7777-777777777777"}','2026-11-09 16:25:45+00'),
+  ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','FEE',-1100,'WD-APPROVAL-77777777-7777-7777-7777-777777777777-FEE','WITHDRAW_FEE','{"approval_request_id":"77777777-7777-7777-7777-777777777777","withdrawal_charge_atomic":true}','2026-11-09 16:25:45+00'),
+  ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','WITHDRAWAL',-25000,'WD-APPROVAL-88888888-8888-8888-8888-888888888888','WITHDRAWAL','{"approval_request_id":"88888888-8888-8888-8888-888888888888"}','2026-11-09 16:25:45+00'),
+  ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','FEE',-1600,'WD-APPROVAL-88888888-8888-8888-8888-888888888888-FEE','WITHDRAW_FEE','{"approval_request_id":"88888888-8888-8888-8888-888888888888","withdrawal_charge_atomic":true}','2026-11-09 16:25:45+00'),
+  ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','WITHDRAWAL',-25000,'INSTANT-OLD-SUCCESS','INSTANT_WITHDRAWAL','{}','2026-11-09 16:00:00+00'),
+  ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','FEE',-1100,'WD-FEE-99999999-9999-9999-9999-999999999999','WITHDRAW_FEE','{}','2026-11-09 16:00:00+00'),
+  ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','WITHDRAWAL',-70000,'INSTANT-OLD-FAILED','INSTANT_WITHDRAWAL','{}','2026-11-10 16:00:00+00'),
+  ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','FEE',-1700,'WD-FEE-aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','WITHDRAW_FEE','{}','2026-11-10 16:00:00+00');
+ALTER TABLE public.ledger_entries ENABLE TRIGGER zzz_approval_withdrawal_fee_insert;
+
+DO $$
+DECLARE v jsonb;
+BEGIN
+  v:=public.reconcile_gosente_withdrawal('66666666-6666-6666-6666-666666666666','AR-BEFORE-FEES','successful','{"transaction_status":"successful","ref":"AR-BEFORE-FEES","amount":50000}');
+  IF NOT (v->>'ok')::boolean OR (SELECT (details->>'total_deducted')::numeric FROM public.approval_requests WHERE id='66666666-6666-6666-6666-666666666666')<>50000 THEN
+    RAISE EXCEPTION 'Pre-charge withdrawal was not accepted at principal only';
+  END IF;
+  v:=public.reconcile_gosente_withdrawal('77777777-7777-7777-7777-777777777777','AR-OLD-FEE','successful','{"transaction_status":"successful","ref":"AR-OLD-FEE","amount":25000}');
+  IF NOT (v->>'ok')::boolean OR (SELECT (details->>'total_deducted')::numeric FROM public.approval_requests WHERE id='77777777-7777-7777-7777-777777777777')<>26100 THEN
+    RAISE EXCEPTION 'Historical UGX 1,100 charge was not preserved';
+  END IF;
+  v:=public.reconcile_gosente_withdrawal('88888888-8888-8888-8888-888888888888','AR-WRONG-OLD-FEE','successful','{"transaction_status":"successful","ref":"AR-WRONG-OLD-FEE","amount":25000}');
+  IF (v->>'ok')::boolean OR NOT EXISTS(SELECT 1 FROM public.treasury_alerts WHERE reference='AR-WRONG-OLD-FEE') THEN
+    RAISE EXCEPTION 'An incorrect historical fee was accepted';
+  END IF;
+  IF EXISTS(SELECT 1 FROM public.treasury_alerts WHERE reference IN ('AR-BEFORE-FEES','AR-OLD-FEE')) THEN
+    RAISE EXCEPTION 'Valid historical withdrawals created false alerts';
+  END IF;
+END $$;
+
+DO $$
+DECLARE v jsonb;
+BEGIN
+  v:=public.reconcile_instant_withdrawal('99999999-9999-9999-9999-999999999999','INSTANT-OLD-SUCCESS','successful','{"transaction_status":"successful","ref":"INSTANT-OLD-SUCCESS","amount":25000}');
+  IF NOT (v->>'ok')::boolean OR NOT EXISTS(SELECT 1 FROM public.instant_withdrawals WHERE id='99999999-9999-9999-9999-999999999999' AND payout_status='success') THEN
+    RAISE EXCEPTION 'Historical instant fee was rejected';
+  END IF;
+  v:=public.reconcile_instant_withdrawal('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','INSTANT-OLD-FAILED','failed','{"transaction_status":"failed","ref":"INSTANT-OLD-FAILED","amount":70000}');
+  IF (v->>'restored')::numeric<>71700 THEN RAISE EXCEPTION 'Historical instant refund did not use the original UGX 1,700 fee'; END IF;
+  IF NOT EXISTS(SELECT 1 FROM public.ledger_entries WHERE reference='REFUND-WD-FEE-aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa' AND amount=1700) THEN
+    RAISE EXCEPTION 'Historical instant fee refund was not recorded exactly';
+  END IF;
+END $$;
+
+SELECT 'PASS: secure-before-send, unique attempts, stale-failure blocking, exact refunds, current and historical charge checks, insufficient funds and instant callback idempotency' AS result;

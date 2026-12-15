@@ -1,3 +1,8 @@
+# Historical withdrawal Treasury alerts
+- [x] Verified all 21 blocked-payout alerts: every principal is present; 11 withdrawals predate service charges and 10 retain the correct older fee. None involves an overdraft.
+- [x] Successful-withdrawal verification and instant-withdrawal refunds now use the charge rule in force when each debit was recorded; current payout checks remain strict.
+- [x] Isolated tests passed for pre-charge withdrawals, older fee tiers, incorrect historical fees, historical instant refunds and current missing charges. Resolved exactly 21 verified false alerts with an audit record; zero wallet entries changed and no open Treasury alerts remain.
+
 # Wallet payout and Treasury integrity corrections
 - [x] Secure principal plus service charge before every approval-request and Finance-initiated wallet payout; make each attempt reference unique and keep uncertain sends funded and unretryable. Legacy Finance retry/cash/bank and automatic Yo releases use the same boundary; Admin wallet operations retain uncertain debits.
 - [x] Reconcile only the current matching attempt, restore only its own debit, and verify a successful payout retains its principal and charge; instant callbacks/pollers atomically restore principal plus fee once.

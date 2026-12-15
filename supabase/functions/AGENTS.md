@@ -1,5 +1,7 @@
 # Payment accounting
 
+- Reconcile successful withdrawals and confirmed-failure refunds against the service-charge rule effective at the original debit timestamp; preserve pre-charge and older-tier records rather than re-pricing them with current fees, while new payouts retain the current exact principal and charge.
+
 - Loyalty arrears use a frozen owner-authorized accrual manifest and service-only, serialized reconciliation; canonical wallets, immutable receipts, exact Treasury draws and saved-credit claims precede email/SMS, and uncertain delivery is never automatically retried. Existing daily credits and routine loyalty settings remain unchanged.
 
 - Weekly performance reports are review-only, administrator-authorized snapshots of staff-reported tasks and daily reporting; normalize available weights, label limited evidence, exempt approved absences and open days, and never score clicks/sign-ins or send messages before owner review.
