@@ -123,13 +123,30 @@ export const WithdrawalModal: React.FC<WithdrawalModalProps> = ({
   const isWalletFrozen = walletGuard.blocked;
   const walletLockedAmount = Math.max(0, Number((employee as any)?.wallet_locked_amount || 0));
   const walletLockedReason = (employee as any)?.wallet_locked_reason || '';
-  // Locked wallet money cannot be paid out, and overdraft is not offered on top of a lock
-  // (the payment step refuses both), so the amount is capped here instead of failing later.
+  // Locked wallet money cannot be paid out, but a locked person may use approved overdraft
+  // (owner decision, 15 Dec 2026). What they already took from the locked balance uses up the
+  // same overdraft room; the payment step applies the same sum, so the amount is capped here.
+  const [usedAgainstLock, setUsedAgainstLock] = useState<number | null>(null);
+  useEffect(() => {
+    if (!open || walletLockedAmount <= 0 || overdraftHeadroom <= 0) return;
+    let cancelled = false;
+    (supabase as any).rpc('my_overdraft_used_against_lock').then(({ data, error }: any) => {
+      // Unknown usage offers no overdraft rather than an amount the payment step would refuse.
+      if (!cancelled) setUsedAgainstLock(error ? null : Math.max(0, Number(data || 0)));
+    });
+    return () => { cancelled = true; };
+  }, [open, walletLockedAmount, overdraftHeadroom]);
+  const usableOverdraft = walletLockedAmount > 0
+    ? (usedAgainstLock === null ? 0 : Math.max(0, overdraftHeadroom - usedAgainstLock))
+    : overdraftHeadroom;
   const ownFundsBeforeLock = typeof walletBalance === 'number'
     ? Math.max(0, walletBalance)
     : Math.max(0, availableBeforeLock - overdraftHeadroom);
   const lockApplies = walletLockedAmount > 0 && ownFundsBeforeLock > 0;
-  const availableAmount = lockApplies ? Math.max(0, ownFundsBeforeLock - walletLockedAmount) : availableBeforeLock;
+  const unlockedOwnFunds = Math.max(0, ownFundsBeforeLock - walletLockedAmount);
+  const availableAmount = lockApplies
+    ? unlockedOwnFunds + usableOverdraft
+    : Math.max(0, availableBeforeLock - (overdraftHeadroom - usableOverdraft));
   
   // Instant withdrawal state
   const [instantEligibility, setInstantEligibility] = useState<InstantEligibility | null>(null);
@@ -160,10 +177,10 @@ export const WithdrawalModal: React.FC<WithdrawalModalProps> = ({
 
   // Wallet-only spendable (fallback when not provided)
   const walletOnly = lockApplies
-    ? availableAmount
+    ? unlockedOwnFunds
     : typeof walletBalance === 'number'
       ? Math.max(0, walletBalance)
-      : Math.max(0, availableAmount - overdraftHeadroom);
+      : Math.max(0, availableAmount - usableOverdraft);
 
   // Check if instant withdrawals are within operating hours (Mon-Sat, before 7:15 PM EAT)
   const getOperatingHoursStatus = () => {
@@ -739,7 +756,7 @@ export const WithdrawalModal: React.FC<WithdrawalModalProps> = ({
   const odPortion = Math.max(0, parsedAmount - walletOnly);
   const walletPortion = parsedAmount - odPortion;
   const upfrontInterest = Math.round(odPortion * 0.005 * 100) / 100;
-  const usesOverdraft = odPortion > 0 && overdraftHeadroom > 0;
+  const usesOverdraft = odPortion > 0 && usableOverdraft > 0;
   const overdraftBlocked = usesOverdraft && !overdraftAccepted;
 
   return (
@@ -784,7 +801,7 @@ export const WithdrawalModal: React.FC<WithdrawalModalProps> = ({
                     <AlertDescription>
                       <strong>UGX {walletLockedAmount.toLocaleString()} of your wallet is temporarily locked.</strong>
                       <div className="text-xs mt-1">{walletLockedReason || 'Will be released once attendance records are fully entered.'}</div>
-                      <div className="text-xs">You can still withdraw the unlocked portion{overdraftHeadroom > 0 ? '; overdraft is not available while the lock is in place' : ''}.</div>
+                      <div className="text-xs">You can still withdraw the unlocked portion{usableOverdraft > 0 ? ` and up to UGX ${usableOverdraft.toLocaleString()} from your overdraft` : ''}.</div>
                     </AlertDescription>
                   </Alert>
                 )}

@@ -21482,6 +21482,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      my_overdraft_used_against_lock: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       my_unclaimed_sunday_days: {
         Args: { p_from: string; p_to: string }
         Returns: string[]
@@ -21505,6 +21509,10 @@ export type Database = {
       overdraft_sync_active_limits: {
         Args: Record<PropertyKey, never>
         Returns: Json
+      }
+      overdraft_used_against_lock: {
+        Args: { p_user_id: string }
+        Returns: number
       }
       patricia_cooking_requests: { Args: { p_month: string }; Returns: Json }
       post_grn_cash_settlement: {
