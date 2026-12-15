@@ -18,6 +18,7 @@ export interface WithdrawalAutoInput {
   payoutBalance: number;      // GosentePay
   payoutFee: number;
   walletFrozen: boolean;
+  lockedAmount?: number;      // wallet money held back (employees.wallet_locked_amount); never payable
   employeeActive?: boolean;   // employee record Active and not disabled
   onLeave?: boolean;          // approved leave covers today
   suspended?: boolean;        // active suspension
@@ -37,7 +38,10 @@ export function availableForCurrentRequest(availableBalance: number, currentRequ
 
 export function evaluateWithdrawalAutoApproval(i: WithdrawalAutoInput): Decision {
   const need = i.amount + i.fee;
-  const usable = Math.min(i.walletBalance, i.availableBalance);
+  const beforeLock = Math.min(i.walletBalance, i.availableBalance);
+  const locked = Math.max(0, i.lockedAmount ?? 0);
+  // Mirrors get_spendable_wallet_balance, which the payout release enforces.
+  const usable = beforeLock > 0 && locked > 0 ? Math.max(beforeLock - locked, 0) : beforeLock;
   const limit = i.limit ?? WITHDRAWAL_AUTO_LIMIT;
   const workDays = i.workDays ?? WORK_ACTIVITY_DAYS;
   const maxPerDay = i.maxPerDay ?? 1;
@@ -54,7 +58,8 @@ export function evaluateWithdrawalAutoApproval(i: WithdrawalAutoInput): Decision
   if (i.onLeave) reasons.push('Employee is on leave');
   if (i.daysSinceLastWork !== undefined && (i.daysSinceLastWork === null || i.daysSinceLastWork > workDays))
     reasons.push(i.daysSinceLastWork === null ? 'No record of the employee working' : `No work activity in the last ${workDays} days`);
-  if (usable < need) reasons.push('Wallet cannot cover the amount and charge without overdraft');
+  if (usable < need && beforeLock >= need) reasons.push('Part of the wallet is locked and the unlocked part cannot cover the amount and charge');
+  else if (usable < need) reasons.push('Wallet cannot cover the amount and charge without overdraft');
   else if (i.recentUnconfirmedPoints > 0 && usable - i.recentUnconfirmedPoints < need) reasons.push('Depends on points or rewards that are not yet confirmed');
   if (i.automaticWithdrawalsToday >= maxPerDay)
     reasons.push(`Employee already used ${i.automaticWithdrawalsToday} automatic withdrawal(s) today`);

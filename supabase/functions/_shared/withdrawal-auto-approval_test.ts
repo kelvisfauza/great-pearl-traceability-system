@@ -39,3 +39,10 @@ Deno.test('only short GosentePay money gives the single funding reason (waits fo
 Deno.test('short GosentePay plus another problem does not wait for funding', () => {
   assertEquals(ev({ ...base, payoutBalance: 10000, onLeave: true }).reasons.length, 2);
 });
+Deno.test('locked wallet money is not paid automatically', () => {
+  const d = ev({ ...base, amount: 21000, walletBalance: 49515, availableBalance: 49515, lockedAmount: 176984 });
+  assertEquals(d.decision, 'manual');
+  assertEquals(d.reasons, ['Part of the wallet is locked and the unlocked part cannot cover the amount and charge']);
+});
+Deno.test('unlocked part that covers amount and charge is still approved', () =>
+  assertEquals(ev({ ...base, walletBalance: 50000, availableBalance: 50000, lockedAmount: 20000 }).decision, 'approve'));

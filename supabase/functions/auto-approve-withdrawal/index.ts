@@ -53,7 +53,7 @@ Deno.serve(async (req) => {
       db.from("ledger_entries").select("amount, source_category, entry_type, created_at").eq("user_id", userId).gte("created_at", since).order("created_at", { ascending: true }).limit(2000),
       db.from("approval_requests").select("id, status, admin_approved_by, finance_approved_by, details").eq("type", "Withdrawal Request").ilike("requestedby", email).gte("created_at", dayStart).neq("id", requestId),
       db.from("gosentepay_balance").select("balance").limit(1).maybeSingle(),
-      db.from("employees").select("name, phone, wallet_frozen, status, disabled").ilike("email", email).maybeSingle(),
+      db.from("employees").select("name, phone, wallet_frozen, wallet_locked_amount, status, disabled").ilike("email", email).maybeSingle(),
     ]);
     const todayStr = new Date(Date.now() + 3 * 3600_000).toISOString().slice(0, 10);
     const workSince = new Date(Date.now() - 30 * 86400_000).toISOString();
@@ -97,6 +97,7 @@ Deno.serve(async (req) => {
       automaticWithdrawalsToday: automaticToday,
       payoutBalance: Number((gp as any)?.balance || 0), payoutFee: gosenteWithdrawFee(amount),
       walletFrozen: !!(emp as any)?.wallet_frozen,
+      lockedAmount: Number((emp as any)?.wallet_locked_amount || 0),
       employeeActive: !!emp && (emp as any).status === "Active" && !(emp as any).disabled,
       onLeave, suspended, daysSinceLastWork,
       limit: controls.withdrawalLimit, workDays: controls.workDays, maxPerDay: controls.maxPerDay,
@@ -158,6 +159,14 @@ Deno.serve(async (req) => {
     if (out?.payout_status === "uncertain") {
       await notifyOwner(`Auto-approved ${name} withdrawal UGX ${amount.toLocaleString()}, but the GosentePay outcome is uncertain. Wallet funds remain secured; do not retry. Ref ${out?.payout_ref || requestId}.`);
       return reply({ ok: true, decision: "approve", paid: false, payout_status: "uncertain", message: "Provider outcome uncertain; reconciliation required before any further action" });
+    }
+    if (!out?.payout_status) {
+      // Nothing was sent: the release was refused before any provider request. Save the reason
+      // so Finance sees why an approved request has no payment, instead of a silent stall.
+      const why = String(out?.error || "The payment could not be started").slice(0, 300);
+      await db.from("approval_requests").update({ payout_error: why, updated_at: new Date().toISOString() }).eq("id", requestId).is("payout_status", null);
+      await notifyOwner(`Auto-approved ${name} withdrawal UGX ${amount.toLocaleString()} was NOT sent: ${why.slice(0, 90)}. Finance must review.`);
+      return reply({ ok: true, decision: "approve", paid: false, message: why });
     }
     await notifyOwner(`Auto-approved ${name} withdrawal UGX ${amount.toLocaleString()} but GosentePay confirmed the payout failed (${String(out?.error || "").slice(0, 60)}). Finance may retry after checking the wallet refund.`);
     return reply({ ok: true, decision: "approve", paid: false, message: out?.error || "Confirmed payout failure; Finance will review" });
