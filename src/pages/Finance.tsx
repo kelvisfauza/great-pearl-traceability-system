@@ -153,7 +153,7 @@ const Finance = () => {
       case 'dashboard':
         return <FinanceWorkQueue onNavigate={selectSection} onOpenAdvance={() => setShowAdvanceModal(true)} />;
       case 'approvals':
-        return <PendingApprovalRequests />;
+        return <div className="space-y-6"><AwaitingDisbursementPanel /><PendingApprovalRequests /></div>;
       case 'cash-deposits':
         return <PendingCashDeposits />;
       case 'action':
@@ -176,7 +176,7 @@ const Finance = () => {
         );
       case 'coffee': return <PendingCoffeePayments />;
       case 'receipts': return <FinanceReceiptLookup />;
-      case 'withdrawals': return <div className="space-y-6"><WithdrawalRequestsManager /><InstantWithdrawalHistory /></div>;
+      case 'withdrawals': return <div className="space-y-6"><AwaitingDisbursementPanel /><WithdrawalRequestsManager /><InstantWithdrawalHistory /></div>;
       case 'supplier-accounts': return <SupplierLedgers />;
       case 'vendor-accounts': return <div className="space-y-6"><VendorAccounts /><FinanceProviderReleases /></div>;
       case 'advances': return <SupplierAdvancesPage />;

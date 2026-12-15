@@ -1,2 +1,3 @@
 - Resolve receipt numbers against submitted requests and exact issued meal forms; keep issuance distinct from payment and never create a receipt or resend a payout merely because lookup found no PDF.
 - Finance V1 dashboard cards only read live saved counts and select existing workspaces whose real items render below; keep approval and payment behavior in the destination components.
+- Finance V1 Withdrawals and Approvals also embed the shared AwaitingDisbursementPanel, so fully approved unpaid requests stay reachable without duplicating payout logic.

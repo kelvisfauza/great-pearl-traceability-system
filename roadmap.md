@@ -1,3 +1,8 @@
+# Finance V1 approved withdrawal visibility
+- [x] Show the shared Awaiting Disbursement list in Withdrawals and Approvals, alongside existing lists, without changing approvals, payment processing or settled records.
+- [x] Read the V1 Action needed, shared approval/release flows and V2 Release Payments paths; isolated browser checks of both changed V1 views passed with a synthetic UGX 27,000 request and Release Payment button. Build passed; no payment sent.
+- [ ] Verify Gadaffi's actual entry while signed in — user-managed Supabase cannot mint a preview session.
+
 # Historical withdrawal Treasury alerts
 - [x] Verified all 21 blocked-payout alerts: every principal is present; 11 withdrawals predate service charges and 10 retain the correct older fee. None involves an overdraft.
 - [x] Successful-withdrawal verification and instant-withdrawal refunds now use the charge rule in force when each debit was recorded; current payout checks remain strict.
