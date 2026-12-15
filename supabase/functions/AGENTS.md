@@ -29,3 +29,4 @@
 - Lunch release requires a Finance-chosen payment_mode: phone (GosentePay, company pays fee) or wallet (Operations-funded DEPOSIT, staff pay normal withdrawal charge later).
 
 - GRN QR payments record through the Finance-only post_grn_cash_settlement routine (private routine, public invoker wrapper): one transaction writes payment, lot paid fields, cashbook/cash balance and audit with settlement date and voucher, idempotent per request key; it refuses lots with any existing payment or part-payment and never sends money, so QR posts can't leave lots half-recorded.
+- secure_wallet_withdrawal is the one affordability gate at release: own unlocked balance plus approved overdraft room, never overdraft on top of a wallet lock; auto-approval and the request screen must mirror it so approved withdrawals are not refused at payment.

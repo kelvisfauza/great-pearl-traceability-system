@@ -87,7 +87,7 @@ const UG_BANKS = [
 export const WithdrawalModal: React.FC<WithdrawalModalProps> = ({
   open,
   onOpenChange,
-  availableAmount,
+  availableAmount: availableBeforeLock,
   walletBalance,
   overdraftHeadroom = 0,
 }) => {
@@ -123,6 +123,13 @@ export const WithdrawalModal: React.FC<WithdrawalModalProps> = ({
   const isWalletFrozen = walletGuard.blocked;
   const walletLockedAmount = Math.max(0, Number((employee as any)?.wallet_locked_amount || 0));
   const walletLockedReason = (employee as any)?.wallet_locked_reason || '';
+  // Locked wallet money cannot be paid out, and overdraft is not offered on top of a lock
+  // (the payment step refuses both), so the amount is capped here instead of failing later.
+  const ownFundsBeforeLock = typeof walletBalance === 'number'
+    ? Math.max(0, walletBalance)
+    : Math.max(0, availableBeforeLock - overdraftHeadroom);
+  const lockApplies = walletLockedAmount > 0 && ownFundsBeforeLock > 0;
+  const availableAmount = lockApplies ? Math.max(0, ownFundsBeforeLock - walletLockedAmount) : availableBeforeLock;
   
   // Instant withdrawal state
   const [instantEligibility, setInstantEligibility] = useState<InstantEligibility | null>(null);
@@ -152,9 +159,11 @@ export const WithdrawalModal: React.FC<WithdrawalModalProps> = ({
   }, [open, employee?.phone]);
 
   // Wallet-only spendable (fallback when not provided)
-  const walletOnly = typeof walletBalance === 'number'
-    ? Math.max(0, walletBalance)
-    : Math.max(0, availableAmount - overdraftHeadroom);
+  const walletOnly = lockApplies
+    ? availableAmount
+    : typeof walletBalance === 'number'
+      ? Math.max(0, walletBalance)
+      : Math.max(0, availableAmount - overdraftHeadroom);
 
   // Check if instant withdrawals are within operating hours (Mon-Sat, before 7:15 PM EAT)
   const getOperatingHoursStatus = () => {
@@ -775,7 +784,7 @@ export const WithdrawalModal: React.FC<WithdrawalModalProps> = ({
                     <AlertDescription>
                       <strong>UGX {walletLockedAmount.toLocaleString()} of your wallet is temporarily locked.</strong>
                       <div className="text-xs mt-1">{walletLockedReason || 'Will be released once attendance records are fully entered.'}</div>
-                      <div className="text-xs">You can still withdraw the unlocked portion.</div>
+                      <div className="text-xs">You can still withdraw the unlocked portion{overdraftHeadroom > 0 ? '; overdraft is not available while the lock is in place' : ''}.</div>
                     </AlertDescription>
                   </Alert>
                 )}
