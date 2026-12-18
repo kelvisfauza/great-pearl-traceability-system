@@ -1,0 +1,41 @@
+import { z } from "zod/v4";
+
+const timestamp = z.iso.datetime({ offset: true });
+
+export const ApprovalItem = z.object({
+  // Opaque handle the phone sends back with a decision.
+  ref: z.string(),
+  title: z.string(),
+  type: z.string(),
+  requestedBy: z.string(),
+  department: z.string().nullable(),
+  amount: z.number().nullable(),
+  description: z.string().nullable(),
+  // Where it is waiting, in words: "Admin approval", "Finance", "Deletion request".
+  stage: z.string(),
+  submittedAt: timestamp.nullable(),
+  // The saved version this was read at; a decision is refused when the request changed since.
+  version: z.string().nullable(),
+  canApprove: z.boolean(),
+  canReject: z.boolean(),
+  // Why a decision is not offered here; null when both are.
+  note: z.string().nullable(),
+  // Approving cannot be undone (a record is removed), so the phone asks once more.
+  approveIsPermanent: z.boolean(),
+  facts: z.array(z.object({ label: z.string(), value: z.string() })),
+});
+
+export const PendingApprovalsOutput = z.object({ items: z.array(ApprovalItem) });
+
+export const DecideApprovalInput = z.object({
+  ref: z.string().min(1).max(100),
+  decision: z.enum(["approve", "reject"]),
+  reason: z.string().trim().max(500).optional(),
+  version: z.string().max(64).nullable().optional(),
+});
+
+export const DecideApprovalOutput = z.object({
+  // False when the existing rules refused the decision; message then says why.
+  ok: z.boolean(),
+  message: z.string(),
+});

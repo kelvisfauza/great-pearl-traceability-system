@@ -8,6 +8,10 @@
 - [ ] Real staff sign-in on the phone app (real code text, approval of a real phone) — owner or a colleague to try it; not possible from here without a real account. Not checked on a real iPhone or Android phone.
 - [ ] Publish the website so installed phone builds can reach the new sign-in checks — owner's decision (publishing also puts the upgraded website live).
 - [x] Phone home screen: wallet balance (hidden until asked, through the existing balance-check routine with its fee shown before the tap), queues waiting for the person's approval counted as on the website, own requests in progress and last 10 wallet transactions; every read runs as the signed-in person and refuses disabled accounts. Fourteen rule tests pass; checked in the phone preview with practice records; all reads refuse signed-out callers.
+- [x] Phone approvals: authorized staff list, review, approve and reject waiting requests and deletion requests through the existing shared checks; requester texts and Finance notification sent as on the website. Checked in the phone preview with practice requests only.
+- [ ] Phone approvals with a real approver account and a real request — not possible from here (no test sign-in; live data must not be used for testing).
+- [ ] Finance approve-and-pay on the phone — waiting for the owner's answer; reject-only until then.
+- [ ] Loans, instant withdrawals, edit requests, leave and supplier submissions on the phone — still decided on the website.
 - [ ] Home screen with a real staff sign-in (real balance, queues and transactions) — owner or a colleague to try it; not possible from here without a real account.
 - [ ] Approving or rejecting from the phone — not built; the home screen only shows counts.
 - [ ] Remove the old Capacitor android folder and packages once the phone app replaces the old Android package — owner's go-ahead needed.

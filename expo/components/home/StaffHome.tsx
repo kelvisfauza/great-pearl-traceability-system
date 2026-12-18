@@ -1,3 +1,4 @@
+import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, AppState, FlatList, Pressable, RefreshControl, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -12,6 +13,7 @@ import {
   type GetMyWalletOutput,
   type GetStaffHomeOutput,
 } from "@/lib/api.gen";
+import { clearApprovals } from "@/lib/approvals-store";
 import { ugandaTime, ugx } from "@/lib/format";
 import { readable } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
@@ -55,6 +57,7 @@ function Skeleton({ rows }: { rows: number }) {
 
 export function StaffHome({ staff, deviceApproved }: { staff: Staff; deviceApproved: boolean }) {
   const { signOut, retry: recheckSession } = useStaffSession();
+  const router = useRouter();
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
   const [home, setHome] = useState<HomeState>({ kind: "loading" });
@@ -115,6 +118,8 @@ export function StaffHome({ staff, deviceApproved }: { staff: Staff; deviceAppro
   }, [loadHome, refused]);
 
   useEffect(() => {
+    // A different person may have signed in on this phone: never show them the last person's list.
+    clearApprovals();
     void loadHome(false);
     const subscription = AppState.addEventListener("change", (state) => {
       if (state !== "active") return;
@@ -123,6 +128,15 @@ export function StaffHome({ staff, deviceApproved }: { staff: Staff; deviceAppro
     });
     return () => subscription.remove();
   }, [loadHome, refreshWallet]);
+
+  // Coming back from the approvals screens, the counts are read again.
+  const visited = useRef(false);
+  useFocusEffect(
+    useCallback(() => {
+      if (visited.current) void loadHome(true);
+      visited.current = true;
+    }, [loadHome]),
+  );
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -251,9 +265,9 @@ export function StaffHome({ staff, deviceApproved }: { staff: Staff; deviceAppro
             )}
           </View>
           {waiting > 0 ? (
-            <Text variant="caption" className="mt-stack">
-              Review and decide these on the website for now.
-            </Text>
+            <Button className="mt-item min-h-[48px]" onPress={() => router.push("/approvals")}>
+              Review requests
+            </Button>
           ) : null}
         </>
       ) : null}

@@ -137,6 +137,7 @@ import { Route as V3TradeRouteImport } from './routes/v3/trade'
 import { Route as VerifyIndexRouteImport } from './routes/verify/index'
 import { Route as VerifyCodeRouteImport } from './routes/verify/$code'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable/oauth/consent'
+import { Route as ApiPublicApprovalsRouteImport } from './routes/api/public/approvals'
 import { Route as ApiPublicSignInCodeRouteImport } from './routes/api/public/sign-in-code'
 import { Route as ApiPublicSignInEmailRouteImport } from './routes/api/public/sign-in-email'
 import { Route as ApiPublicStaffHomeRouteImport } from './routes/api/public/staff-home'
@@ -798,6 +799,11 @@ const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
   path: '/.lovable/oauth/consent',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicApprovalsRoute = ApiPublicApprovalsRouteImport.update({
+  id: '/api/public/approvals',
+  path: '/api/public/approvals',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicSignInCodeRoute = ApiPublicSignInCodeRouteImport.update({
   id: '/api/public/sign-in-code',
   path: '/api/public/sign-in-code',
@@ -1024,6 +1030,7 @@ export interface FileRoutesByFullPath {
   '/v3/': typeof V3IndexRoute
   '/verify/': typeof VerifyIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/api/public/approvals': typeof ApiPublicApprovalsRoute
   '/api/public/sign-in-code': typeof ApiPublicSignInCodeRouteWithChildren
   '/api/public/sign-in-email': typeof ApiPublicSignInEmailRoute
   '/api/public/staff-home': typeof ApiPublicStaffHomeRoute
@@ -1173,6 +1180,7 @@ export interface FileRoutesByTo {
   '/v3': typeof V3IndexRoute
   '/verify': typeof VerifyIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/api/public/approvals': typeof ApiPublicApprovalsRoute
   '/api/public/sign-in-code': typeof ApiPublicSignInCodeRouteWithChildren
   '/api/public/sign-in-email': typeof ApiPublicSignInEmailRoute
   '/api/public/staff-home': typeof ApiPublicStaffHomeRoute
@@ -1323,6 +1331,7 @@ export interface FileRoutesById {
   '/v3/': typeof V3IndexRoute
   '/verify/': typeof VerifyIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/api/public/approvals': typeof ApiPublicApprovalsRoute
   '/api/public/sign-in-code': typeof ApiPublicSignInCodeRouteWithChildren
   '/api/public/sign-in-email': typeof ApiPublicSignInEmailRoute
   '/api/public/staff-home': typeof ApiPublicStaffHomeRoute
@@ -1474,6 +1483,7 @@ export interface FileRouteTypes {
     | '/v3/'
     | '/verify/'
     | '/.lovable/oauth/consent'
+    | '/api/public/approvals'
     | '/api/public/sign-in-code'
     | '/api/public/sign-in-email'
     | '/api/public/staff-home'
@@ -1623,6 +1633,7 @@ export interface FileRouteTypes {
     | '/v3'
     | '/verify'
     | '/.lovable/oauth/consent'
+    | '/api/public/approvals'
     | '/api/public/sign-in-code'
     | '/api/public/sign-in-email'
     | '/api/public/staff-home'
@@ -1772,6 +1783,7 @@ export interface FileRouteTypes {
     | '/v3/'
     | '/verify/'
     | '/.lovable/oauth/consent'
+    | '/api/public/approvals'
     | '/api/public/sign-in-code'
     | '/api/public/sign-in-email'
     | '/api/public/staff-home'
@@ -1922,6 +1934,7 @@ export interface RootRouteChildren {
   V3IndexRoute: typeof V3IndexRoute
   VerifyIndexRoute: typeof VerifyIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
+  ApiPublicApprovalsRoute: typeof ApiPublicApprovalsRoute
   ApiPublicSignInCodeRoute: typeof ApiPublicSignInCodeRouteWithChildren
   ApiPublicSignInEmailRoute: typeof ApiPublicSignInEmailRoute
   ApiPublicStaffHomeRoute: typeof ApiPublicStaffHomeRoute
@@ -2840,6 +2853,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DotlovableOauthConsentRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/approvals': {
+      id: '/api/public/approvals'
+      path: '/api/public/approvals'
+      fullPath: '/api/public/approvals'
+      preLoaderRoute: typeof ApiPublicApprovalsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/sign-in-code': {
       id: '/api/public/sign-in-code'
       path: '/api/public/sign-in-code'
@@ -3116,6 +3136,7 @@ const rootRouteChildren: RootRouteChildren = {
   V3IndexRoute: V3IndexRoute,
   VerifyIndexRoute: VerifyIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
+  ApiPublicApprovalsRoute: ApiPublicApprovalsRoute,
   ApiPublicSignInCodeRoute: ApiPublicSignInCodeRouteWithChildren,
   ApiPublicSignInEmailRoute: ApiPublicSignInEmailRoute,
   ApiPublicStaffHomeRoute: ApiPublicStaffHomeRoute,

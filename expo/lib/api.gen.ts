@@ -54,6 +54,20 @@ export function checkStaffSession(input: CheckStaffSessionInput): Promise<CheckS
   return api.post<CheckStaffSessionOutput>(`/api/public/staff-session`, input).then((data) => _knownEnums(data, {"props":{"access":{"enum":["granted","code_required","disabled","no_staff_record","device_blocked"]}}}) as CheckStaffSessionOutput);
 }
 
+export interface DecidePendingApprovalInput {
+  ref: string;
+  decision: "approve" | "reject";
+  reason?: string;
+  version?: string | null;
+}
+export interface DecidePendingApprovalOutput {
+  ok: boolean;
+  message: string;
+}
+export function decidePendingApproval(input: DecidePendingApprovalInput): Promise<DecidePendingApprovalOutput> {
+  return api.post<DecidePendingApprovalOutput>(`/api/public/approvals`, input);
+}
+
 export interface GetMyWalletOutput {
   balance: number;
   pendingWithdrawals: number;
@@ -94,6 +108,32 @@ export interface GetStaffHomeOutput {
 }
 export function getStaffHome(): Promise<GetStaffHomeOutput> {
   return api.get<GetStaffHomeOutput>(`/api/public/staff-home`);
+}
+
+export interface ListPendingApprovalsOutput {
+  items: {
+    ref: string;
+    title: string;
+    type: string;
+    requestedBy: string;
+    department: string | null;
+    amount: number | null;
+    description: string | null;
+    stage: string;
+    submittedAt: string | null;
+    version: string | null;
+    canApprove: boolean;
+    canReject: boolean;
+    note: string | null;
+    approveIsPermanent: boolean;
+    facts: {
+      label: string;
+      value: string;
+    }[];
+  }[];
+}
+export function listPendingApprovals(): Promise<ListPendingApprovalsOutput> {
+  return api.get<ListPendingApprovalsOutput>(`/api/public/approvals`);
 }
 
 export interface ResolveSignInEmailInput {
