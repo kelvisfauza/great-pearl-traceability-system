@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "great-pearl-traceability-syste",
+    "slug": "p0ab47c693f364407b03cde1f9684ac9a",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "scheme": "p0ab47c693f364407b03cde1f9684ac9a",
+    "platforms": ["ios", "android", "web"],
+    "ios": {
+      "supportsTablet": false,
+      "requireFullScreen": true,
+      "bundleIdentifier": "app.p0ab47c693f364407b03cde1f9684ac9a"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "./plugins/lovable-android-min-sdk",
+      "expo-router",
+      "expo-asset",
+      "expo-status-bar",
+      "expo-web-browser",
+      "expo-image",
+      "expo-font"
+    ],
+    "android": {
+      "package": "app.p0ab47c693f364407b03cde1f9684ac9a"
+    }
+  }
+}
