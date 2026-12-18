@@ -4,7 +4,9 @@
 - [x] Reviewed 224 services: 223 stay in place (jobs, callbacks, payments, messaging, sign-in); only the fingerprint sign-in notice moved into the app.
 - [ ] Owner to click through the preview with a real sign-in, then publish — real signed-in data could not be checked from here.
 - [x] Android and iPhone app started in this project (owner confirmed: same accounts and data): Emerald Prestige look, lettering, logo icon and opening screen; checked in the phone preview in light and dark.
-- [ ] Phone sign-in with existing staff accounts — the phone's connection file to the existing backend is generated at the start of the next run; then install the phone backend client and sign-in binding, and apply the same disabled-account block, verification code step and new-device check as the web sign-in.
+- [x] Phone sign-in with existing staff accounts: same email/password (alternate email too), disabled or inactive accounts and rejected phones blocked and signed out (also when the app reopens), verification code on a new or unapproved phone through the existing code service, new phones wait in the existing device approvals with the email link. Seven rule tests pass; all screens checked in the phone preview with practice answers; the four sign-in checks refuse callers who are not signed in.
+- [ ] Real staff sign-in on the phone app (real code text, approval of a real phone) — owner or a colleague to try it; not possible from here without a real account. Not checked on a real iPhone or Android phone.
+- [ ] Publish the website so installed phone builds can reach the new sign-in checks — owner's decision (publishing also puts the upgraded website live).
 - [ ] Phone Today screen: items waiting for me, my wallet balance and recent entries, my requests — read as the signed-in user through the phone's own operations.
 - [ ] Remove the old Capacitor android folder and packages once the phone app replaces the old Android package — owner's go-ahead needed.
 

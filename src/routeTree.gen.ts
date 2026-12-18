@@ -137,6 +137,10 @@ import { Route as V3TradeRouteImport } from './routes/v3/trade'
 import { Route as VerifyIndexRouteImport } from './routes/verify/index'
 import { Route as VerifyCodeRouteImport } from './routes/verify/$code'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable/oauth/consent'
+import { Route as ApiPublicSignInCodeRouteImport } from './routes/api/public/sign-in-code'
+import { Route as ApiPublicSignInEmailRouteImport } from './routes/api/public/sign-in-email'
+import { Route as ApiPublicStaffSessionRouteImport } from './routes/api/public/staff-session'
+import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as V2HrIndexRouteImport } from './routes/v2/hr/index'
 import { Route as V2HrAbsenceAppealsRouteImport } from './routes/v2/hr/absence-appeals'
 import { Route as V2HrAirtimeRouteImport } from './routes/v2/hr/airtime'
@@ -148,6 +152,7 @@ import { Route as V2HrPerDiemRouteImport } from './routes/v2/hr/per-diem'
 import { Route as V2HrSalaryAdvancesRouteImport } from './routes/v2/hr/salary-advances'
 import { Route as V2HrTimeDeductionsRouteImport } from './routes/v2/hr/time-deductions'
 import { Route as V2QualityIndexRouteImport } from './routes/v2/quality/index'
+import { Route as ApiPublicSignInCodeVerifyRouteImport } from './routes/api/public/sign-in-code.verify'
 import { Route as V2QualityAssessIdRouteImport } from './routes/v2/quality/assess/$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -791,6 +796,26 @@ const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
   path: '/.lovable/oauth/consent',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSignInCodeRoute = ApiPublicSignInCodeRouteImport.update({
+  id: '/api/public/sign-in-code',
+  path: '/api/public/sign-in-code',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicSignInEmailRoute = ApiPublicSignInEmailRouteImport.update({
+  id: '/api/public/sign-in-email',
+  path: '/api/public/sign-in-email',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicStaffSessionRoute = ApiPublicStaffSessionRouteImport.update({
+  id: '/api/public/staff-session',
+  path: '/api/public/staff-session',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
+  id: '/api/public/version',
+  path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const V2HrIndexRoute = V2HrIndexRouteImport.update({
   id: '/v2/hr/',
   path: '/v2/hr/',
@@ -846,6 +871,12 @@ const V2QualityIndexRoute = V2QualityIndexRouteImport.update({
   path: '/v2/quality/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSignInCodeVerifyRoute =
+  ApiPublicSignInCodeVerifyRouteImport.update({
+    id: '/verify',
+    path: '/verify',
+    getParentRoute: () => ApiPublicSignInCodeRoute,
+  } as any)
 const V2QualityAssessIdRoute = V2QualityAssessIdRouteImport.update({
   id: '/v2/quality/assess/$id',
   path: '/v2/quality/assess/$id',
@@ -981,6 +1012,10 @@ export interface FileRoutesByFullPath {
   '/v3/': typeof V3IndexRoute
   '/verify/': typeof VerifyIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/api/public/sign-in-code': typeof ApiPublicSignInCodeRouteWithChildren
+  '/api/public/sign-in-email': typeof ApiPublicSignInEmailRoute
+  '/api/public/staff-session': typeof ApiPublicStaffSessionRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/v2/hr/absence-appeals': typeof V2HrAbsenceAppealsRoute
   '/v2/hr/airtime': typeof V2HrAirtimeRoute
   '/v2/hr/attendance': typeof V2HrAttendanceRoute
@@ -992,6 +1027,7 @@ export interface FileRoutesByFullPath {
   '/v2/hr/time-deductions': typeof V2HrTimeDeductionsRoute
   '/v2/hr/': typeof V2HrIndexRoute
   '/v2/quality/': typeof V2QualityIndexRoute
+  '/api/public/sign-in-code/verify': typeof ApiPublicSignInCodeVerifyRoute
   '/v2/quality/assess/$id': typeof V2QualityAssessIdRoute
 }
 export interface FileRoutesByTo {
@@ -1123,6 +1159,10 @@ export interface FileRoutesByTo {
   '/v3': typeof V3IndexRoute
   '/verify': typeof VerifyIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/api/public/sign-in-code': typeof ApiPublicSignInCodeRouteWithChildren
+  '/api/public/sign-in-email': typeof ApiPublicSignInEmailRoute
+  '/api/public/staff-session': typeof ApiPublicStaffSessionRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/v2/hr/absence-appeals': typeof V2HrAbsenceAppealsRoute
   '/v2/hr/airtime': typeof V2HrAirtimeRoute
   '/v2/hr/attendance': typeof V2HrAttendanceRoute
@@ -1134,6 +1174,7 @@ export interface FileRoutesByTo {
   '/v2/hr/time-deductions': typeof V2HrTimeDeductionsRoute
   '/v2/hr': typeof V2HrIndexRoute
   '/v2/quality': typeof V2QualityIndexRoute
+  '/api/public/sign-in-code/verify': typeof ApiPublicSignInCodeVerifyRoute
   '/v2/quality/assess/$id': typeof V2QualityAssessIdRoute
 }
 export interface FileRoutesById {
@@ -1266,6 +1307,10 @@ export interface FileRoutesById {
   '/v3/': typeof V3IndexRoute
   '/verify/': typeof VerifyIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/api/public/sign-in-code': typeof ApiPublicSignInCodeRouteWithChildren
+  '/api/public/sign-in-email': typeof ApiPublicSignInEmailRoute
+  '/api/public/staff-session': typeof ApiPublicStaffSessionRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/v2/hr/absence-appeals': typeof V2HrAbsenceAppealsRoute
   '/v2/hr/airtime': typeof V2HrAirtimeRoute
   '/v2/hr/attendance': typeof V2HrAttendanceRoute
@@ -1277,6 +1322,7 @@ export interface FileRoutesById {
   '/v2/hr/time-deductions': typeof V2HrTimeDeductionsRoute
   '/v2/hr/': typeof V2HrIndexRoute
   '/v2/quality/': typeof V2QualityIndexRoute
+  '/api/public/sign-in-code/verify': typeof ApiPublicSignInCodeVerifyRoute
   '/v2/quality/assess/$id': typeof V2QualityAssessIdRoute
 }
 export interface FileRouteTypes {
@@ -1410,6 +1456,10 @@ export interface FileRouteTypes {
     | '/v3/'
     | '/verify/'
     | '/.lovable/oauth/consent'
+    | '/api/public/sign-in-code'
+    | '/api/public/sign-in-email'
+    | '/api/public/staff-session'
+    | '/api/public/version'
     | '/v2/hr/absence-appeals'
     | '/v2/hr/airtime'
     | '/v2/hr/attendance'
@@ -1421,6 +1471,7 @@ export interface FileRouteTypes {
     | '/v2/hr/time-deductions'
     | '/v2/hr/'
     | '/v2/quality/'
+    | '/api/public/sign-in-code/verify'
     | '/v2/quality/assess/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -1552,6 +1603,10 @@ export interface FileRouteTypes {
     | '/v3'
     | '/verify'
     | '/.lovable/oauth/consent'
+    | '/api/public/sign-in-code'
+    | '/api/public/sign-in-email'
+    | '/api/public/staff-session'
+    | '/api/public/version'
     | '/v2/hr/absence-appeals'
     | '/v2/hr/airtime'
     | '/v2/hr/attendance'
@@ -1563,6 +1618,7 @@ export interface FileRouteTypes {
     | '/v2/hr/time-deductions'
     | '/v2/hr'
     | '/v2/quality'
+    | '/api/public/sign-in-code/verify'
     | '/v2/quality/assess/$id'
   id:
     | '__root__'
@@ -1694,6 +1750,10 @@ export interface FileRouteTypes {
     | '/v3/'
     | '/verify/'
     | '/.lovable/oauth/consent'
+    | '/api/public/sign-in-code'
+    | '/api/public/sign-in-email'
+    | '/api/public/staff-session'
+    | '/api/public/version'
     | '/v2/hr/absence-appeals'
     | '/v2/hr/airtime'
     | '/v2/hr/attendance'
@@ -1705,6 +1765,7 @@ export interface FileRouteTypes {
     | '/v2/hr/time-deductions'
     | '/v2/hr/'
     | '/v2/quality/'
+    | '/api/public/sign-in-code/verify'
     | '/v2/quality/assess/$id'
   fileRoutesById: FileRoutesById
 }
@@ -1837,6 +1898,10 @@ export interface RootRouteChildren {
   V3IndexRoute: typeof V3IndexRoute
   VerifyIndexRoute: typeof VerifyIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
+  ApiPublicSignInCodeRoute: typeof ApiPublicSignInCodeRouteWithChildren
+  ApiPublicSignInEmailRoute: typeof ApiPublicSignInEmailRoute
+  ApiPublicStaffSessionRoute: typeof ApiPublicStaffSessionRoute
+  ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   V2HrAbsenceAppealsRoute: typeof V2HrAbsenceAppealsRoute
   V2HrAirtimeRoute: typeof V2HrAirtimeRoute
   V2HrAttendanceRoute: typeof V2HrAttendanceRoute
@@ -2749,6 +2814,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DotlovableOauthConsentRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/sign-in-code': {
+      id: '/api/public/sign-in-code'
+      path: '/api/public/sign-in-code'
+      fullPath: '/api/public/sign-in-code'
+      preLoaderRoute: typeof ApiPublicSignInCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/sign-in-email': {
+      id: '/api/public/sign-in-email'
+      path: '/api/public/sign-in-email'
+      fullPath: '/api/public/sign-in-email'
+      preLoaderRoute: typeof ApiPublicSignInEmailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/staff-session': {
+      id: '/api/public/staff-session'
+      path: '/api/public/staff-session'
+      fullPath: '/api/public/staff-session'
+      preLoaderRoute: typeof ApiPublicStaffSessionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/version': {
+      id: '/api/public/version'
+      path: '/api/public/version'
+      fullPath: '/api/public/version'
+      preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/v2/hr/': {
       id: '/v2/hr/'
       path: '/v2/hr'
@@ -2826,6 +2919,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof V2QualityIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/sign-in-code/verify': {
+      id: '/api/public/sign-in-code/verify'
+      path: '/verify'
+      fullPath: '/api/public/sign-in-code/verify'
+      preLoaderRoute: typeof ApiPublicSignInCodeVerifyRouteImport
+      parentRoute: typeof ApiPublicSignInCodeRoute
+    }
     '/v2/quality/assess/$id': {
       id: '/v2/quality/assess/$id'
       path: '/v2/quality/assess/$id'
@@ -2835,6 +2935,17 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface ApiPublicSignInCodeRouteChildren {
+  ApiPublicSignInCodeVerifyRoute: typeof ApiPublicSignInCodeVerifyRoute
+}
+
+const ApiPublicSignInCodeRouteChildren: ApiPublicSignInCodeRouteChildren = {
+  ApiPublicSignInCodeVerifyRoute: ApiPublicSignInCodeVerifyRoute,
+}
+
+const ApiPublicSignInCodeRouteWithChildren =
+  ApiPublicSignInCodeRoute._addFileChildren(ApiPublicSignInCodeRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -2965,6 +3076,10 @@ const rootRouteChildren: RootRouteChildren = {
   V3IndexRoute: V3IndexRoute,
   VerifyIndexRoute: VerifyIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
+  ApiPublicSignInCodeRoute: ApiPublicSignInCodeRouteWithChildren,
+  ApiPublicSignInEmailRoute: ApiPublicSignInEmailRoute,
+  ApiPublicStaffSessionRoute: ApiPublicStaffSessionRoute,
+  ApiPublicVersionRoute: ApiPublicVersionRoute,
   V2HrAbsenceAppealsRoute: V2HrAbsenceAppealsRoute,
   V2HrAirtimeRoute: V2HrAirtimeRoute,
   V2HrAttendanceRoute: V2HrAttendanceRoute,

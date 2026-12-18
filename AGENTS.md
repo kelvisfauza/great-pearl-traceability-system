@@ -70,7 +70,7 @@
 
 - Keep V1 desktop/mobile and V2 navigation grouping aligned while preserving existing route paths and permission guards, so menu organization does not change access rights or bookmarked links.
 - Temporarily pause My Deductions by rendering an unavailable page at its existing route rather than changing deductions data, so direct links remain safe and the feature can be restored later.
-- TanStack Start, browser-rendered (defaultSsr false); router-compat Navigate fires once per target so guards cannot loop. Money, messaging, scheduled and sign-in services stay Edge Functions (fixed URLs). Phone apps use Expo, not the old Capacitor package.
+- TanStack Start, browser-rendered; router-compat Navigate fires once per target. Money, messaging, scheduled and sign-in services stay Edge Functions. Phone apps use Expo.
 - Record part payments for any Finance-stage payment through the finance-partial-payment function and the partial_payments tables, finalizing the source item only when the balance reaches zero, so each flow keeps a single paid/balance record and cannot be paid twice.
 - Bounced GosentePay payouts restore amount+fee via idempotent gosentepay_reverse_payout.
 - Wallet withdrawals leave only via the user_wallets debit, never also Operations.

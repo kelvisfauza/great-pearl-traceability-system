@@ -1,51 +1,48 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
-import { ScrollView, StyleSheet, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 
+import { AuthShell } from "@/components/auth/AuthShell";
+import { CodeForm } from "@/components/auth/CodeForm";
+import { SignedInHome } from "@/components/auth/SignedInHome";
+import { SignInForm } from "@/components/auth/SignInForm";
+import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
-import { readable } from "@/lib/layout";
-import { brand, space } from "@/lib/theme";
+import { useStaffSession } from "@/lib/staff-session";
+import { brand } from "@/lib/theme";
 
-export default function OpeningScreen() {
-  const insets = useSafeAreaInsets();
+export default function HomeScreen() {
+  const { phase, retry, signOut } = useStaffSession();
 
+  if (phase.kind === "ready") return <SignedInHome staff={phase.staff} deviceApproved={phase.deviceApproved} />;
+  if (phase.kind === "code") return <CodeForm staff={phase.staff} sentToPhone={phase.sentToPhone} />;
+  if (phase.kind === "signedOut") return <SignInForm notice={phase.notice} />;
+
+  if (phase.kind === "unavailable") {
+    return (
+      <AuthShell>
+        <Text variant="title">We could not check your sign-in</Text>
+        <Text variant="caption" className="mt-inline">
+          {phase.message}
+        </Text>
+        <View className="mt-margin gap-inline">
+          <Button className="min-h-[48px]" onPress={() => void retry()}>
+            Try again
+          </Button>
+          <Button variant="ghost" onPress={() => void signOut()}>
+            Sign out
+          </Button>
+        </View>
+      </AuthShell>
+    );
+  }
+
+  // A brief moment while the saved sign-in is checked.
   return (
-    <View className="flex-1 bg-brand-emerald">
+    <View className="flex-1 items-center justify-center bg-brand-emerald">
       <StatusBar style="light" />
       <LinearGradient colors={[brand.emerald, brand.deep]} style={StyleSheet.absoluteFill} />
-      <ScrollView
-        contentContainerStyle={[
-          readable,
-          {
-            flexGrow: 1,
-            justifyContent: "space-between",
-            paddingTop: insets.top + space.hero,
-            paddingBottom: insets.bottom + space.group,
-            paddingLeft: insets.left + space.margin,
-            paddingRight: insets.right + space.margin,
-          },
-        ]}
-      >
-        <View>
-          <Text
-            accessibilityRole="header"
-            className="font-display text-brand-cream"
-            style={{ fontSize: 48, lineHeight: 56, letterSpacing: -0.5 }}
-          >
-            Great Agro{"\n"}Coffee
-          </Text>
-          <Text className="mt-item text-sm text-brand-gold">A member of Hello YEDA COFFEE COMPANY LIMITED</Text>
-        </View>
-
-        <View className="mt-pause rounded-card bg-brand-cream/10 p-inset">
-          <Text className="font-body-semibold text-brand-cream">Staff sign-in is being connected</Text>
-          <Text className="mt-stack text-[15px] leading-[22px] text-brand-cream/80">
-            You will sign in here with your existing Great Agro Coffee account and see the same wallet, approvals and
-            records.
-          </Text>
-        </View>
-      </ScrollView>
+      <ActivityIndicator accessibilityLabel="Checking your sign-in" color={brand.gold} />
     </View>
   );
 }

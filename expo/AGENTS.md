@@ -1,0 +1,1 @@
+- Phone sign-in keeps the password step in the phone's auth client; account, device-approval and code checks run in the staff-session operations under src/routes/api/public (staffAccess + the existing verification service), so web and phone share one rule set.
