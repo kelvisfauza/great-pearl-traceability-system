@@ -1,5 +1,6 @@
 import type { Config } from "tailwindcss";
 
+import { brand } from "./lib/brand";
 import { radius } from "./lib/radius";
 
 const { hairlineWidth } = require("nativewind/theme");
@@ -24,6 +25,13 @@ export default {
         destructive: { DEFAULT: semantic("destructive"), foreground: semantic("destructive-foreground") },
         border: semantic("border"),
         input: semantic("input"),
+        brand,
+      },
+      fontFamily: {
+        display: ["DMSerifDisplay_400Regular"],
+        body: ["FiraSans_400Regular"],
+        "body-medium": ["FiraSans_500Medium"],
+        "body-semibold": ["FiraSans_600SemiBold"],
       },
       // Spacing steps (Space and rhythm): gap-item, px-margin, mt-group, pt-pause, …; mirrored as `space` in lib/theme.ts.
       spacing: { inline: "4px", stack: "8px", item: "12px", inset: "16px", margin: "20px", group: "32px", pause: "48px", hero: "96px" },

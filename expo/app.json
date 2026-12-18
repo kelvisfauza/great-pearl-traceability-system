@@ -1,13 +1,17 @@
 {
   "expo": {
-    "name": "great-pearl-traceability-syste",
+    "name": "Great Agro Coffee",
     "slug": "p0ab47c693f364407b03cde1f9684ac9a",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "scheme": "p0ab47c693f364407b03cde1f9684ac9a",
-    "platforms": ["ios", "android", "web"],
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
     "ios": {
       "supportsTablet": false,
       "requireFullScreen": true,
@@ -24,7 +28,8 @@
       "expo-status-bar",
       "expo-web-browser",
       "expo-image",
-      "expo-font"
+      "expo-font",
+      "expo-secure-store"
     ],
     "android": {
       "package": "app.p0ab47c693f364407b03cde1f9684ac9a"

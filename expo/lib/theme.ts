@@ -2,6 +2,7 @@ import { DarkTheme, DefaultTheme, type Theme } from "expo-router";
 import { colorScheme, useColorScheme } from "nativewind";
 import { type ColorValue, DynamicColorIOS, Platform, StyleSheet } from "react-native";
 
+export { brand } from "./brand";
 export { innerRadius, radius } from "./radius";
 
 // Spacing steps in pt; the same names as the Tailwind spacing tokens.
@@ -13,36 +14,36 @@ export const hairline = StyleSheet.hairlineWidth;
 // Hex mirror of the RGB channels in global.css — change a token in both places.
 export const palette = {
   light: {
-    background: "#f2f2f7",
-    foreground: "#000000",
-    card: "#ffffff",
-    cardForeground: "#000000",
-    primary: "#0040dd",
+    background: "#f5f0e0",
+    foreground: "#0b2a22",
+    card: "#fffdf6",
+    cardForeground: "#0b2a22",
+    primary: "#064e3b",
     primaryForeground: "#ffffff",
-    secondary: "#e5e5ea",
-    secondaryForeground: "#000000",
-    muted: "#e5e5ea",
-    mutedForeground: "#5c5c61",
-    destructive: "#d70015",
+    secondary: "#e5e2d3",
+    secondaryForeground: "#0b2a22",
+    muted: "#e5e2d3",
+    mutedForeground: "#485c54",
+    destructive: "#b3261e",
     destructiveForeground: "#ffffff",
-    border: "#e7e7e8",
-    input: "#e5e5ea",
+    border: "#dbd9cc",
+    input: "#e9e5d5",
   },
   dark: {
-    background: "#000000",
-    foreground: "#ffffff",
-    card: "#1c1c1e",
-    cardForeground: "#ffffff",
-    primary: "#409cff",
-    primaryForeground: "#000000",
-    secondary: "#2c2c2e",
-    secondaryForeground: "#ffffff",
-    muted: "#2c2c2e",
-    mutedForeground: "#98989d",
-    destructive: "#ff453a",
-    destructiveForeground: "#000000",
-    border: "#38383a",
-    input: "#2c2c2e",
+    background: "#04221b",
+    foreground: "#f5f0e0",
+    card: "#0a3329",
+    cardForeground: "#f5f0e0",
+    primary: "#c9a84c",
+    primaryForeground: "#1a1405",
+    secondary: "#12392f",
+    secondaryForeground: "#f5f0e0",
+    muted: "#12392f",
+    mutedForeground: "#a9b8b0",
+    destructive: "#ff6b5e",
+    destructiveForeground: "#1a0503",
+    border: "#1d4a3d",
+    input: "#12392f",
   },
 } as const;
 
