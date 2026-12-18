@@ -1,0 +1,1348 @@
+{
+ "functions": [
+  {
+   "name": "admin-approval-code",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "admin-send-termination",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "admin-wallet-operation",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-loan-limit",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-search",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "analyst-price-reminder",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "analyst-report-reminder",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "apply-attendance-wallet-lock",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "approve-contract-renewal",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "approve-payroll-run",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "archive-data",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "assess-fraud-navigation",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "attendance-monitor",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "attendance-reminder",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "auth-email-hook",
+   "classification": "webhook receiver",
+   "signal": "name indicates an outside caller",
+   "outcome": "left"
+  },
+  {
+   "name": "auto-approve-withdrawal",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "auto-attendance-deduction",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "auto-disburse-withdrawals",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "auto-employee-of-month",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "auto-login",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "backup-management",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "birthday-check",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "broadcast-bank-deposit-feature",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "broadcast-bereavement-notice",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "broadcast-email-restored",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "broadcast-exit-time-830",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "broadcast-instant-withdrawal",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "broadcast-late-coming-deduction",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "broadcast-loyalty-boost-aug1",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "broadcast-marathon-schedule",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "broadcast-martyrs-day-2026",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "broadcast-meeting-rewards-teaser",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "broadcast-national-cleaning-day",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "broadcast-off-season-directive",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "broadcast-quality-role-change",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "broadcast-quality-variance-directive",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "broadcast-reagan-access-notice",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "broadcast-system-resolved",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "broadcast-training-memo",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "budget-approve-withdrawal",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "bypass-sms-verification",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "calculate-metrics",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "calculate-monthly-overtime",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "caution-phone-misuse",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "check-duplicate-expense",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "check-network-access",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "check-payout-status",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "check-unread-messages",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "check-withdrawal-status",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "cleanup-call-recordings",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "cleanup-users",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "coffee-market-briefing",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "correct-kelvis-email",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "create-admin-user",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "create-investment",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "create-user",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "create-user-account",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "daily-department-summary",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "daily-finance-report",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "daily-loyalty-payout",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "daily-loyalty-wallet-summary",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "daily-operations-report",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "daily-report-reminder",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "deduct-late-monday",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "detect-ip",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "disburse-approval-request",
+   "classification": "unknown",
+   "signal": "called by other functions: auto-approve-withdrawal, auto-disburse-withdrawals",
+   "outcome": "left"
+  },
+  {
+   "name": "dispatch-airtime-10k-may2026",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "dispatch-data-20k-may2026",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "dispatch-form-upload",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "dispatch-gosente-instant",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "employee-charge",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "employee-suspension",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "entra-directory",
+   "classification": "internal-only",
+   "signal": "called from 2 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "excel-daily-sync",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "excel-files",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "excel-sync",
+   "classification": "unknown",
+   "signal": "called by other functions: excel-daily-sync",
+   "outcome": "left"
+  },
+  {
+   "name": "expire-pending-requests",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "face-login",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "fetch-ice-prices",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "finance-partial-payment",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "finance-wallet-withdraw",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "finance-withdrawal-history",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "fingerprint-approve",
+   "classification": "internal-only",
+   "signal": "called from 2 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "fingerprint-login",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "fix-pending-payments",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "forgot-password-temp",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-comparison-insights",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-payslip",
+   "classification": "unknown",
+   "signal": "called by other functions: send-payroll-payment-emails, send-payslip-pdfs",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-report",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-risk-assessment",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "get-ice-servers",
+   "classification": "internal-only",
+   "signal": "called from 2 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "get-treasury-overview",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "gosente-funding-queue",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "gosentepay-callback",
+   "classification": "webhook receiver",
+   "signal": "name indicates an outside caller",
+   "outcome": "left"
+  },
+  {
+   "name": "gosentepay-check-status",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "gosentepay-deposit",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "gosentepay-payout",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "gosentepay-withdraw-collection",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "handle-approval-action",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "handle-email-suppression",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "handle-email-unsubscribe",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "hr-airtime-batch",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "instant-withdrawal",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "investment-early-withdraw",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "loan-appeal-disburse",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "loan-evaluation",
+   "classification": "unknown",
+   "signal": "called by other functions: ai-search",
+   "outcome": "left"
+  },
+  {
+   "name": "loan-marketing-broadcast",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "loan-topup-alert",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "loyalty-arrears-notify",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "loyalty-reenabled-notify",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "loyalty-reset-notification",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "lunch-allowance-release",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "mcp",
+   "classification": "MCP server",
+   "signal": "name mcp; MCP handler",
+   "outcome": "left"
+  },
+  {
+   "name": "meal-disbursement",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "meal-payment-receipt",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "migrate-firebase-data",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "milling-momo-callback",
+   "classification": "webhook receiver",
+   "signal": "name indicates an outside caller",
+   "outcome": "left"
+  },
+  {
+   "name": "milling-momo-check-status",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "milling-momo-collect",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "morning-report-reminder",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "notify-admin-new-submission",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "notify-cash-withdrawal-bbosa-110k",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "notify-late-monday",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "notify-role-change",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "notify-sampling-order",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "notify-system-errors",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "onedrive-excel-loyalty",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "overdraft-activate",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "overdraft-apply",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "overdraft-approve",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "overdraft-daily-maintenance",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "overdraft-draw",
+   "classification": "unknown",
+   "signal": "called by other functions: deduct-late-monday",
+   "outcome": "left"
+  },
+  {
+   "name": "overdraft-penalty-warning",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "overdraft-recompute-limits",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "overdraft-recovery-notify",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "payslip-access",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "prepay-june-allowances",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "prepay-june-extras",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "preview-transactional-email",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "process-auto-salaries",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "process-investments",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "process-loan-repayments",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "process-monthly-allowances",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "process-overtime-payout",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "process-provider-submission",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "process-salary-auto-invest",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "process-withdrawal",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "procurement-daily-report",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "procurement-report-reminder",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "procurement-review-notify",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "public-employee-avatar",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "qr-access",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "quality-outlook-sync",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "quality-pending-approvals-digest",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "quotation-notify",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "receipt-link",
+   "classification": "unknown",
+   "signal": "called by other functions: _shared",
+   "outcome": "left"
+  },
+  {
+   "name": "reconcile-momo-loan-repayments",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "reconcile-ussd-deposits",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "record-loan-repayment",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "reply-support-ticket",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "resend-approval-sms",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "resend-failed-sampling-emails",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "resend-price-updates",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "reset-user-password",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "retry-failed-sms",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "retry-today-failed-sms",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "run-payroll-preview",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "scheduled-meetings-runner",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "send-airtime-denis-wyclif-aug2026",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "send-airtime-newstaff-aug2026",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "send-airtime-recheal-now",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "send-airtime-sserunkuma-may2026",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "send-broadcast",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "send-call-push",
+   "classification": "internal-only",
+   "signal": "called from 2 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "send-christmas-sms",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "send-company-announcement",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "send-email-verification",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "send-holiday-sms",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "send-infobip-sms",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "send-june-prepay-sms",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "send-loan-reminders",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "send-meeting-briefing",
+   "classification": "unknown",
+   "signal": "called by other functions: scheduled-meetings-runner",
+   "outcome": "left"
+  },
+  {
+   "name": "send-message",
+   "classification": "internal-only",
+   "signal": "called from 2 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "send-muhiwa-price",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "send-password-reset-sms",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "send-payroll-payment-emails",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "send-payslip-pdfs",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "send-provider-portal-invite",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "send-salary-increment-reminder",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "send-salary-sms-manual",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "send-sms",
+   "classification": "unknown",
+   "signal": "called by other functions: _shared, admin-approval-code, admin-wallet-operation, analyst-price-reminder",
+   "outcome": "left"
+  },
+  {
+   "name": "send-transactional-email",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "send-whatsapp",
+   "classification": "unknown",
+   "signal": "called by other functions: send-sms",
+   "outcome": "left"
+  },
+  {
+   "name": "service-provider-payout",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "settings-change-alerts",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "sms-login-link",
+   "classification": "unknown",
+   "signal": "called by other functions: twofa-verification",
+   "outcome": "left"
+  },
+  {
+   "name": "submit-contract-renewal",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "submit-job-application",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "submit-support-ticket",
+   "classification": "internal-only",
+   "signal": "called from 2 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "sunday-lunch-allowance",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "support-staff-perdiem",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "sync-yo-balance",
+   "classification": "unknown",
+   "signal": "called by other functions: treasury-monitor",
+   "outcome": "left"
+  },
+  {
+   "name": "system-problem-management",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "system-sms",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "teams-leave-inbox",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "teams-notify",
+   "classification": "internal-only",
+   "signal": "called from 4 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "test-function",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "test-send-airtime",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "test-sms",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "transcribe-call-recording",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "treasury-momo-deposit",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "treasury-monitor",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "trigger-salary-remittance",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "twofa-verification",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "undertime-charge",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "update-reagan-email",
+   "classification": "unknown",
+   "signal": "no internal call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "ussd-advance-disburse",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "ussd-callout",
+   "classification": "webhook receiver",
+   "signal": "name indicates an outside caller",
+   "outcome": "left"
+  },
+  {
+   "name": "ussd-payment-failure",
+   "classification": "webhook receiver",
+   "signal": "name indicates an outside caller",
+   "outcome": "left"
+  },
+  {
+   "name": "ussd-payment-success",
+   "classification": "webhook receiver",
+   "signal": "name indicates an outside caller",
+   "outcome": "left"
+  },
+  {
+   "name": "vault-pin-reset",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "weekly-performance-report",
+   "classification": "cron target",
+   "signal": "called from a database schedule, trigger or migration",
+   "outcome": "left"
+  },
+  {
+   "name": "weighbridge-upload-ticket",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "outcome": "left"
+  },
+  {
+   "name": "withdrawal-request-verification",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  }
+ ]
+}

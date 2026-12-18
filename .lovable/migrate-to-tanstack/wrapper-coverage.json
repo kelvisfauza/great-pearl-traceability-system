@@ -1,0 +1,2441 @@
+[
+ {
+  "routePath": "/payslip/:id",
+  "routeFile": "src/routes/payslip/$id.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute>",
+    "props": [],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 299,
+     "openingTag": "<ProtectedRoute>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/v2",
+  "routeFile": "src/routes/v2/index.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute>",
+    "props": [],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 324,
+     "openingTag": "<ProtectedRoute>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/grn/:reference",
+  "routeFile": "src/routes/grn/$reference.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute>",
+    "props": [],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 326,
+     "openingTag": "<ProtectedRoute>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/v2/admin",
+  "routeFile": "src/routes/v2/admin.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={[\"Administrator\", \"Super Admin\"]}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{[\"Administrator\", \"Super Admin\"]}",
+      "source": "requiredRoles={[\"Administrator\", \"Super Admin\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 331,
+     "openingTag": "<ProtectedRoute requiredRoles={[\"Administrator\", \"Super Admin\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/v2/store",
+  "routeFile": "src/routes/v2/store.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredPermissions={[\"Store Management\"]}>",
+    "props": [
+     {
+      "name": "requiredPermissions",
+      "value": "{[\"Store Management\"]}",
+      "source": "requiredPermissions={[\"Store Management\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 332,
+     "openingTag": "<ProtectedRoute requiredPermissions={[\"Store Management\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/v2/quality",
+  "routeFile": "src/routes/v2/quality/index.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredPermissions={[\"Quality Control\"]}>",
+    "props": [
+     {
+      "name": "requiredPermissions",
+      "value": "{[\"Quality Control\"]}",
+      "source": "requiredPermissions={[\"Quality Control\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 333,
+     "openingTag": "<ProtectedRoute requiredPermissions={[\"Quality Control\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/v2/quality/assess/:id",
+  "routeFile": "src/routes/v2/quality/assess/$id.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredPermissions={[\"Quality Control\"]}>",
+    "props": [
+     {
+      "name": "requiredPermissions",
+      "value": "{[\"Quality Control\"]}",
+      "source": "requiredPermissions={[\"Quality Control\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 334,
+     "openingTag": "<ProtectedRoute requiredPermissions={[\"Quality Control\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/v2/inventory",
+  "routeFile": "src/routes/v2/inventory.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredPermissions={[\"Inventory\", \"Store Management\"]}>",
+    "props": [
+     {
+      "name": "requiredPermissions",
+      "value": "{[\"Inventory\", \"Store Management\"]}",
+      "source": "requiredPermissions={[\"Inventory\", \"Store Management\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 335,
+     "openingTag": "<ProtectedRoute requiredPermissions={[\"Inventory\", \"Store Management\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/v2/sales",
+  "routeFile": "src/routes/v2/sales.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredPermissions={[\"Sales Marketing\"]}>",
+    "props": [
+     {
+      "name": "requiredPermissions",
+      "value": "{[\"Sales Marketing\"]}",
+      "source": "requiredPermissions={[\"Sales Marketing\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 336,
+     "openingTag": "<ProtectedRoute requiredPermissions={[\"Sales Marketing\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/v2/finance",
+  "routeFile": "src/routes/v2/finance.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredPermissions={[\"Finance\"]}>",
+    "props": [
+     {
+      "name": "requiredPermissions",
+      "value": "{[\"Finance\"]}",
+      "source": "requiredPermissions={[\"Finance\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 337,
+     "openingTag": "<ProtectedRoute requiredPermissions={[\"Finance\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/v2/hr",
+  "routeFile": "src/routes/v2/hr/index.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredPermissions={[\"Human Resources\"]}>",
+    "props": [
+     {
+      "name": "requiredPermissions",
+      "value": "{[\"Human Resources\"]}",
+      "source": "requiredPermissions={[\"Human Resources\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 338,
+     "openingTag": "<ProtectedRoute requiredPermissions={[\"Human Resources\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/v2/hr/salary-advances",
+  "routeFile": "src/routes/v2/hr/salary-advances.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredPermissions={[\"Human Resources\"]} requiredRoles={[\"Administrator\", \"Super Admin\"]}>",
+    "props": [
+     {
+      "name": "requiredPermissions",
+      "value": "{[\"Human Resources\"]}",
+      "source": "requiredPermissions={[\"Human Resources\"]}"
+     },
+     {
+      "name": "requiredRoles",
+      "value": "{[\"Administrator\", \"Super Admin\"]}",
+      "source": "requiredRoles={[\"Administrator\", \"Super Admin\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 339,
+     "openingTag": "<ProtectedRoute requiredPermissions={[\"Human Resources\"]} requiredRoles={[\"Administrator\", \"Super Admin\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/v2/hr/time-deductions",
+  "routeFile": "src/routes/v2/hr/time-deductions.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredPermissions={[\"Human Resources\"]} requiredRoles={[\"Administrator\", \"Super Admin\"]}>",
+    "props": [
+     {
+      "name": "requiredPermissions",
+      "value": "{[\"Human Resources\"]}",
+      "source": "requiredPermissions={[\"Human Resources\"]}"
+     },
+     {
+      "name": "requiredRoles",
+      "value": "{[\"Administrator\", \"Super Admin\"]}",
+      "source": "requiredRoles={[\"Administrator\", \"Super Admin\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 340,
+     "openingTag": "<ProtectedRoute requiredPermissions={[\"Human Resources\"]} requiredRoles={[\"Administrator\", \"Super Admin\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/v2/hr/loyalty-balances",
+  "routeFile": "src/routes/v2/hr/loyalty-balances.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredPermissions={[\"Human Resources\"]}>",
+    "props": [
+     {
+      "name": "requiredPermissions",
+      "value": "{[\"Human Resources\"]}",
+      "source": "requiredPermissions={[\"Human Resources\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 341,
+     "openingTag": "<ProtectedRoute requiredPermissions={[\"Human Resources\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/v2/hr/leave",
+  "routeFile": "src/routes/v2/hr/leave.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredPermissions={[\"Human Resources\"]}>",
+    "props": [
+     {
+      "name": "requiredPermissions",
+      "value": "{[\"Human Resources\"]}",
+      "source": "requiredPermissions={[\"Human Resources\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 342,
+     "openingTag": "<ProtectedRoute requiredPermissions={[\"Human Resources\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/v2/hr/per-diem",
+  "routeFile": "src/routes/v2/hr/per-diem.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredPermissions={[\"Human Resources\"]} requiredRoles={[\"Administrator\", \"Super Admin\"]}>",
+    "props": [
+     {
+      "name": "requiredPermissions",
+      "value": "{[\"Human Resources\"]}",
+      "source": "requiredPermissions={[\"Human Resources\"]}"
+     },
+     {
+      "name": "requiredRoles",
+      "value": "{[\"Administrator\", \"Super Admin\"]}",
+      "source": "requiredRoles={[\"Administrator\", \"Super Admin\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 343,
+     "openingTag": "<ProtectedRoute requiredPermissions={[\"Human Resources\"]} requiredRoles={[\"Administrator\", \"Super Admin\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/v2/hr/payroll",
+  "routeFile": "src/routes/v2/hr/payroll.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredPermissions={[\"Human Resources\"]} requiredRoles={[\"Administrator\", \"Super Admin\"]}>",
+    "props": [
+     {
+      "name": "requiredPermissions",
+      "value": "{[\"Human Resources\"]}",
+      "source": "requiredPermissions={[\"Human Resources\"]}"
+     },
+     {
+      "name": "requiredRoles",
+      "value": "{[\"Administrator\", \"Super Admin\"]}",
+      "source": "requiredRoles={[\"Administrator\", \"Super Admin\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 344,
+     "openingTag": "<ProtectedRoute requiredPermissions={[\"Human Resources\"]} requiredRoles={[\"Administrator\", \"Super Admin\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/v2/hr/airtime",
+  "routeFile": "src/routes/v2/hr/airtime.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredPermissions={[\"Human Resources\"]} requiredRoles={[\"Administrator\", \"Super Admin\"]}>",
+    "props": [
+     {
+      "name": "requiredPermissions",
+      "value": "{[\"Human Resources\"]}",
+      "source": "requiredPermissions={[\"Human Resources\"]}"
+     },
+     {
+      "name": "requiredRoles",
+      "value": "{[\"Administrator\", \"Super Admin\"]}",
+      "source": "requiredRoles={[\"Administrator\", \"Super Admin\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 345,
+     "openingTag": "<ProtectedRoute requiredPermissions={[\"Human Resources\"]} requiredRoles={[\"Administrator\", \"Super Admin\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/v2/hr/attendance",
+  "routeFile": "src/routes/v2/hr/attendance.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredPermissions={[\"Human Resources\"]}>",
+    "props": [
+     {
+      "name": "requiredPermissions",
+      "value": "{[\"Human Resources\"]}",
+      "source": "requiredPermissions={[\"Human Resources\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 346,
+     "openingTag": "<ProtectedRoute requiredPermissions={[\"Human Resources\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/v2/hr/absence-appeals",
+  "routeFile": "src/routes/v2/hr/absence-appeals.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredPermissions={[\"Human Resources\"]}>",
+    "props": [
+     {
+      "name": "requiredPermissions",
+      "value": "{[\"Human Resources\"]}",
+      "source": "requiredPermissions={[\"Human Resources\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 347,
+     "openingTag": "<ProtectedRoute requiredPermissions={[\"Human Resources\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/my-deductions",
+  "routeFile": "src/routes/my-deductions.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute>",
+    "props": [],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 348,
+     "openingTag": "<ProtectedRoute>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/print-queue",
+  "routeFile": "src/routes/print-queue.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute>",
+    "props": [],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 349,
+     "openingTag": "<ProtectedRoute>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/v2/field-operations",
+  "routeFile": "src/routes/v2/field-operations.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredPermissions={[\"Field Operations\"]}>",
+    "props": [
+     {
+      "name": "requiredPermissions",
+      "value": "{[\"Field Operations\"]}",
+      "source": "requiredPermissions={[\"Field Operations\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 350,
+     "openingTag": "<ProtectedRoute requiredPermissions={[\"Field Operations\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/v2/analytics",
+  "routeFile": "src/routes/v2/analytics.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredPermissions={[\"Data Analysis\"]}>",
+    "props": [
+     {
+      "name": "requiredPermissions",
+      "value": "{[\"Data Analysis\"]}",
+      "source": "requiredPermissions={[\"Data Analysis\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 351,
+     "openingTag": "<ProtectedRoute requiredPermissions={[\"Data Analysis\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/v2/eudr",
+  "routeFile": "src/routes/v2/eudr.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredPermissions={[\"EUDR Documentation\", \"Store Management\"]}>",
+    "props": [
+     {
+      "name": "requiredPermissions",
+      "value": "{[\"EUDR Documentation\", \"Store Management\"]}",
+      "source": "requiredPermissions={[\"EUDR Documentation\", \"Store Management\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 352,
+     "openingTag": "<ProtectedRoute requiredPermissions={[\"EUDR Documentation\", \"Store Management\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/v2/logistics",
+  "routeFile": "src/routes/v2/logistics.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredPermissions={[\"Logistics\"]}>",
+    "props": [
+     {
+      "name": "requiredPermissions",
+      "value": "{[\"Logistics\"]}",
+      "source": "requiredPermissions={[\"Logistics\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 353,
+     "openingTag": "<ProtectedRoute requiredPermissions={[\"Logistics\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/v2/processing",
+  "routeFile": "src/routes/v2/processing.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredPermissions={[\"Processing\"]}>",
+    "props": [
+     {
+      "name": "requiredPermissions",
+      "value": "{[\"Processing\"]}",
+      "source": "requiredPermissions={[\"Processing\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 354,
+     "openingTag": "<ProtectedRoute requiredPermissions={[\"Processing\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/v2/milling",
+  "routeFile": "src/routes/v2/milling.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredPermissions={[\"Milling\"]}>",
+    "props": [
+     {
+      "name": "requiredPermissions",
+      "value": "{[\"Milling\"]}",
+      "source": "requiredPermissions={[\"Milling\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 355,
+     "openingTag": "<ProtectedRoute requiredPermissions={[\"Milling\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/v2/procurement",
+  "routeFile": "src/routes/v2/procurement.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredPermissions={[\"Procurement\"]}>",
+    "props": [
+     {
+      "name": "requiredPermissions",
+      "value": "{[\"Procurement\"]}",
+      "source": "requiredPermissions={[\"Procurement\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 356,
+     "openingTag": "<ProtectedRoute requiredPermissions={[\"Procurement\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/v2/it",
+  "routeFile": "src/routes/v2/it.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredPermissions={[\"IT Management\"]}>",
+    "props": [
+     {
+      "name": "requiredPermissions",
+      "value": "{[\"IT Management\"]}",
+      "source": "requiredPermissions={[\"IT Management\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 357,
+     "openingTag": "<ProtectedRoute requiredPermissions={[\"IT Management\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/v3",
+  "routeFile": "src/routes/v3/index.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute>",
+    "props": [],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 360,
+     "openingTag": "<ProtectedRoute>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/v3/receiving",
+  "routeFile": "src/routes/v3/receiving.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute>",
+    "props": [],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 361,
+     "openingTag": "<ProtectedRoute>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/v3/suppliers",
+  "routeFile": "src/routes/v3/suppliers.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute>",
+    "props": [],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 362,
+     "openingTag": "<ProtectedRoute>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/v3/quality",
+  "routeFile": "src/routes/v3/quality.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute>",
+    "props": [],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 363,
+     "openingTag": "<ProtectedRoute>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/v3/store",
+  "routeFile": "src/routes/v3/store.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute>",
+    "props": [],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 364,
+     "openingTag": "<ProtectedRoute>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/v3/grns",
+  "routeFile": "src/routes/v3/grns.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute>",
+    "props": [],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 365,
+     "openingTag": "<ProtectedRoute>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/v3/production",
+  "routeFile": "src/routes/v3/production.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute>",
+    "props": [],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 366,
+     "openingTag": "<ProtectedRoute>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/v3/trade",
+  "routeFile": "src/routes/v3/trade.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute>",
+    "props": [],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 367,
+     "openingTag": "<ProtectedRoute>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/v3/logistics",
+  "routeFile": "src/routes/v3/logistics.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute>",
+    "props": [],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 368,
+     "openingTag": "<ProtectedRoute>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/v3/export",
+  "routeFile": "src/routes/v3/export.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute>",
+    "props": [],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 369,
+     "openingTag": "<ProtectedRoute>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/v3/finance",
+  "routeFile": "src/routes/v3/finance.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute>",
+    "props": [],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 370,
+     "openingTag": "<ProtectedRoute>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/v3/compliance",
+  "routeFile": "src/routes/v3/compliance.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute>",
+    "props": [],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 371,
+     "openingTag": "<ProtectedRoute>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/v3/admin",
+  "routeFile": "src/routes/v3/admin.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute>",
+    "props": [],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 372,
+     "openingTag": "<ProtectedRoute>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/",
+  "routeFile": "src/routes/index.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute>",
+    "props": [],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 231,
+     "openingTag": "<ProtectedRoute>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/dashboard",
+  "routeFile": "src/routes/dashboard.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute>",
+    "props": [],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 376,
+     "openingTag": "<ProtectedRoute>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/approvals",
+  "routeFile": "src/routes/approvals.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute>",
+    "props": [],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 378,
+     "openingTag": "<ProtectedRoute>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/coffee-bookings",
+  "routeFile": "src/routes/coffee-bookings.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={[\"Administrator\", \"Super Admin\"]}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{[\"Administrator\", \"Super Admin\"]}",
+      "source": "requiredRoles={[\"Administrator\", \"Super Admin\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 383,
+     "openingTag": "<ProtectedRoute requiredRoles={[\"Administrator\", \"Super Admin\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/procurement",
+  "routeFile": "src/routes/procurement.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredPermissions={[\"Procurement\"]}>",
+    "props": [
+     {
+      "name": "requiredPermissions",
+      "value": "{[\"Procurement\"]}",
+      "source": "requiredPermissions={[\"Procurement\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 388,
+     "openingTag": "<ProtectedRoute requiredPermissions={[\"Procurement\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/procurement-review",
+  "routeFile": "src/routes/procurement-review.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredPermissions={[\"Procurement\"]}>",
+    "props": [
+     {
+      "name": "requiredPermissions",
+      "value": "{[\"Procurement\"]}",
+      "source": "requiredPermissions={[\"Procurement\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 393,
+     "openingTag": "<ProtectedRoute requiredPermissions={[\"Procurement\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/quality-control",
+  "routeFile": "src/routes/quality-control.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredPermissions={[\"Quality Control\", \"Store Management\"]}>",
+    "props": [
+     {
+      "name": "requiredPermissions",
+      "value": "{[\"Quality Control\", \"Store Management\"]}",
+      "source": "requiredPermissions={[\"Quality Control\", \"Store Management\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 398,
+     "openingTag": "<ProtectedRoute requiredPermissions={[\"Quality Control\", \"Store Management\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/inventory",
+  "routeFile": "src/routes/inventory.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredPermissions={[\"Inventory\"]}>",
+    "props": [
+     {
+      "name": "requiredPermissions",
+      "value": "{[\"Inventory\"]}",
+      "source": "requiredPermissions={[\"Inventory\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 403,
+     "openingTag": "<ProtectedRoute requiredPermissions={[\"Inventory\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/store",
+  "routeFile": "src/routes/store.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredPermissions={[\"Store Management\"]}>",
+    "props": [
+     {
+      "name": "requiredPermissions",
+      "value": "{[\"Store Management\"]}",
+      "source": "requiredPermissions={[\"Store Management\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 408,
+     "openingTag": "<ProtectedRoute requiredPermissions={[\"Store Management\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/milling",
+  "routeFile": "src/routes/milling.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredPermissions={[\"Milling\"]}>",
+    "props": [
+     {
+      "name": "requiredPermissions",
+      "value": "{[\"Milling\"]}",
+      "source": "requiredPermissions={[\"Milling\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 413,
+     "openingTag": "<ProtectedRoute requiredPermissions={[\"Milling\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/sales-marketing",
+  "routeFile": "src/routes/sales-marketing.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredPermissions={[\"Sales Marketing\"]}>",
+    "props": [
+     {
+      "name": "requiredPermissions",
+      "value": "{[\"Sales Marketing\"]}",
+      "source": "requiredPermissions={[\"Sales Marketing\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 418,
+     "openingTag": "<ProtectedRoute requiredPermissions={[\"Sales Marketing\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/finance",
+  "routeFile": "src/routes/finance.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredPermissions={[\"Finance\"]}>",
+    "props": [
+     {
+      "name": "requiredPermissions",
+      "value": "{[\"Finance\"]}",
+      "source": "requiredPermissions={[\"Finance\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 423,
+     "openingTag": "<ProtectedRoute requiredPermissions={[\"Finance\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/human-resources",
+  "routeFile": "src/routes/human-resources.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredPermissions={[\"Human Resources\"]}>",
+    "props": [
+     {
+      "name": "requiredPermissions",
+      "value": "{[\"Human Resources\"]}",
+      "source": "requiredPermissions={[\"Human Resources\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 428,
+     "openingTag": "<ProtectedRoute requiredPermissions={[\"Human Resources\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/data-analyst",
+  "routeFile": "src/routes/data-analyst.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredPermissions={[\"Data Analysis\"]}>",
+    "props": [
+     {
+      "name": "requiredPermissions",
+      "value": "{[\"Data Analysis\"]}",
+      "source": "requiredPermissions={[\"Data Analysis\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 433,
+     "openingTag": "<ProtectedRoute requiredPermissions={[\"Data Analysis\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/reports",
+  "routeFile": "src/routes/reports/index.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Manager', 'Administrator', 'Super Admin']}",
+      "source": "requiredRoles={['Manager', 'Administrator', 'Super Admin']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 438,
+     "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/operational-reports",
+  "routeFile": "src/routes/operational-reports.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredPermissions={[\"Operational Reports\"]}>",
+    "props": [
+     {
+      "name": "requiredPermissions",
+      "value": "{[\"Operational Reports\"]}",
+      "source": "requiredPermissions={[\"Operational Reports\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 443,
+     "openingTag": "<ProtectedRoute requiredPermissions={[\"Operational Reports\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/communications",
+  "routeFile": "src/routes/communications.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Administrator', 'Super Admin', 'Managing Director']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Administrator', 'Super Admin', 'Managing Director']}",
+      "source": "requiredRoles={['Administrator', 'Super Admin', 'Managing Director']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 448,
+     "openingTag": "<ProtectedRoute requiredRoles={['Administrator', 'Super Admin', 'Managing Director']}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/excel-loyalty",
+  "routeFile": "src/routes/excel-loyalty.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Administrator', 'Super Admin', 'Managing Director']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Administrator', 'Super Admin', 'Managing Director']}",
+      "source": "requiredRoles={['Administrator', 'Super Admin', 'Managing Director']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 453,
+     "openingTag": "<ProtectedRoute requiredRoles={['Administrator', 'Super Admin', 'Managing Director']}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/logistics",
+  "routeFile": "src/routes/logistics.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredPermissions={[\"Logistics\"]}>",
+    "props": [
+     {
+      "name": "requiredPermissions",
+      "value": "{[\"Logistics\"]}",
+      "source": "requiredPermissions={[\"Logistics\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 458,
+     "openingTag": "<ProtectedRoute requiredPermissions={[\"Logistics\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/field-operations",
+  "routeFile": "src/routes/field-operations.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredPermissions={[\"Field Operations\"]}>",
+    "props": [
+     {
+      "name": "requiredPermissions",
+      "value": "{[\"Field Operations\"]}",
+      "source": "requiredPermissions={[\"Field Operations\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 463,
+     "openingTag": "<ProtectedRoute requiredPermissions={[\"Field Operations\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/processing",
+  "routeFile": "src/routes/processing.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredPermissions={[\"Processing\"]}>",
+    "props": [
+     {
+      "name": "requiredPermissions",
+      "value": "{[\"Processing\"]}",
+      "source": "requiredPermissions={[\"Processing\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 468,
+     "openingTag": "<ProtectedRoute requiredPermissions={[\"Processing\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/it-department",
+  "routeFile": "src/routes/it-department.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredPermissions={[\"IT Management\"]}>",
+    "props": [
+     {
+      "name": "requiredPermissions",
+      "value": "{[\"IT Management\"]}",
+      "source": "requiredPermissions={[\"IT Management\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 473,
+     "openingTag": "<ProtectedRoute requiredPermissions={[\"IT Management\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/settings",
+  "routeFile": "src/routes/settings.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute>",
+    "props": [],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 478,
+     "openingTag": "<ProtectedRoute>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/permissions",
+  "routeFile": "src/routes/permissions.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredPermissions={[\"Permissions Management\"]}>",
+    "props": [
+     {
+      "name": "requiredPermissions",
+      "value": "{[\"Permissions Management\"]}",
+      "source": "requiredPermissions={[\"Permissions Management\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 483,
+     "openingTag": "<ProtectedRoute requiredPermissions={[\"Permissions Management\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/expenses",
+  "routeFile": "src/routes/expenses.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute>",
+    "props": [],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 488,
+     "openingTag": "<ProtectedRoute>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/apply-leave",
+  "routeFile": "src/routes/apply-leave.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute>",
+    "props": [],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 492,
+     "openingTag": "<ProtectedRoute>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/my-expenses",
+  "routeFile": "src/routes/my-expenses.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute>",
+    "props": [],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 494,
+     "openingTag": "<ProtectedRoute>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/eudr-documentation",
+  "routeFile": "src/routes/eudr-documentation.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredPermissions={[\"EUDR Documentation\", \"Store Management\"]}>",
+    "props": [
+     {
+      "name": "requiredPermissions",
+      "value": "{[\"EUDR Documentation\", \"Store Management\"]}",
+      "source": "requiredPermissions={[\"EUDR Documentation\", \"Store Management\"]}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 499,
+     "openingTag": "<ProtectedRoute requiredPermissions={[\"EUDR Documentation\", \"Store Management\"]}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/suppliers",
+  "routeFile": "src/routes/suppliers.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute>",
+    "props": [],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 504,
+     "openingTag": "<ProtectedRoute>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/vault",
+  "routeFile": "src/routes/vault.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute>",
+    "props": [],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 509,
+     "openingTag": "<ProtectedRoute>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/quick-loans",
+  "routeFile": "src/routes/quick-loans.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute>",
+    "props": [],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 514,
+     "openingTag": "<ProtectedRoute>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/overdraft",
+  "routeFile": "src/routes/overdraft.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute>",
+    "props": [],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 521,
+     "openingTag": "<ProtectedRoute>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/admin/overdraft",
+  "routeFile": "src/routes/admin/overdraft.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Administrator', 'Super Admin']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Administrator', 'Super Admin']}",
+      "source": "requiredRoles={['Administrator', 'Super Admin']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 528,
+     "openingTag": "<ProtectedRoute requiredRoles={['Administrator', 'Super Admin']}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/admin/overdraft-analytics",
+  "routeFile": "src/routes/admin/overdraft-analytics.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Administrator', 'Super Admin']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Administrator', 'Super Admin']}",
+      "source": "requiredRoles={['Administrator', 'Super Admin']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 533,
+     "openingTag": "<ProtectedRoute requiredRoles={['Administrator', 'Super Admin']}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/admin/microsoft-365",
+  "routeFile": "src/routes/admin/microsoft-365.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Administrator', 'Super Admin']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Administrator', 'Super Admin']}",
+      "source": "requiredRoles={['Administrator', 'Super Admin']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 538,
+     "openingTag": "<ProtectedRoute requiredRoles={['Administrator', 'Super Admin']}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/admin/loan-appeals",
+  "routeFile": "src/routes/admin/loan-appeals.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Administrator', 'Super Admin']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Administrator', 'Super Admin']}",
+      "source": "requiredRoles={['Administrator', 'Super Admin']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 543,
+     "openingTag": "<ProtectedRoute requiredRoles={['Administrator', 'Super Admin']}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/admin/support-tickets",
+  "routeFile": "src/routes/admin/support-tickets.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute>",
+    "props": [],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 549,
+     "openingTag": "<ProtectedRoute>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/work-tasks",
+  "routeFile": "src/routes/work-tasks.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute>",
+    "props": [],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 554,
+     "openingTag": "<ProtectedRoute>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/user-daily-reports",
+  "routeFile": "src/routes/user-daily-reports.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute>",
+    "props": [],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 559,
+     "openingTag": "<ProtectedRoute>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/reports/finance",
+  "routeFile": "src/routes/reports/finance.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Manager', 'Administrator', 'Super Admin']}",
+      "source": "requiredRoles={['Manager', 'Administrator', 'Super Admin']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 564,
+     "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/reports/daybook",
+  "routeFile": "src/routes/reports/daybook.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Manager', 'Administrator', 'Super Admin']}",
+      "source": "requiredRoles={['Manager', 'Administrator', 'Super Admin']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 569,
+     "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/reports/expenses",
+  "routeFile": "src/routes/reports/expenses.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Manager', 'Administrator', 'Super Admin']}",
+      "source": "requiredRoles={['Manager', 'Administrator', 'Super Admin']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 574,
+     "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/reports/reconciliation",
+  "routeFile": "src/routes/reports/reconciliation.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Manager', 'Administrator', 'Super Admin']}",
+      "source": "requiredRoles={['Manager', 'Administrator', 'Super Admin']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 579,
+     "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/reports/risk",
+  "routeFile": "src/routes/reports/risk.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Manager', 'Administrator', 'Super Admin']}",
+      "source": "requiredRoles={['Manager', 'Administrator', 'Super Admin']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 584,
+     "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/reports/store",
+  "routeFile": "src/routes/reports/store.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Manager', 'Administrator', 'Super Admin']}",
+      "source": "requiredRoles={['Manager', 'Administrator', 'Super Admin']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 589,
+     "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/reports/sales",
+  "routeFile": "src/routes/reports/sales.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Manager', 'Administrator', 'Super Admin']}",
+      "source": "requiredRoles={['Manager', 'Administrator', 'Super Admin']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 594,
+     "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/reports/analytics",
+  "routeFile": "src/routes/reports/analytics.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Manager', 'Administrator', 'Super Admin']}",
+      "source": "requiredRoles={['Manager', 'Administrator', 'Super Admin']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 599,
+     "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/reports/generator",
+  "routeFile": "src/routes/reports/generator.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Manager', 'Administrator', 'Super Admin']}",
+      "source": "requiredRoles={['Manager', 'Administrator', 'Super Admin']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 604,
+     "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/reports/field-operations",
+  "routeFile": "src/routes/reports/field-operations.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Manager', 'Administrator', 'Super Admin']}",
+      "source": "requiredRoles={['Manager', 'Administrator', 'Super Admin']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 609,
+     "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/reports/comparison",
+  "routeFile": "src/routes/reports/comparison.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Manager', 'Administrator', 'Super Admin']}",
+      "source": "requiredRoles={['Manager', 'Administrator', 'Super Admin']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 614,
+     "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/reports/comparison-charts",
+  "routeFile": "src/routes/reports/comparison-charts.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Manager', 'Administrator', 'Super Admin']}",
+      "source": "requiredRoles={['Manager', 'Administrator', 'Super Admin']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 619,
+     "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/reports/store-audit",
+  "routeFile": "src/routes/reports/store-audit.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Manager', 'Administrator', 'Super Admin']}",
+      "source": "requiredRoles={['Manager', 'Administrator', 'Super Admin']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 624,
+     "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/reports/confidential-pl",
+  "routeFile": "src/routes/reports/confidential-pl.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Administrator', 'Super Admin']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Administrator', 'Super Admin']}",
+      "source": "requiredRoles={['Administrator', 'Super Admin']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 629,
+     "openingTag": "<ProtectedRoute requiredRoles={['Administrator', 'Super Admin']}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/reports/eudr-dispatch",
+  "routeFile": "src/routes/reports/eudr-dispatch.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Manager', 'Administrator', 'Super Admin']}",
+      "source": "requiredRoles={['Manager', 'Administrator', 'Super Admin']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 634,
+     "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/reports/whole-business",
+  "routeFile": "src/routes/reports/whole-business.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Manager', 'Administrator', 'Super Admin']}",
+      "source": "requiredRoles={['Manager', 'Administrator', 'Super Admin']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 639,
+     "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/reports/loans",
+  "routeFile": "src/routes/reports/loans.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Manager', 'Administrator', 'Super Admin']}",
+      "source": "requiredRoles={['Manager', 'Administrator', 'Super Admin']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 644,
+     "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/reports/executive",
+  "routeFile": "src/routes/reports/executive.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Manager', 'Administrator', 'Super Admin']}",
+      "source": "requiredRoles={['Manager', 'Administrator', 'Super Admin']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 649,
+     "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/reports/yo-payments",
+  "routeFile": "src/routes/reports/yo-payments.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Manager', 'Administrator', 'Super Admin']}",
+      "source": "requiredRoles={['Manager', 'Administrator', 'Super Admin']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 654,
+     "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/reports/user-activity",
+  "routeFile": "src/routes/reports/user-activity.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Manager', 'Administrator', 'Super Admin']}",
+      "source": "requiredRoles={['Manager', 'Administrator', 'Super Admin']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 659,
+     "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/reports/audit-trail",
+  "routeFile": "src/routes/reports/audit-trail.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Manager', 'Administrator', 'Super Admin']}",
+      "source": "requiredRoles={['Manager', 'Administrator', 'Super Admin']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 664,
+     "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/admin/system-settings",
+  "routeFile": "src/routes/admin/system-settings.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Administrator', 'Super Admin']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Administrator', 'Super Admin']}",
+      "source": "requiredRoles={['Administrator', 'Super Admin']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 669,
+     "openingTag": "<ProtectedRoute requiredRoles={['Administrator', 'Super Admin']}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/admin/documents",
+  "routeFile": "src/routes/admin/documents.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Manager', 'Administrator', 'Super Admin']}",
+      "source": "requiredRoles={['Manager', 'Administrator', 'Super Admin']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 674,
+     "openingTag": "<ProtectedRoute requiredRoles={['Manager', 'Administrator', 'Super Admin']}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/admin/system-transactions",
+  "routeFile": "src/routes/admin/system-transactions.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Administrator', 'Super Admin']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Administrator', 'Super Admin']}",
+      "source": "requiredRoles={['Administrator', 'Super Admin']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 679,
+     "openingTag": "<ProtectedRoute requiredRoles={['Administrator', 'Super Admin']}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/admin/initiate-withdrawal",
+  "routeFile": "src/routes/admin/initiate-withdrawal.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Administrator', 'Super Admin']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Administrator', 'Super Admin']}",
+      "source": "requiredRoles={['Administrator', 'Super Admin']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 684,
+     "openingTag": "<ProtectedRoute requiredRoles={['Administrator', 'Super Admin']}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/admin/leave-requests",
+  "routeFile": "src/routes/admin/leave-requests.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Administrator', 'Super Admin']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Administrator', 'Super Admin']}",
+      "source": "requiredRoles={['Administrator', 'Super Admin']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 689,
+     "openingTag": "<ProtectedRoute requiredRoles={['Administrator', 'Super Admin']}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/admin/excel-reports",
+  "routeFile": "src/routes/admin/excel-reports.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Administrator', 'Super Admin', 'Manager']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Administrator', 'Super Admin', 'Manager']}",
+      "source": "requiredRoles={['Administrator', 'Super Admin', 'Manager']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 694,
+     "openingTag": "<ProtectedRoute requiredRoles={['Administrator', 'Super Admin', 'Manager']}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/admin/treasury",
+  "routeFile": "src/routes/admin/treasury.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Administrator', 'Super Admin']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Administrator', 'Super Admin']}",
+      "source": "requiredRoles={['Administrator', 'Super Admin']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 699,
+     "openingTag": "<ProtectedRoute requiredRoles={['Administrator', 'Super Admin']}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/admin/lunch-allowances",
+  "routeFile": "src/routes/admin/lunch-allowances.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Administrator', 'Super Admin', 'Finance']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Administrator', 'Super Admin', 'Finance']}",
+      "source": "requiredRoles={['Administrator', 'Super Admin', 'Finance']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 704,
+     "openingTag": "<ProtectedRoute requiredRoles={['Administrator', 'Super Admin', 'Finance']}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/admin/payout-status",
+  "routeFile": "src/routes/admin/payout-status.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Administrator', 'Super Admin', 'Finance']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Administrator', 'Super Admin', 'Finance']}",
+      "source": "requiredRoles={['Administrator', 'Super Admin', 'Finance']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 709,
+     "openingTag": "<ProtectedRoute requiredRoles={['Administrator', 'Super Admin', 'Finance']}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/payment-tracker",
+  "routeFile": "src/routes/payment-tracker.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute>",
+    "props": [],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 714,
+     "openingTag": "<ProtectedRoute>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/admin/user-statement",
+  "routeFile": "src/routes/admin/user-statement.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Administrator', 'Super Admin']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Administrator', 'Super Admin']}",
+      "source": "requiredRoles={['Administrator', 'Super Admin']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 719,
+     "openingTag": "<ProtectedRoute requiredRoles={['Administrator', 'Super Admin']}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/admin/backfill-trace",
+  "routeFile": "src/routes/admin/backfill-trace.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Administrator', 'Super Admin']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Administrator', 'Super Admin']}",
+      "source": "requiredRoles={['Administrator', 'Super Admin']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 724,
+     "openingTag": "<ProtectedRoute requiredRoles={['Administrator', 'Super Admin']}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/admin/wallet-audit",
+  "routeFile": "src/routes/admin/wallet-audit.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Administrator', 'Super Admin']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Administrator', 'Super Admin']}",
+      "source": "requiredRoles={['Administrator', 'Super Admin']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 729,
+     "openingTag": "<ProtectedRoute requiredRoles={['Administrator', 'Super Admin']}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/budget-wallet",
+  "routeFile": "src/routes/budget-wallet.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute>",
+    "props": [],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 734,
+     "openingTag": "<ProtectedRoute>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/admin/budget-management",
+  "routeFile": "src/routes/admin/budget-management.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Administrator', 'Super Admin']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Administrator', 'Super Admin']}",
+      "source": "requiredRoles={['Administrator', 'Super Admin']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 739,
+     "openingTag": "<ProtectedRoute requiredRoles={['Administrator', 'Super Admin']}>"
+    }
+   }
+  ]
+ },
+ {
+  "routePath": "/admin/point-in-time-balances",
+  "routeFile": "src/routes/admin/point-in-time-balances.tsx",
+  "wrappers": [
+   {
+    "name": "ProtectedRoute",
+    "openingTag": "<ProtectedRoute requiredRoles={['Administrator', 'Super Admin']}>",
+    "props": [
+     {
+      "name": "requiredRoles",
+      "value": "{['Administrator', 'Super Admin']}",
+      "source": "requiredRoles={['Administrator', 'Super Admin']}"
+     }
+    ],
+    "sourceUsage": {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 744,
+     "openingTag": "<ProtectedRoute requiredRoles={['Administrator', 'Super Admin']}>"
+    }
+   }
+  ]
+ }
+]

@@ -270,7 +270,7 @@ const Verify = () => {
                     <p className="text-sm text-muted-foreground">{String(verification.meta["verification_scope"] || 'Document issuance only.')}</p>
                   </div>
                 )}
-                {verification.subtype === 'daily_coffee_prices' && verification.meta?.["prices"] && typeof verification.meta["prices"] === 'object' && (
+                {verification.subtype === 'daily_coffee_prices' && !!verification.meta?.["prices"] && typeof verification.meta["prices"] === 'object' && (
                   <div className="border-t pt-4 text-foreground">
                     <h2 className="font-semibold">Coffee prices — {String(verification.meta["date"] || '')}</h2>
                     <dl className="mt-3 space-y-2">

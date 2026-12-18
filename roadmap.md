@@ -1,3 +1,8 @@
+# Upgrade to TanStack Start (needed before the phone app)
+- [x] New foundation, 140 page files with their sign-in/role checks verified, theme carried over, build passes.
+- [ ] Resume with "continue the migration": re-run install/build/typecheck, serve and runtime checks, behind-the-scenes services step (all 224 currently left in place), then write .lovable/project.json and record completion.
+- [ ] After the upgrade: add the Android and iPhone app in this project.
+
 # Saved 2026 Christmas vouchers on the management screen
 - [x] Admins see the 12 saved 2026 vouchers under Work Tasks → Christmas Gifts as review-only records with an Assess shortcut that selects the employee; no pay, claim or transfer control. Browser check passed with practice records and made no writes.
 - [ ] Management to enter and approve full-year 2026 assessments so gifts can open — waits on Admin/Finance decisions.
