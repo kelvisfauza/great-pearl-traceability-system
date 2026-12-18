@@ -1,6 +1,6 @@
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, AppState, FlatList, Pressable, RefreshControl, View } from "react-native";
+import { ActivityIndicator, AppState, FlatList, Platform, Pressable, RefreshControl, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/ui/Button";
@@ -16,6 +16,7 @@ import {
 import { clearApprovals } from "@/lib/approvals-store";
 import { ugandaTime, ugx } from "@/lib/format";
 import { readable } from "@/lib/layout";
+import { useNotificationPermission } from "@/lib/os/notifications";
 import { BackendUnavailableError } from "@/lib/lovable-api";
 import { useStaffSession, type Staff } from "@/lib/staff-session";
 import { brand, space, useThemeColors } from "@/lib/theme";
@@ -65,6 +66,7 @@ export function StaffHome({ staff, deviceApproved }: { staff: Staff; deviceAppro
   const [refreshing, setRefreshing] = useState(false);
   const walletRef = useRef(wallet);
   walletRef.current = wallet;
+  const notifications = useNotificationPermission();
   const firstName = staff.name.trim().split(/\s+/)[0] ?? staff.name;
 
   // An account disabled or signed out elsewhere is sent back through the sign-in checks.
@@ -268,6 +270,28 @@ export function StaffHome({ staff, deviceApproved }: { staff: Staff; deviceAppro
             <Button className="mt-item min-h-[48px]" onPress={() => router.push("/approvals")}>
               Review requests
             </Button>
+          ) : null}
+          {Platform.OS !== "web" && notifications.state === "undetermined" ? (
+            <View className="mt-item rounded-card bg-card p-inset">
+              <Text className="font-body-semibold">Sound an alert for new requests</Text>
+              <Text variant="caption" className="mt-inline">
+                This phone can play a sound and show a notification when a request is waiting for you.
+              </Text>
+              <Button variant="tinted" className="mt-item min-h-[48px]" onPress={() => void notifications.ask()}>
+                Turn on alerts
+              </Button>
+            </View>
+          ) : null}
+          {Platform.OS !== "web" && notifications.state === "denied" ? (
+            <View className="mt-item rounded-card bg-card p-inset">
+              <Text className="font-body-semibold">Alerts are turned off</Text>
+              <Text variant="caption" className="mt-inline">
+                Notifications for this app are off in your phone settings, so new requests appear without a sound.
+              </Text>
+              <Button variant="tinted" className="mt-item min-h-[48px]" onPress={() => void notifications.openSettings()}>
+                Open phone settings
+              </Button>
+            </View>
           ) : null}
         </>
       ) : null}

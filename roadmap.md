@@ -12,8 +12,10 @@
 - [ ] Phone approvals with a real approver account and a real request — not possible from here (no test sign-in; live data must not be used for testing).
 - [ ] Finance approve-and-pay on the phone — waiting for the owner's answer; reject-only until then.
 - [ ] Loans, instant withdrawals, edit requests, leave and supplier submissions on the phone — still decided on the website.
+- [x] Phone approval alert: while the app is open, approvers get an on-screen alert, a knock and a phone notification with sound when requests are first seen waiting and whenever the number rises; Review opens the list. Four rule tests pass; checked in the phone preview with practice records (the notification sound itself cannot play there).
+- [ ] Ring approvers' phones while the app is closed — needs push delivery set up (Firebase for Android, Apple push key for iPhone); waiting for the owner's answer about Firebase access. Then: save each phone's push address, and send from a database trigger on new waiting requests.
+- [ ] Staff voice calls inside the phone app (owner chose "Both"): place and answer calls using the website's existing call records and relay service, with ringing; ringing a closed app depends on the push delivery above.
 - [ ] Home screen with a real staff sign-in (real balance, queues and transactions) — owner or a colleague to try it; not possible from here without a real account.
-- [ ] Approving or rejecting from the phone — not built; the home screen only shows counts.
 - [ ] Remove the old Capacitor android folder and packages once the phone app replaces the old Android package — owner's go-ahead needed.
 
 # Saved 2026 Christmas vouchers on the management screen
