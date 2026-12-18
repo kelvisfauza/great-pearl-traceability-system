@@ -1,3 +1,7 @@
+# Saved 2026 Christmas vouchers on the management screen
+- [x] Admins see the 12 saved 2026 vouchers under Work Tasks → Christmas Gifts as review-only records with an Assess shortcut that selects the employee; no pay, claim or transfer control. Browser check passed with practice records and made no writes.
+- [ ] Management to enter and approve full-year 2026 assessments so gifts can open — waits on Admin/Finance decisions.
+
 # Finance V1 approved withdrawal visibility
 - [x] Show the shared Awaiting Disbursement list in Withdrawals and Approvals, alongside existing lists, without changing approvals, payment processing or settled records.
 - [x] Read the V1 Action needed, shared approval/release flows and V2 Release Payments paths; isolated browser checks of both changed V1 views passed with a synthetic UGX 27,000 request and Release Payment button. Build passed; no payment sent.

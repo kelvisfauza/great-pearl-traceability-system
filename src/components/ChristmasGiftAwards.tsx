@@ -13,6 +13,7 @@ import { ChristmasGiftAward, useChristmasGift } from '@/hooks/useChristmasGift';
 import { toast } from 'sonner';
 
 type Staff = { id: string; name: string };
+type SavedVoucher = { id: string; employee_id: string; employee_name: string; voucher_amount: number; performance_rank: number; performance_score: number; status: string };
 const fmt = (n: number) => `UGX ${n.toLocaleString()}`;
 const labels = { pending_finance: 'Waiting for Finance', ready: 'Approved · opens 18 December', paid: 'Credited to wallet', rejected: 'Rejected' };
 
@@ -27,6 +28,8 @@ export default function ChristmasGiftAwards() {
   const [score, setScore] = useState('');
   const [evidence, setEvidence] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [vouchers, setVouchers] = useState<SavedVoucher[]>([]);
+  const [voucherError, setVoucherError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const amount = score !== '' && Number.isFinite(Number(score)) && Number(score) >= 0 && Number(score) <= 100 ? christmasGiftAmount(Number(score)) : null;
   const load = useCallback(async () => {
@@ -36,7 +39,12 @@ export default function ChristmasGiftAwards() {
     const { data: people, error: peopleError } = await supabase.from('employees').select('id,name').ilike('status', 'active').or('disabled.is.null,disabled.eq.false').order('name').range(0, 999);
     if (peopleError) { setError(peopleError.message); return; }
     setAwards(data as ChristmasGiftAward[]); setStaff(people || []); setError(null);
-  }, [processor]);
+    if (!admin) return;
+    // Saved vouchers are shown for review only; nothing here pays or claims them.
+    const { data: saved, error: savedError } = await supabase.from('christmas_vouchers').select('id,employee_id,employee_name,voucher_amount,performance_rank,performance_score,status').eq('year', 2026).order('performance_rank').range(0, 999);
+    if (savedError) { setVoucherError(savedError.message); return; }
+    setVouchers((saved || []) as SavedVoucher[]); setVoucherError(null);
+  }, [processor, admin]);
   useEffect(() => { void load(); }, [load]);
   const act = async (action: 'review' | 'approve' | 'reject', id?: string) => {
     setBusy(true);
@@ -66,5 +74,21 @@ export default function ChristmasGiftAwards() {
       {a.reference && <p className="text-xs break-all">Wallet reference: {a.reference}</p>}
       {a.status === 'pending_finance' && a.reviewed_by !== user?.id && a.employee_id !== employee?.id && <div className="flex gap-2"><Button disabled={busy} onClick={() => act('approve', a.id)}>Approve gift</Button><Button variant="outline" disabled={busy} onClick={() => act('reject', a.id)}>Reject</Button></div>}
     </article>)}</div>
+    {admin && <div className="space-y-3 border-t pt-6">
+      <div><h3 className="text-lg font-semibold">Saved 2026 vouchers</h3><p className="text-sm text-muted-foreground">Earlier voucher records, shown for review only. They are not paid from here; a gift is paid only after an assessment above is approved.</p></div>
+      {voucherError && <p role="alert" className="text-destructive">Saved vouchers could not be loaded: {voucherError}</p>}
+      {!voucherError && vouchers.length === 0 && <p className="text-muted-foreground">No saved 2026 vouchers.</p>}
+      {vouchers.length > 0 && <>
+        <p className="text-sm font-medium">{vouchers.length} vouchers · {fmt(vouchers.reduce((t, v) => t + v.voucher_amount, 0))} in total</p>
+        <ul className="divide-y">{vouchers.map(v => {
+          const assessed = awards.some(a => a.employee_id === v.employee_id);
+          const canAssess = !assessed && v.employee_id !== employee?.id && staff.some(s => s.id === v.employee_id);
+          return <li key={v.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+            <div><p className="font-medium">{v.performance_rank}. {v.employee_name}</p><p className="text-sm text-muted-foreground">Saved score {v.performance_score}% · {fmt(v.voucher_amount)}</p></div>
+            <div className="flex items-center gap-2"><Badge variant="outline">{assessed ? 'Assessment submitted' : v.status === 'pending' ? 'Not paid' : v.status}</Badge>{canAssess && <Button type="button" size="sm" variant="outline" onClick={() => { setWho(v.employee_id); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Assess {v.employee_name}</Button>}</div>
+          </li>;
+        })}</ul>
+      </>}
+    </div>}
   </section>;
 }
