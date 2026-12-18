@@ -53,23 +53,23 @@ const BookingDetailsDialog = ({ bookingId, open, onOpenChange }: BookingDetailsD
   const { toast } = useToast();
 
   const handleResendConfirmation = async () => {
-    if (!booking.supplier_phone) return;
+    if (!booking!.supplier_phone) return;
     setSendingConfirmSms(true);
     const message = `Great Agro Coffee: Booking confirmed.
 
-Dear ${booking.supplier_name},
+Dear ${booking!.supplier_name},
 
-${booking.coffee_type} ${booking.booked_quantity_kg.toLocaleString()}kg @ UGX ${booking.booked_price_per_kg.toLocaleString()}/kg. Valid until ${booking.expiry_date}.
+${booking!.coffee_type} ${booking!.booked_quantity_kg.toLocaleString()}kg @ UGX ${booking!.booked_price_per_kg.toLocaleString()}/kg. Valid until ${booking!.expiry_date}.
 
 Thank you for your business with Great Agro Coffee.`;
     try {
       const { error } = await supabase.functions.invoke('send-sms', {
-        body: { phone: booking.supplier_phone, message, userName: booking.supplier_name, messageType: 'coffee_booking', department: 'Procurement' }
+        body: { phone: booking!.supplier_phone, message, userName: booking!.supplier_name, messageType: 'coffee_booking', department: 'Procurement' }
       });
       if (error) throw error;
       toast({
         title: "Confirmation sent",
-        description: `Booking confirmation resent to ${booking.supplier_name} (${booking.supplier_phone})`
+        description: `Booking confirmation resent to ${booking!.supplier_name} (${booking!.supplier_phone})`
       });
     } catch (error) {
       console.error('Failed to resend booking confirmation SMS:', error);
@@ -83,24 +83,24 @@ Thank you for your business with Great Agro Coffee.`;
   };
 
   const sendClosureSMS = async () => {
-    if (!booking.supplier_phone) return;
+    if (!booking!.supplier_phone) return;
     
     setSendingCloseSms(true);
     
     const message = `Great Agro Coffee - Booking Closed
 
-Dear ${booking.supplier_name},
+Dear ${booking!.supplier_name},
 
 Your booking has been closed:
-☕ Type: ${booking.coffee_type}
-✅ Delivered: ${booking.delivered_quantity_kg.toLocaleString()} kg
-${booking.remaining_quantity_kg > 0 ? `❌ Remaining written off: ${booking.remaining_quantity_kg.toLocaleString()} kg` : ''}
+☕ Type: ${booking!.coffee_type}
+✅ Delivered: ${booking!.delivered_quantity_kg.toLocaleString()} kg
+${booking!.remaining_quantity_kg > 0 ? `❌ Remaining written off: ${booking!.remaining_quantity_kg.toLocaleString()} kg` : ''}
 
 Thank you for your business with Great Agro Coffee.`;
 
     try {
       await supabase.functions.invoke('send-sms', {
-        body: { phone: booking.supplier_phone, message, userName: booking.supplier_name, messageType: 'coffee_booking', department: 'Procurement' }
+        body: { phone: booking!.supplier_phone, message, userName: booking!.supplier_name, messageType: 'coffee_booking', department: 'Procurement' }
       });
     } catch (error) {
       console.error('Failed to send closure SMS:', error);

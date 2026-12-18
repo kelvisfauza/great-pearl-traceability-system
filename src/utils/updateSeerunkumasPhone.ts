@@ -16,7 +16,7 @@ export const updateSeerunkumasPhone = async () => {
     
     if (!employeeSnapshot.empty) {
       const employeeDoc = employeeSnapshot.docs[0];
-      const employeeRef = doc(db, 'employees', employeeDoc.id);
+      const employeeRef = doc(db, 'employees', employeeDoc!.id);
       
       await updateDoc(employeeRef, {
         phone,
@@ -26,7 +26,7 @@ export const updateSeerunkumasPhone = async () => {
       console.log('✅ Phone updated in Firebase');
       
       // Update in Supabase
-      const email = employeeDoc.data().email;
+      const email = employeeDoc!.data()["email"];
       const { error: supabaseError } = await supabase
         .from('employees')
         .update({ 

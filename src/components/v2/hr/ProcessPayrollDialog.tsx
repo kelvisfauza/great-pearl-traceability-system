@@ -225,7 +225,7 @@ const ProcessPayrollDialog = () => {
       const totalOriginal = advances.reduce((sum, a) => sum + Number(a.original_amount), 0);
       advMinPayment = totalMinPayment;
       setAdvanceInfo({
-        id: advances[0].id,
+        id: advances[0]!.id,
         remaining_balance: totalRemaining,
         minimum_payment: totalMinPayment,
         original_amount: totalOriginal,

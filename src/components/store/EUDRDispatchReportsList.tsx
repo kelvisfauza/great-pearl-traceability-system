@@ -147,7 +147,7 @@ const EUDRDispatchReportsList = ({ reports, showAll = false, onRefresh }: EUDRDi
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground">{report.created_by_name}</TableCell>
                   <TableCell>
-                    <DispatchAnalysisLink analysisId={report.dispatch_analysis_id} />
+                    <DispatchAnalysisLink analysisId={report.dispatch_analysis_id!} />
                   </TableCell>
                   <TableCell>
                      <div className="flex items-center gap-2">

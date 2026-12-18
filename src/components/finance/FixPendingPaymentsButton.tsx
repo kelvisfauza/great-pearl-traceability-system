@@ -31,7 +31,7 @@ export const FixPendingPaymentsButton = () => {
       console.error('Error fixing payments:', error);
       toast({
         title: "Error",
-        description: error.message || "Failed to fix pending payments",
+        description: (error as any).message || "Failed to fix pending payments",
         variant: "destructive"
       });
     } finally {

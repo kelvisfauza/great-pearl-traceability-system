@@ -54,7 +54,7 @@ export const useWorkflowTracking = () => {
       }
       
       // Map Supabase data to match interface
-      const steps: WorkflowStep[] = (stepsData || []).map(step => ({
+      const steps: WorkflowStep[] = ((stepsData || []).map(step => ({
         id: step.id,
         paymentId: step.payment_id,
         qualityAssessmentId: step.quality_assessment_id,
@@ -66,7 +66,7 @@ export const useWorkflowTracking = () => {
         timestamp: step.timestamp,
         processedBy: step.processed_by,
         status: step.status as WorkflowStep['status']
-      }));
+      }))! as any);
       
       // Fetch modification requests from Supabase (if table exists)
       // For now, set empty array as modification_requests table may not exist
@@ -93,7 +93,7 @@ export const useWorkflowTracking = () => {
       const now = new Date().toISOString();
       const { data, error } = await supabase
         .from('workflow_steps')
-        .insert({
+        .insert(({
           payment_id: stepData.paymentId,
           quality_assessment_id: stepData.qualityAssessmentId,
           from_department: stepData.fromDepartment,
@@ -106,7 +106,7 @@ export const useWorkflowTracking = () => {
           timestamp: now,
           created_at: now,
           updated_at: now
-        })
+        } as any))
         .select();
       
       if (error) {

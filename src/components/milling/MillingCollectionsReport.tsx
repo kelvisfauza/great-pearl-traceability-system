@@ -125,11 +125,11 @@ const MillingCollectionsReport = () => {
     const header = () => {
       doc.setFont("helvetica", "bold");
       doc.setFontSize(9);
-      doc.text("Date", cols[0], y);
-      doc.text("Customer", cols[1], y);
-      doc.text("Method", cols[2], y);
-      doc.text("Amount (UGX)", cols[3], y);
-      doc.text("Remitted", cols[4], y);
+      doc.text("Date", cols[0]!, y);
+      doc.text("Customer", cols[1]!, y);
+      doc.text("Method", cols[2]!, y);
+      doc.text("Amount (UGX)", cols[3]!, y);
+      doc.text("Remitted", cols[4]!, y);
       y += 6;
       doc.line(40, y, pageW - 40, y);
       y += 12;
@@ -143,11 +143,11 @@ const MillingCollectionsReport = () => {
         y = 48;
         header();
       }
-      doc.text(format(new Date(r.date), "dd/MM/yy"), cols[0], y);
-      doc.text(String(r.customer_name || "-").slice(0, 30), cols[1], y);
-      doc.text(String(r.method).slice(0, 20), cols[2], y);
-      doc.text(r.amount.toLocaleString(), cols[3], y);
-      doc.text(r.remitted ? "Yes" : "No", cols[4], y);
+      doc.text(format(new Date(r.date), "dd/MM/yy"), cols[0]!, y);
+      doc.text(String(r.customer_name || "-").slice(0, 30), cols[1]!, y);
+      doc.text(String(r.method).slice(0, 20), cols[2]!, y);
+      doc.text(r.amount.toLocaleString(), cols[3]!, y);
+      doc.text(r.remitted ? "Yes" : "No", cols[4]!, y);
       y += 14;
     });
 

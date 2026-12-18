@@ -45,9 +45,9 @@ const NewCoffeeReceiptDialog = ({ open, onOpenChange }: NewCoffeeReceiptDialogPr
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { register, handleSubmit, reset, setValue, watch } = useForm<ReceiptForm>({
-    defaultValues: {
+    defaultValues: ({
       date: new Date().toISOString().split('T')[0]
-    }
+    } as any)
   });
 
   const { data: suppliers } = useQuery({
@@ -160,7 +160,7 @@ const NewCoffeeReceiptDialog = ({ open, onOpenChange }: NewCoffeeReceiptDialogPr
           <DialogTitle>New Coffee Receipt</DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <form onSubmit={handleSubmit((onSubmit as any))} className="space-y-4">
           <div>
             <Label htmlFor="supplier_id">Supplier *</Label>
             <Select value={supplierId || ''} onValueChange={(value) => setValue('supplier_id', value)}>

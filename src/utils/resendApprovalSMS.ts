@@ -15,7 +15,7 @@ export const resendApprovalSMS = async (requestId: string) => {
     return data;
   } catch (error) {
     console.error('❌ Failed to send SMS:', error);
-    return { success: false, error: error.message };
+    return { success: false, error: (error as any).message };
   }
 };
 

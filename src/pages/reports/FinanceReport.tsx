@@ -2,7 +2,7 @@ import Layout from "@/components/Layout";
 import FinanceMonthlyReport from "@/components/reports/FinanceMonthlyReport";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 const FinanceReport = () => {
   const navigate = useNavigate();

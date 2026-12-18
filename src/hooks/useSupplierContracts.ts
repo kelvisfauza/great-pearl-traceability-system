@@ -70,7 +70,7 @@ export const useSupplierContracts = () => {
           approved_by: contract.approved_by,
           approved_at: contract.approved_at
         }));
-        setContracts(formattedContracts);
+        setContracts((formattedContracts! as any));
       }
     } catch (error) {
       console.error('Error fetching contracts:', error);
@@ -192,7 +192,7 @@ export const useSupplierContracts = () => {
           voided_by: approvedBy,
           void_reason: approval.reason
         })
-        .eq('id', approval.contract_id);
+        .eq('id', approval.contract_id!);
 
       if (updateContractError) throw updateContractError;
 

@@ -63,7 +63,7 @@ const UserLocationMap = ({ users }: UserLocationMapProps) => {
 
     setSelectedUserId((current) => {
       if (current && usersWithLocation.some((user) => user.id === current)) return current;
-      return usersWithLocation[0].id;
+      return usersWithLocation[0]!.id;
     });
   }, [usersWithLocation]);
 
@@ -154,7 +154,7 @@ const UserLocationMap = ({ users }: UserLocationMapProps) => {
                         <p className="line-clamp-2 text-xs text-muted-foreground">
                           {user.location_address || `${user.latitude.toFixed(6)}, ${user.longitude.toFixed(6)}`}
                         </p>
-                        <DeviceLabel type={user.device_type} model={user.device_model} />
+                        <DeviceLabel type={user.device_type!} model={user.device_model!} />
                       </div>
 
                       <span className="text-[10px] text-muted-foreground">

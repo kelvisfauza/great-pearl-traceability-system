@@ -57,23 +57,23 @@ export function useNavigationActionCounts(paths: string[]) {
   const failed = new Set<string>();
   specs.forEach((s, i) => {
     if (!s.enabled) return;
-    if (results[i].isError) failed.add(s.key);
-    else data[s.key] = results[i].data;
+    if (results[i]!.isError) failed.add(s.key);
+    else data[s.key] = results[i]!.data;
   });
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Kampala', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   const values: Record<string, number | undefined> = {};
-  if (data.requests !== undefined) {
-    const calculated = requestActionCounts(data.requests.map((r: any) => ({ ...r, details: { end_date: r.leave_end_date } })), data.providers || [], data.reviews || [], today);
-    values.leave = calculated.leave;
-    if (data.providers !== undefined) {
-      values.approvals = calculated.approvals;
-      values.finance = calculated.finance;
-      if (data.reviews !== undefined) values.procurementReview = calculated.procurementReview;
+  if (data["requests"] !== undefined) {
+    const calculated = requestActionCounts(data["requests"].map((r: any) => ({ ...r, details: { end_date: r.leave_end_date } })), data["providers"] || [], data["reviews"] || [], today);
+    values["leave"] = calculated.leave;
+    if (data["providers"] !== undefined) {
+      values["approvals"] = calculated.approvals;
+      values["finance"] = calculated.finance;
+      if (data["reviews"] !== undefined) values["procurementReview"] = calculated.procurementReview;
     }
   }
   for (const key of ['loans', 'instant', 'edits', 'deletions', 'suppliers', 'clearances', 'salaries', 'coffeePayments', 'qualityV2', 'tickets']) values[key] = data[key];
-  if (data.qualityRecords !== undefined && data.assessments !== undefined) {
-    values.quality = pendingQualityBatches(data.qualityRecords, data.assessments);
+  if (data["qualityRecords"] !== undefined && data["assessments"] !== undefined) {
+    values["quality"] = pendingQualityBatches(data["qualityRecords"], data["assessments"]);
   }
   const dependencies: Record<string, string[]> = { approvals: ['requests', 'providers'], finance: ['requests', 'providers'], procurementReview: ['requests', 'providers', 'reviews'], leave: ['requests'], quality: ['qualityRecords', 'assessments'] };
   return (path: string) => {

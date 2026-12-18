@@ -52,7 +52,7 @@ export const EditWarehouseModal = ({ open, onOpenChange, warehouse, onSuccess }:
           current_bags: currentBags,
           status: formData.status
         })
-        .eq('id', warehouse?.id);
+        .eq('id', warehouse?.id!);
 
       if (error) throw error;
 

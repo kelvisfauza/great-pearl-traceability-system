@@ -43,7 +43,7 @@ export async function restoreFirebaseCoffeeRecords() {
       // Update each matching Firebase record
       firebaseSnapshot.docs.forEach(firebaseDoc => {
         const firebaseData = firebaseDoc.data();
-        const currentFirebaseKg = Number(firebaseData.kilograms || 0);
+        const currentFirebaseKg = Number(firebaseData["kilograms"] || 0);
         const supabaseKg = Number(supabaseRecord.kilograms || 0);
         
         // Only update if values differ
@@ -53,10 +53,10 @@ export async function restoreFirebaseCoffeeRecords() {
           updates.push(
             updateDoc(doc(db, 'coffee_records', firebaseDoc.id), {
               kilograms: supabaseKg,
-              bags: supabaseRecord.bags || firebaseData.bags,
-              coffee_type: supabaseRecord.coffee_type || firebaseData.coffee_type,
-              supplier_name: supabaseRecord.supplier_name || firebaseData.supplier_name,
-              status: supabaseRecord.status || firebaseData.status,
+              bags: supabaseRecord.bags || firebaseData["bags"],
+              coffee_type: supabaseRecord.coffee_type || firebaseData["coffee_type"],
+              supplier_name: supabaseRecord.supplier_name || firebaseData["supplier_name"],
+              status: supabaseRecord.status || firebaseData["status"],
               updated_at: new Date().toISOString()
             })
           );

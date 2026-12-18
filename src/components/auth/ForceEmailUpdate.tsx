@@ -126,7 +126,7 @@ const ForceEmailUpdate: React.FC = () => {
               value={newEmail}
               onChange={(e) => setNewEmail(e.target.value)}
               placeholder={suggested || `yourname${COMPANY_DOMAIN}`}
-              className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
+              className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground outline-hidden focus:border-primary"
               required
             />
             <p className="mt-1 text-[11px] text-muted-foreground">

@@ -10,7 +10,7 @@ export const AUTOMATION_DEFAULTS: Record<AutomationNumberKey, number> = { withdr
 export const AUTOMATION_BOUNDS: Record<AutomationNumberKey, [number, number]> = { withdrawal_limit: [1000, 500000], work_days: [1, 30], max_per_day: [1, 5], source_days: [1, 60], meal_limit: [1000, 500000], meal_usual_multiplier: [1, 5] };
 
 const parse = (v: Record<string, any>): AutomationControls => {
-  const out: any = { meal_auto: v.meal_auto !== false, withdrawal_auto: v.withdrawal_auto !== false, outlook_ooo: v.outlook_ooo !== false, changed_by: v.changed_by, changed_at: v.changed_at };
+  const out: any = { meal_auto: v["meal_auto"] !== false, withdrawal_auto: v["withdrawal_auto"] !== false, outlook_ooo: v["outlook_ooo"] !== false, changed_by: v["changed_by"], changed_at: v["changed_at"] };
   (Object.keys(AUTOMATION_DEFAULTS) as AutomationNumberKey[]).forEach(k => {
     const n = Number(v[k]); const [lo, hi] = AUTOMATION_BOUNDS[k];
     out[k] = Number.isFinite(n) && n > 0 ? Math.min(hi, Math.max(lo, n)) : AUTOMATION_DEFAULTS[k];

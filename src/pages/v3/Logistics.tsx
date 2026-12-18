@@ -40,13 +40,13 @@ export default function V3Logistics() {
   const dispatch = useMutation({
     mutationFn: async () => {
       const { data, error } = await (supabase.rpc as any)('v3_dispatch_transfer', {
-        p_batch_id: form.batch_id,
-        p_to_branch_id: form.to_branch_id,
-        p_bags: Number(form.bags || 0),
-        p_kg: Number(form.kg || 0),
-        p_vehicle: form.vehicle || null,
-        p_driver: form.driver || null,
-        p_seal: form.seal || null,
+        p_batch_id: form["batch_id"],
+        p_to_branch_id: form["to_branch_id"],
+        p_bags: Number(form["bags"] || 0),
+        p_kg: Number(form["kg"] || 0),
+        p_vehicle: form["vehicle"] || null,
+        p_driver: form["driver"] || null,
+        p_seal: form["seal"] || null,
       });
       if (error) throw error;
       return data as any;
@@ -81,7 +81,7 @@ export default function V3Logistics() {
     onError: (e: any) => toast({ title: 'Could not receive transfer', description: e.message, variant: 'destructive' }),
   });
 
-  const selected = batches.find((b: any) => b.id === form.batch_id);
+  const selected = batches.find((b: any) => b.id === form["batch_id"]);
 
   return (
     <V3Layout
@@ -95,7 +95,7 @@ export default function V3Logistics() {
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <Label>Batch</Label>
-                <Select value={form.batch_id} onValueChange={(v) => setForm({ ...form, batch_id: v })}>
+                <Select value={form["batch_id"]} onValueChange={(v) => setForm({ ...form, batch_id: v })}>
                   <SelectTrigger><SelectValue placeholder="Select batch" /></SelectTrigger>
                   <SelectContent>
                     {batches.map((b: any) => (
@@ -107,19 +107,19 @@ export default function V3Logistics() {
               </div>
               <div className="sm:col-span-2">
                 <Label>Destination store</Label>
-                <Select value={form.to_branch_id} onValueChange={(v) => setForm({ ...form, to_branch_id: v })}>
+                <Select value={form["to_branch_id"]} onValueChange={(v) => setForm({ ...form, to_branch_id: v })}>
                   <SelectTrigger><SelectValue placeholder="Select destination" /></SelectTrigger>
                   <SelectContent>{branches.map((b: any) => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
-              <div><Label>Bags</Label><Input type="number" value={form.bags || ''} onChange={(e) => setForm({ ...form, bags: e.target.value })} /></div>
-              <div><Label>Dispatch kg</Label><Input type="number" value={form.kg || ''} onChange={(e) => setForm({ ...form, kg: e.target.value })} /></div>
-              <div><Label>Vehicle</Label><Input value={form.vehicle || ''} onChange={(e) => setForm({ ...form, vehicle: e.target.value })} /></div>
-              <div><Label>Driver</Label><Input value={form.driver || ''} onChange={(e) => setForm({ ...form, driver: e.target.value })} /></div>
-              <div className="sm:col-span-2"><Label>Seal number</Label><Input value={form.seal || ''} onChange={(e) => setForm({ ...form, seal: e.target.value })} /></div>
+              <div><Label>Bags</Label><Input type="number" value={form["bags"] || ''} onChange={(e) => setForm({ ...form, bags: e.target.value })} /></div>
+              <div><Label>Dispatch kg</Label><Input type="number" value={form["kg"] || ''} onChange={(e) => setForm({ ...form, kg: e.target.value })} /></div>
+              <div><Label>Vehicle</Label><Input value={form["vehicle"] || ''} onChange={(e) => setForm({ ...form, vehicle: e.target.value })} /></div>
+              <div><Label>Driver</Label><Input value={form["driver"] || ''} onChange={(e) => setForm({ ...form, driver: e.target.value })} /></div>
+              <div className="sm:col-span-2"><Label>Seal number</Label><Input value={form["seal"] || ''} onChange={(e) => setForm({ ...form, seal: e.target.value })} /></div>
             </div>
             <DialogFooter>
-              <Button onClick={() => dispatch.mutate()} disabled={dispatch.isPending || !form.batch_id || !form.to_branch_id || !form.kg}>Dispatch</Button>
+              <Button onClick={() => dispatch.mutate()} disabled={dispatch.isPending || !form["batch_id"] || !form["to_branch_id"] || !form["kg"]}>Dispatch</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>

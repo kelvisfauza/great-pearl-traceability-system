@@ -64,7 +64,7 @@ export const useMonthlySalaryTracking = (
       const { data: lastMonthRequests } = await supabase
         .from('approval_requests')
         .select('amount, title, details, created_at')
-        .eq('requestedby', employeeEmail)
+        .eq('requestedby', employeeEmail!)
         .eq('type', 'Employee Salary Request')
         .eq('status', 'Approved')
         .gte('created_at', startOfLastMonth.toISOString())
@@ -78,14 +78,14 @@ export const useMonthlySalaryTracking = (
       const { data: activeAdvances } = await supabase
         .from('employee_salary_advances')
         .select('remaining_balance')
-        .eq('employee_email', employeeEmail)
+        .eq('employee_email', employeeEmail!)
         .eq('status', 'active');
 
       // Also check approval_requests and money_requests for this month's advances
       const { data: advanceRequests } = await supabase
         .from('approval_requests')
         .select('amount, status, created_at')
-        .eq('requestedby', employeeEmail)
+        .eq('requestedby', employeeEmail!)
         .eq('type', 'Salary Advance')
         .eq('status', 'Approved')
         .gte('created_at', startOfMonth.toISOString());
@@ -93,7 +93,7 @@ export const useMonthlySalaryTracking = (
       const { data: moneyAdvances } = await supabase
         .from('approval_requests')
         .select('amount, status, created_at')
-        .eq('requestedby', employeeEmail)
+        .eq('requestedby', employeeEmail!)
         .eq('type', 'Salary Advance')
         .eq('status', 'Approved')
         .gte('created_at', startOfMonth.toISOString());
@@ -108,7 +108,7 @@ export const useMonthlySalaryTracking = (
       const { data: overtimeAwards } = await supabase
         .from('overtime_awards')
         .select('total_amount, status')
-        .eq('employee_email', employeeEmail)
+        .eq('employee_email', employeeEmail!)
         .gte('created_at', startOfMonth.toISOString())
         .in('status', ['pending', 'claimed']);
 
@@ -120,7 +120,7 @@ export const useMonthlySalaryTracking = (
       const { data: monthlyRequests, error: requestsError } = await supabase
         .from('approval_requests')
         .select('amount, status, created_at')
-        .eq('requestedby', employeeEmail)
+        .eq('requestedby', employeeEmail!)
         .eq('type', 'Employee Salary Request')
         .eq('status', 'Approved')
         .gte('created_at', cutoffDate.toISOString());
@@ -129,7 +129,7 @@ export const useMonthlySalaryTracking = (
       const { data: moneySalaryRequests } = await supabase
         .from('approval_requests')
         .select('amount, status, created_at')
-        .eq('requestedby', employeeEmail)
+        .eq('requestedby', employeeEmail!)
         .in('type', ['Mid-Month Salary', 'End-Month Salary', 'Employee Salary Request'])
         .eq('status', 'Approved')
         .gte('created_at', cutoffDate.toISOString());

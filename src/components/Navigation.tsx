@@ -1,7 +1,7 @@
 
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "@/lib/router-compat";
 import { 
   Coffee,
   Users,
@@ -296,7 +296,7 @@ const Navigation = () => {
                       asChild
                     >
                       <Link to={item.path}>
-                        <item.icon className="h-3 w-3 xs:h-4 xs:w-4 mr-1 xs:mr-2 flex-shrink-0" />
+                        <item.icon className="h-3 w-3 xs:h-4 xs:w-4 mr-1 xs:mr-2 shrink-0" />
                         <span className="truncate text-xs xs:text-sm">{item.name}</span>
                       </Link>
                     </Button>
@@ -325,7 +325,7 @@ const Navigation = () => {
           asChild
         >
           <Link to="/v2">
-            <ArrowRight className="h-3 w-3 xs:h-4 xs:w-4 mr-1 xs:mr-2 flex-shrink-0" />
+            <ArrowRight className="h-3 w-3 xs:h-4 xs:w-4 mr-1 xs:mr-2 shrink-0" />
             <span className="truncate">Switch to V2</span>
           </Link>
         </Button>
@@ -335,7 +335,7 @@ const Navigation = () => {
           className="w-full justify-start text-xs xs:text-sm h-8 xs:h-9 text-red-600 hover:text-red-700 hover:bg-red-50"
           onClick={handleLogout}
         >
-          <LogOut className="h-3 w-3 xs:h-4 xs:w-4 mr-1 xs:mr-2 flex-shrink-0" />
+          <LogOut className="h-3 w-3 xs:h-4 xs:w-4 mr-1 xs:mr-2 shrink-0" />
           <span className="truncate">Sign Out</span>
         </Button>
       </div>

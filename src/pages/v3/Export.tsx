@@ -62,20 +62,20 @@ export default function V3Export() {
   const createShipment = useMutation({
     mutationFn: async () => {
       const number = `YEDA-SHP-${Date.now().toString().slice(-6)}`;
-      const { data, error } = await supabase.from('v3_export_shipments').insert({
+      const { data, error } = await supabase.from('v3_export_shipments').insert(({
         shipment_number: number,
-        contract_id: form.contract_id || null,
-        coffee_type: form.coffee_type || null,
-        grade: form.grade || null,
-        planned_kg: Number(form.planned_kg || 0),
-        bags: Number(form.bags || 0),
-        destination_country: form.destination_country || null,
-        port_of_loading: form.port_of_loading || 'Mombasa',
-        port_of_discharge: form.port_of_discharge || null,
-        etd: form.etd || null,
-        notes: form.notes || null,
+        contract_id: form["contract_id"] || null,
+        coffee_type: form["coffee_type"] || null,
+        grade: form["grade"] || null,
+        planned_kg: Number(form["planned_kg"] || 0),
+        bags: Number(form["bags"] || 0),
+        destination_country: form["destination_country"] || null,
+        port_of_loading: form["port_of_loading"] || 'Mombasa',
+        port_of_discharge: form["port_of_discharge"] || null,
+        etd: form["etd"] || null,
+        notes: form["notes"] || null,
         created_by: (await supabase.auth.getUser()).data.user?.id,
-      }).select().single();
+      } as any)).select().single();
       if (error) throw error;
       await supabase.from('v3_export_documents').insert(
         REQUIRED_DOCS.map((d) => ({ shipment_id: data.id, document_type: d, mandatory: d !== 'Insurance Certificate' })),
@@ -115,12 +115,12 @@ export default function V3Export() {
   const loadShipment = useMutation({
     mutationFn: async () => {
       const { data, error } = await (supabase.rpc as any)('v3_load_shipment', {
-        p_shipment_id: current.id,
-        p_loaded_kg: Number(loadForm.loaded_kg || 0),
-        p_bags: loadForm.bags ? Number(loadForm.bags) : null,
-        p_container: loadForm.container || current.container_number || null,
-        p_seal: loadForm.seal || current.seal_number || null,
-        p_tare_kg: loadForm.tare ? Number(loadForm.tare) : null,
+        p_shipment_id: current!.id,
+        p_loaded_kg: Number(loadForm["loaded_kg"] || 0),
+        p_bags: loadForm["bags"] ? Number(loadForm["bags"]) : null,
+        p_container: loadForm["container"] || current!.container_number || null,
+        p_seal: loadForm["seal"] || current!.seal_number || null,
+        p_tare_kg: loadForm["tare"] ? Number(loadForm["tare"]) : null,
       });
       if (error) throw error;
       return data as any;
@@ -146,7 +146,7 @@ export default function V3Export() {
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <Label>Buyer contract</Label>
-                <Select value={form.contract_id} onValueChange={(v) => setForm({ ...form, contract_id: v })}>
+                <Select value={form["contract_id"]} onValueChange={(v) => setForm({ ...form, contract_id: v })}>
                   <SelectTrigger><SelectValue placeholder="Select contract" /></SelectTrigger>
                   <SelectContent>
                     {contracts.map((c: any) => (
@@ -155,14 +155,14 @@ export default function V3Export() {
                   </SelectContent>
                 </Select>
               </div>
-              <div><Label>Coffee type</Label><Input value={form.coffee_type || ''} onChange={(e) => setForm({ ...form, coffee_type: e.target.value })} /></div>
-              <div><Label>Grade</Label><Input value={form.grade || ''} onChange={(e) => setForm({ ...form, grade: e.target.value })} /></div>
-              <div><Label>Planned kg</Label><Input type="number" value={form.planned_kg || ''} onChange={(e) => setForm({ ...form, planned_kg: e.target.value })} /></div>
-              <div><Label>Bags</Label><Input type="number" value={form.bags || ''} onChange={(e) => setForm({ ...form, bags: e.target.value })} /></div>
-              <div><Label>Destination country</Label><Input value={form.destination_country || ''} onChange={(e) => setForm({ ...form, destination_country: e.target.value })} /></div>
-              <div><Label>Port of discharge</Label><Input value={form.port_of_discharge || ''} onChange={(e) => setForm({ ...form, port_of_discharge: e.target.value })} /></div>
-              <div><Label>ETD</Label><Input type="date" value={form.etd || ''} onChange={(e) => setForm({ ...form, etd: e.target.value })} /></div>
-              <div className="sm:col-span-2"><Label>Notes</Label><Textarea rows={2} value={form.notes || ''} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
+              <div><Label>Coffee type</Label><Input value={form["coffee_type"] || ''} onChange={(e) => setForm({ ...form, coffee_type: e.target.value })} /></div>
+              <div><Label>Grade</Label><Input value={form["grade"] || ''} onChange={(e) => setForm({ ...form, grade: e.target.value })} /></div>
+              <div><Label>Planned kg</Label><Input type="number" value={form["planned_kg"] || ''} onChange={(e) => setForm({ ...form, planned_kg: e.target.value })} /></div>
+              <div><Label>Bags</Label><Input type="number" value={form["bags"] || ''} onChange={(e) => setForm({ ...form, bags: e.target.value })} /></div>
+              <div><Label>Destination country</Label><Input value={form["destination_country"] || ''} onChange={(e) => setForm({ ...form, destination_country: e.target.value })} /></div>
+              <div><Label>Port of discharge</Label><Input value={form["port_of_discharge"] || ''} onChange={(e) => setForm({ ...form, port_of_discharge: e.target.value })} /></div>
+              <div><Label>ETD</Label><Input type="date" value={form["etd"] || ''} onChange={(e) => setForm({ ...form, etd: e.target.value })} /></div>
+              <div className="sm:col-span-2"><Label>Notes</Label><Textarea rows={2} value={form["notes"] || ''} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
             </div>
             <DialogFooter>
               <Button onClick={() => createShipment.mutate()} disabled={createShipment.isPending}>Create shipment</Button>
@@ -225,9 +225,9 @@ export default function V3Export() {
                 <div key={key}>
                   <Label className="text-xs">{label}</Label>
                   <Input
-                    defaultValue={current[key] || ''}
+                    defaultValue={(current as any)[key!] || ''}
                     disabled={!canEdit}
-                    onBlur={(e) => e.target.value !== (current[key] || '') && updateShipment.mutate({ id: current.id, patch: { [key]: e.target.value } })}
+                    onBlur={(e) => e.target.value !== ((current as any)[key!] || '') && updateShipment.mutate({ id: current.id, patch: { [key!]: e.target.value } })}
                   />
                 </div>
               ))}
@@ -325,11 +325,11 @@ export default function V3Export() {
         <DialogContent className="max-w-md">
           <DialogHeader><DialogTitle>Record container loading — {current?.shipment_number}</DialogTitle></DialogHeader>
           <div className="grid gap-3 sm:grid-cols-2">
-            <div><Label>Loaded kg</Label><Input type="number" value={loadForm.loaded_kg || ''} onChange={(e) => setLoadForm({ ...loadForm, loaded_kg: e.target.value })} /></div>
-            <div><Label>Bags</Label><Input type="number" value={loadForm.bags || ''} onChange={(e) => setLoadForm({ ...loadForm, bags: e.target.value })} /></div>
-            <div><Label>Container number</Label><Input value={loadForm.container ?? (current?.container_number || '')} onChange={(e) => setLoadForm({ ...loadForm, container: e.target.value })} /></div>
-            <div><Label>Seal number</Label><Input value={loadForm.seal ?? (current?.seal_number || '')} onChange={(e) => setLoadForm({ ...loadForm, seal: e.target.value })} /></div>
-            <div className="sm:col-span-2"><Label>Container tare (kg)</Label><Input type="number" value={loadForm.tare || ''} onChange={(e) => setLoadForm({ ...loadForm, tare: e.target.value })} /></div>
+            <div><Label>Loaded kg</Label><Input type="number" value={loadForm["loaded_kg"] || ''} onChange={(e) => setLoadForm({ ...loadForm, loaded_kg: e.target.value })} /></div>
+            <div><Label>Bags</Label><Input type="number" value={loadForm["bags"] || ''} onChange={(e) => setLoadForm({ ...loadForm, bags: e.target.value })} /></div>
+            <div><Label>Container number</Label><Input value={loadForm["container"] ?? (current?.container_number || '')} onChange={(e) => setLoadForm({ ...loadForm, container: e.target.value })} /></div>
+            <div><Label>Seal number</Label><Input value={loadForm["seal"] ?? (current?.seal_number || '')} onChange={(e) => setLoadForm({ ...loadForm, seal: e.target.value })} /></div>
+            <div className="sm:col-span-2"><Label>Container tare (kg)</Label><Input type="number" value={loadForm["tare"] || ''} onChange={(e) => setLoadForm({ ...loadForm, tare: e.target.value })} /></div>
           </div>
           <DialogFooter><Button onClick={() => loadShipment.mutate()} disabled={loadShipment.isPending}>Confirm loading</Button></DialogFooter>
         </DialogContent>

@@ -24,7 +24,7 @@ export const sendKibabaSMS = async () => {
     }
     
     const request = requests[0];
-    console.log('✅ Found request:', request.id, request.title);
+    console.log('✅ Found request:', request!.id, request!.title);
     
     // Get Kibaba's employee details
     const { data: employee, error: employeeError } = await supabase
@@ -46,7 +46,7 @@ export const sendKibabaSMS = async () => {
     }
     
     // Send SMS
-    const message = `Dear ${employee.name}, your ${request.type} "${request.title}" of UGX ${request.amount.toLocaleString()} has been approved and dispersed successfully. Great Agro Coffee.`;
+    const message = `Dear ${employee.name}, your ${request!.type} "${request!.title}" of UGX ${request!.amount.toLocaleString()} has been approved and dispersed successfully. Great Agro Coffee.`;
     
     console.log('📤 Sending SMS...');
     const { data: smsData, error: smsError } = await supabase.functions.invoke('send-sms', {
@@ -56,8 +56,8 @@ export const sendKibabaSMS = async () => {
         userName: employee.name,
         messageType: 'approval',
         triggeredBy: 'Manual SMS Resend',
-        requestId: request.id,
-        department: request.department,
+        requestId: request!.id,
+        department: request!.department,
         recipientEmail: 'kibaba@farmflow.ug'
       }
     });
@@ -73,7 +73,7 @@ export const sendKibabaSMS = async () => {
     
   } catch (error) {
     console.error('❌ Failed to send SMS:', error);
-    return { success: false, error: error.message };
+    return { success: false, error: (error as any).message };
   }
 };
 

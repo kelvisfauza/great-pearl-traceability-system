@@ -25,7 +25,7 @@ const AddParticipantsDialog = ({ open, onClose }: { open: boolean; onClose: () =
       setLoading(true);
       try {
         const directoryUsers = await loadEmployeeDirectory({
-          currentUserId: user?.id,
+          currentUserId: user?.id!,
           excludeUserIds: Array.from(participants.keys()),
         });
         setUsers(directoryUsers);

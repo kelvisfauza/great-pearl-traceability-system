@@ -422,7 +422,7 @@ const Suppliers = () => {
       }
 
       // Merge the data
-      const transactionsData: SupplierTransaction[] = uniqueRecords.map(record => {
+      const transactionsData: SupplierTransaction[] = (uniqueRecords.map(record => {
         const payment = paymentsByLot.get(record.id) || financeByRecord.get(record.id);
         return {
           id: record.id,
@@ -435,7 +435,7 @@ const Suppliers = () => {
           payment_amount: payment?.amount,
           payment_status: payment?.status,
         };
-      });
+      })! as any);
 
 
       // Sort by date descending (latest first)

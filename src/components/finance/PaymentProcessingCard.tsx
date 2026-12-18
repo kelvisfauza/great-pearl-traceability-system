@@ -81,12 +81,12 @@ const PaymentProcessingCard: React.FC<PaymentProcessingCardProps> = ({
     
     await createModificationRequest({
       originalPaymentId: selectedPaymentForModification.id,
-      qualityAssessmentId: selectedPaymentForModification.qualityAssessmentId,
+      qualityAssessmentId: selectedPaymentForModification.qualityAssessmentId!,
       requestedBy: 'Finance Department',
       requestedByDepartment: 'Finance',
       targetDepartment,
       reason,
-      comments,
+      comments: comments!,
       status: 'pending'
     });
 

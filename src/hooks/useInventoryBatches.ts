@@ -110,7 +110,7 @@ export const useInventoryBatches = () => {
       .from('inventory_batches')
       .select('*')
       .ilike('coffee_type', normalizedType)
-      .eq('batch_date', batchDate)
+      .eq('batch_date', batchDate!)
       .limit(1)
       .maybeSingle();
 
@@ -136,7 +136,7 @@ export const useInventoryBatches = () => {
     for (const row of existingBatches || []) {
       const match = String(row.batch_code || '').match(/^B(\d+)/);
       if (match) {
-        const n = parseInt(match[1], 10);
+        const n = parseInt(match[1]!, 10);
         if (!isNaN(n)) maxNum = Math.max(maxNum, n);
       }
     }
@@ -145,12 +145,12 @@ export const useInventoryBatches = () => {
     
     const { data: newBatchData, error: createError } = await supabase
       .from('inventory_batches')
-      .insert({
+      .insert(({
         batch_code: batchCode,
         coffee_type: normalizedType,
         batch_date: batchDate,
         status: 'active'
-      })
+      } as any))
       .select()
       .single();
 
@@ -262,13 +262,13 @@ export const useInventoryBatches = () => {
 
         const { error: saleError } = await supabase
           .from('inventory_batch_sales')
-          .insert({
+          .insert(({
             batch_id: batch.id,
             sale_transaction_id: saleTransactionId || null,
             kilograms_deducted: deductFromThisBatch,
             customer_name: customerName,
             sale_date: today
-          });
+          } as any));
 
         if (saleError) throw saleError;
 

@@ -46,13 +46,13 @@ const Expenses = () => {
     reason: string;
     matchedRequest?: string;
     pendingSubmission?: () => Promise<void>;
-  }>({
+  }>(({
     open: false,
     confidence: 0,
     reason: '',
     matchedRequest: undefined,
     pendingSubmission: undefined
-  });
+  } as any));
 
   const [salaryFormData, setSalaryFormData] = useState({
     amount: '',
@@ -226,7 +226,7 @@ const Expenses = () => {
 
     // If duplicate detected with high confidence, show warning
     if (duplicateCheck.isDuplicate && duplicateCheck.confidence >= 60) {
-      setDuplicateAlert({
+      setDuplicateAlert(({
         open: true,
         confidence: duplicateCheck.confidence,
         reason: duplicateCheck.reason || 'This request appears similar to a recent submission.',
@@ -234,7 +234,7 @@ const Expenses = () => {
         pendingSubmission: async () => {
           await submitExpenseRequest(title, numericAmount, selectedType);
         }
-      });
+      } as any));
       return;
     }
 
@@ -1127,7 +1127,7 @@ const Expenses = () => {
         }}
         confidence={duplicateAlert.confidence}
         reason={duplicateAlert.reason}
-        matchedRequest={duplicateAlert.matchedRequest}
+        matchedRequest={duplicateAlert.matchedRequest!}
       />
     </Layout>
   );

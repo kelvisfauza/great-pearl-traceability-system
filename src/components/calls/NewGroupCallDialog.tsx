@@ -39,7 +39,7 @@ const NewGroupCallDialog = ({ open, onClose, presetInvitees, title, conversation
     (async () => {
       setLoading(true);
       try {
-        const directoryUsers = await loadEmployeeDirectory({ currentUserId: user?.id });
+        const directoryUsers = await loadEmployeeDirectory({ currentUserId: user?.id! });
         setUsers(directoryUsers);
       } catch (error) {
         console.error('Failed to load group call recipients:', error);
@@ -75,7 +75,7 @@ const NewGroupCallDialog = ({ open, onClose, presetInvitees, title, conversation
       await startGroupCall({
         type,
         invitees: Array.from(selected.values()),
-        title: groupTitle || undefined,
+        title: (groupTitle || undefined)!,
         conversationId: conversationId || null,
       });
       onClose();

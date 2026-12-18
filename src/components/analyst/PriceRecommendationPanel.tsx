@@ -48,7 +48,7 @@ const PriceRecommendationPanel = () => {
       expires_at: formData.expires_at || undefined
     };
 
-    const result = await createRecommendation(recommendation);
+    const result = await createRecommendation((recommendation as any));
     if (result) {
       setShowForm(false);
       setFormData({
@@ -283,7 +283,7 @@ const PriceRecommendationPanel = () => {
                     <div className="flex gap-2">
                       <Button 
                         size="sm" 
-                        onClick={() => approveRecommendation(rec.id!, user.email || 'Admin')}
+                        onClick={() => approveRecommendation(rec.id!, user!.email || 'Admin')}
                       >
                         Approve
                       </Button>

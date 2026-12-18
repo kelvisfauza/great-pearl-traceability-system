@@ -77,14 +77,14 @@ const PriceOverview: React.FC = () => {
             <PriceCard
               title="Arabica Buying Price"
               currentValue={currentPrices.arabicaBuyingPrice}
-              previousValue={comparison.yesterday?.arabica_buying_price}
+              previousValue={comparison.yesterday?.arabica_buying_price!}
               unit="UGX"
               colorClass="bg-amber-50 dark:bg-amber-950/20 border-amber-200"
             />
             <PriceCard
               title="Robusta Buying Price"
               currentValue={currentPrices.robustaBuyingPrice}
-              previousValue={comparison.yesterday?.robusta_buying_price}
+              previousValue={comparison.yesterday?.robusta_buying_price!}
               unit="UGX"
               colorClass="bg-emerald-50 dark:bg-emerald-950/20 border-emerald-200"
             />
@@ -102,21 +102,21 @@ const PriceOverview: React.FC = () => {
             <PriceCard
               title="Drugar"
               currentValue={currentPrices.drugarLocal}
-              previousValue={comparison.yesterday?.drugar_local}
+              previousValue={comparison.yesterday?.drugar_local!}
               unit="UGX"
               colorClass="bg-purple-50 dark:bg-purple-950/20 border-purple-200"
             />
             <PriceCard
               title="Wugar"
               currentValue={currentPrices.wugarLocal}
-              previousValue={comparison.yesterday?.wugar_local}
+              previousValue={comparison.yesterday?.wugar_local!}
               unit="UGX"
               colorClass="bg-blue-50 dark:bg-blue-950/20 border-blue-200"
             />
             <PriceCard
               title="Robusta FAQ"
               currentValue={currentPrices.robustaFaqLocal}
-              previousValue={comparison.yesterday?.robusta_faq_local}
+              previousValue={comparison.yesterday?.robusta_faq_local!}
               unit="UGX"
               colorClass="bg-red-50 dark:bg-red-950/20 border-red-200"
             />
@@ -134,21 +134,21 @@ const PriceOverview: React.FC = () => {
             <PriceCard
               title="ICE Arabica C"
               currentValue={currentPrices.iceArabica}
-              previousValue={comparison.yesterday?.ice_arabica}
+              previousValue={comparison.yesterday?.ice_arabica!}
               unit="¢/lb"
               colorClass="bg-amber-50 dark:bg-amber-950/20 border-amber-200"
             />
             <PriceCard
               title="ICE Robusta"
               currentValue={currentPrices.robusta}
-              previousValue={comparison.yesterday?.robusta_international}
+              previousValue={comparison.yesterday?.robusta_international!}
               unit="$/MT"
               colorClass="bg-emerald-50 dark:bg-emerald-950/20 border-emerald-200"
             />
             <PriceCard
               title="USD/UGX Rate"
               currentValue={currentPrices.exchangeRate}
-              previousValue={comparison.yesterday?.exchange_rate}
+              previousValue={comparison.yesterday?.exchange_rate!}
               unit=""
               colorClass="bg-gray-50 dark:bg-gray-950/20 border-gray-200"
             />

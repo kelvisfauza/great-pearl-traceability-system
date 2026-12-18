@@ -1,5 +1,5 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import DashboardLayout from '@/components/DashboardLayout';
 import VaultGate from '@/components/vault/VaultGate';
 import { AccountButton as WalletPanel } from '@/components/AccountButton';

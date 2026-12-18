@@ -149,7 +149,7 @@ export const useSessionManager = (userId: string | null) => {
           const storedToken = localStorage.getItem('session_token');
           
           // If our session was deactivated, sign out
-          if (payload.new.session_token === storedToken && !payload.new.is_active) {
+          if (payload.new["session_token"] === storedToken && !payload.new["is_active"]) {
             toast({
               title: "Session Ended",
               description: "You have been logged out because you signed in from another device.",

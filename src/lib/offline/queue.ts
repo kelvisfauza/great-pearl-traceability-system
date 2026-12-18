@@ -29,7 +29,7 @@ export async function executeOrQueue(opts: {
       created_at: new Date().toISOString(),
       attempts: 0,
       status: 'queued',
-      user_label: opts.user_label,
+      user_label: opts.user_label!,
     });
     return { queued: true, client_op_id };
   }
@@ -55,7 +55,7 @@ export async function executeOrQueue(opts: {
         attempts: 1,
         status: 'queued',
         last_error: msg,
-        user_label: opts.user_label,
+        user_label: opts.user_label!,
       });
       return { queued: true, client_op_id };
     }
@@ -198,7 +198,7 @@ export async function discardOp(id: number) {
 
 /** Force a retry on a failed op. */
 export async function retryOp(id: number) {
-  await offlineDb.queue.update(id, { status: 'queued', last_error: undefined });
+  await offlineDb.queue.update(id, ({ status: 'queued', last_error: undefined } as any));
   notify();
   void syncQueue();
 }

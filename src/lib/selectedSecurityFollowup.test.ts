@@ -106,7 +106,7 @@ test('reports use saved sources and the user session, ignoring injected table na
   const data = await response.json();
   assert.equal(data.success, true);
   assert.deepEqual(tables, ['report_templates', 'quality_assessments']);
-  assert.equal(clients[0][1], 'public-test');
-  assert.equal((clients[0][2] as any).global.headers.Authorization, 'Bearer user-test');
+  assert.equal(clients[0]![1], 'public-test');
+  assert.equal((clients[0]![2] as any).global.headers.Authorization, 'Bearer user-test');
   assert.equal(data.report.summary.total_assessments, 1);
 });

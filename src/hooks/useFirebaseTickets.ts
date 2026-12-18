@@ -88,7 +88,8 @@ export const useFirebaseTickets = () => {
       });
       setLoading(false);
     }
-  };
+  return undefined;
+};
 
   // Create new ticket
   const createTicket = async (ticketData: Omit<ITTicket, 'id' | 'ticket_id' | 'created_at' | 'updated_at' | 'comments'>) => {

@@ -1,4 +1,4 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "@/lib/router-compat";
 import { 
   Coffee,
   Users,
@@ -255,7 +255,7 @@ const AppSidebar = ({ isCollapsed, onToggle }: AppSidebarProps) => {
                     )}
                     title={isCollapsed ? item.name : undefined}
                   >
-                    <item.icon className="h-4 w-4 flex-shrink-0" />
+                    <item.icon className="h-4 w-4 shrink-0" />
                     {!isCollapsed && (
                       <span className="flex-1 min-w-0 flex items-center justify-between gap-2">
                         <span className="min-w-0 break-words">{item.name}</span>
@@ -307,9 +307,9 @@ const AppSidebar = ({ isCollapsed, onToggle }: AppSidebarProps) => {
       <div className="p-3 border-t border-sidebar-border space-y-2">
       {employee && (
           <div className={cn("flex items-center gap-3 px-2 py-2", isCollapsed && "justify-center")}>
-            <div className="relative flex-shrink-0">
+            <div className="relative shrink-0">
               <Avatar className="h-9 w-9 border-2 border-primary/20">
-                <SignedAvatarImage src={employee.avatar_url} alt={employee.name} />
+                <SignedAvatarImage src={employee.avatar_url!} alt={employee.name} />
                 <AvatarFallback className="bg-primary/10 text-sm font-semibold text-primary">
                   {employee.name?.split(' ').map(n => n[0]).join('').slice(0, 2)}
                 </AvatarFallback>

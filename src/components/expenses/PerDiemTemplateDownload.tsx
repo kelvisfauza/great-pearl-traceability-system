@@ -62,8 +62,8 @@ const generatePDF = async (
   if (!issued) throw new Error('Unable to issue per diem form');
   const refNo = issued.document_number;
   const saved = issued.form_data as Record<string, any>;
-  data = { ...data, days: String(saved.days ?? data.days), ratePerDay: String(saved.ratePerDay ?? data.ratePerDay) };
-  const sundayDates: string[] = Array.isArray(saved.sundayDates) ? saved.sundayDates : [];
+  data = { ...data, days: String(saved["days"] ?? data.days), ratePerDay: String(saved["ratePerDay"] ?? data.ratePerDay) };
+  const sundayDates: string[] = Array.isArray(saved["sundayDates"]) ? saved["sundayDates"] : [];
   if (sundayDates.length) data = { ...data, notes: `Sundays worked: ${sundayDates.join(', ')}${data.notes ? ` | ${data.notes}` : ''}` };
   const now = new Date();
   const dateStr = now.toLocaleDateString('en-UG', { year: 'numeric', month: 'long', day: 'numeric' });
@@ -354,8 +354,8 @@ const PerDiemTemplateDownload = () => {
     destination: '',
     workType: 'field_visit',
     purpose: '',
-    startDate: today,
-    endDate: today,
+    startDate: today!,
+    endDate: today!,
     days: '1',
     ratePerDay: '15000',
     transport: '0',

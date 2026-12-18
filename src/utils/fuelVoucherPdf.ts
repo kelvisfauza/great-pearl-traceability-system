@@ -176,8 +176,8 @@ const drawVoucherPage = async (doc: jsPDF, data: FuelVoucherPayload) => {
   let cx = margin;
   cols.forEach((c, i) => {
     doc.text(c.label, cx + 6, y + 16);
-    if (i < cols.length - 1) doc.line(cx + colWidths[i], y, cx + colWidths[i], y + headerH);
-    cx += colWidths[i];
+    if (i < cols.length - 1) doc.line(cx + colWidths[i]!, y, cx + colWidths[i]!, y + headerH);
+    cx += colWidths[i]!;
   });
   y += headerH;
 
@@ -185,8 +185,8 @@ const drawVoucherPage = async (doc: jsPDF, data: FuelVoucherPayload) => {
     doc.rect(margin, y, boxW, rowH, 'S');
     cx = margin;
     cols.forEach((c, i) => {
-      if (i < cols.length - 1) doc.line(cx + colWidths[i], y, cx + colWidths[i], y + rowH);
-      cx += colWidths[i];
+      if (i < cols.length - 1) doc.line(cx + colWidths[i]!, y, cx + colWidths[i]!, y + rowH);
+      cx += colWidths[i]!;
     });
     y += rowH;
   }
@@ -265,11 +265,11 @@ export const generateFuelVoucherPdf = async (vouchers: FuelVoucherPayload[]): Pr
   const doc = new jsPDF({ unit: 'pt', format: 'a4' });
   for (let i = 0; i < vouchers.length; i++) {
     if (i > 0) doc.addPage();
-    await drawVoucherPage(doc, vouchers[i]);
+    await drawVoucherPage(doc, vouchers[i]!);
   }
   const title = vouchers.length === 1
-    ? `Fuel voucher ${vouchers[0].voucherNumber}`
-    : `Fuel voucher book (${vouchers.length} vouchers, ${vouchers[0].voucherNumber} – ${vouchers[vouchers.length - 1].voucherNumber})`;
+    ? `Fuel voucher ${vouchers[0]!.voucherNumber}`
+    : `Fuel voucher book (${vouchers.length} vouchers, ${vouchers[0]!.voucherNumber} – ${vouchers[vouchers.length - 1]!.voucherNumber})`;
   await preparePdfPrint(doc, title);
   return doc.output('blob');
 };

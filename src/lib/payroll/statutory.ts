@@ -91,7 +91,7 @@ export function calculatePayroll(gross: number, opts: PayrollOptions = {}): Payr
   const g = Math.max(0, Number(gross) || 0);
   const nssf = calculateNSSF(g, opts.nssfExempt);
   const taxable = Math.max(0, g - nssf.employee);
-  const paye = calculatePAYE(taxable, { exempt: opts.payeExempt, nonResident: opts.nonResident, month: opts.month });
+  const paye = calculatePAYE(taxable, ({ exempt: opts.payeExempt, nonResident: opts.nonResident, month: opts.month } as any));
   const statutory = nssf.employee + paye;
   return {
     gross: g,

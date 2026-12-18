@@ -52,7 +52,7 @@ const EUDRReportPrint: React.FC<EUDRReportPrintProps> = ({
             EU Deforestation Regulation Compliance Report - {reportType.charAt(0).toUpperCase() + reportType.slice(1)} Report
           </p>
           <p className="text-sm text-gray-500 mt-2">
-            Document: EUDR-{reportType.toUpperCase()}-{new Date().toISOString().split('T')[0].replace(/-/g, '')} | 
+            Document: EUDR-{reportType.toUpperCase()}-{new Date().toISOString().split('T')[0]!.replace(/-/g, '')} | 
             Report Period: {startDate} to {endDate}
           </p>
         </div>
@@ -256,9 +256,9 @@ const EUDRReportPrint: React.FC<EUDRReportPrintProps> = ({
         <StandardPrintHeader 
           title="EUDR COMPLIANCE REPORT"
           subtitle={`EU Deforestation Regulation Compliance Report - ${reportType.charAt(0).toUpperCase() + reportType.slice(1)} Report`}
-          documentNumber={`EUDR-${reportType.toUpperCase()}-${new Date().toISOString().split('T')[0].replace(/-/g, '')}`}
+          documentNumber={`EUDR-${reportType.toUpperCase()}-${new Date().toISOString().split('T')[0]!.replace(/-/g, '')}`}
           additionalInfo={`Report Period: ${startDate} to ${endDate}`}
-          verificationCode={verificationCode}
+          verificationCode={verificationCode!}
         />
         {/* Rest of print content similar to preview but with print-specific styling */}
       </div>

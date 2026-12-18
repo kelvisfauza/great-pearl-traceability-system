@@ -154,8 +154,8 @@ ${reportData.cashTransactions.map((p: any) =>
 
   const generateMonthReport = (monthValue: string) => {
     const [year, month] = monthValue.split('-');
-    const targetYear = parseInt(year);
-    const targetMonth = parseInt(month) - 1; // JavaScript months are 0-indexed
+    const targetYear = parseInt(year!);
+    const targetMonth = parseInt(month!) - 1; // JavaScript months are 0-indexed
     
     // Filter all transactions for the selected month instead of using getReportData
     const filteredTransactions = transactions.filter(t => 
@@ -732,9 +732,9 @@ ${reportData.cashTransactions.map((p: any) =>
           currentBalance: 0
         };
       }
-      acc[transaction.customer_id].totalRevenue += transaction.total_amount;
-      acc[transaction.customer_id].totalKgs += transaction.kgs_hulled;
-      acc[transaction.customer_id].transactions += 1;
+      acc[transaction.customer_id]!.totalRevenue += transaction.total_amount;
+      acc[transaction.customer_id]!.totalKgs += transaction.kgs_hulled;
+      acc[transaction.customer_id]!.transactions += 1;
       return acc;
     }, {});
 

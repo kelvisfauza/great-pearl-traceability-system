@@ -55,7 +55,7 @@ export const ContractFileUpload = ({
 
       const { error: dbError } = await supabase
         .from('contract_files')
-        .insert({
+        .insert(({
           buyer: buyerName,
           buyer_ref: contractRef,
           file_name: file.name,
@@ -65,7 +65,7 @@ export const ContractFileUpload = ({
           uploaded_at: new Date().toISOString(),
           buyer_contract_id: contractType === 'buyer' ? contractId : null,
           contract_type: contractType,
-        });
+        } as any));
 
       if (dbError) throw dbError;
 

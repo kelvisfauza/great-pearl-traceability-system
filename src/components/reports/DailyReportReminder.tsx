@@ -48,7 +48,7 @@ export const DailyReportReminder = () => {
       .limit(1);
 
     const hasReport = data && data.length > 0;
-    setTodayReportSubmitted(hasReport);
+    setTodayReportSubmitted(hasReport!);
     return hasReport;
   }, [employee]);
 
@@ -292,7 +292,7 @@ export const DailyReportReminder = () => {
       <DailyReportForm
         open={showForm}
         onOpenChange={setShowForm}
-        reportDate={missedReportDate || undefined}
+        reportDate={(missedReportDate || undefined)!}
         onSuccess={handleFormSuccess}
       />
     </>

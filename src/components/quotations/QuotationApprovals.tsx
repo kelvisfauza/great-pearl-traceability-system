@@ -27,7 +27,7 @@ const QuotationApprovals = () => {
   const decide = async (id: string, decision: 'approved' | 'rejected') => {
     setBusy(id);
     try {
-      await recordApproval(id, decision, notes[id] || '', { name: employee?.name, email: employee?.email });
+      await recordApproval(id, decision, notes[id] || '', { name: employee?.name!, email: employee?.email! });
       toast({ title: decision === 'approved' ? 'Quotation approved' : 'Quotation rejected' });
     } catch (err) {
       toast({ title: 'Could not save the decision', description: err instanceof Error ? err.message : 'Please try again', variant: 'destructive' });

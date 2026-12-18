@@ -23,18 +23,18 @@ export const migrateSupplierCodes = async (): Promise<{ success: boolean; update
       const newCode = `GPC ${(i + 1).toString().padStart(5, '0')}`;
       
       // Only update if code is different
-      if (supplier.code !== newCode) {
+      if (supplier!.code !== newCode) {
         const { error: updateError } = await supabase
           .from('suppliers')
           .update({ code: newCode })
-          .eq('id', supplier.id);
+          .eq('id', supplier!.id);
         
         if (updateError) {
-          console.error(`Failed to update supplier ${supplier.name}:`, updateError);
+          console.error(`Failed to update supplier ${supplier!.name}:`, updateError);
           continue;
         }
         
-        console.log(`✅ Updated ${supplier.name}: ${supplier.code} → ${newCode}`);
+        console.log(`✅ Updated ${supplier!.name}: ${supplier!.code} → ${newCode}`);
         updatedCount++;
       }
     }

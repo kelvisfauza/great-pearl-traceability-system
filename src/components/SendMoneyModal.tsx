@@ -268,7 +268,7 @@ export const SendMoneyModal: React.FC<SendMoneyModalProps> = ({
     // 24-hour cumulative cap on mobile sends (UGX 100,000)
     try {
       const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-      const { data: unifiedId } = await supabase.rpc('get_unified_user_id', { input_email: employee?.email });
+      const { data: unifiedId } = await supabase.rpc('get_unified_user_id', { input_email: employee?.email! });
       const uid = unifiedId || (employee as any)?.auth_user_id || (employee as any)?.id;
       if (uid) {
         const { data: recent } = await supabase

@@ -52,7 +52,7 @@ export const useCompanyEmployees = () => {
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      const mapped: CompanyEmployee[] = (data || []).map((emp: any) => ({
+      const mapped: CompanyEmployee[] = ((data || []).map((emp: any) => ({
         id: emp.id,
         employee_id: emp.employee_id || '',
         full_name: emp.name || '',
@@ -68,7 +68,7 @@ export const useCompanyEmployees = () => {
         status: emp.status || 'Active',
         created_at: emp.created_at || '',
         updated_at: emp.updated_at || '',
-      }));
+      }))! as any);
       setEmployees(mapped);
     } catch (error) {
       console.error('Error fetching company employees:', error);
@@ -116,8 +116,8 @@ export const useCompanyEmployees = () => {
           status: employeeData.status,
           join_date: employeeData.hire_date,
           employee_id: employeeData.employee_id,
-          phone: employeeData.phone,
-          address: employeeData.address,
+          phone: employeeData.phone!,
+          address: employeeData.address!,
         }])
         .select()
         .single();
@@ -251,7 +251,7 @@ export const useCompanyEmployees = () => {
             deductions: employee.deductions,
             net_salary: netSalary,
             status: 'Generated',
-            generated_date: new Date().toISOString().split('T')[0],
+            generated_date: new Date().toISOString().split('T')[0]!,
           });
         }
       }

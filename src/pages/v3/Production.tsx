@@ -43,10 +43,10 @@ export default function V3Production() {
   const start = useMutation({
     mutationFn: async () => {
       const { data, error } = await (supabase.rpc as any)('v3_start_production_run', {
-        p_batch_id: form.batch_id,
-        p_input_kg: Number(form.input_kg || 0),
-        p_machine: form.machine || null,
-        p_method: form.method || null,
+        p_batch_id: form["batch_id"],
+        p_input_kg: Number(form["input_kg"] || 0),
+        p_machine: form["machine"] || null,
+        p_method: form["method"] || null,
       });
       if (error) throw error;
       return data as any;
@@ -59,14 +59,14 @@ export default function V3Production() {
     mutationFn: async () => {
       const { data, error } = await (supabase.rpc as any)('v3_complete_production_run', {
         p_run_id: finishing.id,
-        p_exportable: Number(out.exportable || 0),
-        p_black: Number(out.black || 0),
-        p_triage: Number(out.triage || 0),
-        p_husks: Number(out.husks || 0),
-        p_pods: Number(out.pods || 0),
-        p_dust: Number(out.dust || 0),
-        p_moisture_loss: Number(out.moisture || 0),
-        p_grade: out.grade || null,
+        p_exportable: Number(out["exportable"] || 0),
+        p_black: Number(out["black"] || 0),
+        p_triage: Number(out["triage"] || 0),
+        p_husks: Number(out["husks"] || 0),
+        p_pods: Number(out["pods"] || 0),
+        p_dust: Number(out["dust"] || 0),
+        p_moisture_loss: Number(out["moisture"] || 0),
+        p_grade: out["grade"] || null,
       });
       if (error) throw error;
       return data as any;
@@ -97,7 +97,7 @@ export default function V3Production() {
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <Label>Input batch</Label>
-                <Select value={form.batch_id} onValueChange={(v) => setForm({ ...form, batch_id: v })}>
+                <Select value={form["batch_id"]} onValueChange={(v) => setForm({ ...form, batch_id: v })}>
                   <SelectTrigger><SelectValue placeholder="Select batch" /></SelectTrigger>
                   <SelectContent>
                     {batches.map((b: any) => (
@@ -106,11 +106,11 @@ export default function V3Production() {
                   </SelectContent>
                 </Select>
               </div>
-              <div><Label>Input kg</Label><Input type="number" value={form.input_kg || ''} onChange={(e) => setForm({ ...form, input_kg: e.target.value })} /></div>
-              <div><Label>Machine</Label><Input value={form.machine || ''} onChange={(e) => setForm({ ...form, machine: e.target.value })} /></div>
-              <div className="sm:col-span-2"><Label>Processing method</Label><Input value={form.method || ''} onChange={(e) => setForm({ ...form, method: e.target.value })} /></div>
+              <div><Label>Input kg</Label><Input type="number" value={form["input_kg"] || ''} onChange={(e) => setForm({ ...form, input_kg: e.target.value })} /></div>
+              <div><Label>Machine</Label><Input value={form["machine"] || ''} onChange={(e) => setForm({ ...form, machine: e.target.value })} /></div>
+              <div className="sm:col-span-2"><Label>Processing method</Label><Input value={form["method"] || ''} onChange={(e) => setForm({ ...form, method: e.target.value })} /></div>
             </div>
-            <DialogFooter><Button onClick={() => start.mutate()} disabled={start.isPending || !form.batch_id || !form.input_kg}>Start run</Button></DialogFooter>
+            <DialogFooter><Button onClick={() => start.mutate()} disabled={start.isPending || !form["batch_id"] || !form["input_kg"]}>Start run</Button></DialogFooter>
           </DialogContent>
         </Dialog>
       )}
@@ -156,20 +156,20 @@ export default function V3Production() {
         <DialogContent className="max-w-lg">
           <DialogHeader><DialogTitle>Complete run {finishing?.run_number}</DialogTitle></DialogHeader>
           <div className="grid gap-3 sm:grid-cols-2">
-            <div><Label>Exportable kg</Label><Input type="number" value={out.exportable || ''} onChange={(e) => setOut({ ...out, exportable: e.target.value })} /></div>
-            <div><Label>Grade</Label><Input value={out.grade || ''} onChange={(e) => setOut({ ...out, grade: e.target.value })} /></div>
-            <div><Label>Black kg</Label><Input type="number" value={out.black || ''} onChange={(e) => setOut({ ...out, black: e.target.value })} /></div>
-            <div><Label>Triage kg</Label><Input type="number" value={out.triage || ''} onChange={(e) => setOut({ ...out, triage: e.target.value })} /></div>
-            <div><Label>Husks kg</Label><Input type="number" value={out.husks || ''} onChange={(e) => setOut({ ...out, husks: e.target.value })} /></div>
-            <div><Label>Pods kg</Label><Input type="number" value={out.pods || ''} onChange={(e) => setOut({ ...out, pods: e.target.value })} /></div>
-            <div><Label>Dust kg</Label><Input type="number" value={out.dust || ''} onChange={(e) => setOut({ ...out, dust: e.target.value })} /></div>
-            <div><Label>Moisture loss kg</Label><Input type="number" value={out.moisture || ''} onChange={(e) => setOut({ ...out, moisture: e.target.value })} /></div>
+            <div><Label>Exportable kg</Label><Input type="number" value={out["exportable"] || ''} onChange={(e) => setOut({ ...out, exportable: e.target.value })} /></div>
+            <div><Label>Grade</Label><Input value={out["grade"] || ''} onChange={(e) => setOut({ ...out, grade: e.target.value })} /></div>
+            <div><Label>Black kg</Label><Input type="number" value={out["black"] || ''} onChange={(e) => setOut({ ...out, black: e.target.value })} /></div>
+            <div><Label>Triage kg</Label><Input type="number" value={out["triage"] || ''} onChange={(e) => setOut({ ...out, triage: e.target.value })} /></div>
+            <div><Label>Husks kg</Label><Input type="number" value={out["husks"] || ''} onChange={(e) => setOut({ ...out, husks: e.target.value })} /></div>
+            <div><Label>Pods kg</Label><Input type="number" value={out["pods"] || ''} onChange={(e) => setOut({ ...out, pods: e.target.value })} /></div>
+            <div><Label>Dust kg</Label><Input type="number" value={out["dust"] || ''} onChange={(e) => setOut({ ...out, dust: e.target.value })} /></div>
+            <div><Label>Moisture loss kg</Label><Input type="number" value={out["moisture"] || ''} onChange={(e) => setOut({ ...out, moisture: e.target.value })} /></div>
           </div>
           <p className="text-xs text-muted-foreground">
             Accounted: {outTotal.toLocaleString()} kg of {Number(finishing?.input_kg || 0).toLocaleString()} kg input ·
             variance {(outTotal - Number(finishing?.input_kg || 0)).toLocaleString()} kg. Over 2% is held for investigation.
           </p>
-          <DialogFooter><Button onClick={() => complete.mutate()} disabled={complete.isPending || !out.exportable}>Complete run</Button></DialogFooter>
+          <DialogFooter><Button onClick={() => complete.mutate()} disabled={complete.isPending || !out["exportable"]}>Complete run</Button></DialogFooter>
         </DialogContent>
       </Dialog>
     </V3Layout>

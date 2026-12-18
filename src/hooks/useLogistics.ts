@@ -90,10 +90,10 @@ export const useLogistics = () => {
 
       if (warehousesError) throw warehousesError;
 
-      setVehicles(vehiclesData || []);
-      setShipments(shipmentsData || []);
-      setRoutes(routesData || []);
-      setWarehouses(warehousesData || []);
+      setVehicles(((vehiclesData || [])! as any));
+      setShipments(((shipmentsData || [])! as any));
+      setRoutes(((routesData || [])! as any));
+      setWarehouses(((warehousesData || [])! as any));
     } catch (error) {
       console.error('Error fetching logistics data:', error);
       toast({

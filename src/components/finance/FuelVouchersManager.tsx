@@ -176,7 +176,7 @@ export const FuelVouchersManager: React.FC = () => {
     onSuccess: async (created) => {
       queryClient.invalidateQueries({ queryKey: ['fuel-vouchers'] });
       setBookOpen(false);
-      toast({ title: 'Voucher book created', description: `${created.length} vouchers, ${created[0].voucher_number} – ${created[created.length - 1].voucher_number}` });
+      toast({ title: 'Voucher book created', description: `${created.length} vouchers, ${created[0]!.voucher_number} – ${created[created.length - 1]!.voucher_number}` });
       await printVouchers(created);
     },
     onError: (e: any) => toast({ title: 'Failed to create book', description: e.message, variant: 'destructive' }),
@@ -229,7 +229,7 @@ export const FuelVouchersManager: React.FC = () => {
   });
 
   const printVouchers = async (list: FuelVoucher[]) => {
-    const payloads: FuelVoucherPayload[] = list.map(v => ({
+    const payloads: FuelVoucherPayload[] = (list.map(v => ({
       voucherNumber: v.voucher_number,
       kind: v.kind,
       date: v.created_at || todayISO(),
@@ -242,7 +242,7 @@ export const FuelVouchersManager: React.FC = () => {
       purpose: v.purpose || undefined,
       notes: v.notes || undefined,
       issuedBy: v.issued_by_name || employee?.name || '',
-    }));
+    }))! as any);
     await openFuelVoucherPdf(payloads);
   };
 

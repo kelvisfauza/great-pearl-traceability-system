@@ -170,12 +170,12 @@ export const ExpensesReport = () => {
       .map(monthKey => ({
         month: monthKey,
         monthName: new Date(monthKey + '-01').toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
-        requests: grouped[monthKey].sort((a, b) => {
+        requests: grouped[monthKey]!.sort((a, b) => {
           const dateA = new Date(a.financeApprovedAt || a.created_at || a.daterequested);
           const dateB = new Date(b.financeApprovedAt || b.created_at || b.daterequested);
           return dateB.getTime() - dateA.getTime();
         }),
-        total: grouped[monthKey].reduce((sum, r) => sum + r.amount, 0)
+        total: grouped[monthKey]!.reduce((sum, r) => sum + r.amount, 0)
       }));
   };
 
@@ -235,12 +235,12 @@ export const ExpensesReport = () => {
     .map(monthKey => ({
       month: monthKey,
       monthName: new Date(monthKey + '-01').toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
-      awards: groupedOvertimeAwards[monthKey].sort((a, b) => {
+      awards: groupedOvertimeAwards[monthKey]!.sort((a, b) => {
         const dateA = new Date(a.completed_at);
         const dateB = new Date(b.completed_at);
         return dateB.getTime() - dateA.getTime();
       }),
-      total: groupedOvertimeAwards[monthKey].reduce((sum, a) => sum + (a.total_amount || 0), 0)
+      total: groupedOvertimeAwards[monthKey]!.reduce((sum, a) => sum + (a.total_amount || 0), 0)
     }));
 
   // Filter withdrawals by period
@@ -342,8 +342,8 @@ export const ExpensesReport = () => {
 
   const generateMonthReport = (monthValue: string) => {
     const [year, month] = monthValue.split('-');
-    const targetYear = parseInt(year);
-    const targetMonth = parseInt(month) - 1; // JavaScript months are 0-indexed
+    const targetYear = parseInt(year!);
+    const targetMonth = parseInt(month!) - 1; // JavaScript months are 0-indexed
     
     // Filter expenses for the selected month
     const filteredExpenses = approvedExpenses.filter(e => {
@@ -362,7 +362,7 @@ export const ExpensesReport = () => {
     });
 
     const filteredOvertime = completedOvertimeAwards.filter(o => {
-      const date = new Date(o.completed_at);
+      const date = new Date((o.completed_at as any));
       return date.getMonth() === targetMonth && date.getFullYear() === targetYear;
     });
 

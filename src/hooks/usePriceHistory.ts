@@ -55,7 +55,7 @@ export const usePriceHistory = (days: number = 30) => {
         return;
       }
 
-      setHistory(data || []);
+      setHistory(((data || [])! as any));
 
       // Calculate comparisons
       const today = new Date().toISOString().split('T')[0];
@@ -67,10 +67,10 @@ export const usePriceHistory = (days: number = 30) => {
         data?.find(r => r.price_date === date) || null;
 
       setComparison({
-        today: findByDate(today),
-        yesterday: findByDate(yesterday),
-        lastWeek: findByDate(lastWeek),
-        lastMonth: findByDate(lastMonth)
+        today: (findByDate(today!)! as any),
+        yesterday: (findByDate(yesterday!)! as any),
+        lastWeek: (findByDate(lastWeek!)! as any),
+        lastMonth: (findByDate(lastMonth!)! as any)
       });
 
     } catch (error) {

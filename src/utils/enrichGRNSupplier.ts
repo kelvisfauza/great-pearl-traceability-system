@@ -51,7 +51,7 @@ async function lookupSupplier(
       const { data } = await supabase
         .from("suppliers")
         .select(SUPPLIER_FIELDS)
-        .ilike("code", codeMatch[1].replace(/\s+/g, " "))
+        .ilike("code", codeMatch[1]!.replace(/\s+/g, " "))
         .maybeSingle();
       if (data) row = data as SupplierRow;
     }
@@ -122,7 +122,7 @@ async function fetchRecoveries(supplierId: string) {
     items.push({
       type: "advance",
       description: a.description || "Cash advance",
-      date: a.issued_at ? new Date(a.issued_at).toLocaleDateString("en-GB") : undefined,
+      date: (a.issued_at ? new Date(a.issued_at).toLocaleDateString("en-GB") : undefined)!,
       amount: Number(a.outstanding_ugx) || 0,
     }),
   );
@@ -130,7 +130,7 @@ async function fetchRecoveries(supplierId: string) {
     items.push({
       type: "expense",
       description: e.description || "Expense paid on behalf",
-      date: e.expense_date ? new Date(e.expense_date).toLocaleDateString("en-GB") : undefined,
+      date: (e.expense_date ? new Date(e.expense_date).toLocaleDateString("en-GB") : undefined)!,
       amount: Number(e.outstanding_ugx) || 0,
     }),
   );
@@ -162,7 +162,7 @@ export async function enrichGRNWithSupplier(
     supplierAccountName: grn.supplierAccountName || supplier?.account_name || undefined,
     supplierAccountNumber: grn.supplierAccountNumber || supplier?.account_number || undefined,
     recoveries,
-  };
+  } as any;
 }
 
 export async function enrichGRNListWithSuppliers(

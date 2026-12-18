@@ -91,7 +91,7 @@ const SupplierPerformanceRanking = () => {
           score: 0,
         };
         (cur as any)._records = ((cur as any)._records || []).concat([r]);
-        agg.set(sid, cur);
+        agg.set(sid, (cur as any));
       });
 
       const result: RankRow[] = [];

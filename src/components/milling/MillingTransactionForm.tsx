@@ -62,7 +62,7 @@ const MillingTransactionForm = ({ open, onClose }: MillingTransactionFormProps) 
         rate_per_kg: formData.rate_per_kg,
         total_amount: formData.total_amount,
         amount_paid: formData.amount_paid,
-        notes: formData.notes.trim() || undefined,
+        notes: (formData.notes.trim() || undefined)!,
         transaction_type: formData.transaction_type,
         created_by: employee?.name || 'Unknown'
       });
@@ -146,7 +146,7 @@ const MillingTransactionForm = ({ open, onClose }: MillingTransactionFormProps) 
     
     const printWindow = window.open('', '_blank');
     if (printWindow) {
-      printWindow.document.write(`<pre>${printContent.replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" } as Record<string, string>)[ch])}</pre>`);
+      printWindow.document.write(`<pre>${printContent.replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" } as Record<string, string>)[ch]!)}</pre>`);
       printWindow.document.close();
       printWindow.print();
     }

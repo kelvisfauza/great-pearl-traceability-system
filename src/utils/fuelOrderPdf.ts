@@ -240,9 +240,9 @@ const drawFuelOrderPage = (doc: jsPDF, data: FuelOrderPayload, logo: string | nu
   cols.forEach((c, i) => {
     doc.text(c.label, cx + 6, y + 16);
     if (i < cols.length - 1) {
-      doc.line(cx + colWidths[i], y, cx + colWidths[i], y + headerH);
+      doc.line(cx + colWidths[i]!, y, cx + colWidths[i]!, y + headerH);
     }
-    cx += colWidths[i];
+    cx += colWidths[i]!;
   });
   y += headerH;
 
@@ -252,9 +252,9 @@ const drawFuelOrderPage = (doc: jsPDF, data: FuelOrderPayload, logo: string | nu
     cx = margin;
     cols.forEach((c, i) => {
       if (i < cols.length - 1) {
-        doc.line(cx + colWidths[i], y, cx + colWidths[i], y + rowH);
+        doc.line(cx + colWidths[i]!, y, cx + colWidths[i]!, y + rowH);
       }
-      cx += colWidths[i];
+      cx += colWidths[i]!;
     });
     y += rowH;
   }

@@ -16,7 +16,7 @@ export function parseQualityFormCode(text: string): string | null {
   const value = (text || '').trim();
   if (!value) return null;
   const path = value.match(/\/(?:verify|verification)\/([^/?#\s]+)/i);
-  const raw = path ? decodeURIComponent(path[1]) : value;
+  const raw = path ? decodeURIComponent(path[1]!) : value;
   const token = raw.trim().replace(/\s+/g, '-').toUpperCase();
   if (!token) return null;
   return token;

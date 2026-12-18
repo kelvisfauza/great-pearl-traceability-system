@@ -59,7 +59,7 @@ export default function V3Finance() {
   const execute = useMutation({
     mutationFn: async () => {
       const { data, error } = await rpc('v3_execute_payment', {
-        p_payment_id: payTarget.id, p_method: payForm.method || 'cash', p_reference: payForm.reference || null,
+        p_payment_id: payTarget.id, p_method: payForm["method"] || 'cash', p_reference: payForm["reference"] || null,
       });
       if (error) throw error;
       return data as any;
@@ -77,8 +77,8 @@ export default function V3Finance() {
   const topup = useMutation({
     mutationFn: async () => {
       const { error } = await rpc('v3_topup_branch_float', {
-        p_branch_id: floatForm.branch_id, p_amount: Number(floatForm.amount || 0),
-        p_reference: floatForm.reference || null, p_note: floatForm.note || null,
+        p_branch_id: floatForm["branch_id"], p_amount: Number(floatForm["amount"] || 0),
+        p_reference: floatForm["reference"] || null, p_note: floatForm["note"] || null,
       });
       if (error) throw error;
     },
@@ -204,7 +204,7 @@ export default function V3Finance() {
             </p>
             <div>
               <Label>Method</Label>
-              <Select value={payForm.method} onValueChange={(v) => setPayForm({ ...payForm, method: v })}>
+              <Select value={payForm["method"]} onValueChange={(v) => setPayForm({ ...payForm, method: v })}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="cash">Cash</SelectItem>
@@ -214,7 +214,7 @@ export default function V3Finance() {
                 </SelectContent>
               </Select>
             </div>
-            <div><Label>Transaction reference</Label><Input value={payForm.reference || ''} onChange={(e) => setPayForm({ ...payForm, reference: e.target.value })} /></div>
+            <div><Label>Transaction reference</Label><Input value={payForm["reference"] || ''} onChange={(e) => setPayForm({ ...payForm, reference: e.target.value })} /></div>
           </div>
           <DialogFooter><Button onClick={() => execute.mutate()} disabled={execute.isPending}>Confirm payment</Button></DialogFooter>
         </DialogContent>
@@ -226,14 +226,14 @@ export default function V3Finance() {
           <div className="grid gap-3">
             <div>
               <Label>Branch</Label>
-              <Select value={floatForm.branch_id} onValueChange={(v) => setFloatForm({ ...floatForm, branch_id: v })}>
+              <Select value={floatForm["branch_id"]} onValueChange={(v) => setFloatForm({ ...floatForm, branch_id: v })}>
                 <SelectTrigger><SelectValue placeholder="Select branch" /></SelectTrigger>
                 <SelectContent>{branches.map((b: any) => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}</SelectContent>
               </Select>
             </div>
-            <div><Label>Amount (UGX)</Label><Input type="number" value={floatForm.amount || ''} onChange={(e) => setFloatForm({ ...floatForm, amount: e.target.value })} /></div>
-            <div><Label>Reference</Label><Input value={floatForm.reference || ''} onChange={(e) => setFloatForm({ ...floatForm, reference: e.target.value })} /></div>
-            <div><Label>Note</Label><Input value={floatForm.note || ''} onChange={(e) => setFloatForm({ ...floatForm, note: e.target.value })} /></div>
+            <div><Label>Amount (UGX)</Label><Input type="number" value={floatForm["amount"] || ''} onChange={(e) => setFloatForm({ ...floatForm, amount: e.target.value })} /></div>
+            <div><Label>Reference</Label><Input value={floatForm["reference"] || ''} onChange={(e) => setFloatForm({ ...floatForm, reference: e.target.value })} /></div>
+            <div><Label>Note</Label><Input value={floatForm["note"] || ''} onChange={(e) => setFloatForm({ ...floatForm, note: e.target.value })} /></div>
           </div>
           <DialogFooter><Button onClick={() => topup.mutate()} disabled={topup.isPending}>Top up</Button></DialogFooter>
         </DialogContent>

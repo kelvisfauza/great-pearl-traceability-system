@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -119,7 +119,7 @@ const StoreAuditComparison = () => {
       const curStart = startOfMonth(now);
       const curEnd = now;
       const [yy, mm] = comparisonMonth.split("-").map(Number);
-      const prevAnchor = new Date(yy, mm - 1, 1);
+      const prevAnchor = new Date(yy!, mm! - 1, 1);
       const prevStart = startOfMonth(prevAnchor);
       const prevEnd = endOfMonth(prevAnchor);
 

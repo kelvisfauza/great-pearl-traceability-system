@@ -274,7 +274,7 @@ export const generateMultipleReportsPDF = (reports: StoreReport[], title: string
   
   doc.setFontSize(12);
   doc.setTextColor(52, 73, 94);
-  doc.text(`Period: ${format(startDate, 'MMM dd, yyyy')} - ${format(endDate, 'MMM dd, yyyy')}`, 105, 35, { align: 'center' });
+  doc.text(`Period: ${format(startDate!, 'MMM dd, yyyy')} - ${format(endDate!, 'MMM dd, yyyy')}`, 105, 35, { align: 'center' });
   
   // Summary Statistics
   const totalKgsBought = reports.reduce((sum, r) => sum + r.kilograms_bought, 0);
@@ -512,7 +512,7 @@ export const generateMonthlySalesSummaryPDF = (transactions: SalesTransaction[],
     doc.setTextColor(52, 73, 94);
     doc.text(periodName, 105, 30, { align: 'center' });
     doc.setFontSize(12);
-    doc.text(`Period: ${format(startDate, 'MMM dd, yyyy')} - ${format(endDate, 'MMM dd, yyyy')}`, 105, 38, { align: 'center' });
+    doc.text(`Period: ${format(startDate!, 'MMM dd, yyyy')} - ${format(endDate!, 'MMM dd, yyyy')}`, 105, 38, { align: 'center' });
     
     // Divider
     doc.setDrawColor(189, 195, 199);
@@ -583,9 +583,9 @@ export const generateMonthlySalesSummaryPDF = (transactions: SalesTransaction[],
       if (!acc[t.coffee_type]) {
         acc[t.coffee_type] = { weight: 0, revenue: 0, count: 0 };
       }
-      acc[t.coffee_type].weight += t.weight;
-      acc[t.coffee_type].revenue += t.total_amount;
-      acc[t.coffee_type].count += 1;
+      acc[t.coffee_type]!.weight += t.weight;
+      acc[t.coffee_type]!.revenue += t.total_amount;
+      acc[t.coffee_type]!.count += 1;
       return acc;
     }, {} as Record<string, { weight: number; revenue: number; count: number }>);
     
@@ -624,9 +624,9 @@ export const generateMonthlySalesSummaryPDF = (transactions: SalesTransaction[],
       if (!acc[t.customer]) {
         acc[t.customer] = { weight: 0, revenue: 0, count: 0 };
       }
-      acc[t.customer].weight += t.weight;
-      acc[t.customer].revenue += t.total_amount;
-      acc[t.customer].count += 1;
+      acc[t.customer]!.weight += t.weight;
+      acc[t.customer]!.revenue += t.total_amount;
+      acc[t.customer]!.count += 1;
       return acc;
     }, {} as Record<string, { weight: number; revenue: number; count: number }>);
     
@@ -1005,7 +1005,7 @@ export const generateMultipleSalesPDF = (transactions: SalesTransaction[], title
     
     doc.setFontSize(12);
     doc.setTextColor(52, 73, 94);
-    doc.text(`Period: ${format(startDate, 'MMM dd, yyyy')} - ${format(endDate, 'MMM dd, yyyy')}`, 105, 35, { align: 'center' });
+    doc.text(`Period: ${format(startDate!, 'MMM dd, yyyy')} - ${format(endDate!, 'MMM dd, yyyy')}`, 105, 35, { align: 'center' });
     
     // Summary Statistics
     const totalWeight = transactions.reduce((sum, t) => sum + t.weight, 0);

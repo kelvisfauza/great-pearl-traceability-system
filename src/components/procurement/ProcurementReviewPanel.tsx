@@ -233,7 +233,7 @@ const ProcurementReviewPanel = () => {
         });
       }
 
-      setHistory(histRows.map((r) => ({
+      setHistory((histRows.map((r) => ({
         ...r,
         title: lookup[r.record_id]?.title || 'Request (removed)',
         requested_by: lookup[r.record_id]?.requested_by || null,
@@ -241,7 +241,7 @@ const ProcurementReviewPanel = () => {
         current_status: lookup[r.record_id]?.status || 'unknown',
         request_type: lookup[r.record_id]?.request_type,
         details: lookup[r.record_id]?.details || {},
-      })));
+      }))! as any));
     } catch (err) {
       console.error('Failed to load procurement review queue:', err);
     } finally {
@@ -291,28 +291,28 @@ const ProcurementReviewPanel = () => {
         await vendorAction('link', { request: request.id, vendor: vendorId });
       }
       const editedAmount = Number(amount);
-      const changedAmount = editedAmount > 0 && editedAmount !== Number(dialog.request.amount || 0);
-      const changedDescription = description !== (dialog.request.description || '');
+      const changedAmount = editedAmount > 0 && editedAmount !== Number(dialog.request!.amount || 0);
+      const changedDescription = description !== (dialog.request!.description || '');
 
       const { data, error } = await (supabase as any).rpc('submit_procurement_review', {
-        _source_table: dialog.request.source_table,
-        _record_id: dialog.request.id,
+        _source_table: dialog.request!.source_table,
+        _record_id: dialog.request!.id,
         _decision: dialog.decision,
         _notes: notes || null,
         _recommended_admin_email: adminEmail || null,
         _recommended_admin_name: admins.find((a) => a.email === adminEmail)?.name || null,
         _edited_amount: changedAmount ? editedAmount : null,
         _edited_description: changedDescription ? description : null,
-        _request_title: dialog.request.title,
-        _requested_by: dialog.request.requestedby_name || dialog.request.requestedby,
-        _amount: Number(dialog.request.amount || 0),
+        _request_title: dialog.request!.title,
+        _requested_by: dialog.request!.requestedby_name || dialog.request!.requestedby,
+        _amount: Number(dialog.request!.amount || 0),
       });
 
       if (error) throw error;
       if (data && data.ok === false) throw new Error(data.error);
 
       // Show the decision immediately, before the reload finishes
-      const key = `${dialog.request.source_table}:${dialog.request.id}`;
+      const key = `${dialog.request!.source_table}:${dialog.request!.id}`;
       setReviews((prev) => ({
         ...prev,
         [key]: {
@@ -331,7 +331,7 @@ const ProcurementReviewPanel = () => {
 
       // Notify the chosen administrator (email + SMS)
       supabase.functions.invoke('procurement-review-notify', {
-        body: { mode: 'reviewed', source_table: dialog.request.source_table, record_id: dialog.request.id },
+        body: { mode: 'reviewed', source_table: dialog.request!.source_table, record_id: dialog.request!.id },
       }).catch((e) => console.error('Admin notification failed:', e));
 
       toast({

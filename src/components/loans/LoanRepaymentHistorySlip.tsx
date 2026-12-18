@@ -267,7 +267,7 @@ const LoanRepaymentHistorySlip = ({ open, onClose, loanInfo, repayments }: Props
                 <TableRow><TableCell colSpan={9} className="text-center text-muted-foreground py-4">No repayment activity yet</TableCell></TableRow>
               ) : sorted.map(r => {
                 const isPaid = r.status === 'paid';
-                const isOverdue = r.status === 'overdue' || (r.amount_paid < r.amount_due && r.due_date < new Date().toISOString().split('T')[0] && !isPaid);
+                const isOverdue = r.status === 'overdue' || (r.amount_paid < r.amount_due && r.due_date < new Date().toISOString().split('T')[0]! && !isPaid);
                 return (
                   <TableRow key={r.id}>
                     <TableCell className="text-xs py-1">{r.installment_number}</TableCell>

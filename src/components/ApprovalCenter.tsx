@@ -729,7 +729,7 @@ const ApprovalCenter = () => {
         requestId={delegateModal.requestId}
         requestType="expense_request"
         requestAmount={delegateModal.amount}
-        requestTitle={delegateModal.title}
+        requestTitle={delegateModal.title!}
       />
       <DisbursePaymentModal
         target={disburseTarget}

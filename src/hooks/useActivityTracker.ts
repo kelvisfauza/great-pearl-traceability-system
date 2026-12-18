@@ -22,8 +22,8 @@ export const useActivityTracker = () => {
     try {
       // Build metadata (page, form, description) so audits can show what the user actually did
       const meta: Record<string, any> = { ...(context || {}) };
-      if (description && !meta.description) meta.description = description;
-      if (typeof window !== 'undefined' && !meta.page) meta.page = window.location.pathname;
+      if (description && !meta["description"]) meta["description"] = description;
+      if (typeof window !== 'undefined' && !meta["page"]) meta["page"] = window.location.pathname;
 
       // Record the activity
       const { error: activityError } = await supabase
@@ -48,8 +48,8 @@ export const useActivityTracker = () => {
         activity_name: activityType,
       };
       const ctx: Record<string, any> = { ...(context || {}) };
-      if (description && !ctx.description) ctx.description = description;
-      if (Object.keys(ctx).length > 0) rpcArgs.context = ctx;
+      if (description && !ctx["description"]) ctx["description"] = description;
+      if (Object.keys(ctx).length > 0) rpcArgs["context"] = ctx;
 
       const { data, error } = await supabase.rpc('award_activity_reward' as any, rpcArgs);
 

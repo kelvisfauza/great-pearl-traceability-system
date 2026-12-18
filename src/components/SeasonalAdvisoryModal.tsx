@@ -37,7 +37,8 @@ const SeasonalAdvisoryModal = () => {
     }
 
     setStep('off-season');
-  }, [employee]);
+  return undefined;
+}, [employee]);
 
   const handleOffSeasonNext = () => setStep('ebola');
   const handleClose = () => {

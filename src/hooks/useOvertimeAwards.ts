@@ -166,7 +166,7 @@ export const useOvertimeAwards = () => {
 
       const { data, error } = await supabase
         .from('overtime_awards')
-        .insert(insertData)
+        .insert((insertData! as any))
         .select();
 
       console.log('🎯 Insert result:', { data, error });

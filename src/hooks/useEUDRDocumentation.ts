@@ -137,7 +137,7 @@ export const useEUDRDocumentation = () => {
 
       const { data, error } = await supabase
         .from('eudr_documents')
-        .insert(newDoc)
+        .insert((newDoc! as any))
         .select()
         .single();
 
@@ -289,7 +289,7 @@ export const useEUDRDocumentation = () => {
       console.error('Error creating EUDR sale:', error);
       toast({
         title: "Error",
-        description: error.message || "Failed to create EUDR sale",
+        description: (error as any).message || "Failed to create EUDR sale",
         variant: "destructive"
       });
       throw error;

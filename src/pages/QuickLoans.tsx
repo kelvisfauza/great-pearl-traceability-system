@@ -938,9 +938,9 @@ const QuickLoans = ({ approvalDesk = false }: { approvalDesk?: boolean }) => {
           admin_approved_by: employee.email,
           admin_approved_at: new Date().toISOString(),
           status: 'active',
-          start_date: startDate.toISOString().split('T')[0],
-          end_date: endDate.toISOString().split('T')[0],
-          next_deduction_date: nextDeduction.toISOString().split('T')[0],
+          start_date: startDate.toISOString().split('T')[0]!,
+          end_date: endDate.toISOString().split('T')[0]!,
+          next_deduction_date: nextDeduction.toISOString().split('T')[0]!,
           disbursed_amount: requestedDisbursement,
         }).eq('id', loanId);
         if (error) throw error;
@@ -1042,7 +1042,7 @@ const QuickLoans = ({ approvalDesk = false }: { approvalDesk?: boolean }) => {
             });
           }
         }
-        await supabase.from('loan_repayments').insert(repayments);
+        await supabase.from('loan_repayments').insert((repayments! as any));
 
         // For top-up loans: close parent loan and only disburse the additional amount
         const isTopUp = !!(loan as any).is_topup;
@@ -1121,7 +1121,7 @@ const QuickLoans = ({ approvalDesk = false }: { approvalDesk?: boolean }) => {
 
         // Generate loan agreement PDF
         const borrowerEmp = await supabase.from('employees').select('phone, position, department, salary').eq('email', loan.employee_email).single();
-        const guarantorEmp = await supabase.from('employees').select('phone, email').eq('name', loan.guarantor_name).single();
+        const guarantorEmp = await supabase.from('employees').select('phone, email').eq('name', loan.guarantor_name!).single();
         
         const pdfBlob = await generateLoanAgreementPdf({
           loanId: loanId,
@@ -1971,7 +1971,7 @@ const QuickLoans = ({ approvalDesk = false }: { approvalDesk?: boolean }) => {
   const [revisionLoan, setRevisionLoan] = useState<any>(null);
   const [revisionPrintLoan, setRevisionPrintLoan] = useState<any>(null);
 
-  const revisionApplication: LoanTermsApplication | null = React.useMemo(() => {
+  const revisionApplication: LoanTermsApplication | null = (React.useMemo(() => {
     const loan = revisionLoan;
     if (!loan) return null;
     const lType = (loan.loan_type || 'quick') as LoanType;
@@ -2010,7 +2010,7 @@ const QuickLoans = ({ approvalDesk = false }: { approvalDesk?: boolean }) => {
       guarantors,
       purpose: loan.purpose,
     };
-  }, [revisionLoan, employee]);
+  }, [revisionLoan, employee])! as any);
 
   const handleSignRevision = async (meta: { version: string; signature: string; acceptedAt: string }) => {
     const loan = revisionLoan;
@@ -2341,7 +2341,7 @@ const QuickLoans = ({ approvalDesk = false }: { approvalDesk?: boolean }) => {
                     <Select value={loanType} onValueChange={(v) => {
                       const lt = v as LoanType;
                       setLoanType(lt);
-                      setRepaymentFrequency(LOAN_TYPE_CONFIG[lt].frequencies[0]);
+                      setRepaymentFrequency(LOAN_TYPE_CONFIG[lt].frequencies[0]!);
                       const cap = LOAN_TYPE_CONFIG[lt].maxMonths;
                       if (cap && parseInt(durationMonths) > cap) setDurationMonths('');
                       if (getGuarantorsRequired(lt) < 2) setGuarantor2Id('');
@@ -2875,7 +2875,7 @@ const QuickLoans = ({ approvalDesk = false }: { approvalDesk?: boolean }) => {
                       <div className="grid grid-cols-2 gap-3">
                         <div>
                           <Label>Loan Type</Label>
-                          <Select value={modifyType} onValueChange={(v) => { setModifyType(v as LoanType); setModifyFrequency(LOAN_TYPE_CONFIG[v as LoanType].frequencies[0]); }}>
+                          <Select value={modifyType} onValueChange={(v) => { setModifyType(v as LoanType); setModifyFrequency(LOAN_TYPE_CONFIG[v as LoanType].frequencies[0]!); }}>
                             <SelectTrigger><SelectValue /></SelectTrigger>
                             <SelectContent>
                               {Object.entries(LOAN_TYPE_CONFIG).map(([k, v]) => (
@@ -2990,7 +2990,7 @@ const QuickLoans = ({ approvalDesk = false }: { approvalDesk?: boolean }) => {
                         <Select value={topUpType} onValueChange={(v) => {
                           const lt = v as LoanType;
                           setTopUpType(lt);
-                          setTopUpFrequency(LOAN_TYPE_CONFIG[lt].frequencies[0]);
+                          setTopUpFrequency(LOAN_TYPE_CONFIG[lt].frequencies[0]!);
                         }}>
                           <SelectTrigger><SelectValue /></SelectTrigger>
                           <SelectContent>
@@ -3538,7 +3538,7 @@ const QuickLoans = ({ approvalDesk = false }: { approvalDesk?: boolean }) => {
           </div>
 
           </>}
-          {approvalDesk && isAdmin() && <AdminLoanQueue loans={loans} loading={loading} error={loanReadError} actorEmail={employee?.email} onRefresh={fetchLoans} onReview={setReviewLoan} onDetails={setDetailsLoan} onTrack={setTrackLoan} />}
+          {approvalDesk && isAdmin() && <AdminLoanQueue loans={loans} loading={loading} error={loanReadError} actorEmail={employee?.email!} onRefresh={fetchLoans} onReview={setReviewLoan} onDetails={setDetailsLoan} onTrack={setTrackLoan} />}
           {!approvalDesk && <Tabs defaultValue="my-loans" onValueChange={(val) => {
             if (val === 'employee-limits' && Object.keys(allAiLimits).length === 0 && !allAiLimitsLoading) {
               fetchAllAiLimits();
@@ -4097,7 +4097,7 @@ const QuickLoans = ({ approvalDesk = false }: { approvalDesk?: boolean }) => {
         submitting={submitting}
         title="Revised Loan Agreement — Signature Required"
         acceptLabel="Accept & Sign Revised Terms"
-        notice={revisionLoan ? `Management revised your loan terms${revisionLoan.revision_by ? ` (${revisionLoan.revision_by})` : ''}. Reason: ${revisionLoan.revision_note || '—'}. Signing below replaces the terms of your original application.` : undefined}
+        notice={(revisionLoan ? `Management revised your loan terms${revisionLoan.revision_by ? ` (${revisionLoan.revision_by})` : ''}. Reason: ${revisionLoan.revision_note || '—'}. Signing below replaces the terms of your original application.` : undefined)!}
         onAccept={(meta) => handleSignRevision(meta)}
       />
       <Dialog open={!!revisionPrintLoan} onOpenChange={(o) => { if (!o) setRevisionPrintLoan(null); }}>
@@ -4462,7 +4462,7 @@ const GuaranteedLoansTab = ({ guaranteedLoans, onRevoke, submitting, getStatusBa
                               </TableRow>
                             </TableHeader>
                             <TableBody>
-                              {repayments[loan.id].map((r: any) => (
+                              {repayments[loan.id]!.map((r: any) => (
                                 <TableRow key={r.id}>
                                   <TableCell>{r.installment_number}</TableCell>
                                   <TableCell>{new Date(r.due_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</TableCell>
@@ -4475,7 +4475,7 @@ const GuaranteedLoansTab = ({ guaranteedLoans, onRevoke, submitting, getStatusBa
                                   </TableCell>
                                 </TableRow>
                               ))}
-                              {repayments[loan.id].length === 0 && (
+                              {repayments[loan.id]!.length === 0 && (
                                 <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground py-4">No installments yet</TableCell></TableRow>
                               )}
                             </TableBody>

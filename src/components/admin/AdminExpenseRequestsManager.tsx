@@ -93,7 +93,7 @@ const AdminExpenseRequestsManager: React.FC<AdminExpenseRequestsManagerProps> = 
             .single();
 
           if (employee) {
-            profiles[email] = { name: employee.name, phone: employee.phone };
+            profiles[email] = { name: employee.name, phone: employee.phone! };
           } else {
             // Fallback to profiles table
             const { data: profile } = await supabase
@@ -103,7 +103,7 @@ const AdminExpenseRequestsManager: React.FC<AdminExpenseRequestsManagerProps> = 
               .single();
 
             if (profile) {
-              profiles[email] = { name: profile.name, phone: profile.phone };
+              profiles[email] = { name: profile.name!, phone: profile.phone! };
             }
           }
         } catch (error) {
@@ -240,7 +240,7 @@ const AdminExpenseRequestsManager: React.FC<AdminExpenseRequestsManagerProps> = 
           const { error: commentError } = await supabase
             .from('approval_requests')
             .update({ 
-              admin_comments: comments 
+              admin_comments: comments! 
             })
             .eq('id', requestId);
             
@@ -320,7 +320,7 @@ const AdminExpenseRequestsManager: React.FC<AdminExpenseRequestsManagerProps> = 
               console.error('❌ Error in field financing SMS flow:', error);
               toast({
                 title: "SMS Error",
-                description: `Failed to send SMS: ${error.message}`,
+                description: `Failed to send SMS: ${(error as any).message}`,
                 variant: "destructive"
               });
             }
@@ -772,7 +772,7 @@ const AdminExpenseRequestsManager: React.FC<AdminExpenseRequestsManagerProps> = 
           }
         }}
         request={selectedRequest}
-        recipientName={selectedRequest ? userProfiles[selectedRequest.requestedby]?.name : undefined}
+        recipientName={(selectedRequest ? userProfiles[selectedRequest.requestedby]?.name : undefined)!}
       />
       
       <AdminExpenseReviewModal

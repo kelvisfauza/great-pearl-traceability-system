@@ -76,12 +76,12 @@ const NewSaleForm = () => {
         inventoryByType[coffeeType].ids.push(batch.id);
       });
 
-      const inventoryItems: InventoryItem[] = Object.entries(inventoryByType).map(([type, data]) => ({
+      const inventoryItems: InventoryItem[] = (Object.entries(inventoryByType).map(([type, data]) => ({
         id: data.ids[0],
         coffee_type: type.charAt(0).toUpperCase() + type.slice(1),
         total_kilograms: Math.round(data.total),
         location: 'Store 1'
-      }));
+      }))! as any);
 
       setInventory(inventoryItems);
     } catch (error) {
@@ -141,7 +141,7 @@ const NewSaleForm = () => {
 
       const { data: insertedSale, error } = await supabase
         .from('sales_transactions')
-        .insert(saleData)
+        .insert((saleData! as any))
         .select('id')
         .single();
 

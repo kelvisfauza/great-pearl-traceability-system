@@ -676,7 +676,7 @@ const SalaryAdvanceManagement = () => {
                     period: formFill.period ? `${formFill.period} months` : '',
                     reason: formFill.reason,
                     method: formFill.method,
-                    hrName: currentUser?.name,
+                    hrName: currentUser?.name!,
                   },
                   `Salary_Advance_${emp.name.replace(/\s+/g, '_')}.pdf`
                 );

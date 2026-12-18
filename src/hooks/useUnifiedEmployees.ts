@@ -48,7 +48,7 @@ export const useUnifiedEmployees = () => {
       }
 
       // Transform and set employees
-      const transformedEmployees: UnifiedEmployee[] = (supabaseEmployees || []).map(emp => ({
+      const transformedEmployees: UnifiedEmployee[] = ((supabaseEmployees || []).map(emp => ({
         id: emp.id,
         name: emp.name || '',
         email: emp.email || '',
@@ -68,7 +68,7 @@ export const useUnifiedEmployees = () => {
         is_training_account: emp.is_training_account || false,
         created_at: emp.created_at,
         updated_at: emp.updated_at
-      }));
+      }))! as any);
 
       setEmployees(transformedEmployees);
       console.log(`✅ Loaded ${transformedEmployees.length} employees from unified system`);
@@ -130,7 +130,7 @@ export const useUnifiedEmployees = () => {
           }
         } catch (authError) {
           console.error('❌ Auth user creation failed:', authError);
-          throw new Error(`Failed to create user account: ${authError.message}`);
+          throw new Error(`Failed to create user account: ${(authError as any).message}`);
         }
       }
 

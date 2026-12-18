@@ -1,5 +1,5 @@
 import { useEffect, useContext, useRef } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from '@/lib/router-compat';
 import { AuthContext } from '@/contexts/AuthContext';
 import { useActivityTracker } from '@/hooks/useActivityTracker';
 import { useFraudDetection } from '@/hooks/useFraudDetection';

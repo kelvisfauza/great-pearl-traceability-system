@@ -37,7 +37,7 @@ export const useSupabaseReports = () => {
       }
 
       console.log('Supabase reports:', data);
-      setReports(data || []);
+      setReports(((data || [])! as any));
     } catch (error) {
       console.error('Error fetching reports:', error);
       toast({
@@ -136,7 +136,7 @@ export const useSupabaseReports = () => {
     try {
       const { error } = await supabase
         .from('reports')
-        .update({ downloads: reports.find(r => r.id === reportId)?.downloads + 1 || 1 })
+        .update({ downloads: reports.find(r => r.id === reportId)?.downloads! + 1 || 1 })
         .eq('id', reportId);
 
       if (error) {

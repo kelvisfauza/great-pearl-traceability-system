@@ -44,18 +44,18 @@ export const useDailyTasks = () => {
         
         return {
           id: doc.id,
-          task_type: data.task_type || 'Unknown',
-          description: data.description || 'No description',
-          amount: data.amount || undefined,
-          batch_number: data.batch_number || undefined,
-          completed_at: data.completed_at ? 
-            (typeof data.completed_at === 'string' ? 
-              data.completed_at : 
-              new Date(data.completed_at.seconds * 1000).toLocaleTimeString()
+          task_type: data["task_type"] || 'Unknown',
+          description: data["description"] || 'No description',
+          amount: data["amount"] || undefined,
+          batch_number: data["batch_number"] || undefined,
+          completed_at: data["completed_at"] ? 
+            (typeof data["completed_at"] === 'string' ? 
+              data["completed_at"] : 
+              new Date(data["completed_at"].seconds * 1000).toLocaleTimeString()
             ) : new Date().toLocaleTimeString(),
-          completed_by: data.completed_by || 'Unknown',
-          date: data.date || targetDate,
-          department: data.department || 'General'
+          completed_by: data["completed_by"] || 'Unknown',
+          date: data["date"] || targetDate,
+          department: data["department"] || 'General'
         };
       }) as DailyTask[];
 

@@ -135,7 +135,7 @@ const Overdraft = () => {
         {/* How it works */}
         <Card className="border-amber-200 bg-amber-50/50">
           <CardContent className="pt-4 text-sm flex gap-3">
-            <Info className="h-5 w-5 text-amber-600 flex-shrink-0 mt-0.5" />
+            <Info className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
             <div className="space-y-1">
               <p><strong>Auto-used:</strong> When you withdraw, transfer, or pay a loan and your wallet is short, the overdraft fills the gap automatically.</p>
               <p><strong>Monthly limit:</strong> The system sets your limit on the 1st of each month from your wallet activity (50% of avg monthly inflow, capped at 50% of salary and UGX 2,000,000).</p>
@@ -208,7 +208,7 @@ const Overdraft = () => {
             {account.frozen && (
               <Card className="border-destructive bg-destructive/5">
                 <CardContent className="pt-4 flex gap-3 text-sm">
-                  <AlertTriangle className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />
+                  <AlertTriangle className="h-5 w-5 text-destructive shrink-0 mt-0.5" />
                   <div>
                     <p className="font-semibold">Overdraft frozen</p>
                     <p className="text-muted-foreground">Outstanding balance was not cleared within 30 days. New overdraft draws are paused; any incoming credits will be applied automatically until cleared.</p>

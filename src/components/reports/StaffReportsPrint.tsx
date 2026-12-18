@@ -93,7 +93,7 @@ export const StaffReportsPrint = ({
     const questions = getQuestionsForDepartment(report.department);
     
     // Also check for supported departments in report_data
-    const supportedDepts = report.report_data.supported_departments || [];
+    const supportedDepts = report.report_data["supported_departments"] || [];
     const allDepartments = [report.department, ...supportedDepts];
     
     // Get all questions for all departments

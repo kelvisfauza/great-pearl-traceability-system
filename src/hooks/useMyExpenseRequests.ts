@@ -46,7 +46,7 @@ export const useMyExpenseRequests = () => {
         return;
       }
       
-      setRequests(myRequests || []);
+      setRequests(((myRequests || [])! as any));
     } catch (error) {
       console.error('Error:', error);
     } finally {

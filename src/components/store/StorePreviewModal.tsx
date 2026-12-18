@@ -58,7 +58,7 @@ const StorePreviewModal = ({ open, onOpenChange }: StorePreviewModalProps) => {
       batched: { label: 'Batched', variant: 'default' },
       paid: { label: 'Paid', variant: 'default' }
     };
-    return statusConfig[status] || statusConfig.pending;
+    return statusConfig[status] || statusConfig["pending"];
   };
 
   if (loading) {
@@ -140,8 +140,8 @@ const StorePreviewModal = ({ open, onOpenChange }: StorePreviewModalProps) => {
                         <div className="space-y-2">
                           <div className="flex items-center gap-2">
                             <h3 className="font-semibold text-lg">{record.coffeeType}</h3>
-                            <Badge variant={getStatusBadge(record.status).variant}>
-                              {getStatusBadge(record.status).label}
+                            <Badge variant={getStatusBadge(record.status)!.variant}>
+                              {getStatusBadge(record.status)!.label}
                             </Badge>
                           </div>
                           <div className="text-sm text-muted-foreground space-y-1">

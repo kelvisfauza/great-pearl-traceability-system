@@ -13,7 +13,7 @@ test('saved loan names and guarantor contacts remain text in all terms outputs',
   const attack = '<img src=x onerror="alert(1)">';
   const loan = { employee_name: attack, employee_email: attack, employee_phone: attack, loan_type: attack, guarantor_name: attack, guarantor_email: attack, guarantor_phone: attack };
   for (const method of ['buildBorrowerTermsHtml', 'buildGuarantorTermsHtml', 'buildFullLoanTermsPackHtml']) {
-    const output = exports[method](loan, 1);
+    const output = exports[method]!(loan, 1);
     assert.equal(output.includes(attack), false);
     assert.equal(output.includes(escapeHtml(attack)), true);
   }

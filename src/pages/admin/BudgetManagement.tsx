@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { Loader2, PlusCircle, Check, X, ArrowLeft } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 const fmt = (n: number) => `UGX ${Number(n || 0).toLocaleString()}`;
 
@@ -73,14 +73,15 @@ export default function BudgetManagement({ approvalDesk = false }: { approvalDes
 
   const createSeason = async () => {
     if (!seasonName || !seasonStart || !seasonEnd) return toast.error("Fill all season fields");
-    const { error } = await supabase.from("budget_seasons").insert({
+    const { error } = await supabase.from("budget_seasons").insert(({
       name: seasonName, start_date: seasonStart, end_date: seasonEnd, created_by: user?.id,
-    });
+    } as any));
     if (error) return toast.error(error.message);
     toast.success("Season created");
     setSeasonName(""); setSeasonStart(""); setSeasonEnd("");
     load();
-  };
+  return undefined;
+};
 
   const allocate = async () => {
     if (!aEmployee || !aCategory || !aAmount) return toast.error("Fill required fields");
@@ -90,9 +91,9 @@ export default function BudgetManagement({ approvalDesk = false }: { approvalDes
     const emp = employees.find((e) => e.id === aEmployee);
     const empUid = emp?.auth_user_id || emp?.id;
     const { error } = await supabase.rpc("allocate_budget_funds", {
-      _employee_id: empUid, _season_id: aSeason || null,
-      _category: aCategory, _description: aDescription || null,
-      _amount: amt, _notes: aNotes || null,
+      _employee_id: empUid, _season_id: (aSeason || null)!,
+      _category: aCategory, _description: (aDescription || null)!,
+      _amount: amt, _notes: (aNotes || null)!,
     });
     setSubmitting(false);
     if (error) return toast.error(error.message);
@@ -135,7 +136,8 @@ export default function BudgetManagement({ approvalDesk = false }: { approvalDes
     setOpenAlloc(false);
     setAEmployee(""); setACategory(""); setADescription(""); setAAmount(""); setANotes("");
     load();
-  };
+  return undefined;
+};
 
   const approve = async (id: string, provider_override?: "gosente" | "yo") => {
     try {
@@ -171,7 +173,8 @@ export default function BudgetManagement({ approvalDesk = false }: { approvalDes
     toast.success("Request rejected");
     setRejectId(null); setRejectReason("");
     load();
-  };
+  return undefined;
+};
 
   const statusColor = (s: string) => ({
     pending: "bg-yellow-100 text-yellow-800",

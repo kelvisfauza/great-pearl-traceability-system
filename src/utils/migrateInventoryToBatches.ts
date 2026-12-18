@@ -112,7 +112,7 @@ export const migrateInventoryToBatches = async (): Promise<{
     for (const key of sortedKeys) {
       const records = groupedByTypeAndDate[key];
       const [coffeeType, dateStr] = key.split('|');
-      const prefix = coffeeType.substring(0, 3).toUpperCase();
+      const prefix = coffeeType!.substring(0, 3).toUpperCase();
       
       globalBatchNum++;
       const batchCode = `B${String(globalBatchNum).padStart(3, '0')}-${dateStr}-${prefix}`;
@@ -122,14 +122,14 @@ export const migrateInventoryToBatches = async (): Promise<{
       // Create the batch
       const { data: newBatch, error: batchError } = await supabase
         .from('inventory_batches')
-        .insert({
+        .insert(({
           batch_code: batchCode,
-          coffee_type: coffeeType,
+          coffee_type: coffeeType!,
           batch_date: dateStr,
           total_kilograms: 0,
           remaining_kilograms: 0,
           status: 'active'
-        })
+        } as any))
         .select()
         .single();
 
@@ -137,7 +137,7 @@ export const migrateInventoryToBatches = async (): Promise<{
       batchesCreated++;
 
       // Add all records for this type+date to the batch
-      for (const record of records) {
+      for (const record of records!) {
         const { error: sourceError } = await supabase
           .from('inventory_batch_sources')
           .insert({

@@ -176,7 +176,7 @@ export const useSuppliers = () => {
 
       const { error } = await supabase
         .from('suppliers')
-        .insert(supplierToAdd);
+        .insert((supplierToAdd! as any));
 
       if (error) throw error;
       

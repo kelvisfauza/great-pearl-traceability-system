@@ -354,10 +354,10 @@ const TimeDeductionManager = () => {
                             <br />
                             <span className="text-xs">
                              Salary: UGX {selectedEmployee.salary?.toLocaleString() || 'N/A'}
-                              {advances[selectedEmployee.email]?.balance > 0 && (
+                              {advances[selectedEmployee.email]?.balance! > 0 && (
                                 <>
-                                  {' '}| Advance Balance: UGX {advances[selectedEmployee.email].balance.toLocaleString()}
-                                  {' '}(Monthly: UGX {advances[selectedEmployee.email].monthly.toLocaleString()})
+                                  {' '}| Advance Balance: UGX {advances[selectedEmployee.email]!.balance.toLocaleString()}
+                                  {' '}(Monthly: UGX {advances[selectedEmployee.email]!.monthly.toLocaleString()})
                                 </>
                               )}
                               {existingDeductionsTotal > 0 && (

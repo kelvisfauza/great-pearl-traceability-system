@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import { LOGO_URL, COMPANY_NAME, COMPANY_TAGLINE } from "@/utils/companyBrand";

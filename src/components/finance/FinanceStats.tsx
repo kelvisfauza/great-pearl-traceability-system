@@ -62,7 +62,7 @@ const StatCard = ({ label, value, detail, icon: Icon, target, onNavigate, negati
     <button
       type="button"
       onClick={() => onNavigate(target)}
-      className="h-full w-full rounded-[inherit] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      className="h-full w-full rounded-[inherit] text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       aria-label={`${label}: ${value}. Open ${target === 'coffee' ? 'coffee payments' : target === 'history' ? 'history' : target === 'daybook' ? 'day book' : 'Action needed'}`}
     >
       <CardContent className="flex h-full flex-col justify-between gap-5 p-4 sm:p-5">

@@ -89,7 +89,7 @@ const EUDRDispatchComparisonForm = ({ onSuccess }: { onSuccess?: () => void }) =
   const [scannedForm, setScannedForm] = useState<DispatchMonitoringForm | null>(null);
   const [scannedAttachment, setScannedAttachment] = useState<{ url: string; name: string } | null>(null);
   const [formData, setFormData] = useState<DispatchFormData>({
-    dispatch_date: new Date().toISOString().split('T')[0],
+    dispatch_date: new Date().toISOString().split('T')[0]!,
     dispatch_location: '',
     coffee_type: '',
     other_coffee_type: '',
@@ -204,7 +204,7 @@ const EUDRDispatchComparisonForm = ({ onSuccess }: { onSuccess?: () => void }) =
 
   const updateTruck = (index: number, field: keyof TruckData, value: any) => {
     const newTrucks = [...formData.trucks];
-    newTrucks[index] = { ...newTrucks[index], [field]: value };
+    newTrucks[index] = ({ ...newTrucks[index], [field]: value } as any);
     
     // Update buyer verification store weight if truck weight changes
     if (field === 'total_weight_store') {
@@ -221,11 +221,11 @@ const EUDRDispatchComparisonForm = ({ onSuccess }: { onSuccess?: () => void }) =
 
   const updateVerification = (index: number, field: keyof BuyerVerification, value: number) => {
     const newVerification = [...formData.buyer_verification];
-    newVerification[index] = { ...newVerification[index], [field]: value };
+    newVerification[index] = ({ ...newVerification[index], [field]: value } as any);
     
     // Auto-calculate difference
     if (field === 'buyer_weight' || field === 'store_weight') {
-      newVerification[index].difference = newVerification[index].buyer_weight - newVerification[index].store_weight;
+      newVerification[index]!.difference = newVerification[index]!.buyer_weight - newVerification[index]!.store_weight;
     }
     
     setFormData({ ...formData, buyer_verification: newVerification });
@@ -320,7 +320,7 @@ const EUDRDispatchComparisonForm = ({ onSuccess }: { onSuccess?: () => void }) =
       
       // Reset form
       setFormData({
-        dispatch_date: new Date().toISOString().split('T')[0],
+        dispatch_date: new Date().toISOString().split('T')[0]!,
         dispatch_location: '',
         coffee_type: '',
         other_coffee_type: '',

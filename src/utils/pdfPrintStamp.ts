@@ -66,7 +66,7 @@ export function installPdfPrintStamp() {
   jsPDF.API.events.push(['initialized', function (this: jsPDF) {
     const save = this.save.bind(this);
     this.save = ((filename?: string, options?: any) => {
-      const result = preparePdfPrint(this, filename || 'System document').then(() => save(filename, options));
+      const result = preparePdfPrint(this, filename || 'System document').then(() => save(filename!, options));
       result.catch(reportPrintError);
       return result;
     }) as typeof this.save;

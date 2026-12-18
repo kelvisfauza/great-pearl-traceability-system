@@ -49,7 +49,7 @@ type Match = {
 function extractPhone(desc: string | undefined): string | null {
   if (!desc) return null;
   const m = desc.match(/(\d{10,15})/);
-  return m ? m[1] : null;
+  return m ? m[1]! : null;
 }
 
 const BackfillTrace = () => {
@@ -80,7 +80,7 @@ const BackfillTrace = () => {
 
       const wdRows = (wds || []) as WdRow[];
 
-      const matches: Match[] = rows.map((l) => {
+      const matches: Match[] = (rows.map((l) => {
         const phone = extractPhone(l.metadata?.description) || "";
         const amount = Math.abs(Number(l.amount));
 
@@ -102,7 +102,7 @@ const BackfillTrace = () => {
         else if (byPhoneAmount.length > 0) confidence = "medium";
 
         return { ledger: l, phone, amount, byRef, byPhoneAmount, confidence };
-      });
+      })! as any);
 
       return matches;
     },

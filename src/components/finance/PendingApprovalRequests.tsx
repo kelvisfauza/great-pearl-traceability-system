@@ -69,7 +69,7 @@ const PendingApprovalRequests = () => {
     setProcessing(null);
     if (result && typeof result === 'object' && 'blocked' in result) {
       setDisburseTarget(null);
-      setDelegateModal({ open: true, reason: (result as any).reason, requestId, amount: req?.amount || 0, title: req?.title });
+      setDelegateModal(({ open: true, reason: (result as any).reason, requestId, amount: req?.amount || 0, title: req?.title } as any));
       return false;
     }
     if (result && typeof result === 'object' && ('needsRef' in result || 'invalidRef' in result)) {
@@ -357,7 +357,7 @@ const PendingApprovalRequests = () => {
         requestId={delegateModal.requestId}
         requestType="expense_request"
         requestAmount={delegateModal.amount}
-        requestTitle={delegateModal.title}
+        requestTitle={delegateModal.title!}
       />
 
       {/* Document Reference Modal — Finance must enter the ref printed on the paper requisition */}

@@ -36,7 +36,7 @@ export function parseDispatchFormCode(text: string): string | null {
   const value = (text || '').trim();
   if (!value) return null;
   const path = value.match(/\/(?:verify|verification|dispatch-form)\/([^/?#\s]+)/i);
-  const raw = path ? decodeURIComponent(path[1]) : value;
+  const raw = path ? decodeURIComponent(path[1]!) : value;
   const token = raw.trim().replace(/\s+/g, '-').toUpperCase();
   return token || null;
 }

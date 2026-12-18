@@ -96,7 +96,7 @@ export const useGlobalSearch = (searchTerm: string) => {
           
           if (paymentSlipMatch) {
             // Extract the ID portion from the payment slip number
-            const idPrefix = paymentSlipMatch[1].toLowerCase();
+            const idPrefix = paymentSlipMatch[1]!.toLowerCase();
             console.log('🔍 Searching for payment slip with ID prefix:', idPrefix);
             
             // Fetch all requests and filter by ID prefix (since UUID comparison is tricky)
@@ -286,8 +286,8 @@ export const useGlobalSearch = (searchTerm: string) => {
             searchResults.push({
               id: doc.id,
               type: 'batch',
-              title: `Batch: ${record.batch_number}`,
-              subtitle: `${record.supplier_name} | ${record.kilograms}kg | ${record.date}`,
+              title: `Batch: ${record["batch_number"]}`,
+              subtitle: `${record["supplier_name"]} | ${record["kilograms"]}kg | ${record["date"]}`,
               navigateTo: `/quality-control`,
               department: 'Quality',
               module: 'Coffee Records',

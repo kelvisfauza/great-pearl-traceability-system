@@ -1,5 +1,5 @@
 import { useEffect, useContext } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from '@/lib/router-compat';
 import { useMaintenanceMode } from '@/hooks/useMaintenanceMode';
 import { AuthContext } from '@/contexts/AuthContext';
 import MaintenancePage from '@/pages/MaintenancePage';
@@ -32,7 +32,7 @@ const MaintenanceGuard = ({ children }: { children: React.ReactNode }) => {
 
   // Show maintenance page if active
   if (isActive) {
-    return <MaintenancePage reason={reason} expectedBackOnline={expectedBackOnline} />;
+    return <MaintenancePage reason={reason!} expectedBackOnline={expectedBackOnline} />;
   }
 
   return <>{children}</>;

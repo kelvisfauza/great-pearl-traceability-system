@@ -43,7 +43,7 @@ const DEVICE_ID_KEY = 'gac_device_id';
 const readCookieId = (): string | null => {
   try {
     const m = document.cookie.match(new RegExp('(?:^|; )' + DEVICE_ID_KEY + '=([^;]+)'));
-    return m ? decodeURIComponent(m[1]) : null;
+    return m ? decodeURIComponent(m[1]!) : null;
   } catch { return null; }
 };
 const writeCookieId = (id: string) => {
@@ -145,11 +145,11 @@ export const collectDeviceDetails = async (): Promise<DeviceDetails> => {
   if (androidMatch) details.os_version = `Android ${androidMatch[1]}`;
   const modelMatch = ua.match(/Android[\d.\s]*;\s*([^;)]+)/i);
   if (modelMatch) {
-    const model = modelMatch[1].trim();
+    const model = modelMatch[1]!.trim();
     if (model && !/^(wv|en-|sw-|U;?)$/i.test(model)) details.device_name = model;
   }
   const iosMatch = ua.match(/OS\s([\d_]+)\slike Mac OS X/i);
-  if (iosMatch) details.os_version = `iOS ${iosMatch[1].replace(/_/g, '.')}`;
+  if (iosMatch) details.os_version = `iOS ${iosMatch[1]!.replace(/_/g, '.')}`;
 
   // 2) Native app: ask the Capacitor Device plugin for the real model + OS version
   try {

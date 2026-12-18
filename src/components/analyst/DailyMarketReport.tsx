@@ -77,7 +77,7 @@ const DailyMarketReport = () => {
         ...item,
         report_type: item.report_type as 'auto' | 'manual'
       }));
-      setReports(typedData);
+      setReports((typedData! as any));
     } catch (error) {
       console.error('Error fetching reports:', error);
     } finally {

@@ -205,7 +205,7 @@ const RecentActivity = () => {
                 className="group/item flex items-center gap-3 py-2 px-3 rounded-lg hover:bg-muted/50 transition-all duration-200 animate-slide-up"
                 style={{ animationDelay: `${index * 50}ms` }}
               >
-                <activity.icon className="h-4 w-4 flex-shrink-0 text-muted-foreground group-hover/item:text-primary transition-colors" />
+                <activity.icon className="h-4 w-4 shrink-0 text-muted-foreground group-hover/item:text-primary transition-colors" />
                 <span className="text-sm font-medium text-foreground truncate max-w-[140px]">
                   {activity.title}
                 </span>
@@ -214,11 +214,11 @@ const RecentActivity = () => {
                 </span>
                 <Badge 
                   variant={getStatusColor(activity.status)} 
-                  className="text-[10px] px-1.5 py-0 h-5 flex-shrink-0"
+                  className="text-[10px] px-1.5 py-0 h-5 shrink-0"
                 >
                   {activity.status}
                 </Badge>
-                <span className="text-xs text-muted-foreground/70 flex-shrink-0 w-20 text-right">
+                <span className="text-xs text-muted-foreground/70 shrink-0 w-20 text-right">
                   {activity.time}
                 </span>
               </div>

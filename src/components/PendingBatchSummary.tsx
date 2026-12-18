@@ -37,7 +37,7 @@ export const PendingBatchSummary: React.FC<PendingBatchSummaryProps> = ({ refres
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      setPendingDeliveries(data || []);
+      setPendingDeliveries(((data || [])! as any));
     } catch (error) {
       console.error('Error fetching pending deliveries:', error);
     } finally {

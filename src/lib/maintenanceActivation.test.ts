@@ -19,7 +19,7 @@ function maintenance(options: { switchError?: unknown; smsSuccess?: boolean; sch
     rpc: (name: string, args: Record<string, unknown>) => {
       if (name === 'set_maintenance_mode') {
         rpcCalls.push({ name, args });
-        return Promise.resolve({ data: { ok: true, id: 'saved-maintenance', is_active: args.p_activate }, error: options.switchError ?? null });
+        return Promise.resolve({ data: { ok: true, id: 'saved-maintenance', is_active: args["p_activate"] }, error: options.switchError ?? null });
       }
       if (name === 'mark_maintenance_recovery_sms') {
         rpcCalls.push({ name, args });
@@ -43,24 +43,24 @@ function maintenance(options: { switchError?: unknown; smsSuccess?: boolean; sch
     useState: (initial: unknown) => [initial, () => {}], useCallback: (fn: unknown) => fn,
     useEffect: () => {}, console: { error: () => {} },
   });
-  return { hook: exports.useMaintenanceMode(), rpcCalls, messages: () => messages };
+  return { hook: exports["useMaintenanceMode"](), rpcCalls, messages: () => messages };
 }
 
 test('activation switches maintenance on with a 10-digit code and 4-digit PIN', async () => {
   const { hook, rpcCalls, messages } = maintenance();
   const result = await hook.toggleMaintenance(true, 'Planned work', 'Authorized administrator', null);
   const switchCall = rpcCalls.find((c) => c.name === 'set_maintenance_mode');
-  assert.equal(switchCall?.args.p_activate, true);
-  assert.equal(switchCall?.args.p_reason, 'Planned work');
-  assert.match(switchCall?.args.p_recovery_key as string, /^\d{10}$/);
-  assert.match(switchCall?.args.p_recovery_pin as string, /^\d{4}$/);
+  assert.equal(switchCall?.args["p_activate"], true);
+  assert.equal(switchCall?.args["p_reason"], 'Planned work');
+  assert.match(switchCall?.args["p_recovery_key"] as string, /^\d{10}$/);
+  assert.match(switchCall?.args["p_recovery_pin"] as string, /^\d{4}$/);
   assert.match(result.code, /^\d{10}$/);
   assert.match(result.pin, /^\d{4}$/);
   assert.equal(result.smsSent, true);
   assert.equal(messages(), 1);
   const markCall = rpcCalls.find((c) => c.name === 'mark_maintenance_recovery_sms');
-  assert.equal(markCall?.args.p_id, 'saved-maintenance');
-  assert.equal(markCall?.args.p_phone, '0700000000');
+  assert.equal(markCall?.args["p_id"], 'saved-maintenance');
+  assert.equal(markCall?.args["p_phone"], '0700000000');
 });
 
 test('failed switches do not send recovery codes', async () => {
@@ -81,9 +81,9 @@ test('manual deactivation clears credentials without sending another SMS', async
   const { hook, rpcCalls, messages } = maintenance();
   await hook.toggleMaintenance(false);
   const switchCall = rpcCalls.find((c) => c.name === 'set_maintenance_mode');
-  assert.equal(switchCall?.args.p_activate, false);
-  assert.equal(switchCall?.args.p_recovery_key, null);
-  assert.equal(switchCall?.args.p_recovery_pin, null);
+  assert.equal(switchCall?.args["p_activate"], false);
+  assert.equal(switchCall?.args["p_recovery_key"], null);
+  assert.equal(switchCall?.args["p_recovery_pin"], null);
   assert.equal(messages(), 0);
 });
 

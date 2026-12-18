@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from '@/lib/router-compat';
 import { format } from 'date-fns';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -102,7 +102,8 @@ export default function WorkTasks() {
     if (error) return toast({ title: 'Could not assign task', description: error.message, variant: 'destructive' });
     toast({ title: `Task given to ${ids.length} ${ids.length === 1 ? 'person' : 'people'}` });
     setForm({ ...form, title: '', details: '' }); refresh();
-  };
+  return undefined;
+};
 
   const tasks = tasksQ.data ?? [];
   const done = tasks.filter((t) => t.status === 'done').length;

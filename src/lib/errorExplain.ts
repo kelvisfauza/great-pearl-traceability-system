@@ -3,7 +3,7 @@
 const humanize = (s: string) => s.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
 
 export function pageName(path: string): string {
-  const p = (path || '/').split('?')[0].replace(/\/+$/, '') || '/';
+  const p = (path || '/').split('?')[0]!.replace(/\/+$/, '') || '/';
   if (p === '/') return 'the Home page';
   const parts = p.split('/').filter(Boolean).filter(x => !/^[0-9a-f-]{8,}$/i.test(x) && !/^\d+$/.test(x));
   return `the ${parts.map(x => humanize(x).replace(/\b\w/g, c => c.toUpperCase())).join(' › ')} page`;
@@ -14,12 +14,12 @@ export function describeAction(url: string, method = 'GET'): string {
   let path = url;
   try { path = new URL(url).pathname; } catch { /* keep */ }
   const rpc = path.match(/\/rest\/v1\/rpc\/([^/?]+)/);
-  if (rpc) return `run the "${humanize(rpc[1])}" check`;
+  if (rpc) return `run the "${humanize(rpc[1]!)}" check`;
   const fn = path.match(/\/functions\/v1\/([^/?]+)/);
-  if (fn) return `use the "${humanize(fn[1])}" service`;
+  if (fn) return `use the "${humanize(fn[1]!)}" service`;
   const tbl = path.match(/\/rest\/v1\/([^/?]+)/);
   if (tbl) {
-    const what = humanize(tbl[1]);
+    const what = humanize(tbl[1]!);
     if (m === 'GET' || m === 'HEAD') return `load ${what}`;
     if (m === 'POST') return `save new ${what}`;
     if (m === 'PATCH' || m === 'PUT') return `update ${what}`;

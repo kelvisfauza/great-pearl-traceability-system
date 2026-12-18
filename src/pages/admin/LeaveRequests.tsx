@@ -202,7 +202,8 @@ const LeaveRequests = () => {
     toast({ title: "Leave request updated" });
     setEditing(null);
     qc.invalidateQueries({ queryKey: ["admin-leave-requests"] });
-  };
+  return undefined;
+};
 
   const decide = async () => {
     if (!acting) return;
@@ -231,7 +232,8 @@ const LeaveRequests = () => {
     setBusy(false);
     setActing(null);
     qc.invalidateQueries({ queryKey: ["admin-leave-requests"] });
-  };
+  return undefined;
+};
 
   const resend = async (row: LeaveRow) => {
     try {

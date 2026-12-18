@@ -247,9 +247,9 @@ export default function TreasuryAccountsPanel({ view = "accounts" }: { view?: "a
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x border-y py-4">
           {(view === "accounts" ? [
             ["Allocated account total", data.expected_float],
-            ["Employee wallet liability", byCode.user_wallets?.balance],
-            ["Operations / Procurement", byCode.operations?.balance],
-            ["Loans & Overdrafts fund", byCode.loans_overdrafts?.balance],
+            ["Employee wallet liability", byCode["user_wallets"]?.balance],
+            ["Operations / Procurement", byCode["operations"]?.balance],
+            ["Loans & Overdrafts fund", byCode["loans_overdrafts"]?.balance],
           ] : [
             ["Recorded Yo float", data.yo_balance],
             ["Recorded GosentePay float", data.gosente_balance],
@@ -373,7 +373,7 @@ export default function TreasuryAccountsPanel({ view = "accounts" }: { view?: "a
       <Dialog open={bankOpen} onOpenChange={(o) => !busy && setBankOpen(o)}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Cash at Bank — {fmt(byCode.cash_at_bank?.balance)}</DialogTitle>
+            <DialogTitle>Cash at Bank — {fmt(byCode["cash_at_bank"]?.balance)}</DialogTitle>
             <DialogDescription>Record money put into or taken out of the bank. A withdrawal reduces Cash at Bank.</DialogDescription>
           </DialogHeader>
           <div className="space-y-3">

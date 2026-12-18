@@ -26,20 +26,20 @@ const AgentActions = ({ agent, onExpenseSubmit, onOvertimeRequest, onCoffeePurch
   const { toast } = useToast();
   
   const expenseForm = useForm({
-    defaultValues: {
+    defaultValues: ({
       description: "",
       amount: 0,
       category: "",
       date: new Date().toISOString().split('T')[0]
-    }
+    } as any)
   });
 
   const overtimeForm = useForm({
-    defaultValues: {
+    defaultValues: ({
       hours: 0,
       date: new Date().toISOString().split('T')[0],
       reason: ""
-    }
+    } as any)
   });
 
   const purchaseForm = useForm({

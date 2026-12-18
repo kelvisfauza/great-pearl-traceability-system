@@ -75,7 +75,7 @@ class SecurityService {
           type: 'multiple_failed_attempts',
           severity: 'high',
           user_email: email,
-          ip_address: ipAddress,
+          ip_address: ipAddress!,
           details: `${recentAttempts} failed login attempts detected in the last ${this.TIME_WINDOW_MINUTES} minutes`,
           metadata: {
             attempt_count: recentAttempts,
@@ -93,7 +93,7 @@ class SecurityService {
       type: 'failed_login',
       severity: 'medium',
       user_email: email,
-      ip_address: ipAddress,
+      ip_address: ipAddress!,
       details: `Failed login attempt: ${reason}`,
       metadata: { reason },
     });

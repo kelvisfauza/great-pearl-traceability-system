@@ -567,7 +567,7 @@ const generatePDF = async (
         vx += c.w;
       });
       // row number
-      doc.text(String(r + 1), margin + cols[0].w / 2, ry + rowH / 2 + 1, { align: 'center' });
+      doc.text(String(r + 1), margin + cols[0]!.w / 2, ry + rowH / 2 + 1, { align: 'center' });
     }
     y += 10 * rowH + 4;
 
@@ -862,9 +862,9 @@ const ExpenseTemplateDownload = () => {
     beneficiaryName,
     beneficiaryPhone,
     reason,
-    payeePosition: selectedPayee?.position,
-    payeeDepartment: selectedPayee?.department,
-    payeeEmail: selectedPayee?.email,
+    payeePosition: selectedPayee?.position!,
+    payeeDepartment: selectedPayee?.department!,
+    payeeEmail: selectedPayee?.email!,
   });
 
   const handleDownload = (template: TemplateConfig) => {

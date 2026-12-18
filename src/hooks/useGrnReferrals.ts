@@ -227,7 +227,7 @@ export const useGrnReferrals = () => {
         await notifyReferralAssignee({
           allocationId: (inserted as any)?.id || input.batch_number,
           assignedEmail,
-          assignedName: input.assigned_to_name || assignedEmail.split('@')[0],
+          assignedName: (input.assigned_to_name || assignedEmail.split('@')[0])!,
           referrerName: employee?.name || myEmail,
           batchNumber: input.batch_number,
           supplierName: input.supplier_name || null,

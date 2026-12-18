@@ -1,5 +1,5 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Truck } from 'lucide-react';
 import EUDRDispatchReportsList from '@/components/store/EUDRDispatchReportsList';

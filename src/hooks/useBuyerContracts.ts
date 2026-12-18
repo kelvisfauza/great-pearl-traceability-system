@@ -41,7 +41,7 @@ export const useBuyerContracts = () => {
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      setContracts(data || []);
+      setContracts(((data || [])! as any));
     } catch (error: any) {
       console.error('Error fetching buyer contracts:', error);
       toast({
@@ -66,10 +66,10 @@ export const useBuyerContracts = () => {
 
       let nextNum = 1;
       if (data && data.length > 0) {
-        const lastRef = data[0].contract_ref;
+        const lastRef = data[0]!.contract_ref;
         const match = lastRef.match(/GPC-BC\s*(\d+)/);
         if (match) {
-          nextNum = parseInt(match[1]) + 1;
+          nextNum = parseInt(match[1]!) + 1;
         }
       }
 
@@ -92,7 +92,7 @@ export const useBuyerContracts = () => {
 
       if (error) throw error;
 
-      setContracts(prev => [newContract, ...prev]);
+      setContracts((prev => [newContract, ...prev] as any));
       toast({
         title: "Success",
         description: `Buyer contract ${contract_ref} created successfully`

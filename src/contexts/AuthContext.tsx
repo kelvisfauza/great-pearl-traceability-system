@@ -265,7 +265,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       // If no employee record found, create a basic user profile
       const basicEmployee: Employee = {
         id: targetUserId,
-        name: normalizedEmail.split('@')[0],
+        name: normalizedEmail.split('@')[0]!,
         email: normalizedEmail,
         position: 'Staff',
         department: 'General',
@@ -441,7 +441,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             // New device: stays pending in Admin → Approvals; email link lets the user approve too.
             sendNewDeviceAlertEmail(
               signInEmail,
-              employeeData?.name || signInEmail.split('@')[0],
+              (employeeData?.name || signInEmail.split('@')[0])!,
               deviceCheck.token
             );
           }
@@ -456,7 +456,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
       // Write an explicit auth event to system_console_logs so IT can always see logins
       try {
-        await supabase.from('system_console_logs').insert({
+        await supabase.from('system_console_logs').insert(({
           level: 'info',
           source: 'auth',
           message: `AUTH: LOGIN_SUCCESS ${normalizedEmail}`,
@@ -471,7 +471,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             resolved_email: signInEmail !== normalizedEmail ? signInEmail : undefined,
             role: employeeData?.role || null
           }
-        });
+        } as any));
       } catch {
         // Never block login on monitoring failures
       }
@@ -501,7 +501,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       // Best-effort: record failed logins for IT visibility only for real failures
       if (!isRetryableTimeoutError) {
         try {
-          await supabase.from('system_console_logs').insert({
+          await supabase.from('system_console_logs').insert(({
             level: 'warn',
             source: 'auth',
             message: `AUTH: LOGIN_FAILED ${normalizedEmail} - ${String(error.message || 'Unknown error').substring(0, 250)}`,
@@ -514,7 +514,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
               event: 'LOGIN_FAILED',
               email: normalizedEmail
             }
-          });
+          } as any));
         } catch {
           // ignore
         }

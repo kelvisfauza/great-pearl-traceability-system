@@ -55,10 +55,10 @@ const EUDRDocumentation = () => {
   const [showDocumentModal, setShowDocumentModal] = useState(false);
   const [showSaleModal, setShowSaleModal] = useState(false);
   const [showReceiptModal, setShowReceiptModal] = useState(false);
-  const [selectedBatch, setSelectedBatch] = useState(null);
+  const [selectedBatch, setSelectedBatch] = useState<any>(null);
   const [submittingDocument, setSubmittingDocument] = useState(false);
   const [submittingSale, setSubmittingSale] = useState(false);
-  const [editingSale, setEditingSale] = useState(null);
+  const [editingSale, setEditingSale] = useState<any>(null);
   const [showEditSaleModal, setShowEditSaleModal] = useState(false);
   const [reportType, setReportType] = useState('daily');
   const [reportStartDate, setReportStartDate] = useState(new Date().toISOString().split('T')[0]);
@@ -153,7 +153,7 @@ const EUDRDocumentation = () => {
 
     setSubmittingSale(true);
     try {
-      await createEUDRSale(newSale);
+      await createEUDRSale((newSale! as any));
       setNewSale({
         kilograms: 0,
         sold_to: '',
@@ -999,7 +999,7 @@ const EUDRDocumentation = () => {
                         const { code } = await createPrintVerification({
                           type: 'report',
                           subtype: 'EUDR Compliance Report',
-                          reference_no: `EUDR-${reportType.toUpperCase()}-${new Date().toISOString().split('T')[0].replace(/-/g, '')}`,
+                          reference_no: `EUDR-${reportType.toUpperCase()}-${new Date().toISOString().split('T')[0]!.replace(/-/g, '')}`,
                           meta: { reportType, startDate: reportStartDate, endDate: reportEndDate }
                         });
                         setVerificationCode(code);
@@ -1177,8 +1177,8 @@ const EUDRDocumentation = () => {
       {/* Print Component */}
       <EUDRReportPrint
         reportType={reportType}
-        startDate={reportStartDate}
-        endDate={reportEndDate}
+        startDate={reportStartDate!}
+        endDate={reportEndDate!}
         totalDocumented={getTotalDocumentedKilograms()}
         availableStock={getTotalAvailableKilograms()}
         totalSold={getTotalSoldKilograms()}
@@ -1532,8 +1532,8 @@ const EUDRDocumentation = () => {
             <div className="border rounded-lg bg-white print-preview-content">
               <EUDRReportPrint
                 reportType={reportType}
-                startDate={reportStartDate}
-                endDate={reportEndDate}
+                startDate={reportStartDate!}
+                endDate={reportEndDate!}
                 totalDocumented={getTotalDocumentedKilograms()}
                 availableStock={getTotalAvailableKilograms()}
                 totalSold={getTotalSoldKilograms()}

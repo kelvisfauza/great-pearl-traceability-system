@@ -455,7 +455,7 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
       }
       const initials = safeName
         .split(' ')
-        .map(s => s[0])
+        .map((s: any) => s[0])
         .filter(Boolean)
         .slice(0, 2)
         .join('')
@@ -531,14 +531,14 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
       // Save the remote stream; an effect attaches it to the audio/
       // video elements once they mount (the dialog may not be in the
       // DOM yet when ontrack fires).
-      remoteStreamRef.current = remote;
+      remoteStreamRef.current = remote!;
       // Track-level listener so we flip "has video" as soon as the
       // remote video track is actually live (video tracks often arrive
       // after the first ontrack fires with only audio).
-      const recompute = () => setRemoteHasVideo(remote.getVideoTracks().length > 0);
+      const recompute = () => setRemoteHasVideo(remote!.getVideoTracks().length > 0);
       recompute();
-      remote.onaddtrack = recompute;
-      remote.onremovetrack = recompute;
+      remote!.onaddtrack = recompute;
+      remote!.onremovetrack = recompute;
       setRemoteStreamVersion(v => v + 1);
       // Real connection signal: remote media is actually flowing.
       // Use this (not the 'ready' broadcast) to start the call timer.
@@ -560,8 +560,8 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
         }
       }
       console.log('[call] remote track received', {
-        audio: remote.getAudioTracks().length,
-        video: remote.getVideoTracks().length,
+        audio: remote!.getAudioTracks().length,
+        video: remote!.getVideoTracks().length,
       });
     };
 
@@ -724,7 +724,7 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
         callee_id: calleeAuthId,
         call_type: type,
         status: 'ringing',
-        caller_name: employee?.name || user?.user_metadata?.name || user?.email || null,
+        caller_name: employee?.name || user?.user_metadata?.["name"] || user?.email || null,
       } as any)
       .select()
       .single();
@@ -755,7 +755,7 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
         body: {
           callId: row.id,
           conversationId: null,
-          callerName: employee?.name || user?.user_metadata?.name || user?.email || 'Someone',
+          callerName: employee?.name || user?.user_metadata?.["name"] || user?.email || 'Someone',
           callerId: myId,
           kind: type,
           calleeUserIds: [calleeAuthId],
@@ -806,7 +806,7 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
       } catch {}
       window.setTimeout(() => setUnavailable(null), 6000);
     }, 20000);
-  }, [myId, active, incoming, toast, acquireLocalStream, setupPeer, joinChannel, cleanup, sendSignal, logCallToChat, employee?.name, user?.user_metadata?.name, user?.email]);
+  }, [myId, active, incoming, toast, acquireLocalStream, setupPeer, joinChannel, cleanup, sendSignal, logCallToChat, employee?.name, user?.user_metadata?.["name"], user?.email]);
 
   // Shared handler so realtime AND the polling fallback both go through
   // the same code path. We dedupe via a processed-ids set so a single
@@ -1153,7 +1153,7 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
           <div className="flex flex-col items-center gap-4 py-4">
             <PhoneIncoming className="h-8 w-8 text-primary animate-pulse" />
             <Avatar className="h-20 w-20">
-              <SignedAvatarImage src={incomingPeer?.avatarUrl} alt={incomingPeer?.name || 'Caller'} />
+              <SignedAvatarImage src={incomingPeer?.avatarUrl!} alt={incomingPeer?.name || 'Caller'} />
               <AvatarFallback className="text-xl bg-primary/10 text-primary">
                 {incomingPeer?.avatarInitials || 'U'}
               </AvatarFallback>
@@ -1206,7 +1206,7 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
             {!(isVideo && remoteHasVideo) && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
                 <Avatar className="h-24 w-24">
-                  <SignedAvatarImage src={activePeer?.avatarUrl} alt={activePeer?.name || 'Caller'} />
+                  <SignedAvatarImage src={activePeer?.avatarUrl!} alt={activePeer?.name || 'Caller'} />
                   <AvatarFallback className="text-2xl bg-primary/20 text-primary-foreground">
                     {activePeer?.avatarInitials || 'U'}
                   </AvatarFallback>

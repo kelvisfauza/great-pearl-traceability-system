@@ -47,7 +47,7 @@ const CustomerBalancesCard = ({ formatCurrency }: CustomerBalancesCardProps) => 
         amount_paid: amount,
         payment_method: "Cash",
         notes: "Payment completion via Finance dashboard",
-        date: new Date().toISOString().split('T')[0],
+        date: new Date().toISOString().split('T')[0]!,
         created_by: "Finance Team"
       });
 

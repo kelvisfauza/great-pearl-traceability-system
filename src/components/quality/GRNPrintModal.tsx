@@ -130,7 +130,7 @@ const GRNPrintModal: React.FC<GRNPrintModalProps> = ({ open, onClose, grnData, o
         const { data } = await supabase
           .from('suppliers')
           .select('id, bank_name, account_name, account_number, phone, email, origin, code, name')
-          .ilike('code', codeMatch[1].replace(/\s+/g, ' '))
+          .ilike('code', codeMatch[1]!.replace(/\s+/g, ' '))
           .maybeSingle();
         if (data) { setSupplierInfo(data as any); return; }
       }
@@ -204,7 +204,7 @@ const GRNPrintModal: React.FC<GRNPrintModalProps> = ({ open, onClose, grnData, o
         items.push({
           type: "advance",
           description: a.description || "Cash advance",
-          date: a.issued_at ? new Date(a.issued_at).toLocaleDateString("en-GB") : undefined,
+          date: (a.issued_at ? new Date(a.issued_at).toLocaleDateString("en-GB") : undefined)!,
           amount: Number(a.outstanding_ugx) || 0,
         });
       });
@@ -213,7 +213,7 @@ const GRNPrintModal: React.FC<GRNPrintModalProps> = ({ open, onClose, grnData, o
         items.push({
           type: "expense",
           description: e.description || "Expense paid on behalf",
-          date: e.expense_date ? new Date(e.expense_date).toLocaleDateString("en-GB") : undefined,
+          date: (e.expense_date ? new Date(e.expense_date).toLocaleDateString("en-GB") : undefined)!,
           amount: Number(e.outstanding_ugx) || 0,
         });
       });
@@ -247,7 +247,7 @@ const GRNPrintModal: React.FC<GRNPrintModalProps> = ({ open, onClose, grnData, o
 
   const previewHtml = useMemo(() => {
     if (!previewData) return '';
-    return getGRNPreviewHTML(previewData, { includeFinanceCopy: !hideFinanceCopy });
+    return getGRNPreviewHTML((previewData as any), { includeFinanceCopy: !hideFinanceCopy });
   }, [previewData, hideFinanceCopy]);
 
   const handlePrint = () => {
@@ -261,7 +261,7 @@ const GRNPrintModal: React.FC<GRNPrintModalProps> = ({ open, onClose, grnData, o
     const printWindow = window.open('', '', 'width=1000,height=1200');
     if (!printWindow) return;
 
-    printWindow.document.write(getGRNPrintDocumentHTML([previewData], `GRN - ${previewData.grnNumber}`, { includeFinanceCopy: !hideFinanceCopy }));
+    printWindow.document.write(getGRNPrintDocumentHTML([previewData as any], `GRN - ${previewData.grnNumber}`, { includeFinanceCopy: !hideFinanceCopy }));
     printWindow.document.close();
     void recordGrnPrintsByBatch([(previewData as any).batchNumber || previewData.grnNumber]);
     onPrinted?.();
@@ -272,7 +272,7 @@ const GRNPrintModal: React.FC<GRNPrintModalProps> = ({ open, onClose, grnData, o
     const job = await addToPrintQueue({
       title: `GRN - ${previewData.grnNumber}`,
       docType: 'Goods Received Note',
-      html: getGRNPrintDocumentHTML([previewData], `GRN - ${previewData.grnNumber}`, { includeFinanceCopy: !hideFinanceCopy }),
+      html: getGRNPrintDocumentHTML([previewData as any], `GRN - ${previewData.grnNumber}`, { includeFinanceCopy: !hideFinanceCopy }),
     });
     if (job) {
       toast.success('Added to your print queue', { description: 'Open the Print Queue on the dashboard to print it.' });

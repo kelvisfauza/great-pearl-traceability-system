@@ -95,7 +95,7 @@ export const usePaymentHistory = () => {
 
         const supplierId = latest.supplier_id || lot?.supplier_id;
         const supplierDisplay = formatSupplierDisplay({
-          supplier: supplierId ? suppliersById.get(supplierId) : null,
+          supplier: (supplierId ? suppliersById.get(supplierId) : null)!,
           fallbackName: 'Unknown supplier',
           includeCode: true,
         });

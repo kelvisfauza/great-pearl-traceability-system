@@ -38,9 +38,9 @@ export default function V3Admin() {
   const addBranch = useMutation({
     mutationFn: async () => {
       const { error } = await supabase.from('v3_branches').insert({
-        code: branch.code, name: branch.name, location: branch.location || null,
-        is_head_office: branch.is_head_office === 'yes',
-        approval_limit: Number(branch.approval_limit || 0),
+        code: branch["code"]!, name: branch["name"]!, location: branch["location"] || null,
+        is_head_office: branch["is_head_office"] === 'yes',
+        approval_limit: Number(branch["approval_limit"] || 0),
       });
       if (error) throw error;
     },
@@ -51,9 +51,9 @@ export default function V3Admin() {
   const addRole = useMutation({
     mutationFn: async () => {
       const { error } = await supabase.from('v3_user_roles').insert({
-        user_id: assign.user_id,
-        role: assign.role as V3Role,
-        branch_id: assign.branch_id || null,
+        user_id: assign["user_id"]!,
+        role: assign["role"] as V3Role,
+        branch_id: assign["branch_id"] || null,
       });
       if (error) throw error;
     },
@@ -85,12 +85,12 @@ export default function V3Admin() {
         <CardHeader className="pb-2"><CardTitle className="text-base">Branches</CardTitle></CardHeader>
         <CardContent className="space-y-3">
           <div className="grid gap-2 sm:grid-cols-5">
-            <div><Label className="text-xs">Code</Label><Input value={branch.code || ''} onChange={(e) => setBranch({ ...branch, code: e.target.value })} /></div>
-            <div><Label className="text-xs">Name</Label><Input value={branch.name || ''} onChange={(e) => setBranch({ ...branch, name: e.target.value })} /></div>
-            <div><Label className="text-xs">Location</Label><Input value={branch.location || ''} onChange={(e) => setBranch({ ...branch, location: e.target.value })} /></div>
-            <div><Label className="text-xs">Approval limit</Label><Input type="number" value={branch.approval_limit || ''} onChange={(e) => setBranch({ ...branch, approval_limit: e.target.value })} /></div>
+            <div><Label className="text-xs">Code</Label><Input value={branch["code"] || ''} onChange={(e) => setBranch({ ...branch, code: e.target.value })} /></div>
+            <div><Label className="text-xs">Name</Label><Input value={branch["name"] || ''} onChange={(e) => setBranch({ ...branch, name: e.target.value })} /></div>
+            <div><Label className="text-xs">Location</Label><Input value={branch["location"] || ''} onChange={(e) => setBranch({ ...branch, location: e.target.value })} /></div>
+            <div><Label className="text-xs">Approval limit</Label><Input type="number" value={branch["approval_limit"] || ''} onChange={(e) => setBranch({ ...branch, approval_limit: e.target.value })} /></div>
             <div className="flex items-end">
-              <Button className="w-full" onClick={() => addBranch.mutate()} disabled={!branch.code || !branch.name}>
+              <Button className="w-full" onClick={() => addBranch.mutate()} disabled={!branch["code"] || !branch["name"]}>
                 <Plus className="h-4 w-4 mr-1" /> Add
               </Button>
             </div>
@@ -118,7 +118,7 @@ export default function V3Admin() {
           <div className="grid gap-2 sm:grid-cols-4">
             <div>
               <Label className="text-xs">Employee</Label>
-              <Select value={assign.user_id} onValueChange={(v) => setAssign({ ...assign, user_id: v })}>
+              <Select value={assign["user_id"]} onValueChange={(v) => setAssign({ ...assign, user_id: v })}>
                 <SelectTrigger><SelectValue placeholder="Select employee" /></SelectTrigger>
                 <SelectContent>
                   {employees.filter((e: any) => e.auth_user_id).map((e: any) => (
@@ -129,7 +129,7 @@ export default function V3Admin() {
             </div>
             <div>
               <Label className="text-xs">Role</Label>
-              <Select value={assign.role} onValueChange={(v) => setAssign({ ...assign, role: v })}>
+              <Select value={assign["role"]} onValueChange={(v) => setAssign({ ...assign, role: v })}>
                 <SelectTrigger><SelectValue placeholder="Select role" /></SelectTrigger>
                 <SelectContent>
                   {(Object.keys(V3_ROLE_LABELS) as V3Role[]).map((r) => (
@@ -140,13 +140,13 @@ export default function V3Admin() {
             </div>
             <div>
               <Label className="text-xs">Branch (optional)</Label>
-              <Select value={assign.branch_id} onValueChange={(v) => setAssign({ ...assign, branch_id: v })}>
+              <Select value={assign["branch_id"]} onValueChange={(v) => setAssign({ ...assign, branch_id: v })}>
                 <SelectTrigger><SelectValue placeholder="Any" /></SelectTrigger>
                 <SelectContent>{branches.map((b: any) => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div className="flex items-end">
-              <Button className="w-full" onClick={() => addRole.mutate()} disabled={!assign.user_id || !assign.role}>Assign role</Button>
+              <Button className="w-full" onClick={() => addRole.mutate()} disabled={!assign["user_id"] || !assign["role"]}>Assign role</Button>
             </div>
           </div>
           <Table>

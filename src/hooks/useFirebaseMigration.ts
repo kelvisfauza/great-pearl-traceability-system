@@ -43,22 +43,22 @@ export const useFirebaseMigration = () => {
 
       console.log(`Found ${firebaseData.length} documents in ${collectionName}`);
 
-      setProgress(prev => ({
+      setProgress((prev => ({
         ...prev,
         [collectionName]: {
           ...prev[collectionName],
           total: firebaseData.length
         }
-      }));
+      }) as any));
 
       if (firebaseData.length === 0) {
-        setProgress(prev => ({
+        setProgress((prev => ({
           ...prev,
           [collectionName]: {
             ...prev[collectionName],
             status: 'completed'
           }
-        }));
+        }) as any));
         return { success: true, count: 0 };
       }
 
@@ -91,14 +91,14 @@ export const useFirebaseMigration = () => {
     } catch (error) {
       console.error(`Error migrating ${collectionName}:`, error);
       
-      setProgress(prev => ({
+      setProgress((prev => ({
         ...prev,
         [collectionName]: {
           ...prev[collectionName],
           status: 'error',
-          errors: [...prev[collectionName].errors, error instanceof Error ? error.message : String(error)]
+          errors: [...prev[collectionName]!.errors, error instanceof Error ? error.message : String(error)]
         }
-      }));
+      }) as any));
 
       return { success: false, error };
     }

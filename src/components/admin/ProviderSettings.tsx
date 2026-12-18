@@ -188,7 +188,7 @@ export default function ProviderSettings() {
                       onChange={(e) =>
                         setS((p) => {
                           const tiers = [...p.gosente.fee_tiers];
-                          tiers[i] = { ...tiers[i], up_to: Number(e.target.value) };
+                          tiers[i] = ({ ...tiers[i], up_to: Number(e.target.value) } as any);
                           return { ...p, gosente: { ...p.gosente, fee_tiers: tiers } };
                         })
                       }
@@ -203,7 +203,7 @@ export default function ProviderSettings() {
                       onChange={(e) =>
                         setS((p) => {
                           const tiers = [...p.gosente.fee_tiers];
-                          tiers[i] = { ...tiers[i], fee: Number(e.target.value) };
+                          tiers[i] = ({ ...tiers[i], fee: Number(e.target.value) } as any);
                           return { ...p, gosente: { ...p.gosente, fee_tiers: tiers } };
                         })
                       }

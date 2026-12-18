@@ -211,7 +211,7 @@ export const usePendingCoffeePayments = () => {
         
         const supplierRef = record.supplier_id ? suppliersById.get(record.supplier_id) : null;
         const supplierDisplay = formatSupplierDisplay({
-          supplier: supplierRef,
+          supplier: supplierRef!,
           fallbackName: record.supplier_name || 'Unknown Supplier',
           includeCode: true,
         });
@@ -221,7 +221,7 @@ export const usePendingCoffeePayments = () => {
           batchNumber: record.batch_number || 'Unknown',
           supplier: supplierDisplay.displayName,
           supplierId: record.supplier_id || '',
-          supplierCode: supplierDisplay.code,
+          supplierCode: supplierDisplay.code!,
           assessedBy,
           quantity,
           pricePerKg,
@@ -511,7 +511,7 @@ export const usePendingCoffeePayments = () => {
       // Record in daily tasks (day book)
       await supabase
         .from('daily_tasks')
-        .insert({
+        .insert(({
           task_type: 'coffee_payment',
           description: `Coffee payment to ${paymentData.supplier} - Batch ${paymentData.batchNumber}`,
           amount: paymentData.amount,
@@ -519,7 +519,7 @@ export const usePendingCoffeePayments = () => {
           completed_by: employee?.name || 'Finance',
           department: 'Finance',
           date: new Date().toISOString().split('T')[0]
-        });
+        } as any));
 
       // Update quality assessment status (if it exists) in Supabase only
       if (paymentData.qualityAssessmentId && paymentData.qualityAssessmentId !== paymentData.paymentId) {

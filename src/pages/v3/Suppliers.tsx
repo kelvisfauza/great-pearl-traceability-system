@@ -108,14 +108,14 @@ export default function V3Suppliers() {
 
   const saveType = useMutation({
     mutationFn: async () => {
-      if (!typeForm.name?.trim()) throw new Error('Coffee type name is required');
+      if (!typeForm["name"]?.trim()) throw new Error('Coffee type name is required');
       const payload = {
-        name: typeForm.name.trim(),
-        category: typeForm.category || 'Arabica',
-        description: typeForm.description || null,
+        name: typeForm["name"].trim(),
+        category: typeForm["category"] || 'Arabica',
+        description: typeForm["description"] || null,
       };
-      if (typeForm.id) {
-        const { error } = await (supabase.from('v3_coffee_types' as any) as any).update(payload).eq('id', typeForm.id);
+      if (typeForm["id"]) {
+        const { error } = await (supabase.from('v3_coffee_types' as any) as any).update(payload).eq('id', typeForm["id"]);
         if (error) throw error;
       } else {
         const { error } = await (supabase.from('v3_coffee_types' as any) as any).insert(payload);
@@ -269,12 +269,12 @@ export default function V3Suppliers() {
 
       <Dialog open={typeOpen} onOpenChange={setTypeOpen}>
         <DialogContent className="max-w-md">
-          <DialogHeader><DialogTitle>{typeForm.id ? 'Edit coffee type' : 'Add coffee type'}</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{typeForm["id"] ? 'Edit coffee type' : 'Add coffee type'}</DialogTitle></DialogHeader>
           <div className="grid gap-3">
-            <div><Label>Name *</Label><Input value={typeForm.name || ''} onChange={(e) => setTypeForm({ ...typeForm, name: e.target.value })} /></div>
+            <div><Label>Name *</Label><Input value={typeForm["name"] || ''} onChange={(e) => setTypeForm({ ...typeForm, name: e.target.value })} /></div>
             <div>
               <Label>Category</Label>
-              <Select value={typeForm.category} onValueChange={(v) => setTypeForm({ ...typeForm, category: v })}>
+              <Select value={typeForm["category"]} onValueChange={(v) => setTypeForm({ ...typeForm, category: v })}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="Arabica">Arabica</SelectItem>
@@ -283,7 +283,7 @@ export default function V3Suppliers() {
                 </SelectContent>
               </Select>
             </div>
-            <div><Label>Description</Label><Textarea value={typeForm.description || ''} onChange={(e) => setTypeForm({ ...typeForm, description: e.target.value })} /></div>
+            <div><Label>Description</Label><Textarea value={typeForm["description"] || ''} onChange={(e) => setTypeForm({ ...typeForm, description: e.target.value })} /></div>
           </div>
           <DialogFooter><Button onClick={() => saveType.mutate()} disabled={saveType.isPending}>Save type</Button></DialogFooter>
         </DialogContent>

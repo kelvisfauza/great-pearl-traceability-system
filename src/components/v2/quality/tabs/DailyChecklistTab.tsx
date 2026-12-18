@@ -22,7 +22,7 @@ const DailyChecklistTab = () => {
       const { data, error } = await supabase.from('quality_daily_checklists')
         .select('*')
         .eq('employee_email', employee?.email || '')
-        .eq('checklist_date', today)
+        .eq('checklist_date', today!)
         .maybeSingle();
       if (error) throw error;
       return data;
@@ -32,11 +32,11 @@ const DailyChecklistTab = () => {
 
   const createChecklist = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from('quality_daily_checklists').insert({
+      const { error } = await supabase.from('quality_daily_checklists').insert(({
         employee_email: employee?.email || '',
         employee_name: employee?.name || '',
         checklist_date: today
-      });
+      } as any));
       if (error) throw error;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['daily-checklist'] }),
@@ -123,7 +123,7 @@ const DailyChecklistTab = () => {
             {items.map((item) => (
               <div key={item.key} className="flex items-center gap-3 p-3 rounded-lg border">
                 <Checkbox
-                  checked={item.checked}
+                  checked={item.checked!}
                   onCheckedChange={(checked) => {
                     if (item.key === 'calibration_done') updateItem.mutate({ calibration_done: checked });
                     else if (item.key === 'daily_report_submitted') updateItem.mutate({ daily_report_submitted: checked });

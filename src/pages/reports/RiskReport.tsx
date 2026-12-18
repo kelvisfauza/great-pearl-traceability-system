@@ -2,7 +2,7 @@ import Layout from "@/components/Layout";
 import RiskAssessmentReport from "@/components/reports/RiskAssessmentReport";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 const RiskReport = () => {
   const navigate = useNavigate();

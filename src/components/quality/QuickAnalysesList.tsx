@@ -57,7 +57,7 @@ const QuickAnalysesList = () => {
         .limit(50);
 
       if (error) throw error;
-      setAnalyses(data || []);
+      setAnalyses(((data || [])! as any));
     } catch (err) {
       console.error('Error fetching analyses:', err);
       toast({

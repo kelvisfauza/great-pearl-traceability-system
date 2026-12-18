@@ -227,20 +227,20 @@ export const WithdrawalModal: React.FC<WithdrawalModalProps> = ({
 
           if (data && typeof data === 'object' && !Array.isArray(data)) {
             const eligibilityData = data as Record<string, unknown>;
-            setInstantEligibility({
-              eligible: Boolean(eligibilityData.eligible),
-              self_deposit_balance: Number(eligibilityData.self_deposit_balance ?? 0),
-              max_instant_amount: Number(eligibilityData.max_instant_amount ?? 0),
-              today_withdrawn: Number(eligibilityData.today_withdrawn ?? 0),
-              daily_limit: Number(eligibilityData.daily_limit ?? 100000),
-              deposit_phone: typeof eligibilityData.deposit_phone === 'string' ? eligibilityData.deposit_phone : null,
-              reason: typeof eligibilityData.reason === 'string'
-                ? eligibilityData.reason
+            setInstantEligibility(({
+              eligible: Boolean(eligibilityData["eligible"]),
+              self_deposit_balance: Number(eligibilityData["self_deposit_balance"] ?? 0),
+              max_instant_amount: Number(eligibilityData["max_instant_amount"] ?? 0),
+              today_withdrawn: Number(eligibilityData["today_withdrawn"] ?? 0),
+              daily_limit: Number(eligibilityData["daily_limit"] ?? 100000),
+              deposit_phone: typeof eligibilityData["deposit_phone"] === 'string' ? eligibilityData["deposit_phone"] : null,
+              reason: typeof eligibilityData["reason"] === 'string'
+                ? eligibilityData["reason"]
                 : 'Instant withdrawal is unavailable right now.',
-              next_eligible_at: typeof eligibilityData.next_eligible_at === 'string'
-                ? eligibilityData.next_eligible_at
+              next_eligible_at: typeof eligibilityData["next_eligible_at"] === 'string'
+                ? eligibilityData["next_eligible_at"]
                 : undefined,
-            });
+            } as any));
           } else {
             setInstantEligibility({
               eligible: false,
@@ -365,7 +365,7 @@ export const WithdrawalModal: React.FC<WithdrawalModalProps> = ({
       'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
     const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
     if (num === 0) return 'Zero';
-    if (num < 20) return ones[num];
+    if (num < 20) return ones[num]!;
     if (num < 100) return tens[Math.floor(num / 10)] + (num % 10 ? ' ' + ones[num % 10] : '');
     if (num < 1000) return ones[Math.floor(num / 100)] + ' Hundred' + (num % 100 ? ' and ' + numberToWords(num % 100) : '');
     if (num < 1000000) return numberToWords(Math.floor(num / 1000)) + ' Thousand' + (num % 1000 ? ' ' + numberToWords(num % 1000) : '');
@@ -570,7 +570,7 @@ export const WithdrawalModal: React.FC<WithdrawalModalProps> = ({
           description: `Withdrawal via ${channel} - Ref: ${ref}`,
           amount: withdrawalAmount,
           requestedby: user?.email || employee?.email || '',
-          daterequested: new Date().toISOString().split('T')[0],
+          daterequested: new Date().toISOString().split('T')[0]!,
           priority: withdrawalAmount > 100000 ? 'High' : 'Medium',
            status: 'Pending Admin',
            approval_stage: 'pending_admin',

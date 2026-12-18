@@ -349,7 +349,7 @@ const AttendanceTimeManager = () => {
   const parseCsv = (text: string): Record<string, string>[] => {
     const lines = text.split(/\r?\n/).filter(l => l.trim());
     if (lines.length < 2) return [];
-    const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+    const headers = lines[0]!.split(',').map(h => h.trim().toLowerCase());
     return lines.slice(1).map(line => {
       // simple CSV split (no quoted-comma support beyond basics)
       const cols: string[] = [];
@@ -468,10 +468,10 @@ const AttendanceTimeManager = () => {
         };
       }
       const g = grouped[r.employee_id];
-      g.total_days++;
-      if (r.status === 'absent') g.absent_count++;
-      if (r.is_late) { g.late_count++; g.total_late_minutes += r.late_minutes || 0; }
-      if (r.is_overtime) { g.overtime_count++; g.total_overtime_minutes += r.overtime_minutes || 0; }
+      g!.total_days++;
+      if (r.status === 'absent') g!.absent_count++;
+      if (r.is_late) { g!.late_count++; g!.total_late_minutes += r.late_minutes || 0; }
+      if (r.is_overtime) { g!.overtime_count++; g!.total_overtime_minutes += r.overtime_minutes || 0; }
     });
 
     // Calculate punctuality score: 100 - (late_count * 5) - (absent_count * 15)
@@ -515,11 +515,11 @@ const AttendanceTimeManager = () => {
     const grouped: Record<string, AttendanceRecord[]> = {};
     filtered.forEach(r => {
       if (!grouped[r.record_date]) grouped[r.record_date] = [];
-      grouped[r.record_date].push(r);
+      grouped[r.record_date]!.push(r);
     });
     // Sort dates descending
     const sorted: Record<string, AttendanceRecord[]> = {};
-    Object.keys(grouped).sort((a, b) => b.localeCompare(a)).forEach(k => { sorted[k] = grouped[k]; });
+    Object.keys(grouped).sort((a, b) => b.localeCompare(a)).forEach(k => { sorted[k] = grouped[k]!; });
     return sorted;
   };
 
@@ -644,7 +644,7 @@ const AttendanceTimeManager = () => {
                       <div className="flex items-center border-b px-3">
                         <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
                         <input
-                          className="flex h-10 w-full bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground"
+                          className="flex h-10 w-full bg-transparent py-3 text-sm outline-hidden placeholder:text-muted-foreground"
                           placeholder="Type to search employee..."
                           value={employeeSearchTerm}
                           onChange={(e) => setEmployeeSearchTerm(e.target.value)}

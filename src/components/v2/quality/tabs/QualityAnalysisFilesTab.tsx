@@ -141,10 +141,10 @@ const QualityAnalysisFilesTab = () => {
       Object.entries(form.params || {}).forEach(([k, v]) => {
         if (v !== null && v !== undefined && `${v}`.trim() !== '') prefill[k] = String(v);
       });
-      if (form.analysed_by) prefill.analysed_by = form.analysed_by;
+      if (form.analysed_by) prefill["analysed_by"] = form.analysed_by;
       setReadings(prefill);
       if (form.comments) setNotes(form.comments);
-      const robusta = (form.params?.robusta || '').toString().toLowerCase();
+      const robusta = (form.params?.["robusta"] || '').toString().toLowerCase();
       if (robusta === 'yes') setCoffeeType('ROBUSTA');
       else if (robusta === 'no') setCoffeeType('ARABICA');
       setScanOpen(false);
@@ -221,7 +221,7 @@ const QualityAnalysisFilesTab = () => {
             .from('quality_analysis_forms')
             .update({
               params: { ...(scannedForm.params || {}), ...params, supplier_name: supplierName, analysis_date: analysisDate },
-              analysed_by: params.analysed_by || null,
+              analysed_by: params["analysed_by"] || null,
               comments: notes.trim() || null,
             })
             .eq('id', scannedForm.id);
@@ -250,7 +250,7 @@ const QualityAnalysisFilesTab = () => {
                 supplier_name: supplierName,
                 source_type: sourceType,
                 analysis_date: analysisDate,
-                analysed_by: params.analysed_by || null,
+                analysed_by: params["analysed_by"] || null,
                 comments: notes.trim() || null,
                 status: 'attached',
               })
@@ -269,7 +269,7 @@ const QualityAnalysisFilesTab = () => {
                 source_type: sourceType,
                 analysis_date: analysisDate,
                 params: { ...params, supplier_name: supplierName, analysis_date: analysisDate },
-                analysed_by: params.analysed_by || null,
+                analysed_by: params["analysed_by"] || null,
                 comments: notes.trim() || null,
                 status: 'attached',
                 created_by: uid,
@@ -300,7 +300,7 @@ const QualityAnalysisFilesTab = () => {
           outturn: num('outturn'),
           bags_loaded: bags ? Number(bags) : null,
           total_weight_kg: totalWeight ? Number(totalWeight) : null,
-          analysed_by: params.analysed_by || null,
+          analysed_by: params["analysed_by"] || null,
           remarks: notes.trim() || null,
           created_by: uid,
           created_by_name: authData?.user?.email ?? null,
@@ -513,7 +513,7 @@ const QualityAnalysisFilesTab = () => {
                   ))}
                   <div className="space-y-1">
                     <Label className="text-xs">Robusta</Label>
-                    <Select value={readings.robusta ?? ''} onValueChange={(v) => setReading('robusta', v)}>
+                    <Select value={readings["robusta"] ?? ''} onValueChange={(v) => setReading('robusta', v)}>
                       <SelectTrigger><SelectValue placeholder="Yes / No" /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="Yes">Yes</SelectItem>

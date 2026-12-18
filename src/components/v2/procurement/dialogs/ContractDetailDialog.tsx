@@ -154,7 +154,7 @@ const ContractDetailDialog = ({ open, onOpenChange, contract, onChanged }: Props
         {/* Contract document */}
         <div>
           <h4 className="font-semibold mb-2">Contract Document</h4>
-          <ContractPdfViewer path={contract.document_path} name={contract.document_name} height={480} />
+          <ContractPdfViewer path={contract.document_path!} name={contract.document_name!} height={480} />
         </div>
 
         {/* Allocation history */}

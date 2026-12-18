@@ -35,8 +35,8 @@ const MillingCustomerForm = ({ open, onClose }: MillingCustomerFormProps) => {
       await addCustomer({
         full_name: formData.full_name.trim(),
         opening_balance: formData.opening_balance,
-        phone: formData.phone.trim() || undefined,
-        address: formData.address.trim() || undefined,
+        phone: (formData.phone.trim() || undefined)!,
+        address: (formData.address.trim() || undefined)!,
         status: formData.status
       });
       

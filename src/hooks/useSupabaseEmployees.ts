@@ -44,7 +44,7 @@ export const useSupabaseEmployees = () => {
       }
 
       // Transform Supabase data to match Employee interface
-      const transformedEmployees: Employee[] = (data || []).map(emp => ({
+      const transformedEmployees: Employee[] = ((data || []).map(emp => ({
         id: emp.id,
         name: emp.name,
         email: emp.email,
@@ -63,7 +63,7 @@ export const useSupabaseEmployees = () => {
         training_progress: emp.training_progress || 0,
         created_at: emp.created_at,
         updated_at: emp.updated_at
-      }));
+      }))! as any);
 
       setEmployees(transformedEmployees);
     } catch (error) {

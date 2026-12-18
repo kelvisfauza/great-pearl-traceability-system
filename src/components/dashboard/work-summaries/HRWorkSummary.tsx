@@ -10,8 +10,8 @@ const HRWorkSummary = () => {
       const today = new Date().toISOString().split("T")[0];
 
       const [todayAttendance, absentToday, pendingLeave, totalEmployees] = await Promise.all([
-        supabase.from("attendance").select("*", { count: "exact", head: true }).eq("date", today).eq("status", "present"),
-        supabase.from("attendance").select("*", { count: "exact", head: true }).eq("date", today).eq("status", "absent"),
+        supabase.from("attendance").select("*", { count: "exact", head: true }).eq("date", today!).eq("status", "present"),
+        supabase.from("attendance").select("*", { count: "exact", head: true }).eq("date", today!).eq("status", "absent"),
         supabase.from("approval_requests").select("*", { count: "exact", head: true }).eq("type", "leave").eq("status", "pending"),
         supabase.from("employees").select("*", { count: "exact", head: true }).ilike("status", "active"),
       ]);

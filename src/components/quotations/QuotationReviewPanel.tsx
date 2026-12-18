@@ -63,7 +63,7 @@ const QuotationReviewPanel = () => {
   const decide = async (q: Quotation, decision: 'recommended' | 'revision_requested' | 'rejected_procurement') => {
     setBusy(q.id);
     try {
-      await recordProcurementDecision(q.id, decision, notes[q.id] || '', { name: employee?.name, email: employee?.email });
+      await recordProcurementDecision(q.id, decision, notes[q.id] || '', { name: employee?.name!, email: employee?.email! });
       toast({ title: 'Review saved', description: 'You can now reply to the company below.' });
       setOpenId(q.id);
     } catch (err) {
@@ -113,7 +113,7 @@ const QuotationReviewPanel = () => {
           {q.status === 'revision_requested' && (
             <QuotationRevisionDialog
               quotation={q}
-              onSubmit={(o) => attachRevision(q, o, { name: employee?.name, email: employee?.email })}
+              onSubmit={(o) => attachRevision(q, o, { name: employee?.name!, email: employee?.email! })}
             />
           )}
           {allowDecision && (

@@ -83,7 +83,7 @@ export const useMarketData = () => {
           priceUgx: arabicaPrice * 22.046 * exchangeRate / 100, // Convert cents/lb to UGX/kg
           exchangeRate,
           marketSource: 'ICE US Coffee Futures',
-          dateRecorded: currentDate,
+          dateRecorded: currentDate!,
           changePercentage: arabicaVariation / baseArabica * 100,
           trend: arabicaVariation > 0 ? 'up' : arabicaVariation < 0 ? 'down' : 'stable'
         },
@@ -94,7 +94,7 @@ export const useMarketData = () => {
           priceUgx: robustaPrice * exchangeRate,
           exchangeRate,
           marketSource: 'London Coffee (LIFFE)',
-          dateRecorded: currentDate,
+          dateRecorded: currentDate!,
           changePercentage: robustaVariation / baseRobusta * 100,
           trend: robustaVariation > 0 ? 'up' : robustaVariation < 0 ? 'down' : 'stable'
         },
@@ -105,7 +105,7 @@ export const useMarketData = () => {
           priceUgx: wugarPrice,
           exchangeRate,
           marketSource: 'Local Market',
-          dateRecorded: currentDate,
+          dateRecorded: currentDate!,
           changePercentage: wugarVariation / baseWugar * 100,
           trend: wugarVariation > 0 ? 'up' : wugarVariation < 0 ? 'down' : 'stable'
         }
@@ -119,7 +119,7 @@ export const useMarketData = () => {
           id: '1',
           coffeeType: 'Arabica',
           predictedPrice: arabicaPrice + 5,
-          forecastDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+          forecastDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]!,
           confidenceLevel: 0.85,
           modelUsed: 'Technical Analysis'
         },
@@ -127,7 +127,7 @@ export const useMarketData = () => {
           id: '2',
           coffeeType: 'Robusta',
           predictedPrice: robustaPrice + 50,
-          forecastDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+          forecastDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]!,
           confidenceLevel: 0.82,
           modelUsed: 'Market Sentiment'
         }

@@ -137,11 +137,11 @@ export const useFieldOperationsData = () => {
       }
 
       // Set the data
-      setFarmers(farmersRes.data || []);
-      setPurchases(purchasesRes.data || []);
-      setDailyReports(reportsRes.data || []);
-      setFacilitationRequests(facilitationRes.data || []);
-      setAttendanceLogs(attendanceRes.data || []);
+      setFarmers(((farmersRes.data || [])! as any));
+      setPurchases(((purchasesRes.data || [])! as any));
+      setDailyReports(((reportsRes.data || [])! as any));
+      setFacilitationRequests(((facilitationRes.data || [])! as any));
+      setAttendanceLogs(((attendanceRes.data || [])! as any));
 
       console.log('✅ Field operations data loaded:', {
         farmers: farmersRes.data?.length || 0,
@@ -318,7 +318,7 @@ export const useFieldOperationsData = () => {
         }
       };
 
-      const { error } = await supabase.from('approval_requests').insert([approvalRequest]);
+      const { error } = await supabase.from('approval_requests').insert([approvalRequest as any]);
       if (error) throw error;
       
       toast({ 
@@ -340,8 +340,8 @@ export const useFieldOperationsData = () => {
       const { error } = await supabase.from('field_attendance_logs').insert([{
         field_agent: agentName,
         location_name: locationName,
-        check_in_gps_latitude: latitude,
-        check_in_gps_longitude: longitude
+        check_in_gps_latitude: latitude!,
+        check_in_gps_longitude: longitude!
       }]);
       if (error) throw error;
       
@@ -366,8 +366,8 @@ export const useFieldOperationsData = () => {
         .from('field_attendance_logs')
         .update({
           check_out_time: checkOutTime.toISOString(),
-          check_out_gps_latitude: latitude,
-          check_out_gps_longitude: longitude,
+          check_out_gps_latitude: latitude!,
+          check_out_gps_longitude: longitude!,
           duration_minutes: duration
         })
         .eq('id', logId);

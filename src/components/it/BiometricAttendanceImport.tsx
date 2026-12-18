@@ -428,7 +428,7 @@ const BiometricAttendanceImport = ({ people, onImported }: Props) => {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {(parsed.people.find((p) => mapping[key(p)] && mapping[key(p)] !== UNMATCHED) || parsed.people[0]).days.map((d) => (
+                  {(parsed.people.find((p) => mapping[key(p)] && mapping[key(p)] !== UNMATCHED) || parsed.people[0])!.days.map((d) => (
                     <TableRow key={d.date}>
                       <TableCell>{d.date}</TableCell>
                       <TableCell className="text-xs text-muted-foreground">

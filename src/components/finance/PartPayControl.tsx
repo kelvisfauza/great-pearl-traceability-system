@@ -85,7 +85,8 @@ const PartPayControl: React.FC<Props> = ({ sourceType, sourceId, totalAmount, pa
       setSaving(false);
       setWaitLeft(null);
     }
-  };
+  return undefined;
+};
 
   return (
     <div className="space-y-1">

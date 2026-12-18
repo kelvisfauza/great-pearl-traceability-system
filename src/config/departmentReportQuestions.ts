@@ -586,7 +586,7 @@ export const getQuestionsForDepartment = (department: string): ReportQuestion[] 
   }
   
   // Return default questions if no match found
-  return departmentQuestions['Default'];
+  return departmentQuestions['Default']!;
 };
 
 // Monthly report questions (end of month summary)

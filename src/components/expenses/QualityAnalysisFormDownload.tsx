@@ -206,12 +206,12 @@ const generateQualityForm = async (
 
   for (let idx = 0; idx < entries.length; idx++) {
     if (idx > 0) doc.addPage();
-    const qr = await buildDocumentQr(entries[idx].formNumber.replace(/\s+/g, '-'));
-    drawPage(entries[idx].formNumber, qr, entries[idx].values);
+    const qr = await buildDocumentQr(entries[idx]!.formNumber.replace(/\s+/g, '-'));
+    drawPage(entries[idx]!.formNumber, qr, entries[idx]!.values);
   }
 
-  const first = entries[0].formNumber;
-  const last = entries[entries.length - 1].formNumber;
+  const first = entries[0]!.formNumber;
+  const last = entries[entries.length - 1]!.formNumber;
   await doc.save(
     entries.length > 1
       ? `Quality-Analysis-Forms-${first}-to-${last}.pdf`.replace(/\s/g, '')
@@ -300,13 +300,13 @@ const QualityAnalysisFormDownload = () => {
   const handleGenerateFilled = async () => {
     const supplierName = sourceType === 'supplier'
       ? suppliers.find((s) => s.id === supplierId)?.name || ''
-      : (values.supplier_name || '').trim();
+      : (values["supplier_name"] || '').trim();
 
     if (!supplierName) {
       toast({ title: 'Supplier required', description: 'Select a supplier or type the offer sample name.', variant: 'destructive' });
       return;
     }
-    if (!values.moisture) {
+    if (!values["moisture"]) {
       toast({ title: 'Moisture required', description: 'Enter the moisture content before printing.', variant: 'destructive' });
       return;
     }
@@ -318,7 +318,7 @@ const QualityAnalysisFormDownload = () => {
       if (!uid) throw new Error('You must be signed in.');
 
       const [formNumber] = await issueNumbers(1);
-      const code = formNumber.replace(/\s+/g, '-');
+      const code = formNumber!.replace(/\s+/g, '-');
       const finalValues: Values = { ...values, supplier_name: supplierName };
 
       const { error } = await (supabase as any).from('quality_analysis_forms').insert({
@@ -327,16 +327,16 @@ const QualityAnalysisFormDownload = () => {
         supplier_id: sourceType === 'supplier' ? supplierId : null,
         supplier_name: supplierName,
         source_type: sourceType,
-        analysis_date: finalValues.analysis_date || new Date().toISOString().slice(0, 10),
+        analysis_date: finalValues["analysis_date"] || new Date().toISOString().slice(0, 10),
         params: finalValues,
-        analysed_by: finalValues.analysed_by || null,
-        comments: finalValues.comments || null,
+        analysed_by: finalValues["analysed_by"] || null,
+        comments: finalValues["comments"] || null,
         created_by: uid,
         created_by_email: authData?.user?.email ?? null,
       });
       if (error) throw error;
 
-      await generateQualityForm([{ formNumber, values: finalValues }], true);
+      await generateQualityForm([{ formNumber: formNumber!, values: finalValues }], true);
       setOpen(false);
       setValues(emptyValues);
       setSupplierId('');
@@ -431,7 +431,7 @@ const QualityAnalysisFormDownload = () => {
                   <div className="space-y-2">
                     <Label>Offer sample name</Label>
                     <Input
-                      value={values.supplier_name || ''}
+                      value={values["supplier_name"] || ''}
                       onChange={(e) => setField('supplier_name', e.target.value)}
                       placeholder="e.g. Kyondo Farmers Group"
                     />
@@ -442,13 +442,13 @@ const QualityAnalysisFormDownload = () => {
                   <Label>Analysis date</Label>
                   <Input
                     type="date"
-                    value={values.analysis_date || ''}
+                    value={values["analysis_date"] || ''}
                     onChange={(e) => setField('analysis_date', e.target.value)}
                   />
                 </div>
                 <div className="space-y-2">
                   <Label>Robusta?</Label>
-                  <Select value={values.robusta || ''} onValueChange={(v) => setField('robusta', v)}>
+                  <Select value={values["robusta"] || ''} onValueChange={(v) => setField('robusta', v)}>
                     <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="Yes">Yes</SelectItem>
@@ -468,7 +468,7 @@ const QualityAnalysisFormDownload = () => {
                         value={values[gKey(f.key)] || ''}
                         onChange={(e) => {
                           const g = e.target.value;
-                          const sample = Number.parseFloat(values.grams || '');
+                          const sample = Number.parseFloat(values["grams"] || '');
                           const gNum = Number.parseFloat(g);
                           setValues((prev) => ({
                             ...prev,
@@ -503,7 +503,7 @@ const QualityAnalysisFormDownload = () => {
                 <div className="space-y-2 sm:col-span-2">
                   <Label>Analysed by</Label>
                   <Input
-                    value={values.analysed_by || ''}
+                    value={values["analysed_by"] || ''}
                     onChange={(e) => setField('analysed_by', e.target.value)}
                     placeholder="Name of quality personnel"
                   />
@@ -512,7 +512,7 @@ const QualityAnalysisFormDownload = () => {
                   <Label>Comments</Label>
                   <Textarea
                     rows={2}
-                    value={values.comments || ''}
+                    value={values["comments"] || ''}
                     onChange={(e) => setField('comments', e.target.value)}
                   />
                 </div>

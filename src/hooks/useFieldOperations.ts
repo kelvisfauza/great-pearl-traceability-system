@@ -283,7 +283,7 @@ export const useFieldOperations = () => {
           bags: purchaseData.bags,
           quality_grade: purchaseData.qualityGrade,
           agent_name: purchaseData.agentName,
-          collection_date: new Date().toISOString().split('T')[0],
+          collection_date: new Date().toISOString().split('T')[0]!,
           status: 'Awaiting Payment'
         }]);
 

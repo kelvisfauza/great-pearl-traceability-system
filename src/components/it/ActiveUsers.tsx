@@ -146,13 +146,13 @@ const ActiveUsers = () => {
                     {/* Location info - street level */}
                     {hasAddress && (
                       <p className="text-xs text-muted-foreground mt-0.5 flex items-center gap-1">
-                        <MapPin className="h-3 w-3 text-red-500 flex-shrink-0" />
+                        <MapPin className="h-3 w-3 text-red-500 shrink-0" />
                         <span className="truncate">{u.location_address}</span>
                       </p>
                     )}
                     {!hasAddress && hasCity && (
                       <p className="text-xs text-muted-foreground mt-0.5 flex items-center gap-1">
-                        <MapPin className="h-3 w-3 text-red-500 flex-shrink-0" />
+                        <MapPin className="h-3 w-3 text-red-500 shrink-0" />
                         <span>{u.city}, {u.country}</span>
                       </p>
                     )}
@@ -166,7 +166,7 @@ const ActiveUsers = () => {
                       
                       {hasDevice && (
                         <span className="flex items-center gap-1 font-medium text-foreground/70">
-                          <DeviceIcon type={u.device_type} />
+                          <DeviceIcon type={u.device_type!} />
                           {u.device_model}
                         </span>
                       )}
@@ -222,7 +222,7 @@ const ActiveUsers = () => {
                   </Badge>
                   {hasDevice && (
                     <Badge variant="outline" className="text-[10px] px-1.5 py-0">
-                      <DeviceIcon type={u.device_type} />
+                      <DeviceIcon type={u.device_type!} />
                       <span className="ml-1">{u.device_type}</span>
                     </Badge>
                   )}

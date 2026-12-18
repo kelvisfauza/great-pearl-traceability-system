@@ -10,7 +10,7 @@ import SystemRedFlagsPanel from "@/components/admin/SystemRedFlagsPanel";
 import { Shield, Users, Settings, BarChart3, Package, FlaskConical, Warehouse, ShoppingCart, TrendingUp, FileText, Activity, Banknote, ArrowRight, ArrowDownToLine } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
@@ -104,7 +104,7 @@ const AdminDashboard = () => {
                     <span className="flex items-center gap-2 text-lg">
                       <Banknote className="h-5 w-5 text-amber-600" />
                       Pending Loan Applications
-                      <Badge variant="destructive" className="ml-1">{stats.pendingLoans.length}</Badge>
+                      <Badge variant="destructive" className="ml-1">{stats!.pendingLoans.length}</Badge>
                     </span>
                     <Button variant="outline" size="sm" asChild>
                       <Link to="/quick-loans" className="flex items-center gap-1">
@@ -115,7 +115,7 @@ const AdminDashboard = () => {
                 </CardHeader>
                 <CardContent className="pt-0">
                   <div className="space-y-2">
-                    {stats.pendingLoans.slice(0, 5).map((loan: any) => (
+                    {stats!.pendingLoans.slice(0, 5).map((loan: any) => (
                       <div key={loan.id} className="flex items-center justify-between p-3 rounded-lg bg-background border">
                         <div>
                           <p className="font-medium text-sm">{loan.employee_name}</p>
@@ -126,9 +126,9 @@ const AdminDashboard = () => {
                         <span className="font-bold text-sm">UGX {loan.loan_amount?.toLocaleString()}</span>
                       </div>
                     ))}
-                    {stats.pendingLoans.length > 5 && (
+                    {stats!.pendingLoans.length > 5 && (
                       <p className="text-xs text-muted-foreground text-center pt-1">
-                        +{stats.pendingLoans.length - 5} more pending
+                        +{stats!.pendingLoans.length - 5} more pending
                       </p>
                     )}
                   </div>

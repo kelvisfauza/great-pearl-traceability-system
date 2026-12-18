@@ -266,7 +266,7 @@ const UserProfile = ({ employee }: UserProfileProps) => {
               <Avatar className="h-24 w-24">
                 <SignedAvatarImage src={formData.avatar_url || employee.avatar_url} alt={employee.name} />
                 <AvatarFallback className="text-lg">
-                  {employee.name.split(' ').map(n => n[0]).join('')}
+                  {employee.name.split(' ').map((n: any) => n[0]).join('')}
                 </AvatarFallback>
               </Avatar>
               <input

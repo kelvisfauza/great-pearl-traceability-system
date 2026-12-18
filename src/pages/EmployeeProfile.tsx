@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams } from '@/lib/router-compat';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -183,7 +183,7 @@ const EmployeeProfile = () => {
           <div className="space-y-3">
             {employee.employee_id && (
               <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                <ShieldCheck className="w-5 h-5 text-green-600 flex-shrink-0" />
+                <ShieldCheck className="w-5 h-5 text-green-600 shrink-0" />
                 <div>
                   <p className="text-xs text-gray-400">Employee ID</p>
                   <p className="font-semibold text-gray-800">{employee.employee_id}</p>
@@ -192,7 +192,7 @@ const EmployeeProfile = () => {
             )}
 
             <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-              <Building2 className="w-5 h-5 text-blue-600 flex-shrink-0" />
+              <Building2 className="w-5 h-5 text-blue-600 shrink-0" />
               <div>
                 <p className="text-xs text-gray-400">Department</p>
                 <p className="font-semibold text-gray-800">{employee.department}</p>
@@ -200,7 +200,7 @@ const EmployeeProfile = () => {
             </div>
 
             <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-              <Briefcase className="w-5 h-5 text-purple-600 flex-shrink-0" />
+              <Briefcase className="w-5 h-5 text-purple-600 shrink-0" />
               <div>
                 <p className="text-xs text-gray-400">Position</p>
                 <p className="font-semibold text-gray-800">{employee.position}</p>
@@ -209,7 +209,7 @@ const EmployeeProfile = () => {
 
             {employee.phone && (
               <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                <Phone className="w-5 h-5 text-orange-600 flex-shrink-0" />
+                <Phone className="w-5 h-5 text-orange-600 shrink-0" />
                 <div>
                   <p className="text-xs text-gray-400">Phone</p>
                   <p className="font-semibold text-gray-800">{employee.phone}</p>
@@ -219,7 +219,7 @@ const EmployeeProfile = () => {
 
             {employee.email && (
               <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                <Mail className="w-5 h-5 text-red-600 flex-shrink-0" />
+                <Mail className="w-5 h-5 text-red-600 shrink-0" />
                 <div>
                   <p className="text-xs text-gray-400">Email</p>
                   <p className="font-semibold text-gray-800">{employee.email}</p>
@@ -229,7 +229,7 @@ const EmployeeProfile = () => {
 
             {employee.join_date && (
               <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                <Calendar className="w-5 h-5 text-teal-600 flex-shrink-0" />
+                <Calendar className="w-5 h-5 text-teal-600 shrink-0" />
                 <div>
                   <p className="text-xs text-gray-400">Member Since</p>
                   <p className="font-semibold text-gray-800">

@@ -45,21 +45,21 @@ const fetchCompletedTransactions = async (): Promise<CompletedTransaction[]> => 
       
       coffeeSnapshot.docs.forEach(doc => {
         const data = doc.data();
-        const totalAmount = data.amount || 0;
-        const paidAmount = data.paid_amount || totalAmount;
+        const totalAmount = data["amount"] || 0;
+        const paidAmount = data["paid_amount"] || totalAmount;
         const balance = totalAmount - paidAmount;
         
         allTransactions.push({
           id: doc.id,
           type: 'coffee',
-          batchNumber: data.batchNumber || 'N/A',
-          supplier: data.supplier || 'Unknown',
-          method: data.method || 'Cash',
+          batchNumber: data["batchNumber"] || 'N/A',
+          supplier: data["supplier"] || 'Unknown',
+          method: data["method"] || 'Cash',
           amountPaid: paidAmount,
           balance: Math.max(0, balance),
-          dateCompleted: new Date(data.updated_at || data.created_at).toLocaleDateString(),
-          processedBy: data.processed_by || 'Finance Department',
-          notes: data.notes
+          dateCompleted: new Date(data["updated_at"] || data["created_at"]).toLocaleDateString(),
+          processedBy: data["processed_by"] || 'Finance Department',
+          notes: data["notes"]
         });
       });
 

@@ -51,8 +51,8 @@ export const useNetworkMonitoring = () => {
 
       const browserStatus: NetworkStatus = {
         online: isOnline,
-        download_mbps: downloadMbps,
-        upload_mbps: uploadMbps,
+        download_mbps: downloadMbps!,
+        upload_mbps: uploadMbps!,
         updated_at: serverTimestamp(),
       };
 
@@ -151,7 +151,7 @@ export const useNetworkMonitoring = () => {
         latency_ms: latency, 
         updated_at: serverTimestamp() 
       };
-      setStatus(updatedStatus);
+      setStatus((updatedStatus as any));
       
       await setDoc(
         doc(db, 'network_status', 'summary'),

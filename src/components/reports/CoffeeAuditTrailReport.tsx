@@ -203,7 +203,7 @@ const CoffeeAuditTrailReport = () => {
           .select("id, date, customer, unit_price, total_amount, weight, driver_details, truck_details") : Promise.resolve({ data: [] as any[] }),
         saleIds.length ? supabase.from("contract_allocations")
           .select("sale_id, contract_id, allocated_kg, allocated_by, notes")
-          .in("sale_id", saleIds) : Promise.resolve({ data: [] as any[] }),
+          .in("sale_id", (saleIds! as any)) : Promise.resolve({ data: [] as any[] }),
       ]);
       const stMap = new Map<string, any>();
       (stRes.data || []).filter((s: any) => saleIds.includes(s.id)).forEach((s: any) => stMap.set(s.id, s));

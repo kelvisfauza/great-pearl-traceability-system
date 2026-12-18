@@ -47,7 +47,7 @@ export const faceDistance = (a: number[], b: number[]): number => {
   if (a.length !== b.length) return Infinity;
   let sum = 0;
   for (let i = 0; i < a.length; i += 1) {
-    const d = a[i] - b[i];
+    const d = a[i]! - b[i]!;
     sum += d * d;
   }
   return Math.sqrt(sum);

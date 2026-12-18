@@ -12,7 +12,7 @@ import ContractGenerator from '@/components/settings/ContractGenerator';
 import FaceEnrollment from '@/components/settings/FaceEnrollment';
 import FingerprintEnrollment from '@/components/settings/FingerprintEnrollment';
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import UserPresencePanel from '@/components/admin/UserPresencePanel';
 import AccountStatusManager from '@/components/admin/AccountStatusManager';
 import HolidayManager from '@/components/settings/HolidayManager';

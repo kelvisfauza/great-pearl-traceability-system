@@ -3,7 +3,7 @@ import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowLeft, Printer, TrendingUp, TrendingDown, Activity, Wallet, Package, Receipt, BarChart3, Minus } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, LineChart, Line, PieChart, Pie, Cell } from "recharts";
@@ -81,8 +81,8 @@ const ComparisonCharts = () => {
           ...emptyWeek(),
         });
       }
-      const windowStart = buckets[0].start.toISOString().split("T")[0];
-      const windowEnd = buckets[buckets.length - 1].end.toISOString().split("T")[0];
+      const windowStart = buckets[0]!.start.toISOString().split("T")[0];
+      const windowEnd = buckets[buckets.length - 1]!.end.toISOString().split("T")[0];
 
       const [coffee, sales, expenses, quality, milling] = await Promise.all([
         supabase.from("coffee_records").select("kilograms, date").gte("date", windowStart).lte("date", windowEnd),
@@ -94,7 +94,7 @@ const ComparisonCharts = () => {
 
       const findBucket = (dateStr?: string | null) => {
         if (!dateStr) return null;
-        const d = new Date(dateStr.split("T")[0]);
+        const d = new Date(dateStr.split("T")[0]!);
         const t = d.getTime();
         return buckets.find(b => t >= b.start.getTime() && t <= b.end.getTime() + 86399999) ?? null;
       };
@@ -126,8 +126,8 @@ const ComparisonCharts = () => {
   };
 
   const summarize = (pick: (b: WeekBucket) => number, formatter: (n: number) => string) => {
-    const curr = weeks.length ? pick(weeks[weeks.length - 1]) : 0;
-    const prev = weeks.length > 1 ? pick(weeks[weeks.length - 2]) : 0;
+    const curr = weeks.length ? pick(weeks[weeks.length - 1]!) : 0;
+    const prev = weeks.length > 1 ? pick(weeks[weeks.length - 2]!) : 0;
     const total = weeks.reduce((s, w) => s + pick(w), 0);
     const avg = weeks.length ? total / weeks.length : 0;
     const peak = weeks.reduce((m, w) => Math.max(m, pick(w)), 0);

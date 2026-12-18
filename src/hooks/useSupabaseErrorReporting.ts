@@ -183,11 +183,11 @@ export const useSupabaseErrorReporting = () => {
 
     for (const recipient of IT_ALERT_PHONES) {
       try {
-        const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL || 'https://pudfybkyfedeggmokhco.supabase.co'}/functions/v1/send-sms`, {
+        const res = await fetch(`${import.meta.env["VITE_SUPABASE_URL"] || 'https://pudfybkyfedeggmokhco.supabase.co'}/functions/v1/send-sms`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB1ZGZ5Ymt5ZmVkZWdnbW9raGNvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTIzNDAxNjEsImV4cCI6MjA2NzkxNjE2MX0.RSK-BwEjyRMn9YM998_93-W9g8obmjnLXgOgTrIAZJk'}`,
+            'Authorization': `Bearer ${import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB1ZGZ5Ymt5ZmVkZWdnbW9raGNvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTIzNDAxNjEsImV4cCI6MjA2NzkxNjE2MX0.RSK-BwEjyRMn9YM998_93-W9g8obmjnLXgOgTrIAZJk'}`,
           },
           body: JSON.stringify({
             phone: recipient.phone,
@@ -249,7 +249,7 @@ export const useSupabaseErrorReporting = () => {
 
       const { data, error } = await supabase
         .from('system_errors')
-        .insert(errorData)
+        .insert((errorData! as any))
         .select()
         .single();
 
@@ -374,10 +374,10 @@ export const useSupabaseErrorReporting = () => {
             setErrors(prev => [payload.new as SystemError, ...prev]);
           } else if (payload.eventType === 'UPDATE') {
             setErrors(prev => prev.map(e => 
-              e.id === payload.new.id ? payload.new as SystemError : e
+              e.id === payload.new["id"] ? payload.new as SystemError : e
             ));
           } else if (payload.eventType === 'DELETE') {
-            setErrors(prev => prev.filter(e => e.id !== payload.old.id));
+            setErrors(prev => prev.filter(e => e.id !== payload.old["id"]));
           }
         }
       )

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from '@/lib/router-compat';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -22,8 +22,8 @@ const Unsubscribe = () => {
 
   const validateToken = async () => {
     try {
-      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-      const anonKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+      const supabaseUrl = import.meta.env["VITE_SUPABASE_URL"];
+      const anonKey = import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
       const response = await fetch(
         `${supabaseUrl}/functions/v1/handle-email-unsubscribe?token=${token}`,
         { headers: { apikey: anonKey } }

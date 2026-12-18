@@ -40,7 +40,8 @@ const DynamicHeader = () => {
 
       return () => clearInterval(messageTimer);
     }
-  }, [showCoffeeChain]);
+  return undefined;
+}, [showCoffeeChain]);
 
   const getCoffeeChainMessages = () => {
     return [
@@ -254,14 +255,14 @@ const DynamicHeader = () => {
           </div>
           
           {/* Profile Section */}
-          <div className="flex items-center gap-3 flex-shrink-0">
+          <div className="flex items-center gap-3 shrink-0">
             <div className="text-right hidden sm:block">
               <p className="text-sm font-semibold text-foreground">{employee?.role || 'User'}</p>
               <p className="text-xs text-muted-foreground">{employee?.department || 'Department'}</p>
             </div>
             <Avatar className="h-10 w-10 sm:h-12 sm:w-12 border-2 border-border shadow-md">
               <SignedAvatarImage 
-                src={employee?.avatar_url} 
+                src={employee?.avatar_url!} 
                 alt={employee?.name}
                 key={employee?.avatar_url}
                 className="object-cover"

@@ -10,7 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { format } from "date-fns";
 import { Loader2, FlaskConical, CheckCircle, XCircle, Clock, Printer } from "lucide-react";
 import { Ban } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
 import { useQualityRole } from "@/hooks/useQualityRole";
 import { useToast } from "@/hooks/use-toast";
@@ -219,7 +219,7 @@ const BatchAssessmentsTab = () => {
     setBulkPrinting(true);
 
     // Build all GRN data and open a single print window
-    const grnDataList: GRNData[] = printableLots.map(lot => {
+    const grnDataList: GRNData[] = (printableLots.map(lot => {
       const assessment = getAssessmentForLot(lot.batch_number)!;
       return {
         grnNumber: `GRN-${lot.batch_number}`,
@@ -243,7 +243,7 @@ const BatchAssessmentsTab = () => {
         isDiscretionBuy: assessment.admin_discretion_buy,
         printedBy: currentUserName,
       };
-    });
+    })! as any);
 
     await openBulkGRNPrintWindow(grnDataList);
 

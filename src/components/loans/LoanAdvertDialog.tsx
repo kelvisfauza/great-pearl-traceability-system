@@ -157,7 +157,7 @@ const LoanAdvertDialog = () => {
 
       // Send SMS
       if (sendSms && emp.phone) {
-        const message = TEMPLATES[template].build(emp.name.split(" ")[0], limit.toLocaleString());
+        const message = TEMPLATES[template].build(emp.name.split(" ")[0]!, limit.toLocaleString());
         try {
           const { error } = await supabase.functions.invoke("send-sms", {
             body: {

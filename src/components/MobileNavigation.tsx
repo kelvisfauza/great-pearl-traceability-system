@@ -1,4 +1,4 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "@/lib/router-compat";
 import { 
   Coffee, Users, Package, TrendingUp, Shield, FileText, Settings,
   Truck, BarChart3, DollarSign, ClipboardCheck, MapPin, LineChart,
@@ -179,7 +179,7 @@ const MobileNavigation = ({ isOpen, onClose }: MobileNavigationProps) => {
                               : 'text-foreground hover:bg-accent'
                           }`}
                         >
-                          <Icon className="h-5 w-5 flex-shrink-0" />
+                          <Icon className="h-5 w-5 shrink-0" />
                           <span className="text-sm font-medium min-w-0 flex-1 break-words">{item.name}</span>
                           <NavigationActionBadge state={actionCount(item.path)} />
                         </Link>

@@ -126,7 +126,7 @@ const SystemTransactions = () => {
     try {
       const { data, error } = await supabase.rpc('approve_transfer_reversal', {
         p_request_id: approveModal.id,
-        p_notes: approveNotes || null,
+        p_notes: (approveNotes || null)!,
       });
       if (error) throw error;
       const result = typeof data === 'string' ? JSON.parse(data) : data;
@@ -159,7 +159,7 @@ const SystemTransactions = () => {
     try {
       const { data, error } = await supabase.rpc('reject_transfer_reversal', {
         p_request_id: rejectModal.id,
-        p_notes: rejectNotes || null,
+        p_notes: (rejectNotes || null)!,
       });
       if (error) throw error;
       const result = typeof data === 'string' ? JSON.parse(data) : data;
@@ -489,7 +489,7 @@ const SystemTransactions = () => {
                         className={`relative flex items-start gap-3 p-3 rounded-lg border bg-card hover:bg-accent/50 transition-colors ${reversed ? 'opacity-60' : ''}`}
                       >
                         <Button variant="ghost" className="absolute inset-0 h-full w-full rounded-lg" onClick={() => setDetailEntry(entry)} aria-label={`View transaction details for ${emp?.name || 'Unknown User'}, ${entry.reference || getDisplayLabel(entry)}`} />
-                        <div className={`pointer-events-none relative p-1.5 rounded-full flex-shrink-0 mt-0.5 ${
+                        <div className={`pointer-events-none relative p-1.5 rounded-full shrink-0 mt-0.5 ${
                           meta?.type === 'wallet_transfer' ? (isCredit ? 'bg-blue-100' : 'bg-orange-100') :
                           meta?.type === 'transfer_reversal' ? 'bg-purple-100' :
                           isCredit ? 'bg-green-100' : 'bg-red-100'
@@ -545,7 +545,7 @@ const SystemTransactions = () => {
                           )}
                         </div>
 
-                        <div className="pointer-events-none relative text-right flex-shrink-0">
+                        <div className="pointer-events-none relative text-right shrink-0">
                           <div className={`text-sm font-semibold ${isCredit ? 'text-green-700' : 'text-red-700'}`}>
                             {isCredit ? '+' : ''}{entry.amount.toLocaleString()}
                           </div>
@@ -556,7 +556,7 @@ const SystemTransactions = () => {
                           <Button
                             variant="ghost"
                             size="sm"
-                            className="relative z-10 flex-shrink-0 text-xs text-destructive hover:text-destructive"
+                            className="relative z-10 shrink-0 text-xs text-destructive hover:text-destructive"
                             onClick={() => { setReverseModal(entry); setReverseReason(''); }}
                           >
                             <RotateCcw className="h-3.5 w-3.5 mr-1" />
@@ -609,7 +609,7 @@ const SystemTransactions = () => {
                 <Card key={req.id} className={req.status !== 'pending' ? 'opacity-60' : ''}>
                   <CardContent className="pt-4">
                     <div className="flex items-start gap-4">
-                      <div className={`p-2 rounded-full flex-shrink-0 ${
+                      <div className={`p-2 rounded-full shrink-0 ${
                         req.status === 'pending' ? 'bg-amber-100' :
                         req.status === 'approved' ? 'bg-green-100' :
                         req.status === 'partial' ? 'bg-blue-100' : 'bg-red-100'
@@ -663,7 +663,7 @@ const SystemTransactions = () => {
                       </div>
 
                       {req.status === 'pending' && (
-                        <div className="flex gap-2 flex-shrink-0">
+                        <div className="flex gap-2 shrink-0">
                           <Button
                             size="sm"
                             onClick={() => { setApproveModal(req); setApproveNotes(''); }}

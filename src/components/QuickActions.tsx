@@ -2,7 +2,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useRoleBasedAccess } from "@/hooks/useRoleBasedAccess";
 import { useAuth } from "@/contexts/AuthContext";
 import { useState } from "react";

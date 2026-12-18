@@ -35,7 +35,7 @@ const TIME_RE = /([0-2]?\d):([0-5]\d)/g;
 
 function toMinutes(t: string) {
   const [h, m] = t.split(':').map(Number);
-  return h * 60 + m;
+  return h! * 60 + m!;
 }
 
 function pad(n: number) {
@@ -100,8 +100,8 @@ function buildDay(date: string, punches: string[], opts: ParseOptions): ParsedDa
   return {
     date,
     punches: sorted,
-    arrival,
-    departure,
+    arrival: arrival!,
+    departure: departure!,
     status: 'present',
     assumedArrival: morning.length === 0,
     assumedDeparture: evening.length === 0,
@@ -118,7 +118,7 @@ export function parseMachineWorkbook(data: ArrayBuffer, opts: ParseOptions): Par
 
   let grid: unknown[][] = [];
   for (const name of wb.SheetNames) {
-    const g = XLSX.utils.sheet_to_json<unknown[]>(wb.Sheets[name], {
+    const g = XLSX.utils.sheet_to_json<unknown[]>(wb.Sheets[name]!, {
       header: 1,
       raw: false,
       defval: null,

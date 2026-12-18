@@ -13,7 +13,7 @@ export function routeMetadata(pathname: string) {
   const path = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
   const publicPage = publicPages[path];
   const special = path.startsWith('/employee/') ? { name: 'Employee Verification', description: 'Check a Great Agro Coffee employee profile using the issued employee verification link.' }
-    : path.startsWith('/verify/') ? { name: 'Document Verification', description: publicPages['/verify'].description } : null;
+    : path.startsWith('/verify/') ? { name: 'Document Verification', description: publicPages['/verify']!.description } : null;
   const section = path.split('/').filter(part => part && !/^v\d+$/.test(part) && !/\d/.test(part))
     .map(part => part.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')).join(' · ') || 'Management System';
   const label = special?.name || section;

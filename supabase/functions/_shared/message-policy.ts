@@ -25,8 +25,8 @@ export function ownTestDestination(channel: string, submitted: unknown, employee
 export function deliveryAccepted(httpOk: boolean, value: unknown): boolean {
   if (!httpOk || !value || typeof value !== 'object') return false;
   const body = value as Record<string, unknown>;
-  if (body.ok === false || body.success === false || body.blocked === true || body.skipped === true || body.error || body.email_status === 'failed') return false;
-  return body.success === true || body.ok === true || body.status === 'success';
+  if (body["ok"] === false || body["success"] === false || body["blocked"] === true || body["skipped"] === true || body["error"] || body["email_status"] === 'failed') return false;
+  return body["success"] === true || body["ok"] === true || body["status"] === 'success';
 }
 
 export function mayMirrorEmailToSms(caller: { internal: boolean; isAdmin: boolean }): boolean {
@@ -61,7 +61,7 @@ export async function registeredPhone(db: any, submitted: unknown): Promise<{ ph
   for (const [table, column] of sources) {
     const { data, error } = await db.from(table).select(`phone,${column}`).in('phone', variants).limit(1);
     if (error) throw new Error('Saved supplier access could not be checked.');
-    if (data?.[0]) return { phone, name: data[0][column] || 'Supplier' };
+    if (data?.[0]) return { phone, name: data[0][column!] || 'Supplier' };
   }
   return null;
 }

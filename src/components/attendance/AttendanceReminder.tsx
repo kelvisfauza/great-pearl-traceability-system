@@ -27,7 +27,7 @@ const AttendanceReminder = () => {
       const { data } = await supabase
         .from('attendance_time_records')
         .select('id, arrival_time')
-        .eq('employee_email', user.email)
+        .eq('employee_email', user.email!)
         .eq('record_date', today)
         .maybeSingle();
 

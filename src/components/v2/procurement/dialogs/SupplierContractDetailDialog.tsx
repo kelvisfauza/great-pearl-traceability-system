@@ -53,7 +53,7 @@ const SupplierContractDetailDialog = ({ open, onOpenChange, contract, onChanged 
       .select("*")
       .eq("contract_id", contract.id)
       .order("delivery_date", { ascending: false });
-    if (!error) setDeliveries(data || []);
+    if (!error) setDeliveries(((data || [])! as any));
     setLoading(false);
   };
 
@@ -73,14 +73,14 @@ const SupplierContractDetailDialog = ({ open, onOpenChange, contract, onChanged 
     }
     setSaving(true);
     try {
-      const { error } = await supabase.from("supplier_contract_deliveries").insert({
+      const { error } = await supabase.from("supplier_contract_deliveries").insert(({
         contract_id: contract.id,
         delivered_kg: kg,
         delivery_date: newDelivery.delivery_date,
         coffee_record_id: newDelivery.coffee_record_id || null,
         notes: newDelivery.notes || null,
         created_by: "admin",
-      });
+      } as any));
       if (error) throw error;
       toast({ title: "Success", description: `${kg.toLocaleString()} kg delivery recorded` });
       setNewDelivery({ delivered_kg: "", delivery_date: new Date().toISOString().split("T")[0], coffee_record_id: "", notes: "" });

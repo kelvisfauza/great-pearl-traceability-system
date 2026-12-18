@@ -5,7 +5,7 @@
  import { BookMarked, Calendar, Coffee, ArrowRight } from 'lucide-react';
  import { useCoffeeBookings } from '@/hooks/useCoffeeBookings';
  import { format, differenceInDays } from 'date-fns';
- import { Link } from 'react-router-dom';
+ import { Link } from '@/lib/router-compat';
  
  const UpcomingBookingsWidget = () => {
    const { bookings, loading } = useCoffeeBookings();

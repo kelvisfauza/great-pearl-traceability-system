@@ -156,7 +156,7 @@ export const useSecureEmployees = () => {
       const newEmployee = { id: docRef.id, ...sanitizedData };
 
       console.log('Employee added successfully to Firebase:', newEmployee);
-      setEmployees(prev => [newEmployee, ...prev])
+      setEmployees((prev => [newEmployee, ...prev] as any))
       await logSecurityEvent('employee_created', 'employees', docRef.id, null, newEmployee);
       
       toast({

@@ -149,12 +149,12 @@ const ComprehensiveStoreAuditReport = () => {
         @page { size: A4; margin: 14mm; }
         body { font-family: Arial, sans-serif; color: #111; font-size: 11px; }
         .header-row { display:flex; align-items:center; justify-content:space-between; padding-bottom:8px; border-bottom:3px double #000; }
-        .logo-block { background:#0d3d1f; padding:6px 12px; border-radius:4px; flex-shrink:0; }
+        .logo-block { background:#0d3d1f; padding:6px 12px; border-radius:4px; shrink:0; }
         .logo-block img { height:42px; width:auto; display:block; }
         .company-block { text-align:center; flex:1; padding:0 12px; }
         .company-name { font-size:18px; font-weight:900; letter-spacing:1.5px; margin:0; }
         .company-sub { font-size:9px; margin:1px 0; }
-        .doc-meta { text-align:right; font-size:9px; flex-shrink:0; }
+        .doc-meta { text-align:right; font-size:9px; shrink:0; }
         .title-bar { background:#0d3d1f; color:#fff; text-align:center; padding:6px 0; margin-top:8px; border-radius:3px; font-weight:bold; letter-spacing:1px; }
         h2 { font-size:13px; color:#0d3d1f; border-bottom:1px solid #d1d5db; padding-bottom:4px; margin-top:14px;}
         .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:10px 0;}

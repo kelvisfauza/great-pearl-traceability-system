@@ -41,7 +41,7 @@ const NewGroupChatDialog = ({ open, onClose, onCreate }: Props) => {
     (async () => {
       setLoading(true);
       try {
-        const directoryUsers = await loadEmployeeDirectory({ currentUserId: user?.id });
+        const directoryUsers = await loadEmployeeDirectory({ currentUserId: user?.id! });
         setUsers(directoryUsers);
       } catch (error) {
         console.error('Failed to load group chat members:', error);

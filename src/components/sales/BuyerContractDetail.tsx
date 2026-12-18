@@ -80,7 +80,7 @@ export const BuyerContractDetail = ({ contract, onBack, remainingQuantity: initi
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      setSubcontracts(data || []);
+      setSubcontracts(((data || [])! as any));
     } catch (error: any) {
       console.error('Error fetching subcontracts:', error);
     } finally {
@@ -133,8 +133,8 @@ export const BuyerContractDetail = ({ contract, onBack, remainingQuantity: initi
 
       let nextNum = 1;
       if (refData && refData.length > 0) {
-        const match = refData[0].contract_ref.match(/GPC\s*(\d+)/);
-        if (match) nextNum = parseInt(match[1]) + 1;
+        const match = refData[0]!.contract_ref.match(/GPC\s*(\d+)/);
+        if (match) nextNum = parseInt(match[1]!) + 1;
       }
       const contract_ref = `GPC ${nextNum.toString().padStart(4, '0')}`;
 
@@ -168,7 +168,7 @@ export const BuyerContractDetail = ({ contract, onBack, remainingQuantity: initi
         description: `Subcontract ${contract_ref} created successfully`
       });
 
-      setSubcontracts(prev => [newSubcontract, ...prev]);
+      setSubcontracts((prev => [newSubcontract, ...prev] as any));
       setIsDialogOpen(false);
       resetForm();
     } catch (error: any) {

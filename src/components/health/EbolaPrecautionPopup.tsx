@@ -145,12 +145,12 @@ const EbolaPrecautionPopup = () => {
         </div>
 
         <div key={index} className="p-4 animate-scale-in">
-          <div className={`mx-auto w-16 h-16 rounded-full bg-gradient-to-br ${tip.color} flex items-center justify-center text-3xl shadow-inner mb-2 animate-pulse`}>
-            <span>{tip.emoji}</span>
+          <div className={`mx-auto w-16 h-16 rounded-full bg-gradient-to-br ${tip!.color} flex items-center justify-center text-3xl shadow-inner mb-2 animate-pulse`}>
+            <span>{tip!.emoji}</span>
           </div>
           <div className="text-center">
-            <p className="text-sm font-bold text-foreground">{tip.title}</p>
-            <p className="text-xs text-muted-foreground mt-1 leading-snug">{tip.text}</p>
+            <p className="text-sm font-bold text-foreground">{tip!.title}</p>
+            <p className="text-xs text-muted-foreground mt-1 leading-snug">{tip!.text}</p>
           </div>
           <div className="flex justify-center gap-1 mt-3">
             {TIPS.map((_, i) => (

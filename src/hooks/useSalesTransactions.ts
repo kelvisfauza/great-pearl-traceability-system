@@ -35,7 +35,7 @@ export const useSalesTransactions = () => {
         .order('date', { ascending: false });
 
       if (error) throw error;
-      setTransactions(data || []);
+      setTransactions(((data || [])! as any));
     } catch (error) {
       console.error('Error fetching sales transactions:', error);
       toast({

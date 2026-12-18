@@ -5,7 +5,7 @@ import { lookupLoanLimit } from './loanLimitLookup';
 test('employees without a saved email never trigger an edge request', async () => {
   for (const email of [undefined, null, '', '   ']) {
     let calls = 0;
-    const result = await lookupLoanLimit({ email }, async () => {
+    const result = await lookupLoanLimit({ email: email! }, async () => {
       calls++;
       return { data: { loan_limit: 30000 }, error: null };
     });

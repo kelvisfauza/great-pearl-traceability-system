@@ -52,7 +52,7 @@ const resolveUrl = (key: string): string | undefined =>
 
 const withUrl = (s: Omit<Signatory, 'signatureUrl'>): Signatory => ({
   ...s,
-  signatureUrl: resolveUrl(s.key),
+  signatureUrl: resolveUrl(s.key)!,
 });
 
 export const listSignatories = (): Signatory[] => REGISTRY.map(withUrl);
@@ -89,6 +89,6 @@ export const resolveSignatureBlock = (
   name?: string | null,
 ): { name: string; title: string; signatureUrl?: string } => {
   const match = getSignatory(email, name);
-  if (match) return { name: match.name, title: match.title, signatureUrl: match.signatureUrl };
+  if (match) return { name: match.name, title: match.title, signatureUrl: match.signatureUrl } as any;
   return { name: name || 'Authorised Approver', title: 'Approving Officer' };
 };

@@ -15,7 +15,7 @@ type Mode = 'loading' | 'setup' | 'unlock' | 'reset' | 'confirmFee' | 'revealed'
 const Digits = ({ value, onChange, onComplete, disabled }: {
   value: string; onChange: (v: string) => void; onComplete?: (v: string) => void; disabled?: boolean;
 }) => (
-  <InputOTP maxLength={6} value={value} onChange={onChange} onComplete={onComplete} disabled={disabled} containerClassName="justify-center gap-2">
+  <InputOTP maxLength={6} value={value} onChange={onChange} onComplete={onComplete!} disabled={disabled} containerClassName="justify-center gap-2">
     <InputOTPGroup className="gap-2">
       {[0, 1, 2, 3, 4, 5].map(i => <InputOTPSlot key={i} index={i} />)}
     </InputOTPGroup>
@@ -76,8 +76,8 @@ const VaultGate: React.FC<{ children: React.ReactNode; title?: string }> = ({ ch
     if (pin !== confirmPin) { setError('The two PINs do not match.'); return; }
     setBusy(true); setError(null);
     const payload: Record<string, string> = { p_pin: pin };
-    if (mode === 'reset') payload.p_reset_code = resetCode;
-    if (mode === 'change') payload.p_current_pin = revealedPin;
+    if (mode === 'reset') payload["p_reset_code"] = resetCode;
+    if (mode === 'change') payload["p_current_pin"] = revealedPin;
     const { data, error: rpcError } = await supabase.rpc('vault_set_pin' as never, payload as never);
     setBusy(false);
     const res = data as unknown as { ok: boolean; message?: string };

@@ -124,7 +124,7 @@ export const MoneyRequestModal: React.FC<MoneyRequestModalProps> = ({
           description: reason,
           amount: requestAmount,
           requestedby: user?.email || 'Unknown',
-          daterequested: new Date().toISOString().split('T')[0],
+          daterequested: new Date().toISOString().split('T')[0]!,
           priority: requestAmount > 100000 ? 'High' : 'Medium',
            status: 'Pending Admin',
            approval_stage: 'pending_admin',

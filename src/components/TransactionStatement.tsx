@@ -385,7 +385,7 @@ export const TransactionStatement: React.FC<TransactionStatementProps> = ({ open
       const transactions = [...transactionsAsc].reverse();
 
       const closingBalance = transactionsAsc.length > 0
-        ? (transactionsAsc[transactionsAsc.length - 1].balance ?? runBal)
+        ? (transactionsAsc[transactionsAsc.length - 1]!.balance ?? runBal)
         : runBal;
 
       const periodFrom = format(new Date(dateFrom), 'MMM dd, yyyy');
@@ -1026,7 +1026,7 @@ export const TransactionStatement: React.FC<TransactionStatementProps> = ({ open
                     </button>
                   )}
                 </div>
-                <div className="text-right flex-shrink-0">
+                <div className="text-right shrink-0">
                   <div className={`text-sm font-semibold ${isCredit ? 'text-green-700' : 'text-red-700'}`}>
                     {isCredit ? '+' : ''}{entry.amount.toLocaleString()}
                   </div>

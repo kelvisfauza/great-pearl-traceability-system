@@ -205,7 +205,7 @@ export const useChristmasVoucher = () => {
 
       performanceData.forEach((perf, index) => {
         const rank = index + 1;
-        const adjustedAmount = Math.floor(preliminaryAmounts[index] * adjustmentFactor);
+        const adjustedAmount = Math.floor(preliminaryAmounts[index]! * adjustmentFactor);
         const finalAmount = Math.max(10000, adjustedAmount); // Minimum 10k per person
         
         // Pick a Christmas message

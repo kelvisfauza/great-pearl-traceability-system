@@ -163,7 +163,7 @@ const AssessmentChainDialog = ({ assessment, open, onOpenChange }: Props) => {
         sale_transaction_id: saleId,
         kilograms_deducted: kg,
         customer_name: sale?.customer || null,
-        sale_date: sale?.date || null,
+        sale_date: (sale?.date || null)!,
       });
       if (error) throw error;
       toast.success("Sale attached to this batch");

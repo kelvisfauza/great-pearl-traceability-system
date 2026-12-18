@@ -9,7 +9,7 @@ import FinanceQuotationPayments from '@/components/finance/FinanceQuotationPayme
 import FinanceSamplingOrderPayments from '@/components/finance/FinanceSamplingOrderPayments';
 import LunchAllowances from '@/pages/admin/LunchAllowances';
 import React, { useState, lazy, Suspense } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from '@/lib/router-compat';
 import Layout from '@/components/Layout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -124,13 +124,13 @@ const Finance = () => {
   const sections = scanOnly ? SECTIONS.filter(s => s.value === 'history') : SECTIONS;
   const historyViews = scanOnly ? HISTORY_VIEWS.filter(v => v.value === 'payments') : HISTORY_VIEWS;
   const requestedSection = searchParams.get('section');
-  const active = sections.some(section => section.value === requestedSection) ? requestedSection! : sections[0].value;
+  const active = sections.some(section => section.value === requestedSection) ? requestedSection! : sections[0]!.value;
   const requestedHistoryView = searchParams.get('view');
-  const historyView = historyViews.some(view => view.value === requestedHistoryView) ? requestedHistoryView! : historyViews[0].value;
+  const historyView = historyViews.some(view => view.value === requestedHistoryView) ? requestedHistoryView! : historyViews[0]!.value;
   const { hour, date } = kampalaNow();
   const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
   const firstName = (employee?.name || '').split(' ')[0];
-  const current = sections.find(s => s.value === active) || sections[0];
+  const current = sections.find(s => s.value === active) || sections[0]!;
 
   const selectSection = (value: string) => {
     setSearchParams(previous => {
@@ -287,7 +287,7 @@ const Finance = () => {
                       aria-label={section.label}
                       onClick={() => selectSection(section.value)}
                       className={cn(
-                        'group flex min-w-[180px] shrink-0 items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring xl:min-w-0 xl:w-full',
+                        'group flex min-w-[180px] shrink-0 items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-all duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring xl:min-w-0 xl:w-full',
                         on
                           ? 'border-primary bg-primary text-primary-foreground shadow-md'
                           : 'border-transparent bg-transparent text-foreground hover:border-border hover:bg-muted/70',

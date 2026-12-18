@@ -46,7 +46,7 @@ export function ITUserManagement() {
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      setEmployees(data || []);
+      setEmployees(((data || [])! as any));
     } catch (error) {
       console.error('Error fetching employees:', error);
       toast.error("Failed to load employees");

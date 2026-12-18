@@ -207,20 +207,20 @@ export const useEnhancedExpenseManagement = () => {
           const updatedReq = { ...req };
           if (approvalType === 'admin') {
             updatedReq.financeApproved = approved;
-            updatedReq.financeApprovedAt = approved ? new Date().toISOString() : undefined;
-            updatedReq.financeApprovedBy = approved ? approvedBy : undefined;
+            updatedReq.financeApprovedAt = (approved ? new Date().toISOString() : undefined)!;
+            updatedReq.financeApprovedBy = (approved ? approvedBy : undefined)!;
           } else if (approvalType === 'admin1') {
             updatedReq.adminApproved1 = approved;
-            updatedReq.adminApproved1At = approved ? new Date().toISOString() : undefined;
-            updatedReq.adminApproved1By = approved ? approvedBy : undefined;
+            updatedReq.adminApproved1At = (approved ? new Date().toISOString() : undefined)!;
+            updatedReq.adminApproved1By = (approved ? approvedBy : undefined)!;
           } else if (approvalType === 'admin2') {
             updatedReq.adminApproved2 = approved;
-            updatedReq.adminApproved2At = approved ? new Date().toISOString() : undefined;
-            updatedReq.adminApproved2By = approved ? approvedBy : undefined;
+            updatedReq.adminApproved2At = (approved ? new Date().toISOString() : undefined)!;
+            updatedReq.adminApproved2By = (approved ? approvedBy : undefined)!;
           } else {
             updatedReq.adminApproved = approved;
-            updatedReq.adminApprovedAt = approved ? new Date().toISOString() : undefined;
-            updatedReq.adminApprovedBy = approved ? approvedBy : undefined;
+            updatedReq.adminApprovedAt = (approved ? new Date().toISOString() : undefined)!;
+            updatedReq.adminApprovedBy = (approved ? approvedBy : undefined)!;
           }
 
           return updatedReq;

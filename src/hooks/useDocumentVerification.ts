@@ -62,14 +62,14 @@ export function useDocumentVerification() {
           subtype: data.subtype,
           status: 'verified',
           issued_to_name: data.issued_to_name,
-          employee_no: data.employee_no,
-          department: data.department,
-          position: data.position,
-          reference_no: data.reference_no,
+          employee_no: data.employee_no!,
+          department: data.department!,
+          position: data.position!,
+          reference_no: data.reference_no!,
           issued_at: new Date().toISOString(),
-          valid_until: data.valid_until,
+          valid_until: data.valid_until!,
           meta: (data.meta || {}) as unknown as Record<string, never>,
-          created_by: user?.id,
+          created_by: user?.id!,
         }]);
 
       if (error) {

@@ -72,13 +72,13 @@ export function RiskAssessmentComparison({ assessments, onBack }: RiskAssessment
                 <div className="space-y-1 text-sm text-muted-foreground">
                   <div className="flex items-center gap-2">
                     <Calendar className="h-4 w-4" />
-                    <span>{format(new Date(older.generated_at), 'PPP')}</span>
+                    <span>{format(new Date(older!.generated_at), 'PPP')}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <User className="h-4 w-4" />
                     <span>
-                      {older.generated_by_name}
-                      {older.generated_by_role && ` - ${older.generated_by_role}`}
+                      {older!.generated_by_name}
+                      {older!.generated_by_role && ` - ${older!.generated_by_role}`}
                     </span>
                   </div>
                 </div>
@@ -96,7 +96,7 @@ export function RiskAssessmentComparison({ assessments, onBack }: RiskAssessment
                       strong: ({ children }) => <strong className="font-semibold">{children}</strong>,
                     }}
                   >
-                    {older.assessment_content}
+                    {older!.assessment_content}
                   </ReactMarkdown>
                 </div>
               </ScrollArea>
@@ -109,13 +109,13 @@ export function RiskAssessmentComparison({ assessments, onBack }: RiskAssessment
                 <div className="space-y-1 text-sm text-muted-foreground">
                   <div className="flex items-center gap-2">
                     <Calendar className="h-4 w-4" />
-                    <span>{format(new Date(newer.generated_at), 'PPP')}</span>
+                    <span>{format(new Date(newer!.generated_at), 'PPP')}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <User className="h-4 w-4" />
                     <span>
-                      {newer.generated_by_name}
-                      {newer.generated_by_role && ` - ${newer.generated_by_role}`}
+                      {newer!.generated_by_name}
+                      {newer!.generated_by_role && ` - ${newer!.generated_by_role}`}
                     </span>
                   </div>
                 </div>
@@ -133,7 +133,7 @@ export function RiskAssessmentComparison({ assessments, onBack }: RiskAssessment
                       strong: ({ children }) => <strong className="font-semibold">{children}</strong>,
                     }}
                   >
-                    {newer.assessment_content}
+                    {newer!.assessment_content}
                   </ReactMarkdown>
                 </div>
               </ScrollArea>

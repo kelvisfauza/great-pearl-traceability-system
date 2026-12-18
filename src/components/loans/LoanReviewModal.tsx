@@ -240,7 +240,7 @@ const LoanReviewModal = ({ loan, open, onClose, onApprove, onReject, onCounterOf
     : 0;
 
   // Generate repayment schedule preview (flat interest)
-  const repaymentSchedule = [];
+  const repaymentSchedule: any[] = [];
   const startDate = new Date();
   if (isWeekly) {
     const totalInterestAmt = loan.total_repayable - loan.loan_amount;

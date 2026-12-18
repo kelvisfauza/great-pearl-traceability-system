@@ -23,7 +23,7 @@ function handler(name: string, context: Record<string, unknown>) {
     autoTableMod: {}, corsHeaders: {}, operationsReportRecipients, deliveryAccepted, ...context,
   });
   if (!serve) throw new Error('Missing handler');
-  return (body: unknown, token = '') => serve(new Request('https://example.test', {
+  return (body: unknown, token = '') => serve!(new Request('https://example.test', {
     method: 'POST', headers: { Authorization: token }, body: JSON.stringify(body),
   }));
 }

@@ -79,7 +79,8 @@ export default function ProviderReplyDialog({ submissionId, title }: { submissio
     } finally {
       setSending(false);
     }
-  };
+  return undefined;
+};
 
   return (
     <>

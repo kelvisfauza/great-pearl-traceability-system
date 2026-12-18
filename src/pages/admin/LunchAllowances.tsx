@@ -12,7 +12,7 @@ import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { ArrowLeft, RefreshCw } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 type Emp = { id: string; name: string; email: string; phone: string | null; department: string | null };
 type Batch = any;
@@ -95,7 +95,8 @@ export default function LunchAllowances({ financeOnly = false }: { financeOnly?:
     if (error) return toast.error(error.message);
     toast.success(`Lunch list approved for ${data?.count} people — waiting for Finance`);
     setPicked({}); setNotes(""); load();
-  };
+  return undefined;
+};
 
   const decide = async (b: Batch, decision: "approve" | "reject") => {
     let reason: string | null = null;
@@ -106,7 +107,8 @@ export default function LunchAllowances({ financeOnly = false }: { financeOnly?:
     if (error) return toast.error(error.message);
     toast.success(decision === "approve" ? "Approved — now waiting for Finance" : "List rejected");
     load();
-  };
+  return undefined;
+};
 
   const [modeFor, setModeFor] = useState<Batch | null>(null);
   const [mode, setMode] = useState<"phone" | "wallet">("phone");
@@ -121,7 +123,8 @@ export default function LunchAllowances({ financeOnly = false }: { financeOnly?:
     if (!data?.ok) return toast.error(data?.error || "Release failed");
     toast.success(`Sent to ${data.sent}${data.failed ? `, ${data.failed} failed` : ""}`);
     load(); setOpen(b.id);
-  };
+  return undefined;
+};
 
   const navigate = useNavigate();
   const me = (employee?.email || "").toLowerCase();

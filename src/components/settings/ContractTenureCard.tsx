@@ -92,7 +92,7 @@ const ContractTenureCard = ({ employee, isAdmin = false }: ContractTenureCardPro
       if (contracts.length > 0) {
         // Get latest active or most recent
         const active = contracts.find(c => c.status === 'Active') || contracts[0];
-        setContract(active);
+        setContract(active!);
       } else {
         // Derive default 6-month contract from join_date
         const joinDate = employee.join_date || employee.created_at;
@@ -101,8 +101,8 @@ const ContractTenureCard = ({ employee, isAdmin = false }: ContractTenureCardPro
           const end = addMonths(start, 6);
           setContract({
             id: 'derived',
-            contract_start_date: start.toISOString().split('T')[0],
-            contract_end_date: end.toISOString().split('T')[0],
+            contract_start_date: start.toISOString().split('T')[0]!,
+            contract_end_date: end.toISOString().split('T')[0]!,
             contract_type: 'Fixed Term',
             status: end < new Date() ? 'Expired' : 'Active',
             renewal_count: 0,
@@ -123,7 +123,7 @@ const ContractTenureCard = ({ employee, isAdmin = false }: ContractTenureCardPro
     if (!employee) return;
     setSaving(true);
     try {
-      const startDate = new Date(formData.start_date);
+      const startDate = new Date((formData.start_date as any));
       const endDate = addMonths(startDate, formData.duration_months);
 
       const contractRecord = {
@@ -172,7 +172,7 @@ const ContractTenureCard = ({ employee, isAdmin = false }: ContractTenureCardPro
         .eq('id', contract.id);
 
       const newStartDate = contract.contract_end_date || new Date().toISOString().split('T')[0];
-      const newEndDate = addMonths(new Date(newStartDate), renewData.duration_months);
+      const newEndDate = addMonths(new Date(newStartDate!), renewData.duration_months);
 
       const renewedContract = {
         employee_id: employee.id || employee.employee_id || '',
@@ -488,7 +488,7 @@ const ContractTenureCard = ({ employee, isAdmin = false }: ContractTenureCardPro
         {/* Expiry Warning */}
         {daysRemaining <= 30 && daysRemaining > 0 && (
           <div className="flex items-start gap-3 p-3 rounded-lg bg-amber-50 border border-amber-200 dark:bg-amber-950/20 dark:border-amber-800 text-amber-800 dark:text-amber-200">
-            <AlertTriangle className="h-5 w-5 mt-0.5 flex-shrink-0" />
+            <AlertTriangle className="h-5 w-5 mt-0.5 shrink-0" />
             <div>
               <p className="font-medium text-sm">Contract Expiring Soon</p>
               <p className="text-xs mt-0.5">
@@ -501,7 +501,7 @@ const ContractTenureCard = ({ employee, isAdmin = false }: ContractTenureCardPro
 
         {daysRemaining < 0 && (
           <div className="flex items-start gap-3 p-3 rounded-lg bg-destructive/10 border border-destructive/30 text-destructive">
-            <XCircle className="h-5 w-5 mt-0.5 flex-shrink-0" />
+            <XCircle className="h-5 w-5 mt-0.5 shrink-0" />
             <div>
               <p className="font-medium text-sm">Contract Expired</p>
               <p className="text-xs mt-0.5">

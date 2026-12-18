@@ -95,7 +95,7 @@ const BirthdayNotification = () => {
           {birthdayPeople.map((person) => (
             <div key={person.employee_id} className="flex flex-col gap-3 rounded-lg border bg-gradient-to-r from-primary/5 to-primary/10 p-4 sm:flex-row sm:items-center">
               <Avatar className="h-16 w-16 border-2 border-primary/30">
-                <SignedAvatarImage src={person.avatar_url || undefined} />
+                <SignedAvatarImage src={(person.avatar_url || undefined)!} />
                 <AvatarFallback className="text-lg bg-primary/10">
                   {person.name.split(' ').map(n => n[0]).join('')}
                 </AvatarFallback>

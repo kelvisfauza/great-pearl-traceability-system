@@ -56,7 +56,7 @@ const QuotationFormDialog = ({ onCreate }: Props) => {
           notes: notes.trim() || null,
         },
         file,
-        { name: employee?.name, email: employee?.email },
+        { name: employee?.name!, email: employee?.email! },
       );
       toast({ title: 'Quotation added', description: 'It is now with procurement for review.' });
       reset();

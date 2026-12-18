@@ -8,7 +8,7 @@ import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { Loader2, RefreshCw, Unlock, X, Edit3 } from "lucide-react";
 import DashboardLayout from "@/components/DashboardLayout";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { BarChart3 } from "lucide-react";
 
 type Account = {
@@ -90,19 +90,22 @@ export default function OverdraftAdmin() {
     if (error) return toast({ title: "Failed", description: error.message, variant: "destructive" });
     toast({ title: "Limit updated" });
     setEditId(null); setEditLimit(""); load();
-  };
+  return undefined;
+};
 
   const unfreeze = async (id: string) => {
     const { error } = await (supabase as any).rpc("admin_overdraft_unfreeze", { p_account_id: id, p_admin_email: adminEmail });
     if (error) return toast({ title: "Failed", description: error.message, variant: "destructive" });
     toast({ title: "Unfrozen" }); load();
-  };
+  return undefined;
+};
 
   const close = async (id: string) => {
     const { error } = await (supabase as any).rpc("admin_overdraft_close", { p_account_id: id, p_admin_email: adminEmail });
     if (error) return toast({ title: "Failed", description: error.message, variant: "destructive" });
     toast({ title: "Closed" }); load();
-  };
+  return undefined;
+};
 
   const active = accounts.filter((a) => a.status === "active");
   const closed = accounts.filter((a) => a.status !== "active");

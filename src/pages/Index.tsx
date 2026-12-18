@@ -64,7 +64,7 @@ const Index = () => {
   return (
     <DashboardLayout title="Dashboard" subtitle="Overview">
       <div className="space-y-4 pb-8">
-        <HolidayBanner userName={employee?.name?.split(' ')[0]} />
+        <HolidayBanner userName={employee?.name?.split(' ')[0]!} />
         <AssignedRoleNotification />
 
         {/* Welcome Bar - Compact */}
@@ -75,7 +75,7 @@ const Index = () => {
             <div className="flex items-center gap-3">
               <div className="relative">
                 <Avatar className="h-11 w-11 border-2 border-primary-foreground/20">
-                  <SignedAvatarImage src={employee?.avatar_url} alt={employee?.name} />
+                  <SignedAvatarImage src={employee?.avatar_url!} alt={employee?.name} />
                   <AvatarFallback className="bg-primary-foreground/15 text-primary-foreground font-bold text-sm">
                     {employee?.name?.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
                   </AvatarFallback>

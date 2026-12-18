@@ -115,7 +115,7 @@ const ReceiptPrintModal = ({ isOpen, onClose, payment, formatCurrency }: Receipt
               title="Payment Receipt"
               documentNumber={payment.id}
               additionalInfo={`Time: ${new Date().toLocaleTimeString()}`}
-              verificationCode={verificationCode || undefined}
+              verificationCode={(verificationCode || undefined)!}
             />
 
             <div className="content-section receipt-details">

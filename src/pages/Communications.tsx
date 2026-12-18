@@ -305,7 +305,7 @@ const Communications = () => {
           <AlertDialogHeader>
             <AlertDialogTitle>Send this to everyone?</AlertDialogTitle>
             <AlertDialogDescription>
-              This goes out to {AUDIENCE_LABEL[audience].toLowerCase()} straight away
+              This goes out to {AUDIENCE_LABEL[audience]!.toLowerCase()} straight away
               {sendSms && sendEmail ? " by text message and email" : sendSms ? " by text message" : " by email"}.
               It cannot be recalled once sent.
             </AlertDialogDescription>

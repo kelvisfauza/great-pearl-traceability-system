@@ -43,12 +43,12 @@ export function DatabaseCleanupTool() {
       const firebaseRecords: DuplicateRecord[] = firebaseSnapshot.docs.map(doc => ({
         id: doc.id,
         source: 'firebase' as const,
-        batch_number: doc.data().batch_number,
-        supplier_name: doc.data().supplier_name,
-        kilograms: doc.data().kilograms,
-        date: doc.data().date,
-        coffee_type: doc.data().coffee_type,
-        created_at: doc.data().created_at
+        batch_number: doc.data()["batch_number"],
+        supplier_name: doc.data()["supplier_name"],
+        kilograms: doc.data()["kilograms"],
+        date: doc.data()["date"],
+        coffee_type: doc.data()["coffee_type"],
+        created_at: doc.data()["created_at"]
       }));
 
       // Fetch all records from Supabase
@@ -197,13 +197,13 @@ export function DatabaseCleanupTool() {
         const [source, id] = key.split(':');
         try {
           if (source === 'firebase') {
-            await deleteDoc(doc(db, 'coffee_records', id));
+            await deleteDoc(doc(db, 'coffee_records', id!));
             console.log(`✅ Deleted Firebase record: ${id}`);
           } else if (source === 'supabase') {
             const { error } = await supabase
               .from('coffee_records')
               .delete()
-              .eq('id', id);
+              .eq('id', id!);
             
             if (error) throw error;
             console.log(`✅ Deleted Supabase record: ${id}`);

@@ -46,7 +46,7 @@ const MessagingSettings = () => {
 
       if (error) throw error;
 
-      data?.forEach(setting => {
+      data?.forEach((setting: any) => {
         if (setting.setting_key === 'sms_provider') {
           setSmsProvider(String(setting.setting_value) || 'yoola');
         }

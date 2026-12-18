@@ -1,4 +1,4 @@
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/lib/router-compat";
 import VaultButton from "@/components/vault/VaultButton";
 
 /**

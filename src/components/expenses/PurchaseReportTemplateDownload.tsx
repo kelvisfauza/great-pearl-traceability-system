@@ -127,7 +127,7 @@ const generatePurchaseReport = async (reportDate: string, warehouse: string) => 
       }
       if (ci === 1) {
         doc.setFont('helvetica', 'bold');
-        doc.text(COFFEE_TYPES[r], x + 2.5, y + rowH / 2 + 1.2);
+        doc.text(COFFEE_TYPES[r]!, x + 2.5, y + rowH / 2 + 1.2);
         doc.setFont('helvetica', 'normal');
       }
       x += cw;

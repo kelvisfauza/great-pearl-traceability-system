@@ -53,7 +53,7 @@ const [availableQuantities, setAvailableQuantities] = useState<Record<string, nu
   const [editMode, setEditMode] = useState(false);
   const [selectedRecord, setSelectedRecord] = useState<StoreRecord | null>(null);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
-  const [selectedDate, setSelectedDate] = useState<string>(new Date().toISOString().split('T')[0]);
+  const [selectedDate, setSelectedDate] = useState<string>(new Date().toISOString().split('T')[0]!);
   const [formData, setFormData] = useState({
     inventory_item_id: '',
     transaction_type: 'received',
@@ -94,7 +94,7 @@ const [availableQuantities, setAvailableQuantities] = useState<Record<string, nu
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      setRecords(data || []);
+      setRecords(((data || [])! as any));
     } catch (error) {
       console.error('Error fetching store records:', error);
       toast({
@@ -255,7 +255,7 @@ const [availableQuantities, setAvailableQuantities] = useState<Record<string, nu
             supplier_name: formData.supplier_name || 'Unknown',
             kilograms: formData.quantity_kg,
             bags: Math.ceil(formData.quantity_kg / 60),
-            date: formData.transaction_date,
+            date: formData.transaction_date!,
             batch_number: recordData.batch_number || 'N/A',
             created_by: employee?.name || user?.email || 'Store Department'
           })
@@ -297,7 +297,7 @@ const [availableQuantities, setAvailableQuantities] = useState<Record<string, nu
             coffee_type: coffeeType,
             bags: Math.ceil(formData.quantity_kg / 60), // Estimate bags
             kilograms: formData.quantity_kg,
-            date: formData.transaction_date,
+            date: formData.transaction_date!,
             batch_number: recordData.batch_number || 'N/A',
             status: recordData.status || 'pending',
             supplier_id: null,
@@ -710,7 +710,7 @@ const [availableQuantities, setAvailableQuantities] = useState<Record<string, nu
               <Button 
                 variant="outline" 
                 size="sm"
-                onClick={() => setSelectedDate(new Date().toISOString().split('T')[0])}
+                onClick={() => setSelectedDate(new Date().toISOString().split('T')[0]!)}
               >
                 Today
               </Button>
@@ -747,11 +747,11 @@ const [availableQuantities, setAvailableQuantities] = useState<Record<string, nu
                         {originalQuantities[record.id] !== undefined ? (
                           <>
                             <span className="text-sm font-medium">
-                              {record.quantity_bags} bags / {originalQuantities[record.id].toFixed(2)} kg
+                              {record.quantity_bags} bags / {originalQuantities[record.id]!.toFixed(2)} kg
                             </span>
                             {availableQuantities[record.id] !== originalQuantities[record.id] && (
                               <span className="text-xs text-amber-600">
-                                Available: {availableQuantities[record.id].toFixed(2)} kg
+                                Available: {availableQuantities[record.id]!.toFixed(2)} kg
                               </span>
                             )}
                           </>

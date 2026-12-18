@@ -71,7 +71,7 @@ const SamplingOrderMatch = ({ supplierName, value, onChange, disabled }: Props) 
   useEffect(() => {
     if (isLoading) return;
     if (candidates.length > 0 && !value) {
-      onChange(candidates[0]);
+      onChange(candidates[0]!);
     } else if (candidates.length === 0 && value) {
       onChange(null);
     }

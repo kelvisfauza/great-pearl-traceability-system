@@ -21,7 +21,7 @@ export const createPrintVerification = async (options: PrintVerificationOptions)
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) throw new Error('Please sign in before printing.');
     
-    const { error } = await supabase.from('verifications').insert({
+    const { error } = await supabase.from('verifications').insert(({
       code,
       type: options.type,
       subtype: options.subtype,
@@ -31,7 +31,7 @@ export const createPrintVerification = async (options: PrintVerificationOptions)
       reference_no: options.reference_no,
       meta: options.meta || {},
       created_by: user?.id
-    });
+    } as any));
     if (error) throw new Error('Document verification could not be registered. Please try again.');
 
   return { code, qrUrl };

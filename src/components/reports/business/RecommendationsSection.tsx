@@ -16,7 +16,7 @@ const RecommendationsSection = ({ data }: { data: WholeBusinessData }) => {
   // Procurement
   if (data.procurement.bottomSuppliers.length > 0) {
     const lowest = data.procurement.bottomSuppliers[0];
-    recommendations.push({ type: "action", text: `Evaluate low-volume supplier "${lowest.name}" (only ${lowest.count} payments, UGX ${lowest.total.toLocaleString()}) — consider consolidation or termination.` });
+    recommendations.push({ type: "action", text: `Evaluate low-volume supplier "${lowest!.name}" (only ${lowest!.count} payments, UGX ${lowest!.total.toLocaleString()}) — consider consolidation or termination.` });
   }
   if (data.procurement.activeBookings === 0 && data.procurement.totalBookings > 0) {
     recommendations.push({ type: "warning", text: "No active coffee bookings. New bookings needed to secure supply pipeline." });
@@ -70,9 +70,9 @@ const RecommendationsSection = ({ data }: { data: WholeBusinessData }) => {
   }
 
   const iconMap = {
-    warning: <AlertTriangle className="h-4 w-4 text-yellow-600 flex-shrink-0 mt-0.5" />,
-    success: <CheckCircle2 className="h-4 w-4 text-green-600 flex-shrink-0 mt-0.5" />,
-    action: <ArrowUpRight className="h-4 w-4 text-blue-600 flex-shrink-0 mt-0.5" />,
+    warning: <AlertTriangle className="h-4 w-4 text-yellow-600 shrink-0 mt-0.5" />,
+    success: <CheckCircle2 className="h-4 w-4 text-green-600 shrink-0 mt-0.5" />,
+    action: <ArrowUpRight className="h-4 w-4 text-blue-600 shrink-0 mt-0.5" />,
   };
 
   const bgMap = {

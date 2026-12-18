@@ -117,7 +117,7 @@ export default function TrainingTour() {
         const { data: employee } = await supabase
           .from('employees')
           .select('is_training_account, training_progress')
-          .eq('email', user.email)
+          .eq('email', user.email!)
           .maybeSingle();
 
         // Show tour for training accounts that haven't completed it
@@ -140,7 +140,7 @@ export default function TrainingTour() {
       await supabase
         .from('employees')
         .update({ training_progress: stepIndex + 1 })
-        .eq('email', user.email);
+        .eq('email', user.email!);
     } catch (error) {
       console.error('Error updating training progress:', error);
     }
@@ -223,7 +223,7 @@ export default function TrainingTour() {
               <ul className="space-y-1">
                 {currentTourStep.tips.map((tip, index) => (
                   <li key={index} className="flex items-start gap-2 text-sm text-muted-foreground">
-                    <CheckCircle className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
+                    <CheckCircle className="h-4 w-4 text-primary mt-0.5 shrink-0" />
                     {tip}
                   </li>
                 ))}

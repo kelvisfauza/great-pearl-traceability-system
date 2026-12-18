@@ -1,4 +1,4 @@
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { SystemAnalysisFormButton } from '@/components/quality/SystemAnalysisFormButton';
 import OverdueAssessmentsBar from "@/components/quality/OverdueAssessmentsBar";
 import QualityAnalysisPostings from "@/components/quality/QualityAnalysisPostings";

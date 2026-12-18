@@ -87,7 +87,7 @@ const PriceGateOverlay: React.FC<PriceGateOverlayProps> = ({ onNavigateToSetPric
 
             if (!priceHistory || priceHistory.length === 0) {
               setIsBlocked(true);
-              setMissingDate(today);
+              setMissingDate(today!);
             }
           }
         }

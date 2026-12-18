@@ -25,7 +25,7 @@ const DailyComparisonChart = () => {
       const dayMap: Record<string, { kgs: number; bags: number; revenue: number }> = {};
       for (let i = 13; i >= 0; i--) {
         const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
-        dayMap[d.toISOString().split('T')[0]] = { kgs: 0, bags: 0, revenue: 0 };
+        dayMap[d.toISOString().split('T')[0]!] = { kgs: 0, bags: 0, revenue: 0 };
       }
 
       coffee?.forEach(r => {

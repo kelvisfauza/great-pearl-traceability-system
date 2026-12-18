@@ -66,7 +66,7 @@ const PasswordChangeModal: React.FC<PasswordChangeModalProps> = ({ open, onPassw
             Change Password Required
           </DialogTitle>
           <DialogDescription>
-            {user?.user_metadata?.requires_password_change 
+            {user?.user_metadata?.["requires_password_change"] 
               ? "You are using a temporary password. Please create a new secure password to continue."
               : "You must change your password before continuing. Please enter a new secure password."
             }

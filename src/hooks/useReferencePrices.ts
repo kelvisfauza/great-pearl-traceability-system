@@ -110,7 +110,7 @@ const [prices, setPrices] = useState<ReferencePrices>({
           rubiriziDrugarClean: data.rubirizi_drugar_clean || 0,
           rubiriziOrdinary: data.rubirizi_ordinary || 0,
           stationParams: ((data as any).station_params as StationParams) || {},
-          lastUpdated: data.last_updated
+          lastUpdated: data.last_updated!
         });
       }
     } catch (error) {

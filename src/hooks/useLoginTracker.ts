@@ -21,14 +21,14 @@ export const useLoginTracker = (userId: string | null, employeeName?: string, em
         const { error } = await supabase
           .from('employee_login_tracker')
           .upsert(
-            {
+            ({
               auth_user_id: userId,
               employee_id: employeeId || null,
               employee_name: employeeName || null,
               employee_email: employeeEmail || null,
               login_date: new Date().toISOString().split('T')[0],
               login_time: new Date().toISOString(),
-            },
+            } as any),
             { onConflict: 'auth_user_id,login_date', ignoreDuplicates: true }
           );
 

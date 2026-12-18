@@ -43,18 +43,18 @@ export default function TradeOversight() {
   const positions = useMemo(() => {
     if (!data.data) return [];
     const { contracts, entries, extensions, clearances, legacy, dispatch } = data.data;
-    const clMap = new Map(clearances.map(r => [r.id, r])); const dMap = new Map(dispatch.map(r => [r.id, r]));
-    return contracts.map(c => {
-      const ap = extensions.filter(x => x.contract_id === c.id && x.status === "approved");
+    const clMap = new Map(clearances!.map(r => [r.id, r])); const dMap = new Map(dispatch!.map(r => [r.id, r]));
+    return contracts!.map(c => {
+      const ap = extensions!.filter(x => x.contract_id === c.id && x.status === "approved");
       const periodEnd = [c.delivery_period_end, ...ap.map(x => x.new_end_date).filter(Boolean)].sort().pop();
       const terms = { id: c.id, contractedKg: Number(c.total_quantity) + ap.reduce((s, x) => s + Number(x.extra_kg), 0), quality: c.quality ?? "",
         periodStart: c.delivery_period_start, periodEnd, signed: !!c.signed, weightBasis: (c.weight_basis as WeightBasis) ?? null };
       const allocs = [
-        ...entries.map(e => ({ contractId: e.contract_id, kg: Number(e.kg), active: e.status === "active", itemId: e.clearance_id ?? e.sale_id })),
-        ...legacy.map(l => ({ contractId: l.contract_id, kg: Number(l.allocated_kg), active: true, itemId: l.sale_id })),
+        ...entries!.map(e => ({ contractId: e.contract_id, kg: Number(e.kg), active: e.status === "active", itemId: e.clearance_id ?? e.sale_id })),
+        ...legacy!.map(l => ({ contractId: l.contract_id, kg: Number(l.allocated_kg), active: true, itemId: l.sale_id })),
       ];
       let dispatched = 0, store = 0, accepted: number | null = 0;
-      for (const e of entries.filter(e => e.contract_id === c.id && e.status === "active" && e.clearance_id)) {
+      for (const e of entries!.filter(e => e.contract_id === c.id && e.status === "active" && e.clearance_id)) {
         const cl = clMap.get(e.clearance_id); const dm = cl?.dispatch_report_id ? dMap.get(cl.dispatch_report_id) : null;
         dispatched += Number(e.kg); store += Number(e.kg);
         if (!dm || dm.buyer_weight == null || !dm.receipt_attached) accepted = null;
@@ -62,7 +62,7 @@ export default function TradeOversight() {
       }
       if (dispatched === 0) accepted = null;
       const pos = contractPosition(terms, allocs, { dispatchedKg: dispatched, acceptedKg: accepted === null ? null : Math.round(accepted), storeKg: store }, today);
-      return { c, terms, pos, pending: extensions.filter(x => x.contract_id === c.id && x.status === "pending") };
+      return { c, terms, pos, pending: extensions!.filter(x => x.contract_id === c.id && x.status === "pending") };
     });
   }, [data.data, today]);
 
@@ -80,7 +80,7 @@ export default function TradeOversight() {
 
   if (data.isError) return <p className="text-destructive text-sm">Couldn't load contracts: {(data.error as any)?.message}</p>;
   if (data.isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
-  const openEx = (data.data!.exceptions ?? []).filter(e => e.status === "open");
+  const openEx = (data.data!["exceptions"] ?? []).filter(e => e.status === "open");
 
   return (
     <div className="space-y-6">

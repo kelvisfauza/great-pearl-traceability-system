@@ -36,7 +36,7 @@ export function stampHtmlDocument(html: string, stamp: PrintStamp, departmentArt
   // Captured onload print scripts must not restart the intent dialog.
   doc.querySelectorAll('script').forEach(el => el.remove());
   const style = doc.createElement('style');
-  style.dataset.systemPrintStyle = 'true';
+  style.dataset["systemPrintStyle"] = 'true';
   style.textContent = `
     [data-system-print-stamp]{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;border-top:1px solid #777!important;margin-top:16px!important;padding-top:8px!important;color:#111!important;background:#fff!important;font:10px Arial,sans-serif!important;break-inside:avoid!important;clear:both!important}
     [data-system-print-stamp] img{display:block!important;width:76px!important;height:76px!important;max-width:76px!important;max-height:76px!important;margin:0!important}
@@ -47,10 +47,10 @@ export function stampHtmlDocument(html: string, stamp: PrintStamp, departmentArt
   `;
   doc.head.appendChild(style);
   const footer = doc.createElement('footer');
-  footer.dataset.systemPrintStamp = stamp.code;
+  footer.dataset["systemPrintStamp"] = stamp.code;
   footer.innerHTML = `<div><p><strong>Printed by: ${escapeHtml(stamp.printedBy)}</strong></p><p>${escapeHtml(new Date(stamp.printedAt).toLocaleString('en-GB', { timeZone: 'Africa/Kampala' }))} (Uganda)</p><p>Great Agro Coffee — a member of YEDA Coffee Company Limited</p><p>${escapeHtml(stamp.code)} · Scan to verify document issuance</p></div><img src="${stamp.qr}" alt="Document verification QR code" />`;
   const artwork = doc.createElement('div');
-  artwork.dataset.departmentStamps = 'true';
+  artwork.dataset["departmentStamps"] = 'true';
   artwork.innerHTML = departmentArtwork;
   const copies = doc.querySelectorAll('.gac-grn-page, section.copy, .pq-doc, section.receipt');
   if (copies.length) {

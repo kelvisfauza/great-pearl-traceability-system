@@ -44,7 +44,7 @@ export const useAttendance = () => {
       const { data, error } = await supabase
         .from('attendance')
         .select('*')
-        .eq('date', today)
+        .eq('date', today!)
         .order('employee_name');
 
       if (error) throw error;
@@ -102,7 +102,7 @@ export const useAttendance = () => {
         .from('weekly_allowances')
         .select('*')
         .eq('employee_id', employeeId)
-        .eq('week_start_date', weekStartStr)
+        .eq('week_start_date', weekStartStr!)
         .maybeSingle();
 
       if (error) throw error;
@@ -124,8 +124,8 @@ export const useAttendance = () => {
             employee_id: employeeId,
             employee_name: empData?.name || '',
             employee_email: empData?.email || '',
-            week_start_date: weekStartStr,
-            week_end_date: weekEndStr,
+            week_start_date: weekStartStr!,
+            week_end_date: weekEndStr!,
             days_attended: 0, // Not used for lunch allowance anymore
             total_eligible_amount: WEEKLY_LUNCH_LIMIT,
             amount_requested: 0,
@@ -135,10 +135,10 @@ export const useAttendance = () => {
           .single();
 
         if (insertError) throw insertError;
-        return newAllowance;
+        return newAllowance as any;
       }
 
-      return data;
+      return data as any;
     } catch (error) {
       console.error('Error fetching current week allowance:', error);
       return null;
@@ -157,15 +157,15 @@ export const useAttendance = () => {
       
       const { error } = await supabase
         .from('attendance')
-        .upsert({
+        .upsert(({
           employee_id: employeeId,
           employee_name: employeeName,
           employee_email: employeeEmail,
-          date: today,
+          date: today!,
           status,
           marked_by: employee?.name || employee?.email || 'Admin',
           notes
-        }, {
+        } as any), {
           onConflict: 'employee_id,date'
         });
 
@@ -218,7 +218,7 @@ export const useAttendance = () => {
 
       const { error } = await supabase
         .from('attendance')
-        .upsert(records, {
+        .upsert((records! as any), {
           onConflict: 'employee_id,date'
         });
 

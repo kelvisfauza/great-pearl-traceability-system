@@ -1,6 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { useState, useEffect, useMemo } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { useStoreDeliveryIntake } from "@/hooks/useStoreDeliveryIntake";
 import DeliverySamplingFields from "@/components/store/DeliverySamplingFields";
 
@@ -137,7 +137,7 @@ const normalizeDate = (dateStr: string): string => {
   try {
     const date = new Date(dateStr);
     if (!isNaN(date.getTime())) {
-      return date.toISOString().split("T")[0];
+      return date.toISOString().split("T")[0]!;
     }
   } catch (error) {
     console.error("Error parsing date:", dateStr, error);
@@ -164,7 +164,7 @@ const getStatusBadge = (status: StatusKey): StatusConfig => {
     paid: { label: "Paid", variant: "default" },
   };
 
-  return config[status] || config["pending"];
+  return config[status] || config["pending"]!;
 };
 
 /* -------------------------------------------------------------------------- */
@@ -220,7 +220,7 @@ const Store = () => {
   // New record form
   const [newRecord, setNewRecord] = useState<NewRecordForm>({
     coffeeType: "",
-    date: new Date().toISOString().split("T")[0],
+    date: new Date().toISOString().split("T")[0]!,
     kilograms: "",
     bags: "",
     supplierName: "",
@@ -241,8 +241,8 @@ const Store = () => {
   });
 
   // Date filters
-  const [selectedDate, setSelectedDate] = useState<string>(new Date().toISOString().split("T")[0]);
-  const [assessmentSelectedDate, setAssessmentSelectedDate] = useState<string>(new Date().toISOString().split("T")[0]);
+  const [selectedDate, setSelectedDate] = useState<string>(new Date().toISOString().split("T")[0]!);
+  const [assessmentSelectedDate, setAssessmentSelectedDate] = useState<string>(new Date().toISOString().split("T")[0]!);
 
   // Modals
   const [showAddRecordModal, setShowAddRecordModal] = useState(false);
@@ -400,7 +400,7 @@ const Store = () => {
 
       setNewRecord({
         coffeeType: "",
-        date: new Date().toISOString().split("T")[0],
+        date: new Date().toISOString().split("T")[0]!,
         kilograms: "",
         bags: "",
         supplierName: "",
@@ -784,7 +784,7 @@ const Store = () => {
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => setSelectedDate(new Date().toISOString().split("T")[0])}
+                    onClick={() => setSelectedDate(new Date().toISOString().split("T")[0]!)}
                     className="w-full xs:w-auto text-xs sm:text-sm"
                   >
                     <Calendar className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
@@ -935,7 +935,7 @@ const Store = () => {
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => setAssessmentSelectedDate(new Date().toISOString().split("T")[0])}
+                      onClick={() => setAssessmentSelectedDate(new Date().toISOString().split("T")[0]!)}
                     >
                       <Calendar className="h-4 w-4 mr-2" />
                       Today

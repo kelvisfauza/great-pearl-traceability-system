@@ -61,7 +61,7 @@ const LoanRepaymentSlip = ({ open, onClose, loanData, repayments }: LoanRepaymen
   for (let i = 1; i <= numPeriods; i++) {
     let dueDate: Date;
     if (hasRealRepayments) {
-      dueDate = new Date(sortedReps[i - 1].due_date);
+      dueDate = new Date(sortedReps[i - 1]!.due_date);
     } else {
       dueDate = new Date(baseDate);
       if (isBullet) {
@@ -73,7 +73,7 @@ const LoanRepaymentSlip = ({ open, onClose, loanData, repayments }: LoanRepaymen
       }
     }
     const isLast = i === numPeriods;
-    const realAmount = hasRealRepayments ? Number(sortedReps[i - 1].amount_due || 0) : 0;
+    const realAmount = hasRealRepayments ? Number(sortedReps[i - 1]!.amount_due || 0) : 0;
     const principalPart = isLast ? balance : periodPrincipal;
     const interestPart = isLast ? (scheduleInterest - periodInterest * (numPeriods - 1)) : periodInterest;
     const installmentAmt = hasRealRepayments && realAmount > 0 ? realAmount : (principalPart + interestPart);

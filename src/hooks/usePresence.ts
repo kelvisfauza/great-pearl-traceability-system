@@ -27,7 +27,7 @@ const detectDeviceModel = (ua: string): string => {
   // Generic Android device: "Build/..." preceded by device name
   const androidMatch = ua.match(/;\s*([^;)]+?)\s*Build\//);
   if (androidMatch) {
-    const model = androidMatch[1].trim();
+    const model = androidMatch[1]!.trim();
     // Clean up common prefixes
     if (model.startsWith('SM-')) return mapSamsungModel(model);
     if (model.length > 2 && model.length < 40) return model;
@@ -47,7 +47,7 @@ const detectDeviceModel = (ua: string): string => {
 
   // Xiaomi / Redmi / POCO
   const xiaomiMatch = ua.match(/(Redmi|POCO|Mi)\s+([A-Za-z0-9\s]+?)(?:\s*Build|[;)])/i);
-  if (xiaomiMatch) return `${xiaomiMatch[1]} ${xiaomiMatch[2].trim()}`;
+  if (xiaomiMatch) return `${xiaomiMatch[1]} ${xiaomiMatch[2]!.trim()}`;
 
   // Tecno
   const tecnoMatch = ua.match(/TECNO\s+([A-Za-z0-9-]+)/i);
@@ -115,7 +115,7 @@ const detectOS = (ua: string): string => {
   }
   if (/iPhone|iPad|iPod/.test(ua)) {
     const ver = ua.match(/OS\s+([\d_]+)/);
-    return ver ? `iOS ${ver[1].replace(/_/g, '.')}` : 'iOS';
+    return ver ? `iOS ${ver[1]!.replace(/_/g, '.')}` : 'iOS';
   }
   if (ua.includes('Linux')) return 'Linux';
   if (ua.includes('CrOS')) return 'ChromeOS';
@@ -342,12 +342,12 @@ export const usePresence = (userId?: string) => {
     };
 
     const handleBeforeUnload = () => {
-      const url = `${import.meta.env.VITE_SUPABASE_URL}/rest/v1/user_presence?user_id=eq.${id}`;
+      const url = `${import.meta.env["VITE_SUPABASE_URL"]}/rest/v1/user_presence?user_id=eq.${id}`;
       const body = JSON.stringify({ status: 'offline', last_seen: new Date().toISOString(), updated_at: new Date().toISOString() });
       navigator.sendBeacon?.(url, new Blob([body], { type: 'application/json' }));
 
       if (sessionLogIdRef.current) {
-        const logUrl = `${import.meta.env.VITE_SUPABASE_URL}/rest/v1/user_session_logs?id=eq.${sessionLogIdRef.current}`;
+        const logUrl = `${import.meta.env["VITE_SUPABASE_URL"]}/rest/v1/user_session_logs?id=eq.${sessionLogIdRef.current}`;
         const logBody = JSON.stringify({ logout_at: new Date().toISOString() });
         navigator.sendBeacon?.(logUrl, new Blob([logBody], { type: 'application/json' }));
       }

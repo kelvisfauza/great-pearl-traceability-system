@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import {
   Sparkles, X, ArrowRight, Plus, Zap, Loader2, Command, Send, RotateCcw,
   FileText, User, Package, DollarSign, ClipboardCheck, TrendingUp,
@@ -118,7 +118,8 @@ const GlobalSearch = () => {
       document.addEventListener("mousedown", onClick);
       return () => document.removeEventListener("mousedown", onClick);
     }
-  }, [isOpen, pendingTask]);
+  return undefined;
+}, [isOpen, pendingTask]);
 
   const go = (url: string) => {
     if (/^https?:\/\//i.test(url)) window.open(url, "_blank", "noopener,noreferrer");
@@ -362,7 +363,7 @@ const GlobalSearch = () => {
                     }}
                     rows={1}
                     placeholder={voice.listening ? "Listening… speak now" : "Message the Company Assistant… (Shift+Enter for a new line)"}
-                    className="flex-1 resize-none bg-transparent px-2 py-1.5 text-sm outline-none max-h-40"
+                    className="flex-1 resize-none bg-transparent px-2 py-1.5 text-sm outline-hidden max-h-40"
                   />
                   {voice.supported && (
                     <Button

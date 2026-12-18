@@ -251,7 +251,7 @@ const EmailTracker = () => {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {emails.emails.map((email: any) => (
+                    {emails!.emails.map((email: any) => (
                       <TableRow key={email.id} className="cursor-pointer" onClick={() => setOpenEmail(email)}>
                         <TableCell>
                           <Badge variant="outline" className="text-xs font-mono">

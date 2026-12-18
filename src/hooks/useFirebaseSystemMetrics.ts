@@ -138,7 +138,8 @@ export const useFirebaseSystemMetrics = () => {
       console.log('Error setting up activities listener:', error);
       setActivities([]);
     }
-  };
+  return undefined;
+};
 
   // Add system activity
   const addActivity = async (activity: Omit<SystemActivity, 'id' | 'created_at' | 'timestamp'>) => {

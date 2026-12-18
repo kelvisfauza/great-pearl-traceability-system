@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import type React from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -42,7 +43,7 @@ interface Operation {
   otp_expires_at?: string | null;
 }
 
-const OP_ICONS: Record<OpType, JSX.Element> = {
+const OP_ICONS: Record<OpType, React.ReactElement> = {
   credit: <PlusCircle className="h-4 w-4 text-emerald-600" />,
   debit: <MinusCircle className="h-4 w-4 text-rose-600" />,
   transfer: <ArrowRightLeft className="h-4 w-4 text-blue-600" />,

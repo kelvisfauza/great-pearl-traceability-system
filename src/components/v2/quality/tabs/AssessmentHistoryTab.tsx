@@ -136,7 +136,7 @@ const AssessmentHistoryTab = () => {
 
   const applyFilters = () => {
     setPage(0);
-    setFilters({ from: fromInput, to: toInput, batch: batchInput, status: statusInput });
+    setFilters({ from: fromInput!, to: toInput!, batch: batchInput, status: statusInput });
   };
 
   const openEdit = (a: any) => {

@@ -15,10 +15,10 @@ describe('mandatory document print issuance', () => {
     let record: Record<string, unknown> = {};
     const stamp = await issuePrintStamp('GRN 123', 'html', services(async data => { record = data; }));
     assert.equal(stamp.printedBy, 'Fauza Kelvis');
-    assert.equal(record.created_by, 'authenticated-user');
-    assert.equal(record.code, 'GPCF-DOC-2026-ABC234');
+    assert.equal(record["created_by"], 'authenticated-user');
+    assert.equal(record["code"], 'GPCF-DOC-2026-ABC234');
     assert.equal(stamp.qr, 'encoded:https://greatpearlcoffeesystem.site/verify/GPCF-DOC-2026-ABC234');
-    assert.equal((record.meta as any).printed_by, 'Fauza Kelvis');
+    assert.equal((record["meta"] as any).printed_by, 'Fauza Kelvis');
   });
   it('never issues a QR-stamped document if verification registration fails', async () => {
     await assert.rejects(issuePrintStamp('GRN', 'pdf', services(async () => { throw new Error('Registration failed'); })), /Registration failed/);

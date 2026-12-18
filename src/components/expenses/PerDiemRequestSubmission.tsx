@@ -42,7 +42,7 @@ export default function PerDiemRequestSubmission() {
     <Button onClick={submit} disabled={busy || !number.trim()} className="w-full gap-2"><Send className="h-4 w-4" />{busy ? 'Submitting…' : 'Submit per diem request'}</Button>
     {error && <p className="text-sm text-destructive">Unable to load your per diem requests.</p>}
     {requests?.map(r => <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 border-b py-2 text-sm">
-      <div><p className="font-mono">{r.document_number}</p><p className="text-muted-foreground">{r.form_data.destination} · UGX {Number(r.amount).toLocaleString()}</p></div>
+      <div><p className="font-mono">{r.document_number}</p><p className="text-muted-foreground">{r.form_data["destination"]} · UGX {Number(r.amount).toLocaleString()}</p></div>
       {r.status === 'rejected' && <p className="w-full text-destructive">{r.rejection_reason}</p>}
       <Badge variant="outline">{r.status === 'draft' ? 'Not submitted' : r.status === 'pending' ? (r.approved_at ? 'Approved — awaiting award' : 'Awaiting Admin approval') : r.status === 'rejected' ? 'Rejected' : 'Awarded'}</Badge>
     </div>)}

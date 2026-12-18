@@ -190,14 +190,14 @@ export const useStoreManagement = () => {
       
       const { error } = await supabase
         .from('suppliers')
-        .insert({
+        .insert(({
           name: supplierData.name,
           origin: supplierData.location,
           phone: supplierData.phone || null,
           code: `SUP${Date.now()}`,
           opening_balance: 0,
           date_registered: new Date().toISOString().split('T')[0]
-        });
+        } as any));
 
       if (error) throw error;
       
@@ -228,13 +228,13 @@ export const useStoreManagement = () => {
         .from('coffee_records')
         .update({
           supplier_name: recordData.supplierName,
-          coffee_type: recordData.coffeeType,
-          bags: recordData.bags,
-          kilograms: recordData.kilograms,
-          date: recordData.date,
-          batch_number: recordData.batchNumber,
-          status: recordData.status
-        })
+          coffee_type: recordData.coffeeType!,
+          bags: recordData.bags!,
+          kilograms: recordData.kilograms!,
+          date: recordData.date!,
+          batch_number: recordData.batchNumber!,
+          status: recordData.status!
+        } as any)
         .eq('id', recordId);
       
       if (updateError) {
@@ -257,7 +257,7 @@ export const useStoreManagement = () => {
       await supabase
         .from('finance_coffee_lots')
         .update({
-          quantity_kg: recordData.kilograms
+          quantity_kg: recordData.kilograms!
         })
         .eq('coffee_record_id', recordId);
 

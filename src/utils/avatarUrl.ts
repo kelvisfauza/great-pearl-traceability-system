@@ -27,7 +27,7 @@ export function extractAvatarPath(value?: string | null): string | null {
   const match = raw.match(
     new RegExp(`/storage/v1/object/(?:public|sign)/${BUCKET}/([^?#]+)`, 'i'),
   );
-  if (match) return decodeURIComponent(match[1]);
+  if (match) return decodeURIComponent(match[1]!);
 
   return null;
 }

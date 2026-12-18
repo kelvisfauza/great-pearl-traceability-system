@@ -34,7 +34,7 @@ const UserSelectorDialog = ({ open, onClose, onSelectUser }: UserSelectorDialogP
       const filtered = users.filter(user =>
         user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        user.department.toLowerCase().includes(searchTerm.toLowerCase())
+        user.department!.toLowerCase().includes(searchTerm.toLowerCase())
       );
       setFilteredUsers(filtered);
     } else {
@@ -45,7 +45,7 @@ const UserSelectorDialog = ({ open, onClose, onSelectUser }: UserSelectorDialogP
   const fetchUsers = async () => {
     try {
       setLoading(true);
-      const directoryUsers = await loadEmployeeDirectory({ currentUserId: employee?.authUserId });
+      const directoryUsers = await loadEmployeeDirectory({ currentUserId: employee?.authUserId! });
       setUsers(directoryUsers);
       setFilteredUsers(directoryUsers);
     } catch (error) {

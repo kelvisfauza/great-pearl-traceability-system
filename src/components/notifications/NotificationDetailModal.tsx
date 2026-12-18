@@ -92,7 +92,7 @@ const NotificationDetailModal = ({
                     {notification.title}
                   </DialogTitle>
                   {!notification.isRead && (
-                    <div className="w-3 h-3 bg-primary rounded-full animate-pulse flex-shrink-0"></div>
+                    <div className="w-3 h-3 bg-primary rounded-full animate-pulse shrink-0"></div>
                   )}
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">

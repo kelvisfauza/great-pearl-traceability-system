@@ -102,34 +102,34 @@ export const DetailedWorkflowView: React.FC<DetailedWorkflowViewProps> = ({
 
       // Get quality assessment if available
       let qualityData = null;
-      if (requestData.details?.qualityAssessmentId) {
-        const qualityDoc = await getDoc(doc(db, 'quality_assessments', requestData.details.qualityAssessmentId));
+      if (requestData["details"]?.qualityAssessmentId) {
+        const qualityDoc = await getDoc(doc(db, 'quality_assessments', requestData["details"].qualityAssessmentId));
         qualityData = qualityDoc.data();
       }
 
       // Get supplier details
       let supplierData = null;
-      if (requestData.details?.supplier) {
+      if (requestData["details"]?.supplier) {
         const supplierQuery = query(
           collection(db, 'suppliers'),
-          where('name', '==', requestData.details.supplier)
+          where('name', '==', requestData["details"].supplier)
         );
         const supplierSnapshot = await getDocs(supplierQuery);
         if (!supplierSnapshot.empty) {
-          supplierData = supplierSnapshot.docs[0].data();
+          supplierData = supplierSnapshot.docs[0]!.data();
         }
       }
 
       // Get store record for batch details
       let storeData = null;
-      if (requestData.details?.batchNumber) {
+      if (requestData["details"]?.batchNumber) {
         const storeQuery = query(
           collection(db, 'store_records'),
-          where('batch_number', '==', requestData.details.batchNumber)
+          where('batch_number', '==', requestData["details"].batchNumber)
         );
         const storeSnapshot = await getDocs(storeQuery);
         if (!storeSnapshot.empty) {
-          storeData = storeSnapshot.docs[0].data();
+          storeData = storeSnapshot.docs[0]!.data();
         }
       }
 
@@ -139,52 +139,52 @@ export const DetailedWorkflowView: React.FC<DetailedWorkflowViewProps> = ({
       // Calculate deviations
       const deviations: string[] = [];
       if (qualityData && storeData) {
-        const originalKg = storeData.kilograms || 0;
-        const qualityAdjustedKg = originalKg * (1 - (qualityData.moisture || 0) / 100);
+        const originalKg = storeData["kilograms"] || 0;
+        const qualityAdjustedKg = originalKg * (1 - (qualityData["moisture"] || 0) / 100);
         if (Math.abs(originalKg - qualityAdjustedKg) > 1) {
           deviations.push(`Moisture adjustment: ${originalKg}kg → ${qualityAdjustedKg.toFixed(2)}kg`);
         }
         
-        if ((qualityData.group1_defects || 0) > 5) {
-          deviations.push(`High Group 1 defects: ${qualityData.group1_defects}%`);
+        if ((qualityData["group1_defects"] || 0) > 5) {
+          deviations.push(`High Group 1 defects: ${qualityData["group1_defects"]}%`);
         }
         
-        if ((qualityData.group2_defects || 0) > 10) {
-          deviations.push(`High Group 2 defects: ${qualityData.group2_defects}%`);
+        if ((qualityData["group2_defects"] || 0) > 10) {
+          deviations.push(`High Group 2 defects: ${qualityData["group2_defects"]}%`);
         }
       }
 
       const compiledData: WorkflowData = {
         supplier: {
-          name: requestData.details?.supplier || 'Unknown',
-          code: supplierData?.code || 'N/A',
-          phone: supplierData?.phone || 'N/A'
+          name: requestData["details"]?.supplier || 'Unknown',
+          code: supplierData?.["code"] || 'N/A',
+          phone: supplierData?.["phone"] || 'N/A'
         },
         coffee: {
-          kilograms: storeData?.kilograms || requestData.details?.amount || 0,
-          unitPrice: qualityData?.suggested_price || 0,
-          totalAmount: requestData.details?.amount || 0,
-          coffeeType: storeData?.coffee_type || 'Arabica',
-          batchNumber: requestData.details?.batchNumber || 'N/A'
+          kilograms: storeData?.["kilograms"] || requestData["details"]?.amount || 0,
+          unitPrice: qualityData?.["suggested_price"] || 0,
+          totalAmount: requestData["details"]?.amount || 0,
+          coffeeType: storeData?.["coffee_type"] || 'Arabica',
+          batchNumber: requestData["details"]?.batchNumber || 'N/A'
         },
         quality: {
-          assessedBy: qualityData?.assessed_by || 'N/A',
-          timeAssessed: qualityData?.date_assessed || qualityData?.created_at || 'N/A',
-          moisture: qualityData?.moisture || 0,
-          group1Defects: qualityData?.group1_defects || 0,
-          group2Defects: qualityData?.group2_defects || 0,
+          assessedBy: qualityData?.["assessed_by"] || 'N/A',
+          timeAssessed: qualityData?.["date_assessed"] || qualityData?.["created_at"] || 'N/A',
+          moisture: qualityData?.["moisture"] || 0,
+          group1Defects: qualityData?.["group1_defects"] || 0,
+          group2Defects: qualityData?.["group2_defects"] || 0,
           deviations,
-          suggestedPrice: qualityData?.suggested_price || 0,
-          comments: qualityData?.comments
+          suggestedPrice: qualityData?.["suggested_price"] || 0,
+          comments: qualityData?.["comments"]
         },
         finance: {
-          sentToFinanceTime: requestData.created_at,
-          financeComments: requestData.description,
-          approvedBy: requestData.requestedby,
-          approvalTime: requestData.updated_at,
-          paymentMethod: requestData.details?.method || 'Bank Transfer',
-          chequeNumber: requestData.details?.chequeNumber,
-          status: requestData.status
+          sentToFinanceTime: requestData["created_at"],
+          financeComments: requestData["description"],
+          approvedBy: requestData["requestedby"],
+          approvalTime: requestData["updated_at"],
+          paymentMethod: requestData["details"]?.method || 'Bank Transfer',
+          chequeNumber: requestData["details"]?.chequeNumber,
+          status: requestData["status"]
         },
         workflow
       };
@@ -411,7 +411,7 @@ export const DetailedWorkflowView: React.FC<DetailedWorkflowViewProps> = ({
                 <div className="space-y-3">
                   {workflowData.workflow.map((step, index) => (
                     <div key={step.id} className="flex items-start gap-3 pb-3 border-b last:border-b-0">
-                      <div className="flex-shrink-0 mt-1">
+                      <div className="shrink-0 mt-1">
                         {step.action === 'approved' ? (
                           <CheckCircle className="h-4 w-4 text-green-500" />
                         ) : step.action === 'rejected' ? (
@@ -420,7 +420,7 @@ export const DetailedWorkflowView: React.FC<DetailedWorkflowViewProps> = ({
                           <Clock className="h-4 w-4 text-blue-500" />
                         )}
                       </div>
-                      <div className="flex-grow">
+                      <div className="grow">
                         <div className="flex items-center gap-2 mb-1">
                           <Badge variant="outline" className="text-xs">
                             {step.action.replace('_', ' ').toUpperCase()}

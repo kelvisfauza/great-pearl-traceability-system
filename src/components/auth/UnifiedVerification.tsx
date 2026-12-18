@@ -54,7 +54,8 @@ export const UnifiedVerification = ({ email, onVerificationComplete, onCancel }:
     } else if (countdown === 0) {
       setCanResend(true);
     }
-  }, [countdown]);
+  return undefined;
+}, [countdown]);
 
   const checkBiometric = async () => {
     try {

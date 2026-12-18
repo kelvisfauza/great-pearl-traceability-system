@@ -2,7 +2,7 @@ import Layout from "@/components/Layout";
 import MonthlyReconciliation from "@/components/reports/MonthlyReconciliation";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 const ReconciliationReport = () => {
   const navigate = useNavigate();

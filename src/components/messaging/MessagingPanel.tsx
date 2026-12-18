@@ -94,7 +94,7 @@ const MessagingPanel = ({ isOpen, onClose, messagesData }: MessagingPanelProps) 
           await sendFile({
             file,
             conversationId: selectedConversation,
-            senderName: employee?.name,
+            senderName: employee?.name!,
           });
         } catch (err) {
           console.error('Failed to send voice message:', err);
@@ -242,8 +242,8 @@ const MessagingPanel = ({ isOpen, onClose, messagesData }: MessagingPanelProps) 
       await sendMessage({
         content,
         conversationId: selectedConversation,
-        replyToId: reply?.id,
-        senderName: employee?.name
+        replyToId: reply?.id!,
+        senderName: employee?.name!
       });
     } catch (error) {
       console.error('Failed to send message:', error);
@@ -335,7 +335,7 @@ const MessagingPanel = ({ isOpen, onClose, messagesData }: MessagingPanelProps) 
       await sendFile({ 
         file, 
         conversationId: selectedConversation,
-        senderName: employee?.name
+        senderName: employee?.name!
       });
       e.target.value = '';
     } catch (error) {
@@ -554,7 +554,7 @@ const MessagingPanel = ({ isOpen, onClose, messagesData }: MessagingPanelProps) 
                     const isOwnMessage = message.sender_id === employee?.authUserId;
                     const showDate = index === 0 || 
                       format(new Date(message.created_at), 'yyyy-MM-dd') !== 
-                      format(new Date(messages[index - 1].created_at), 'yyyy-MM-dd');
+                      format(new Date(messages[index - 1]!.created_at), 'yyyy-MM-dd');
                     
                     return (
                       <div key={message.id}>
@@ -734,7 +734,7 @@ const MessagingPanel = ({ isOpen, onClose, messagesData }: MessagingPanelProps) 
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-6 w-6 flex-shrink-0"
+                    className="h-6 w-6 shrink-0"
                     onClick={cancelReply}
                   >
                     <X className="h-4 w-4" />
@@ -791,8 +791,8 @@ const MessagingPanel = ({ isOpen, onClose, messagesData }: MessagingPanelProps) 
 
                     {/* Recording status pill with slide-to-cancel */}
                     <div className="flex-1 flex items-center gap-2 px-4 py-2 rounded-full bg-background border overflow-hidden">
-                      <span className="h-2.5 w-2.5 rounded-full bg-destructive animate-pulse flex-shrink-0" />
-                      <span className="text-sm font-medium tabular-nums flex-shrink-0">
+                      <span className="h-2.5 w-2.5 rounded-full bg-destructive animate-pulse shrink-0" />
+                      <span className="text-sm font-medium tabular-nums shrink-0">
                         {Math.floor(recordSeconds / 60).toString().padStart(2, '0')}:
                         {(recordSeconds % 60).toString().padStart(2, '0')}
                       </span>
@@ -901,7 +901,7 @@ const MessagingPanel = ({ isOpen, onClose, messagesData }: MessagingPanelProps) 
                       onClick={() => setSelectedConversation(conversation.id)}
                       className="w-full p-3 hover:bg-muted/50 transition-colors text-left flex items-center gap-3 border-b border-border/50"
                     >
-                      <div className="relative flex-shrink-0">
+                      <div className="relative shrink-0">
                         <Avatar className="h-12 w-12">
                           <SignedAvatarImage src={getConversationAvatar(conversation)} alt={conversationName} />
                           <AvatarFallback className={`font-semibold ${isGroup ? 'bg-accent text-accent-foreground' : 'bg-primary/10 text-primary'}`}>
@@ -931,11 +931,11 @@ const MessagingPanel = ({ isOpen, onClose, messagesData }: MessagingPanelProps) 
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between mb-0.5">
                           <p className={`text-sm truncate flex items-center gap-1.5 ${isUnread ? 'font-bold text-foreground' : 'font-semibold'}`}>
-                            {isGroup && <UsersRound className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />}
+                            {isGroup && <UsersRound className="h-3.5 w-3.5 text-muted-foreground shrink-0" />}
                             <span className="truncate">{conversationName}</span>
                           </p>
                           {lastMessage && (
-                            <span className={`text-xs flex-shrink-0 ml-2 ${isUnread ? 'text-primary font-semibold' : 'text-muted-foreground'}`}>
+                            <span className={`text-xs shrink-0 ml-2 ${isUnread ? 'text-primary font-semibold' : 'text-muted-foreground'}`}>
                               {format(new Date(lastMessage.created_at), 'HH:mm')}
                             </span>
                           )}
@@ -953,7 +953,7 @@ const MessagingPanel = ({ isOpen, onClose, messagesData }: MessagingPanelProps) 
                              })()}
                            </p>
                           {unreadCount > 0 && (
-                            <span className="bg-primary text-primary-foreground text-xs rounded-full h-5 min-w-[20px] px-1.5 flex items-center justify-center font-medium flex-shrink-0">
+                            <span className="bg-primary text-primary-foreground text-xs rounded-full h-5 min-w-[20px] px-1.5 flex items-center justify-center font-medium shrink-0">
                               {unreadCount}
                             </span>
                           )}
@@ -998,9 +998,9 @@ const MessagingPanel = ({ isOpen, onClose, messagesData }: MessagingPanelProps) 
       <NewGroupCallDialog
         open={!!showGroupCall}
         onClose={() => setShowGroupCall(null)}
-        presetInvitees={showGroupCall?.preset}
-        title={showGroupCall?.title}
-        conversationId={showGroupCall?.conversationId}
+        presetInvitees={showGroupCall?.preset!}
+        title={showGroupCall?.title!}
+        conversationId={showGroupCall?.conversationId!}
       />
     </>
   );

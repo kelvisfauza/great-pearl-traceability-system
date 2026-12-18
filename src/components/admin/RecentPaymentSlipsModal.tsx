@@ -43,7 +43,8 @@ export const RecentPaymentSlipsModal: React.FC<RecentPaymentSlipsModalProps> = (
       const interval = setInterval(() => fetchApprovedRequests(false), 10000);
       return () => clearInterval(interval);
     }
-  }, [open]);
+  return undefined;
+}, [open]);
 
   const fetchApprovedRequests = async (showLoading = false) => {
     if (showLoading) {
@@ -61,7 +62,7 @@ export const RecentPaymentSlipsModal: React.FC<RecentPaymentSlipsModalProps> = (
 
       if (error) throw error;
 
-      setApprovedRequests(data || []);
+      setApprovedRequests(((data || [])! as any));
       
       // Fetch user profiles
       if (data) {
@@ -77,7 +78,7 @@ export const RecentPaymentSlipsModal: React.FC<RecentPaymentSlipsModalProps> = (
               .single();
 
             if (employee) {
-              profiles[email] = { name: employee.name, phone: employee.phone };
+              profiles[email] = { name: employee.name, phone: employee.phone! };
             }
           } catch (error) {
             console.error('Error fetching profile for', email);
@@ -213,7 +214,7 @@ export const RecentPaymentSlipsModal: React.FC<RecentPaymentSlipsModalProps> = (
         open={paymentSlipModalOpen}
         onOpenChange={setPaymentSlipModalOpen}
         request={selectedRequest}
-        recipientName={selectedRequest ? userProfiles[selectedRequest.requestedby]?.name : undefined}
+        recipientName={(selectedRequest ? userProfiles[selectedRequest.requestedby]?.name : undefined)!}
       />
     </>
   );

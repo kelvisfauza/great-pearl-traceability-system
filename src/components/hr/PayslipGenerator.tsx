@@ -154,8 +154,8 @@ const PayslipGenerator = ({ payslips, onGeneratePayslips, loading }: PayslipGene
         pdf.rect(margin, tableY - 5, colWidth, 10);
         pdf.rect(margin + colWidth, tableY - 5, colWidth, 10);
 
-        pdf.text(row[0], margin + 5, tableY);
-        pdf.text(row[1], margin + colWidth + 5, tableY);
+        pdf.text(row[0]!, margin + 5, tableY);
+        pdf.text(row[1]!, margin + colWidth + 5, tableY);
         tableY += 10;
       });
 
@@ -188,8 +188,8 @@ const PayslipGenerator = ({ payslips, onGeneratePayslips, loading }: PayslipGene
         pdf.rect(margin, tableY - 5, colWidth, 10);
         pdf.rect(margin + colWidth, tableY - 5, colWidth, 10);
 
-        pdf.text(row[0], margin + 5, tableY);
-        pdf.text(row[1], margin + colWidth + 5, tableY);
+        pdf.text(row[0]!, margin + 5, tableY);
+        pdf.text(row[1]!, margin + colWidth + 5, tableY);
         tableY += 10;
       });
 

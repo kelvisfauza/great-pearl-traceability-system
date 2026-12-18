@@ -34,7 +34,7 @@ function runGuard(hostname: string, loading = false, scheduled = false) {
     useContext: () => ({ user: { id: 'signed-in-staff' }, signOut: () => { signOuts++; } }),
     useEffect: (effect: () => void) => effect(),
   });
-  return { result: exports.default({ children: 'workspace' }), signOuts };
+  return { result: exports["default"]({ children: 'workspace' }), signOuts };
 }
 
 test('active manual maintenance neither blocks nor signs out Lovable preview users', () => {

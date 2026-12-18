@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate } from '@/lib/router-compat';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -243,7 +243,7 @@ const Verify = () => {
                 </div>
 
                 {/* Department */}
-                {verification.department && (
+                {!!verification.department && (
                   <div className="flex items-start gap-3">
                     <Building className="h-5 w-5 text-gray-400 mt-0.5" />
                     <div>
@@ -259,20 +259,20 @@ const Verify = () => {
                 {/* Reference Number */}
                 {['quality_analysis_form', 'store_report_form'].includes(verification.subtype) && verification.meta && (
                   <div className="border-t border-border pt-4 text-foreground space-y-2">
-                    <p className="font-semibold">{String(verification.meta.title || 'Issued form')}</p>
-                    <p className="text-sm text-muted-foreground">{String(verification.meta.verification_scope || 'Form issuance only.')}</p>
+                    <p className="font-semibold">{String(verification.meta["title"] || 'Issued form')}</p>
+                    <p className="text-sm text-muted-foreground">{String(verification.meta["verification_scope"] || 'Form issuance only.')}</p>
                   </div>
                 )}
                 {verification.subtype === 'system_print' && verification.meta && (
                   <div className="border-t border-border pt-4 text-foreground space-y-2">
-                    <p className="font-semibold">{String(verification.meta.title || 'System document')}</p>
-                    <p>Printed by: {String(verification.meta.printed_by || verification.issued_to_name)}</p>
-                    <p className="text-sm text-muted-foreground">{String(verification.meta.verification_scope || 'Document issuance only.')}</p>
+                    <p className="font-semibold">{String(verification.meta["title"] || 'System document')}</p>
+                    <p>Printed by: {String(verification.meta["printed_by"] || verification.issued_to_name)}</p>
+                    <p className="text-sm text-muted-foreground">{String(verification.meta["verification_scope"] || 'Document issuance only.')}</p>
                   </div>
                 )}
-                {verification.subtype === 'daily_coffee_prices' && verification.meta?.prices && typeof verification.meta.prices === 'object' && (
+                {verification.subtype === 'daily_coffee_prices' && verification.meta?.["prices"] && typeof verification.meta["prices"] === 'object' && (
                   <div className="border-t pt-4 text-foreground">
-                    <h2 className="font-semibold">Coffee prices — {String(verification.meta.date || '')}</h2>
+                    <h2 className="font-semibold">Coffee prices — {String(verification.meta["date"] || '')}</h2>
                     <dl className="mt-3 space-y-2">
                       {([
                         ['Drugar', 'drugar_local', 'UGX/kg'], ['Wugar', 'wugar_local', 'UGX/kg'],
@@ -281,7 +281,7 @@ const Verify = () => {
                         ['ICE Arabica', 'ice_arabica', 'US cents/lb'], ['ICE Robusta', 'robusta', 'USD/tonne'],
                         ['USD / UGX', 'exchange_rate', 'UGX/USD'],
                       ]).map(([label, key, unit]) => {
-                        const value = (verification.meta?.prices as Record<string, unknown>)[key];
+                        const value = (verification.meta?.["prices"] as Record<string, unknown>)[key!];
                         return <div key={key} className="flex flex-wrap justify-between gap-2 border-b border-border pb-2">
                           <dt>{label}</dt><dd className="font-semibold">{typeof value === 'number' && value > 0 ? `${value.toLocaleString('en-UG')} ${unit}` : 'Not set'}</dd>
                         </div>;

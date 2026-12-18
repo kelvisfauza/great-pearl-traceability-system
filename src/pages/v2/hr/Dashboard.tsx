@@ -7,7 +7,7 @@ import AllocateBonusDialog from "@/components/v2/hr/AllocateBonusDialog";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { format } from "date-fns";
 import SalaryAnnouncementDialog from "@/components/v2/hr/SalaryAnnouncementDialog";
 import ProcessPayrollDialog from "@/components/v2/hr/ProcessPayrollDialog";

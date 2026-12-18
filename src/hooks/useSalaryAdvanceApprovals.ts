@@ -40,7 +40,7 @@ export const useSalaryAdvanceApprovals = () => {
           requestedby_name: data.requested_by_name,
           requestedby_position: 'HR Administrator',
           department: data.department,
-          daterequested: new Date().toISOString().split('T')[0],
+          daterequested: new Date().toISOString().split('T')[0]!,
           priority: 'High',
            status: 'Pending Admin',
            approval_stage: 'pending_admin',

@@ -62,7 +62,7 @@ const MillingCashTransactionForm = ({ open, onClose }: MillingCashTransactionFor
         customer_name: formData.customer_name,
         amount_paid: formData.amount_paid,
         payment_method: formData.payment_method,
-        notes: formData.notes.trim() || undefined,
+        notes: (formData.notes.trim() || undefined)!,
         date: format(date, 'yyyy-MM-dd'),
         created_by: employee?.name || 'Unknown'
       });

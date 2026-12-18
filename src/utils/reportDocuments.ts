@@ -19,7 +19,7 @@ export const toStoragePath = (value?: string | null): string | null => {
   const marker = `/${REPORT_BUCKET}/`;
   const idx = path.indexOf(marker);
   if (idx !== -1) path = path.slice(idx + marker.length);
-  path = path.split('?')[0];
+  path = path.split('?')[0]!;
   return path.replace(/^\/+/, '');
 };
 

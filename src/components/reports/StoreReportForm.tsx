@@ -45,7 +45,7 @@ const StoreReportForm = () => {
     setLoading(true);
     
     try {
-      await addStoreReport(formData);
+      await addStoreReport((formData! as any));
       
       // Reset form
       setFormData({

@@ -79,10 +79,10 @@ export const WorkflowTracker: React.FC<WorkflowTrackerProps> = ({ paymentId, cla
             <div className="space-y-4">
               {workflowSteps.map((step, index) => (
                 <div key={step.id} className="flex items-start gap-3">
-                  <div className="flex-shrink-0 mt-1">
+                  <div className="shrink-0 mt-1">
                     {getStepIcon(step.action)}
                   </div>
-                  <div className="flex-grow min-w-0">
+                  <div className="grow min-w-0">
                     <div className="flex items-center gap-2 mb-1">
                       <Badge className={getStepColor(step.action)}>
                         {step.action.replace('_', ' ').toUpperCase()}

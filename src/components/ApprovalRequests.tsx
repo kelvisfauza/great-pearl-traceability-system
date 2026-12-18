@@ -34,7 +34,7 @@ const ApprovalRequests = () => {
       const result = await updateRequestStatus(id, 'Approved');
       if (result && typeof result === 'object' && 'blocked' in result) {
         const req = requests.find(r => r.id === id);
-        setDelegateModal({ open: true, reason: result.reason, requestId: id, amount: req?.amount || 0, title: req?.title });
+        setDelegateModal(({ open: true, reason: result.reason, requestId: id, amount: req?.amount || 0, title: req?.title } as any));
       }
     } catch (error) {
       console.error('Error processing approval:', error);
@@ -360,7 +360,7 @@ const ApprovalRequests = () => {
           {selectedRequestId && (
             <DetailedWorkflowView
               requestId={selectedRequestId}
-              paymentId={selectedPaymentId || undefined}
+              paymentId={(selectedPaymentId || undefined)!}
               onApprove={handleDetailedApproval}
               onReject={handleDetailedRejection}
               onPrint={handlePrintAudit}
@@ -384,7 +384,7 @@ const ApprovalRequests = () => {
         requestId={delegateModal.requestId}
         requestType="expense_request"
         requestAmount={delegateModal.amount}
-        requestTitle={delegateModal.title}
+        requestTitle={delegateModal.title!}
       />
     </div>
   );

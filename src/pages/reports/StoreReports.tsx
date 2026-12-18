@@ -8,7 +8,7 @@ import InventoryBatchesReport from "@/components/reports/InventoryBatchesReport"
 import MissingAttachmentsPanel from "@/components/v2/store/MissingAttachmentsPanel";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 const StoreReports = () => {
   const navigate = useNavigate();

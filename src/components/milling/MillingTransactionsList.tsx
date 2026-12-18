@@ -14,7 +14,7 @@ import MillingTransactionEditModal from './MillingTransactionEditModal';
 const MillingTransactionsList = () => {
   const { transactions, loading, deleteTransaction } = useMillingData();
   const { isAdmin } = useAuth();
-  const [editTransaction, setEditTransaction] = useState(null);
+  const [editTransaction, setEditTransaction] = useState<any>(null);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [periodFilter, setPeriodFilter] = useState('today');
   const [searchQuery, setSearchQuery] = useState('');

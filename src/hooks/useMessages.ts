@@ -46,7 +46,7 @@ const formatReadableName = (value?: string | null) => {
   if (!value) return '';
 
   return value
-    .split('@')[0]
+    .split('@')[0]!
     .replace(/[._-]+/g, ' ')
     .split(' ')
     .filter(Boolean)
@@ -87,7 +87,7 @@ export const useMessages = () => {
       const { data: conversationsData, error: conversationsError } = await supabase
         .from('conversations')
         .select('*')
-        .in('id', conversationIds)
+        .in('id', (conversationIds! as any))
         .order('updated_at', { ascending: false });
 
       if (conversationsError) throw conversationsError;
@@ -140,7 +140,7 @@ export const useMessages = () => {
                 infoMap.set(row.auth_user_id, {
                   name: row.name,
                   email: row.email,
-                  avatar_url: row.avatar_url || undefined,
+                  avatar_url: (row.avatar_url || undefined)!,
                 });
               });
           } catch (directoryError) {
@@ -199,7 +199,7 @@ export const useMessages = () => {
         })
       );
 
-      setConversations(conversationsWithParticipants);
+      setConversations((conversationsWithParticipants! as any));
       
       // Mark inbound messages as delivered (recipient has now received them on this device).
       // This powers the "two ticks" (delivered) state in chat. Fire-and-forget.
@@ -267,7 +267,7 @@ export const useMessages = () => {
           type: msg.replied_message.type as 'text' | 'image' | 'file' | 'call_recording'
         } as Message : undefined
       }));
-      setMessages(mappedMessages);
+      setMessages((mappedMessages! as any));
 
       // Mark messages as read (for messages not sent by current user)
       if (user) {
@@ -347,12 +347,12 @@ export const useMessages = () => {
         id: `temp-${Date.now()}`,
         conversation_id: conversationId,
         sender_id: user.id,
-        sender_name: senderName,
+        sender_name: senderName!,
         content,
         type: 'text',
         created_at: new Date().toISOString(),
         metadata: {},
-        reply_to_id: replyToId
+        reply_to_id: replyToId!
       };
       
       setMessages(prev => [...prev, optimisticMessage]);
@@ -362,14 +362,14 @@ export const useMessages = () => {
       // Send to database
       const { data: newMessage, error } = await supabase
         .from('messages')
-        .insert({
+        .insert(({
           conversation_id: conversationId,
           sender_id: user.id,
           sender_name: senderName,
           content,
           type: 'text',
           reply_to_id: replyToId
-        })
+        } as any))
         .select()
         .single();
 
@@ -417,7 +417,7 @@ export const useMessages = () => {
             const { data: recipientEmployee } = await supabase
               .from('employees')
               .select('name, phone')
-              .eq('auth_user_id', participant.user_id)
+              .eq('auth_user_id', participant.user_id!)
               .single();
 
             if (recipientEmployee?.phone) {
@@ -503,7 +503,7 @@ export const useMessages = () => {
         id: `temp-${Date.now()}`,
         conversation_id: conversationId,
         sender_id: user.id,
-        sender_name: senderName,
+        sender_name: senderName!,
         content: publicUrl,
         type: messageType,
         created_at: new Date().toISOString(),
@@ -519,7 +519,7 @@ export const useMessages = () => {
       // Insert message
       const { data: newMessage, error } = await supabase
         .from('messages')
-        .insert({
+        .insert(({
           conversation_id: conversationId,
           sender_id: user.id,
           sender_name: senderName,
@@ -530,7 +530,7 @@ export const useMessages = () => {
             fileSize: file.size,
             mimeType: file.type
           }
-        })
+        } as any))
         .select()
         .single();
 
@@ -557,7 +557,7 @@ export const useMessages = () => {
             const { data: recipientEmployee } = await supabase
               .from('employees')
               .select('name, phone')
-              .eq('auth_user_id', participant.user_id)
+              .eq('auth_user_id', participant.user_id!)
               .single();
 
             if (recipientEmployee?.phone) {
@@ -679,12 +679,12 @@ export const useMessages = () => {
         type: (conversation as any).type || type,
         created_at: (conversation as any).created_at || new Date().toISOString(),
         participants: [
-          { user_id: user.id, employee_name: '', employee_email: '', avatar_url: undefined },
+          { user_id: user.id, employee_name: '', employee_email: '', avatar_url: undefined! },
           {
             user_id: participantId,
             employee_name: otherUser?.name || '',
             employee_email: otherUser?.email || '',
-            avatar_url: otherUser?.avatar_url,
+            avatar_url: otherUser?.avatar_url!,
           },
         ],
         unread_count: 0,

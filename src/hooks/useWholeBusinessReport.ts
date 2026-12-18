@@ -147,7 +147,7 @@ export const useWholeBusinessReport = (dateRange?: { start: string; end: string 
           : supabase.from("attendance").select("status, date"),
         withDateRange(supabase.from("bonuses").select("amount, status", { count: "exact" })),
         supabase.from("employee_salary_advances").select("original_amount, status", { count: "exact" }),
-        supabase.from("employee_login_tracker").select("id").eq("login_date", new Date().toISOString().split("T")[0]),
+        supabase.from("employee_login_tracker").select("id").eq("login_date", new Date().toISOString().split("T")[0]!),
         supabase.from("field_agents").select("id, status", { count: "exact" }),
         withDateRange(supabase.from("field_collections").select("bags", { count: "exact" })),
         withDateRange(supabase.from("daily_reports").select("id", { count: "exact" })),
@@ -166,12 +166,12 @@ export const useWholeBusinessReport = (dateRange?: { start: string; end: string 
         totalPaymentAmount: payments.reduce((s: number, p: any) => s + (Number(p.amount_paid_ugx) || 0), 0),
         totalCashTransactions: cashTx.count || 0,
         totalExpenses: expenses.count || 0,
-        totalExpenseAmount: expData.reduce((s, e) => s + (Number(e.amount) || 0), 0),
+        totalExpenseAmount: expData.reduce((s: any, e: any) => s + (Number(e.amount) || 0), 0),
         totalSalaryPayments: salaryPayments.count || 0,
-        totalSalaryAmount: salData.reduce((s, p) => s + (Number(p.net_salary) || 0), 0),
-        pendingApprovals: apprData.filter(a => a.status === "Pending").length,
-        approvedRequests: apprData.filter(a => a.status === "Approved").length,
-        rejectedRequests: apprData.filter(a => a.status === "Rejected").length,
+        totalSalaryAmount: salData.reduce((s: any, p: any) => s + (Number(p.net_salary) || 0), 0),
+        pendingApprovals: apprData.filter((a: any) => a.status === "Pending").length,
+        approvedRequests: apprData.filter((a: any) => a.status === "Approved").length,
+        rejectedRequests: apprData.filter((a: any) => a.status === "Rejected").length,
       };
 
       // Process Procurement
@@ -192,13 +192,13 @@ export const useWholeBusinessReport = (dateRange?: { start: string; end: string 
         totalSuppliers: suppliers.count || 0,
         activeSuppliers: suppData.length,
         totalContracts: contracts.count || 0,
-        activeContracts: contData.filter(c => c.status === "Active").length,
+        activeContracts: contData.filter((c: any) => c.status === "Active").length,
         totalPaymentRecords: spData.length,
         totalPaidAmount: spData.reduce((s: number, p: any) => s + (Number(p.amount_paid_ugx) || 0), 0),
         topSuppliers: sortedSuppliers.slice(0, 10),
         bottomSuppliers: sortedSuppliers.slice(-5).reverse(),
         totalBookings: bookings.count || 0,
-        activeBookings: bookData.filter(b => b.status === "active").length,
+        activeBookings: bookData.filter((b: any) => b.status === "active").length,
       };
 
       // Process Sales
@@ -206,12 +206,12 @@ export const useWholeBusinessReport = (dateRange?: { start: string; end: string 
       const bcData = buyerContracts.data || [];
       const sales = {
         totalTransactions: salesTx.count || 0,
-        totalRevenue: stData.reduce((s, t) => s + (Number(t.total_amount) || 0), 0),
-        totalWeightKg: stData.reduce((s, t) => s + (Number(t.weight) || 0), 0),
-        uniqueCustomers: new Set(stData.map(t => t.customer).filter(Boolean)).size,
+        totalRevenue: stData.reduce((s: any, t: any) => s + (Number(t.total_amount) || 0), 0),
+        totalWeightKg: stData.reduce((s: any, t: any) => s + (Number(t.weight) || 0), 0),
+        uniqueCustomers: new Set(stData.map((t: any) => t.customer).filter(Boolean)).size,
         totalBuyerContracts: buyerContracts.count || 0,
-        activeBuyerContracts: bcData.filter(c => c.status === "active").length,
-        totalContractValue: bcData.reduce((s, c) => s + ((Number(c.total_quantity) || 0) * (Number(c.price_per_kg) || 0)), 0),
+        activeBuyerContracts: bcData.filter((c: any) => c.status === "active").length,
+        totalContractValue: bcData.reduce((s: any, c: any) => s + ((Number(c.total_quantity) || 0) * (Number(c.price_per_kg) || 0)), 0),
         totalEudrSales: eudrSales.count || 0,
       };
 
@@ -220,10 +220,10 @@ export const useWholeBusinessReport = (dateRange?: { start: string; end: string 
       const batchData = batches.data || [];
       const inventory = {
         totalCoffeeRecords: coffeeRecords.count || 0,
-        totalKilograms: crData.reduce((s, r) => s + (Number(r.kilograms) || 0), 0),
-        totalBags: crData.reduce((s, r) => s + (Number(r.bags) || 0), 0),
-        pendingRecords: crData.filter(r => r.status === "pending").length,
-        inventoryRecords: crData.filter(r => r.status === "inventory").length,
+        totalKilograms: crData.reduce((s: any, r: any) => s + (Number(r.kilograms) || 0), 0),
+        totalBags: crData.reduce((s: any, r: any) => s + (Number(r.bags) || 0), 0),
+        pendingRecords: crData.filter((r: any) => r.status === "pending").length,
+        inventoryRecords: crData.filter((r: any) => r.status === "inventory").length,
         totalBatches: batches.count || 0,
         totalBatchKg: batchData.reduce((s, b) => s + (Number(b.total_kilograms) || 0), 0),
         availableBatchKg: batchData.reduce((s, b) => s + (Number(b.remaining_kilograms) || 0), 0),
@@ -236,13 +236,13 @@ export const useWholeBusinessReport = (dateRange?: { start: string; end: string 
 
       // Process Quality
       const qaData = qualityAssessments.data || [];
-      const moistureValues = qaData.filter(a => a.moisture).map(a => Number(a.moisture));
+      const moistureValues = qaData.filter((a: any) => a.moisture).map((a: any) => Number(a.moisture));
       const quality = {
         totalAssessments: qualityAssessments.count || 0,
-        approved: qaData.filter(a => a.status === "approved").length,
-        pending: qaData.filter(a => a.status === "pending" || a.status === "pending_admin_pricing").length,
-        rejected: qaData.filter(a => a.status === "rejected").length,
-        avgMoisture: moistureValues.length > 0 ? moistureValues.reduce((a, b) => a + b, 0) / moistureValues.length : 0,
+        approved: qaData.filter((a: any) => a.status === "approved").length,
+        pending: qaData.filter((a: any) => a.status === "pending" || a.status === "pending_admin_pricing").length,
+        rejected: qaData.filter((a: any) => a.status === "rejected").length,
+        avgMoisture: moistureValues.length > 0 ? moistureValues.reduce((a: any, b: any) => a + b, 0) / moistureValues.length : 0,
         totalRejectedCoffee: rejectedCoffee.count || 0,
       };
 
@@ -269,7 +269,7 @@ export const useWholeBusinessReport = (dateRange?: { start: string; end: string 
         absentRate: totalAtt > 0 ? (absentCount / totalAtt) * 100 : 0,
         lateRate: totalAtt > 0 ? (lateCount / totalAtt) * 100 : 0,
         totalBonuses: bonuses.count || 0,
-        totalBonusAmount: bonData.reduce((s, b) => s + (Number(b.amount) || 0), 0),
+        totalBonusAmount: bonData.reduce((s: any, b: any) => s + (Number(b.amount) || 0), 0),
         totalAdvances: advances.count || 0,
         activeAdvances: advData.filter(a => a.status === "active").length,
         totalLoginToday: loginTracker.data?.length || 0,

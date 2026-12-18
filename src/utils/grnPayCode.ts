@@ -18,11 +18,11 @@ export function normalizePayCode(input: string): string {
 function checkChar(body: string): string | null {
   let sum = 0;
   for (let i = 0; i < body.length; i++) {
-    const idx = ALPHABET.indexOf(body[i]);
+    const idx = ALPHABET.indexOf(body[i]!);
     if (idx < 0) return null;
     sum += idx * (i + 2);
   }
-  return ALPHABET[sum % ALPHABET.length];
+  return ALPHABET[sum % ALPHABET.length]!;
 }
 
 /** Structural check only — does not prove the code exists. */

@@ -182,7 +182,7 @@ export const FinanceWorkQueue = ({ onNavigate, onOpenAdvance }: FinanceWorkQueue
                         type="button"
                         key={request.id}
                         onClick={() => onNavigate(target)}
-                        className="group flex w-full flex-col gap-3 rounded-xl border border-border/70 bg-card p-3 text-left transition-all duration-200 hover:border-primary/35 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-row sm:items-center"
+                        className="group flex w-full flex-col gap-3 rounded-xl border border-border/70 bg-card p-3 text-left transition-all duration-200 hover:border-primary/35 hover:bg-primary/5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring sm:flex-row sm:items-center"
                       >
                         <span className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-secondary-foreground sm:flex">
                           {isWithdrawal ? <WalletCards className="h-4 w-4" /> : <ReceiptText className="h-4 w-4" />}
@@ -222,7 +222,7 @@ export const FinanceWorkQueue = ({ onNavigate, onOpenAdvance }: FinanceWorkQueue
                     type="button"
                     key={row.label}
                     onClick={() => onNavigate(row.target)}
-                    className="flex w-full items-center gap-3 rounded-xl border bg-card p-3 text-left transition-colors hover:border-primary/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="flex w-full items-center gap-3 rounded-xl border bg-card p-3 text-left transition-colors hover:border-primary/35 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <row.icon className="h-4 w-4 shrink-0 text-primary" />
                     <span className="min-w-0 flex-1">

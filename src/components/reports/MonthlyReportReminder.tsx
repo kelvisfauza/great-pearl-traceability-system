@@ -46,7 +46,7 @@ export const MonthlyReportReminder = () => {
     // Check if any report has monthly data
     const hasMonthlyReport = data?.some(report => {
       const reportData = report.report_data as Record<string, unknown>;
-      return reportData?.is_monthly_report === true;
+      return reportData?.["is_monthly_report"] === true;
     });
 
     return hasMonthlyReport || false;

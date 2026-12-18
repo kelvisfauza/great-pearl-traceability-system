@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { format, startOfMonth, endOfMonth, startOfQuarter, endOfQuarter, startOfYear, subMonths } from "date-fns";
 import { stripLegacySupplierSuffix } from "@/utils/supplierDisplay";
 import { ArrowLeft, FileLock, Printer, Loader2, AlertTriangle, Wand2 } from "lucide-react";

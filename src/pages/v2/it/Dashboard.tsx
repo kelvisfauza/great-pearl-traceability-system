@@ -4,7 +4,7 @@ import V2Navigation from "@/components/v2/V2Navigation";
 import PriceTicker from "@/components/PriceTicker";
 import { Monitor, Server, Shield, Settings, Users, Database, Activity, Wifi } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 
 const ITDashboard = () => {
   const { employee } = useAuth();

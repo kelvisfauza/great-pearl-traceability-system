@@ -89,8 +89,8 @@ const MarqueeBanner = () => {
   const order = { critical: 0, warning: 1, info: 2 } as const;
   const sorted = [...visible].sort((a, b) => order[a.priority] - order[b.priority]);
   const current = sorted[activeIndex % sorted.length];
-  const Icon = priorityIcon[current.priority];
-  const message = current.message;
+  const Icon = priorityIcon[current!.priority];
+  const message = current!.message;
 
   const handleDelete = async (id: string) => {
     if (!isAdmin) return;
@@ -111,12 +111,12 @@ const MarqueeBanner = () => {
 
   return (
     <div
-      key={current.id}
-      className={`${priorityStyles[current.priority]} relative flex items-center overflow-hidden border-b border-black/10 print:hidden transition-colors duration-500 animate-fade-in`}
+      key={current!.id}
+      className={`${priorityStyles[current!.priority]} relative flex items-center overflow-hidden border-b border-black/10 print:hidden transition-colors duration-500 animate-fade-in`}
     >
-      <div className="flex items-center gap-2 px-3 py-1.5 flex-shrink-0 font-bold text-sm border-r border-white/20 bg-black/15">
+      <div className="flex items-center gap-2 px-3 py-1.5 shrink-0 font-bold text-sm border-r border-white/20 bg-black/15">
         <Icon className="h-4 w-4 animate-pulse" />
-        <span className="hidden sm:inline uppercase tracking-wide">{labelMap[current.priority]}</span>
+        <span className="hidden sm:inline uppercase tracking-wide">{labelMap[current!.priority]}</span>
         {sorted.length > 1 && (
           <span className="ml-1 text-[10px] opacity-90 bg-black/20 rounded-full px-1.5 py-0.5">
             {(activeIndex % sorted.length) + 1}/{sorted.length}
@@ -124,7 +124,7 @@ const MarqueeBanner = () => {
         )}
       </div>
       <div className="flex-1 overflow-hidden py-2">
-        <div key={current.id} className="marquee-track whitespace-nowrap text-sm font-semibold tracking-wide">
+        <div key={current!.id} className="marquee-track whitespace-nowrap text-sm font-semibold tracking-wide">
           <span className="inline-block px-8 drop-shadow-sm">{message}</span>
           <span className="inline-block px-8 drop-shadow-sm">{message}</span>
         </div>
@@ -141,10 +141,10 @@ const MarqueeBanner = () => {
           ))}
         </div>
       )}
-      <div className="flex items-center gap-1 px-2 flex-shrink-0">
+      <div className="flex items-center gap-1 px-2 shrink-0">
         {isAdmin && (
           <button
-            onClick={() => handleDelete(current.id)}
+            onClick={() => handleDelete(current!.id)}
             className="text-xs underline opacity-90 hover:opacity-100 px-2"
             title="Remove announcement (admin)"
           >
@@ -152,7 +152,7 @@ const MarqueeBanner = () => {
           </button>
         )}
         <button
-          onClick={() => handleDismiss(current.id)}
+          onClick={() => handleDismiss(current!.id)}
           className="p-1 rounded hover:bg-black/10"
           aria-label="Dismiss"
         >

@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import { Loader2, FlaskConical } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import OverdueAssessmentsBar from "@/components/quality/OverdueAssessmentsBar";

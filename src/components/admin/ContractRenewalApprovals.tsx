@@ -160,7 +160,7 @@ Great Agro Coffee — Human Resources`,
   useEffect(() => { load(); }, []);
 
   const updateOverride = (id: string, patch: Partial<{ position: string; department: string; salary: string; role: string; permissions: string[] }>) => {
-    setOverrides((o) => ({ ...o, [id]: { ...o[id], ...patch } }));
+    setOverrides(((o) => ({ ...o, [id]: { ...o[id], ...patch } }) as any));
   };
 
   const togglePerm = (id: string, perm: string) => {
@@ -276,7 +276,7 @@ Great Agro Coffee — Human Resources`,
           approvedBy: employee.name || employee.email,
           approvalDate: fmt(new Date().toISOString()),
           renewalCount: Number(c.renewal_count || 1),
-          adminNotes: notes[id] || undefined,
+          adminNotes: (notes[id] || undefined)!,
         });
         const safeName = String(c.employee_name || 'employee').replace(/[^a-z0-9]+/gi, '_').slice(0, 40);
         const path = `renewals/${safeName}-${id.substring(0, 8)}-${Date.now()}.pdf`;

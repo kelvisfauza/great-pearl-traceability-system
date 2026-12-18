@@ -36,10 +36,10 @@ const MillingExpenses = () => {
         description: expenseDescription,
         amount: parseFloat(expenseAmount),
         category: expenseCategory,
-        date: expenseDate,
+        date: expenseDate!,
         status: 'Approved',
         created_by: 'Current User', // This would be from auth context in real app
-        notes: expenseNotes || undefined
+        notes: (expenseNotes || undefined)!
       });
 
       // Reset form

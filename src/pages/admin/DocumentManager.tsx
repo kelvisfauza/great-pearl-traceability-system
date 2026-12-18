@@ -47,7 +47,7 @@ const formatSize = (bytes?: number) => {
 
 export default function DocumentManager() {
   const { toast } = useToast();
-  const [bucket, setBucket] = useState<string>(BUCKETS[0].id);
+  const [bucket, setBucket] = useState<string>(BUCKETS[0]!.id);
   const [prefix, setPrefix] = useState<string>("");
   const [entries, setEntries] = useState<Entry[]>([]);
   const [loading, setLoading] = useState(false);

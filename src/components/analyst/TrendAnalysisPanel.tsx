@@ -43,7 +43,7 @@ const TrendAnalysisPanel = () => {
       analyst_name: user.email || 'Unknown Analyst'
     };
 
-    const result = await createTrendAnalysis(trend);
+    const result = await createTrendAnalysis((trend! as any));
     if (result) {
       setShowForm(false);
       setFormData({

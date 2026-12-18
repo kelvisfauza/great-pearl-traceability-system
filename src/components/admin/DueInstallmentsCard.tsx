@@ -4,7 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { CalendarClock, ArrowRight, AlertTriangle } from 'lucide-react';
 
 const DueInstallmentsCard = () => {
@@ -33,7 +33,7 @@ const DueInstallmentsCard = () => {
 
   const overdueCount = dueInstallments?.filter((i: any) => {
     const today = new Date().toISOString().split('T')[0];
-    return i.due_date < today;
+    return i.due_date < today!;
   }).length || 0;
 
   if (!dueInstallments?.length) return null;
@@ -64,7 +64,7 @@ const DueInstallmentsCard = () => {
         <div className="space-y-2">
           {dueInstallments.slice(0, 5).map((inst: any) => {
             const loan = inst.loans;
-            const isOverdue = inst.due_date < new Date().toISOString().split('T')[0];
+            const isOverdue = inst.due_date < new Date().toISOString().split('T')[0]!;
             const remaining = (inst.amount_due || 0) - (inst.amount_paid || 0);
             return (
               <div

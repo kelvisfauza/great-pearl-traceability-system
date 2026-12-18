@@ -5,9 +5,9 @@ export function isConfirmedSessionExpiry(status: number, body: unknown): boolean
   if (status !== 400 && status !== 401 && status !== 403) return false;
   if (!body || typeof body !== 'object') return false;
   const error = body as Record<string, unknown>;
-  const code = String(error.code || error.error_code || '');
+  const code = String(error["code"] || error["error_code"] || '');
   if (['refresh_token_not_found', 'refresh_token_already_used', 'session_not_found', 'session_expired'].includes(code)) return true;
-  const message = String(error.message || error.error_description || error.msg || error.error || '');
+  const message = String(error["message"] || error["error_description"] || error["msg"] || error["error"] || '');
   return /\b(jwt|access token|refresh token|session)\b.{0,40}\b(expired|expiration)\b/i.test(message)
     || /invalid refresh token.*(?:not found|already used)/i.test(message);
 }

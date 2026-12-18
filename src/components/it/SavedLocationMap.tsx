@@ -19,13 +19,13 @@ function loadMaps() {
   if (!key || !channel) return Promise.reject(new Error('Google Maps browser configuration is unavailable.'));
   mapsReady = new Promise((resolve, reject) => {
     const globals = window as unknown as Record<string, any>;
-    if (globals.google?.maps?.Map) { resolve(globals.google.maps); return; }
+    if (globals["google"]?.maps?.Map) { resolve(globals["google"].maps); return; }
     const script = document.createElement('script');
     const timeout = window.setTimeout(() => reject(new Error('Google Maps did not load.')), 15000);
-    globals.greatAgroLoginMapReady = () => {
+    globals["greatAgroLoginMapReady"] = () => {
       window.clearTimeout(timeout);
-      resolve(globals.google.maps);
-      delete globals.greatAgroLoginMapReady;
+      resolve(globals["google"].maps);
+      delete globals["greatAgroLoginMapReady"];
     };
     script.src = `https://maps.googleapis.com/maps/api/js?${new URLSearchParams({ key, channel, loading: 'async', callback: 'greatAgroLoginMapReady', language: 'en', region: 'UG' })}`;
     script.async = true;

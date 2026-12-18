@@ -98,7 +98,7 @@ const UserPermissionsList: React.FC = () => {
         throw error;
       }
       
-      setEmployees(data || []);
+      setEmployees(((data || [])! as any));
     } catch (error: any) {
       console.error('Error fetching employees:', error);
       // Only show toast for actual errors, not empty results
@@ -209,7 +209,7 @@ const UserPermissionsList: React.FC = () => {
                   >
                     <div className="flex items-center gap-3">
                       <Avatar className="h-10 w-10">
-                        <SignedAvatarImage src={employee.avatar_url} alt={employee.name} />
+                        <SignedAvatarImage src={employee.avatar_url!} alt={employee.name} />
                         <AvatarFallback className="bg-primary/10">
                           {employee.name.split(' ').map(n => n[0]).join('')}
                         </AvatarFallback>

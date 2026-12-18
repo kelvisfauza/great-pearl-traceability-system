@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { COMPANY_TAGLINE } from '@/utils/companyBrand';
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Printer, Loader2, TrendingUp, TrendingDown, Package, Scale, DollarSign, Users, Warehouse, Award } from "lucide-react";
 import {
@@ -106,7 +106,7 @@ const ExecutiveDashboard = () => {
     const monthly = months.map((m, i) => ({ month: m, revenue: 0, kg: 0 }));
     data.sales.forEach(r => {
       const d = new Date(r.created_at);
-      if (!isNaN(d.getTime())) { monthly[d.getMonth()].revenue += r.total_amount || 0; monthly[d.getMonth()].kg += r.weight || 0; }
+      if (!isNaN(d.getTime())) { monthly[d.getMonth()]!.revenue += r.total_amount || 0; monthly[d.getMonth()]!.kg += r.weight || 0; }
     });
 
     // YoY by coffee type

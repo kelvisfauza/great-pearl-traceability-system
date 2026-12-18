@@ -74,18 +74,18 @@ const NotificationWidget = ({ onViewAll }: NotificationWidgetProps) => {
               >
                 <div className="flex items-start gap-2">
                   {notification.type === 'approval_request' ? (
-                    <Clock className="h-4 w-4 text-orange-500 mt-0.5 flex-shrink-0" />
+                    <Clock className="h-4 w-4 text-orange-500 mt-0.5 shrink-0" />
                   ) : notification.priority === 'High' ? (
-                    <AlertCircle className="h-4 w-4 text-red-500 mt-0.5 flex-shrink-0" />
+                    <AlertCircle className="h-4 w-4 text-red-500 mt-0.5 shrink-0" />
                   ) : (
-                    <Bell className="h-4 w-4 text-blue-500 mt-0.5 flex-shrink-0" />
+                    <Bell className="h-4 w-4 text-blue-500 mt-0.5 shrink-0" />
                   )}
                   
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
                       <h4 className="font-medium text-sm truncate">{notification.title}</h4>
                       {!notification.isRead && (
-                        <div className="w-2 h-2 bg-primary rounded-full flex-shrink-0"></div>
+                        <div className="w-2 h-2 bg-primary rounded-full shrink-0"></div>
                       )}
                     </div>
                     

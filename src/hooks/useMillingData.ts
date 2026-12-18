@@ -122,13 +122,13 @@ export const useMillingData = () => {
 
       if (expensesError) throw expensesError;
 
-      setCustomers(customersData || []);
-      setTransactions(transactionsData || []);
-      setCashTransactions(cashTransactionsData || []);
-      setExpenses(expensesData || []);
+      setCustomers(((customersData || [])! as any));
+      setTransactions(((transactionsData || [])! as any));
+      setCashTransactions(((cashTransactionsData || [])! as any));
+      setExpenses(((expensesData || [])! as any));
 
       // Calculate stats
-      calculateStats(customersData || [], transactionsData || [], cashTransactionsData || [], expensesData || []);
+      calculateStats(((customersData || [])! as any), (transactionsData || []) as any, (cashTransactionsData || []) as any, (expensesData || []) as any);
       
     } catch (error) {
       console.error('Error fetching milling data:', error);

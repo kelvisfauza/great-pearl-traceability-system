@@ -179,7 +179,7 @@ export const QRCodeAccess: React.FC<Props> = ({ employeeId, onBack }) => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50 flex items-center justify-center p-4">
       <Card className="max-w-md w-full shadow-2xl border-0 overflow-hidden">
-        <Header title="Login Code Access" subtitle={emailMasked || undefined} />
+        <Header title="Login Code Access" subtitle={(emailMasked || undefined)!} />
         <CardContent className="p-6 space-y-4">
           {step === 'loading' && (
             <div className="flex items-center justify-center py-10">

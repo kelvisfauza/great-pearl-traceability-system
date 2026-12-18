@@ -144,7 +144,7 @@ const SalesForm = () => {
         const match = duplicates[0];
         toast({
           title: "Duplicate Transaction Detected",
-          description: `A sale of ${formData.weight} kg ${formData.coffeeType} to ${formData.customer} on ${format(formData.date, 'MMM dd, yyyy')} already exists (Price: UGX ${Number(match.unit_price).toLocaleString()}/kg). Please check the sales history.`,
+          description: `A sale of ${formData.weight} kg ${formData.coffeeType} to ${formData.customer} on ${format(formData.date, 'MMM dd, yyyy')} already exists (Price: UGX ${Number(match!.unit_price).toLocaleString()}/kg). Please check the sales history.`,
           variant: "destructive",
           duration: 8000,
         });

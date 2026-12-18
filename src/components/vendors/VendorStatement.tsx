@@ -58,7 +58,7 @@ export default function VendorStatement({ vendor, requests, payments, refreshing
         <div className="space-y-1"><Label>Record type</Label><Select value={filters.type} onValueChange={value => update('type', value)}><SelectTrigger aria-label="Filter account record type" className={filters.type !== 'all' ? activeClass : ''}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All types</SelectItem>{[...new Set(records.map(r => r.type))].sort().map(t => <SelectItem key={t} value={t}>{vendorLabel(t)}</SelectItem>)}</SelectContent></Select></div>
       </div>
       {invalidDates && <p role="alert" className="text-sm text-destructive">The end date must be on or after the start date.</p>}
-      <ActiveFilterChips filters={activeFilters} onClear={key => update(key as keyof typeof filters, key === 'status' || key === 'type' ? 'all' : '')} onClearAll={() => { setFilters(emptyVendorFilters); setPage(0); }} />
+      <ActiveFilterChips filters={(activeFilters! as any)} onClear={key => update(key as keyof typeof filters, key === 'status' || key === 'type' ? 'all' : '')} onClearAll={() => { setFilters(emptyVendorFilters); setPage(0); }} />
     </div>
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 border-b pb-5">
       {([['Requested', 'requested'], ['Approved incl. charges', 'approved'], ['Recorded paid incl. charges', 'paid'], ['Approved outstanding incl. charges', 'outstanding']] as const).map(([label, key]) => <div key={key} className="min-w-0"><p className="text-xs text-muted-foreground">{label}</p><p className="text-lg font-semibold break-words">{money(totals[key])}</p></div>)}

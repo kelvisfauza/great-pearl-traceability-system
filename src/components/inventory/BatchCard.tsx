@@ -111,7 +111,7 @@ const BatchCard = ({ batch }: BatchCardProps) => {
       const metaMap: Record<string, DeliveryMeta> = {};
       records.forEach((r: any) => {
         metaMap[r.id] = {
-          inputBy: r.created_by ? (userNameMap[r.created_by] || 'Not recorded') : undefined,
+          inputBy: (r.created_by ? (userNameMap[r.created_by] || 'Not recorded') : undefined)!,
           deliveryDate: r.date,
           reference: r.batch_number,
           bags: r.bags,
@@ -126,7 +126,7 @@ const BatchCard = ({ batch }: BatchCardProps) => {
         const { data: suppliers } = await supabase
           .from('suppliers')
           .select('id, name, code')
-          .in('id', supplierIds);
+          .in('id', (supplierIds! as any));
         
         if (suppliers) {
           const recordToSupplier: Record<string, SupplierRef> = {};
@@ -191,11 +191,11 @@ const BatchCard = ({ batch }: BatchCardProps) => {
 
       if (lots && lots.length > 0) {
         for (const lot of lots) {
-          const quantityKg = Number(lot.quantity_kg) || sourceWeights.get(lot.coffee_record_id) || 0;
+          const quantityKg = Number(lot.quantity_kg) || sourceWeights.get(lot.coffee_record_id!) || 0;
           const cost = Number(lot.total_amount_ugx) || ((Number(lot.unit_price_ugx) || 0) * quantityKg);
           const unit = quantityKg > 0 ? cost / quantityKg : Number(lot.unit_price_ugx) || 0;
           if (unit > 0) {
-            perSource[lot.coffee_record_id] = { unitPrice: unit, totalCost: cost };
+            perSource[lot.coffee_record_id!] = { unitPrice: unit, totalCost: cost };
           }
         }
       }
@@ -211,7 +211,7 @@ const BatchCard = ({ batch }: BatchCardProps) => {
         if (assessments && assessments.length > 0) {
           for (const assessment of assessments) {
             const unitPrice = Number(assessment.final_price) || Number(assessment.suggested_price) || 0;
-            const quantityKg = sourceWeights.get(assessment.store_record_id) || 0;
+            const quantityKg = sourceWeights.get(assessment.store_record_id!) || 0;
             if (assessment.store_record_id && !perSource[assessment.store_record_id] && unitPrice > 0) {
               perSource[assessment.store_record_id] = {
                 unitPrice,
@@ -304,7 +304,7 @@ const BatchCard = ({ batch }: BatchCardProps) => {
   
   const getSupplierDisplay = (source: BatchSource) => {
     const supplier = supplierMap[source.coffee_record_id];
-    return formatSupplierDisplay({ supplier, fallbackName: source.supplier_name });
+    return formatSupplierDisplay({ supplier: supplier!, fallbackName: source.supplier_name });
   };
   
   const percentRemaining = batch.total_kilograms > 0 ? (batch.remaining_kilograms / batch.total_kilograms) * 100 : 0;

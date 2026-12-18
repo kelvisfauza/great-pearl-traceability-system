@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from '@/lib/router-compat';
 
 export interface HighlightConfig {
   id: string | null;
@@ -34,7 +34,8 @@ export const useSearchHighlight = () => {
 
       return () => clearTimeout(timer);
     }
-  }, [searchParams]);
+  return undefined;
+}, [searchParams]);
 
   const clearHighlight = useCallback(() => {
     setHighlightConfig({ id: null, type: null, searchTerm: null });

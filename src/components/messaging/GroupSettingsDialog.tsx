@@ -97,7 +97,7 @@ const GroupSettingsDialog = ({ open, onClose, conversationId, initialName, initi
             aria-label="Change group photo"
           >
             <Avatar className="h-24 w-24">
-              <SignedAvatarImage src={avatarUrl} alt={name} />
+              <SignedAvatarImage src={avatarUrl!} alt={name} />
               <AvatarFallback className="bg-accent text-accent-foreground">
                 <UsersRound className="h-10 w-10" />
               </AvatarFallback>

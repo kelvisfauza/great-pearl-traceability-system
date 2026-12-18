@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Navigate, useLocation } from '@/lib/router-compat';
 import { useAuth } from '@/contexts/AuthContext';
 import { isTraineeRole, isTraineeRouteAllowed } from '@/lib/trainee';
 import { useLeaveEnforcement } from '@/contexts/LeaveEnforcementContext';

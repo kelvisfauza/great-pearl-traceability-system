@@ -172,6 +172,6 @@ export async function printGrnPaymentReceipt(d: GrnReceiptData) {
 /** Print many payment receipts in one run — one receipt per page. */
 export async function printGrnPaymentReceipts(list: GrnReceiptData[]) {
   if (!list.length) return;
-  if (list.length === 1) return printGrnPaymentReceipt(list[0]);
+  if (list.length === 1) return printGrnPaymentReceipt(list[0]!);
   printHtml(`Payment Receipts (${list.length})`, (await Promise.all(list.map(receiptSection))).join(''));
 }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -152,7 +152,8 @@ export default function MobileDispatchFormScanner() {
                 const code = parseDispatchFormCode(manual);
                 if (!code) return toast.error("Enter the form code");
                 send(code);
-              }}>Send</Button>
+              return undefined;
+}}>Send</Button>
             </div>
           </div>
 

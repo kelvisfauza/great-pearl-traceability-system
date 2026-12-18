@@ -1,7 +1,7 @@
 import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, RefreshCw, Printer } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useState } from "react";
 import { useWholeBusinessReport } from "@/hooks/useWholeBusinessReport";
 import BusinessOverviewSection from "@/components/reports/business/BusinessOverviewSection";

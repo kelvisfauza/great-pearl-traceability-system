@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type React from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -156,9 +157,9 @@ function ManagedDevices() {
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild><Button size="icon" variant="ghost" aria-label="Device actions"><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      {['lock', 'restart', 'sync', 'block', 'unblock'].map(k => <DropdownMenuItem key={k} onClick={() => open(i, k)}>{ACTIONS[k].label}</DropdownMenuItem>)}
+                      {['lock', 'restart', 'sync', 'block', 'unblock'].map(k => <DropdownMenuItem key={k} onClick={() => open(i, k)}>{ACTIONS[k]!.label}</DropdownMenuItem>)}
                       <DropdownMenuSeparator />
-                      {['retire', 'wipe'].map(k => <DropdownMenuItem key={k} className="text-destructive" onClick={() => open(i, k)}>{ACTIONS[k].label}</DropdownMenuItem>)}
+                      {['retire', 'wipe'].map(k => <DropdownMenuItem key={k} className="text-destructive" onClick={() => open(i, k)}>{ACTIONS[k]!.label}</DropdownMenuItem>)}
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </TableCell>
@@ -385,7 +386,7 @@ export default function EntraDirectory() {
   const [ov, setOv] = useState<any>(null);
   const [err, setErr] = useState<string | null>(null);
   useEffect(() => { call({ view: 'overview' }).then(setOv).catch(e => setErr(e.message)); }, []);
-  const stat = (icon: JSX.Element, label: string, value: any) => (
+  const stat = (icon: React.ReactElement, label: string, value: any) => (
     <Card><CardContent className="flex items-center gap-3 p-4">{icon}<div><p className="text-xs text-muted-foreground">{label}</p><p className="text-lg font-semibold">{value ?? '—'}</p></div></CardContent></Card>
   );
   return (

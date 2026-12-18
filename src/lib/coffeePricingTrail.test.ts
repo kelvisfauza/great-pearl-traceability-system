@@ -5,16 +5,16 @@ import { calculateQualityPrice, defaultCalculatorInputs } from './qualityPriceCa
 
 test('ICE multiplication shows the exact product, rounding and UGX 500 margin', () => {
   const trail = marketPricingTrail(4147, 3.18, 500);
-  assert.equal(trail.steps[0].value, 13187.460000000001);
-  assert.equal(trail.steps[1].value, 13187);
+  assert.equal(trail.steps[0]!.value, 13187.460000000001);
+  assert.equal(trail.steps[1]!.value, 13187);
   assert.equal(trail.finalPrice, 12687);
   assert.equal(marketPricingTrail(360, 45, 500).finalPrice, 15700);
 });
 
 test('saved calculations keep their recorded margin and prices', () => {
   const trail = marketPricingTrail(360, 45, 800, { market: 16000, buying: 15200 });
-  assert.equal(trail.steps[1].value, 16000);
-  assert.equal(trail.steps[2].value, 800);
+  assert.equal(trail.steps[1]!.value, 16000);
+  assert.equal(trail.steps[2]!.value, 800);
   assert.equal(trail.finalPrice, 15200);
 });
 

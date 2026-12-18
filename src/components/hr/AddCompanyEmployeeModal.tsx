@@ -88,7 +88,7 @@ const AddCompanyEmployeeModal = ({
     setLoading(true);
 
     try {
-      await onSubmit(formData);
+      await onSubmit((formData! as any));
       onClose();
     } catch (error) {
       console.error('Error saving employee:', error);

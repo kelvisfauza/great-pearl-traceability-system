@@ -44,7 +44,7 @@ export const usePerformanceData = () => {
           target: metric.target,
           percentage: metric.percentage,
           trend: metric.trend,
-          change_percentage: `${metric.change_percentage > 0 ? '+' : ''}${metric.change_percentage}%`,
+          change_percentage: `${metric.change_percentage! > 0 ? '+' : ''}${metric.change_percentage}%`,
           month: metric.month
         })) || [];
 

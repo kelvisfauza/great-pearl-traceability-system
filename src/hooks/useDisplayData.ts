@@ -94,7 +94,7 @@ export const useDisplayData = () => {
       supabase.from('eudr_batches').select('id, status'),
       supabase.from('eudr_documents').select('id'),
       supabase.from('eudr_dispatch_reports').select('trucks'),
-      supabase.from('coffee_records').select('supplier_name, kilograms, coffee_type, created_at').eq('date', today).order('created_at', { ascending: false }).limit(20),
+      supabase.from('coffee_records').select('supplier_name, kilograms, coffee_type, created_at').eq('date', today!).order('created_at', { ascending: false }).limit(20),
       supabase.from('coffee_records').select('supplier_name, kilograms, coffee_type').eq('status', 'pending').limit(10),
     ]);
 

@@ -5,7 +5,7 @@ import { Clock, DollarSign, Gift } from 'lucide-react';
 import { useOvertimeAwards } from '@/hooks/useOvertimeAwards';
 import { OvertimeClaimModal } from './OvertimeClaimModal';
 import { useAuth } from '@/contexts/AuthContext';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from '@/lib/router-compat';
 
 export const OvertimeNotification = () => {
   const { myAwards } = useOvertimeAwards();
@@ -38,7 +38,7 @@ export const OvertimeNotification = () => {
       if (pendingAwards.length > 0 && !pendingAward && !showClaimModal) {
         const award = pendingAwards[0];
         setPendingAward(award);
-        shownAwards.current.add(award.id);
+        shownAwards.current.add(award!.id);
       }
     }, 500);
 

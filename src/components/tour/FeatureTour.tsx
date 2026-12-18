@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -84,7 +84,8 @@ export default function FeatureTour() {
       const t = setTimeout(() => setOpen(true), 1200);
       return () => clearTimeout(t);
     }
-  }, []);
+  return undefined;
+}, []);
 
   useEffect(() => {
     const handler = () => { setI(0); setOpen(true); };
@@ -98,7 +99,7 @@ export default function FeatureTour() {
   };
 
   const step = STEPS[i];
-  const Icon = step.icon;
+  const Icon = step!.icon;
   const last = i === STEPS.length - 1;
 
   return (
@@ -112,12 +113,12 @@ export default function FeatureTour() {
               </div>
               <div className="min-w-0">
                 <Badge variant="secondary" className="mb-1 text-[10px]">What's new</Badge>
-                <h2 className="text-lg font-semibold leading-tight">{step.title}</h2>
-                <p className="text-xs text-muted-foreground mt-0.5">{step.where}</p>
+                <h2 className="text-lg font-semibold leading-tight">{step!.title}</h2>
+                <p className="text-xs text-muted-foreground mt-0.5">{step!.where}</p>
               </div>
             </div>
 
-            <p className="text-sm text-muted-foreground">{step.body}</p>
+            <p className="text-sm text-muted-foreground">{step!.body}</p>
 
             <div className="flex items-center gap-1.5">
               {STEPS.map((_, idx) => (
@@ -135,11 +136,11 @@ export default function FeatureTour() {
             <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
               <Button variant="ghost" size="sm" onClick={finish}>Skip tour</Button>
               <div className="flex items-center gap-2">
-                {step.route && (
+                {step!.route && (
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => { finish(); navigate(step.route!); }}
+                    onClick={() => { finish(); navigate(step!.route!); }}
                   >
                     Take me there
                   </Button>

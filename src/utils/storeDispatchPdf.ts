@@ -22,7 +22,7 @@ export async function printStoreDispatchPair(row: any) {
       doc.line(14, 39, 196, 39);
       doc.setFont('helvetica', 'bold'); doc.setFontSize(13);
       doc.text(page === 0 ? 'STORE CLEARANCE / RELEASE FORM' : 'SALES DELIVERY NOTE', 105, 48, { align: 'center' });
-      doc.setFontSize(10); doc.text(titles[page], 14, 57);
+      doc.setFontSize(10); doc.text(titles[page]!, 14, 57);
       autoTable(doc, {
         startY: 62, theme: 'grid', styles: { fontSize: 9, cellPadding: 3 },
         body: [

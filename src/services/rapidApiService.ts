@@ -22,12 +22,12 @@ export class RapidApiService {
       if (docSnap.exists()) {
         const data = docSnap.data();
         return {
-          iceArabica: data.iceArabica || 185.50,
-          robusta: data.robusta || 2450,
-          exchangeRate: data.exchangeRate || 3750,
-          drugarLocal: data.drugarLocal || 8500,
-          wugarLocal: data.wugarLocal || 8200,
-          robustaFaqLocal: data.robustaFaqLocal || 7800
+          iceArabica: data["iceArabica"] || 185.50,
+          robusta: data["robusta"] || 2450,
+          exchangeRate: data["exchangeRate"] || 3750,
+          drugarLocal: data["drugarLocal"] || 8500,
+          wugarLocal: data["wugarLocal"] || 8200,
+          robustaFaqLocal: data["robustaFaqLocal"] || 7800
         };
       }
       

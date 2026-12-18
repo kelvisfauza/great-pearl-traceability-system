@@ -61,7 +61,7 @@ const SuperAdminCreator = () => {
         const firstError = validationResult.error.errors[0];
         toast({
           title: "Validation Error",
-          description: firstError.message,
+          description: firstError!.message,
           variant: "destructive"
         });
         setLoading(false);

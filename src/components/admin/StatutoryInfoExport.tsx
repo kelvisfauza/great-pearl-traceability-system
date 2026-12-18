@@ -204,9 +204,9 @@ const StatutoryInfoExport = () => {
         ];
         let x = margin + 4;
         cells.forEach((c, i) => {
-          const text = doc.splitTextToSize(String(c), cols[i].w - 4)[0] || '';
+          const text = doc.splitTextToSize(String(c), cols[i]!.w - 4)[0] || '';
           doc.text(text, x, y + 11);
-          x += cols[i].w;
+          x += cols[i]!.w;
         });
         y += rowH;
       });

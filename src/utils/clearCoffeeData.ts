@@ -62,7 +62,7 @@ export const clearCoffeeData = async () => {
     const qaSnapshot = await getDocs(qaRef);
     
     const qaToDelete = qaSnapshot.docs.filter(doc => {
-      const status = doc.data().status;
+      const status = doc.data()["status"];
       return status !== 'pending' && status !== 'quality_review';
     });
     
@@ -77,7 +77,7 @@ export const clearCoffeeData = async () => {
     const coffeeSnapshot = await getDocs(coffeeRef);
     
     const coffeeToDelete = coffeeSnapshot.docs.filter(doc => {
-      const status = doc.data().status;
+      const status = doc.data()["status"];
       return status !== 'pending' && status !== 'quality_review';
     });
     

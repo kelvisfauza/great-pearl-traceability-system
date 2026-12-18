@@ -278,9 +278,9 @@ export default function LoanAppeals() {
           <div className="rounded border p-2 text-xs">
             <div className="font-semibold mb-1">Votes ({votes.length}/3 needed to decide)</div>
             <div className="flex gap-3">
-              <span>Uphold: <strong>{counts.uphold}</strong></span>
-              <span>Approve full: <strong>{counts.approve_full}</strong></span>
-              <span>Counter: <strong>{counts.counter}</strong></span>
+              <span>Uphold: <strong>{counts["uphold"]}</strong></span>
+              <span>Approve full: <strong>{counts["approve_full"]}</strong></span>
+              <span>Counter: <strong>{counts["counter"]}</strong></span>
             </div>
             {votes.length > 0 && (
               <ul className="mt-2 space-y-1">

@@ -208,7 +208,7 @@ const RegistrationRequestsManager = () => {
       // Step 4: Create employee record
       const { data: employeeRecord, error: employeeError } = await supabase
         .from('employees')
-        .insert(employeeData)
+        .insert((employeeData! as any))
         .select()
         .single();
       

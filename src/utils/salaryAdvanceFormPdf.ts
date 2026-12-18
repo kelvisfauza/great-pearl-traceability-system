@@ -174,7 +174,7 @@ export function generateSalaryAdvanceFormPdf(
   section('4.  APPROVALS (OFFICIAL USE ONLY)');
   const cols = [38, 50, 42, 28, 22];
   const cx: number[] = [M];
-  for (let i = 0; i < cols.length - 1; i++) cx.push(cx[i] + cols[i]);
+  for (let i = 0; i < cols.length - 1; i++) cx.push(cx[i]! + cols[i]!);
 
   // header row
   doc.setFillColor(...LIGHT);
@@ -185,14 +185,14 @@ export function generateSalaryAdvanceFormPdf(
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(9);
   const headers = ['', 'Name', 'Signature', 'Date', 'Status'];
-  headers.forEach((h, i) => doc.text(h, cx[i] + 2, y + 5));
+  headers.forEach((h, i) => doc.text(h, cx[i]! + 2, y + 5));
   // grid
   const rowH = 11;
   const totalRows = 4; // header + 3 data
   for (let r = 0; r < totalRows; r++) {
     doc.rect(M, y + r * rowH, W - 2 * M, rowH);
     for (let c = 1; c < cols.length; c++) {
-      doc.line(cx[c], y + r * rowH, cx[c], y + r * rowH + rowH);
+      doc.line(cx[c]!, y + r * rowH, cx[c]!, y + r * rowH + rowH);
     }
   }
   const labels = ['HR Officer', 'Admin Approval', 'Finance (Final)'];
@@ -201,9 +201,9 @@ export function generateSalaryAdvanceFormPdf(
     const yy = y + (r + 1) * rowH;
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(9);
-    doc.text(labels[r], cx[0] + 2, yy + 7);
+    doc.text(labels[r]!, cx[0]! + 2, yy + 7);
     doc.setFont('helvetica', 'normal');
-    if (names[r]) doc.text(names[r] as string, cx[1] + 2, yy + 7);
+    if (names[r]) doc.text(names[r] as string, cx[1]! + 2, yy + 7);
   }
   y += totalRows * rowH + 6;
 

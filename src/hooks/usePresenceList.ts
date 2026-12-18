@@ -108,7 +108,7 @@ export const usePresenceList = () => {
           role: emp?.role || null,
           status: online ? (dbStatus as PresenceStatus) : 'offline',
           online_at: lastSeen || undefined,
-          last_login: login?.lastTime || undefined,
+          last_login: (login?.lastTime || undefined)!,
           total_logins: login?.totalLogins || 0,
           active_days: login?.activeDays.size || 0,
           ip_address: p?.ip_address || null,

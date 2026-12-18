@@ -103,7 +103,7 @@ const FinanceMonthlyReport = () => {
             data.expenseDetails.push({
               description: tx.notes || 'Expense',
               amount: amount,
-              date: format(new Date(tx.confirmed_at), 'MMM dd, yyyy'),
+              date: format(new Date((tx.confirmed_at as any)), 'MMM dd, yyyy'),
             });
           }
         }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useContext, useCallback } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from '@/lib/router-compat';
 import { AuthContext } from '@/contexts/AuthContext';
 
 const INACTIVITY_TIMEOUT = 30 * 60 * 1000; // 30 minutes

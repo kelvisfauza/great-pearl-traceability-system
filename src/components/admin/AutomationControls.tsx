@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { CalendarOff, Utensils, Wallet } from "lucide-react";
 import { AUTOMATION_BOUNDS, AUTOMATION_DEFAULTS, useAutomationControls, type AutomationKey, type AutomationNumberKey } from "@/hooks/useAutomationControls";
 
@@ -87,7 +87,7 @@ const AutomationControls = () => {
       <Card>
         <CardHeader><CardTitle className="text-base">Other recent features</CardTitle><CardDescription>These have no settings; open them here.</CardDescription></CardHeader>
         <CardContent className="flex flex-wrap gap-2">
-          {[["/admin/microsoft-365", "Microsoft 365 staff, devices & notices"], ["/admin/leave-requests", "Leave requests"], ["/admin/treasury", "Treasury pool"]].map(([to, l]) => <Button key={to} asChild variant="outline" size="sm"><Link to={to}>{l}</Link></Button>)}
+          {[["/admin/microsoft-365", "Microsoft 365 staff, devices & notices"], ["/admin/leave-requests", "Leave requests"], ["/admin/treasury", "Treasury pool"]].map(([to, l]) => <Button key={to} asChild variant="outline" size="sm"><Link to={to!}>{l}</Link></Button>)}
         </CardContent>
       </Card>
     </div>

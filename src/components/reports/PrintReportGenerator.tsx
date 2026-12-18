@@ -113,23 +113,23 @@ const PrintReportGenerator = () => {
       
       filteredTransactions.forEach(t => {
         const date = t.dateCompleted.split('T')[0];
-        if (!dailySummary[date]) {
-          dailySummary[date] = { income: 0, expenses: 0, net: 0 };
+        if (!dailySummary[date!]) {
+          dailySummary[date!] = { income: 0, expenses: 0, net: 0 };
         }
-        dailySummary[date].income += t.amountPaid;
+        dailySummary[date!]!.income += t.amountPaid;
       });
 
       filteredExpenses.forEach(e => {
         const date = ('dateRequested' in e ? e.dateRequested : e.dateCreated).split('T')[0];
-        if (!dailySummary[date]) {
-          dailySummary[date] = { income: 0, expenses: 0, net: 0 };
+        if (!dailySummary[date!]) {
+          dailySummary[date!] = { income: 0, expenses: 0, net: 0 };
         }
-        dailySummary[date].expenses += e.amount;
+        dailySummary[date!]!.expenses += e.amount;
       });
 
       // Calculate net for each day
       Object.keys(dailySummary).forEach(date => {
-        dailySummary[date].net = dailySummary[date].income - dailySummary[date].expenses;
+        dailySummary[date]!.net = dailySummary[date]!.income - dailySummary[date]!.expenses;
       });
 
       // Calculate average prices
@@ -310,7 +310,7 @@ const PrintReportGenerator = () => {
 
             <div class="report-title">
               COMPREHENSIVE BUSINESS REPORT<br>
-              <small>Period: ${format(parseISO(reportData.dateRange.from), 'MMMM dd, yyyy')} - ${format(parseISO(reportData.dateRange.to), 'MMMM dd, yyyy')}</small>
+              <small>Period: ${format(parseISO(reportData!.dateRange.from), 'MMMM dd, yyyy')} - ${format(parseISO(reportData!.dateRange.to), 'MMMM dd, yyyy')}</small>
             </div>
 
             <!-- Balance Sheet Section -->
@@ -326,21 +326,21 @@ const PrintReportGenerator = () => {
                 <tbody>
                   <tr>
                     <td colspan="2">Current Assets</td>
-                    <td class="amount">${reportData.balanceSheet.cashOnHand.toLocaleString()}</td>
+                    <td class="amount">${reportData!.balanceSheet.cashOnHand.toLocaleString()}</td>
                   </tr>
                   <tr>
                     <td style="padding-left: 20px;">Cash on Hand</td>
                     <td></td>
-                    <td class="amount">${reportData.balanceSheet.cashOnHand.toLocaleString()}</td>
+                    <td class="amount">${reportData!.balanceSheet.cashOnHand.toLocaleString()}</td>
                   </tr>
                   <tr>
                     <td style="padding-left: 20px;">Accounts Receivable</td>
                     <td></td>
-                    <td class="amount">${reportData.balanceSheet.pendingPayments.toLocaleString()}</td>
+                    <td class="amount">${reportData!.balanceSheet.pendingPayments.toLocaleString()}</td>
                   </tr>
                   <tr class="total-row">
                     <td colspan="2"><strong>Total Assets</strong></td>
-                    <td class="amount"><strong>${(reportData.balanceSheet.cashOnHand + reportData.balanceSheet.pendingPayments).toLocaleString()}</strong></td>
+                    <td class="amount"><strong>${(reportData!.balanceSheet.cashOnHand + reportData!.balanceSheet.pendingPayments).toLocaleString()}</strong></td>
                   </tr>
                 </tbody>
               </table>
@@ -355,25 +355,25 @@ const PrintReportGenerator = () => {
                 <tbody>
                   <tr>
                     <td colspan="2">Current Liabilities</td>
-                    <td class="amount">${reportData.balanceSheet.totalAdvances.toLocaleString()}</td>
+                    <td class="amount">${reportData!.balanceSheet.totalAdvances.toLocaleString()}</td>
                   </tr>
                   <tr>
                     <td style="padding-left: 20px;">Advances Payable</td>
                     <td></td>
-                    <td class="amount">${reportData.balanceSheet.totalAdvances.toLocaleString()}</td>
+                    <td class="amount">${reportData!.balanceSheet.totalAdvances.toLocaleString()}</td>
                   </tr>
                   <tr>
                     <td colspan="2">Equity</td>
-                    <td class="amount">${reportData.balanceSheet.netIncome.toLocaleString()}</td>
+                    <td class="amount">${reportData!.balanceSheet.netIncome.toLocaleString()}</td>
                   </tr>
                   <tr>
                     <td style="padding-left: 20px;">Retained Earnings</td>
                     <td></td>
-                    <td class="amount">${reportData.balanceSheet.netIncome.toLocaleString()}</td>
+                    <td class="amount">${reportData!.balanceSheet.netIncome.toLocaleString()}</td>
                   </tr>
                   <tr class="total-row">
                     <td colspan="2"><strong>Total Liabilities & Equity</strong></td>
-                    <td class="amount"><strong>${(reportData.balanceSheet.totalAdvances + reportData.balanceSheet.netIncome).toLocaleString()}</strong></td>
+                    <td class="amount"><strong>${(reportData!.balanceSheet.totalAdvances + reportData!.balanceSheet.netIncome).toLocaleString()}</strong></td>
                   </tr>
                 </tbody>
               </table>
@@ -393,33 +393,33 @@ const PrintReportGenerator = () => {
                 <tbody>
                   <tr>
                     <td>Cash Account</td>
-                    <td class="amount">${reportData.balanceSheet.cashOnHand.toLocaleString()}</td>
+                    <td class="amount">${reportData!.balanceSheet.cashOnHand.toLocaleString()}</td>
                     <td class="amount">-</td>
                   </tr>
                   <tr>
                     <td>Accounts Receivable</td>
-                    <td class="amount">${reportData.balanceSheet.pendingPayments.toLocaleString()}</td>
+                    <td class="amount">${reportData!.balanceSheet.pendingPayments.toLocaleString()}</td>
                     <td class="amount">-</td>
                   </tr>
                   <tr>
                     <td>Revenue Account</td>
                     <td class="amount">-</td>
-                    <td class="amount">${reportData.balanceSheet.totalRevenue.toLocaleString()}</td>
+                    <td class="amount">${reportData!.balanceSheet.totalRevenue.toLocaleString()}</td>
                   </tr>
                   <tr>
                     <td>Expense Account</td>
-                    <td class="amount">${reportData.balanceSheet.totalExpenses.toLocaleString()}</td>
+                    <td class="amount">${reportData!.balanceSheet.totalExpenses.toLocaleString()}</td>
                     <td class="amount">-</td>
                   </tr>
                   <tr>
                     <td>Advances Payable</td>
                     <td class="amount">-</td>
-                    <td class="amount">${reportData.balanceSheet.totalAdvances.toLocaleString()}</td>
+                    <td class="amount">${reportData!.balanceSheet.totalAdvances.toLocaleString()}</td>
                   </tr>
                   <tr class="total-row">
                     <td><strong>TOTALS</strong></td>
-                    <td class="amount"><strong>${(reportData.balanceSheet.cashOnHand + reportData.balanceSheet.pendingPayments + reportData.balanceSheet.totalExpenses).toLocaleString()}</strong></td>
-                    <td class="amount"><strong>${(reportData.balanceSheet.totalRevenue + reportData.balanceSheet.totalAdvances).toLocaleString()}</strong></td>
+                    <td class="amount"><strong>${(reportData!.balanceSheet.cashOnHand + reportData!.balanceSheet.pendingPayments + reportData!.balanceSheet.totalExpenses).toLocaleString()}</strong></td>
+                    <td class="amount"><strong>${(reportData!.balanceSheet.totalRevenue + reportData!.balanceSheet.totalAdvances).toLocaleString()}</strong></td>
                   </tr>
                 </tbody>
               </table>
@@ -433,30 +433,30 @@ const PrintReportGenerator = () => {
                   <h4>Income Statement</h4>
                   <div class="metric">
                     <span>Total Revenue:</span>
-                    <span class="positive">${reportData.balanceSheet.totalRevenue.toLocaleString()}</span>
+                    <span class="positive">${reportData!.balanceSheet.totalRevenue.toLocaleString()}</span>
                   </div>
                   <div class="metric">
                     <span>Total Expenses:</span>
-                    <span class="negative">${reportData.balanceSheet.totalExpenses.toLocaleString()}</span>
+                    <span class="negative">${reportData!.balanceSheet.totalExpenses.toLocaleString()}</span>
                   </div>
                   <div class="metric">
                     <span><strong>Net Income:</strong></span>
-                    <span class="${reportData.balanceSheet.netIncome >= 0 ? 'positive' : 'negative'}"><strong>${reportData.balanceSheet.netIncome.toLocaleString()}</strong></span>
+                    <span class="${reportData!.balanceSheet.netIncome >= 0 ? 'positive' : 'negative'}"><strong>${reportData!.balanceSheet.netIncome.toLocaleString()}</strong></span>
                   </div>
                 </div>
                 <div class="card">
                   <h4>Cash Flow</h4>
                   <div class="metric">
                     <span>Cash on Hand:</span>
-                    <span>${reportData.balanceSheet.cashOnHand.toLocaleString()}</span>
+                    <span>${reportData!.balanceSheet.cashOnHand.toLocaleString()}</span>
                   </div>
                   <div class="metric">
                     <span>Pending Payments:</span>
-                    <span class="negative">${reportData.balanceSheet.pendingPayments.toLocaleString()}</span>
+                    <span class="negative">${reportData!.balanceSheet.pendingPayments.toLocaleString()}</span>
                   </div>
                   <div class="metric">
                     <span>Total Advances:</span>
-                    <span>${reportData.balanceSheet.totalAdvances.toLocaleString()}</span>
+                    <span>${reportData!.balanceSheet.totalAdvances.toLocaleString()}</span>
                   </div>
                 </div>
               </div>
@@ -469,30 +469,30 @@ const PrintReportGenerator = () => {
                 <div class="card">
                   <div class="metric">
                     <span>Average Buying Price:</span>
-                    <span>${reportData.averagePrices.averageBuyingPrice.toLocaleString()}/kg</span>
+                    <span>${reportData!.averagePrices.averageBuyingPrice.toLocaleString()}/kg</span>
                   </div>
                   <div class="metric">
                     <span>Average Selling Price:</span>
-                    <span>${reportData.averagePrices.averageSellingPrice.toLocaleString()}/kg</span>
+                    <span>${reportData!.averagePrices.averageSellingPrice.toLocaleString()}/kg</span>
                   </div>
                   <div class="metric">
                     <span>Price Variance:</span>
-                    <span class="${reportData.averagePrices.priceVariance >= 0 ? 'positive' : 'negative'}">${reportData.averagePrices.priceVariance.toLocaleString()}/kg</span>
+                    <span class="${reportData!.averagePrices.priceVariance >= 0 ? 'positive' : 'negative'}">${reportData!.averagePrices.priceVariance.toLocaleString()}/kg</span>
                   </div>
                 </div>
                 <div class="card">
                   <h4>Operational Metrics</h4>
                   <div class="metric">
                     <span>Total Kgs Processed:</span>
-                    <span>${reportData.operationalData.totalKgsProcessed.toLocaleString()} kg</span>
+                    <span>${reportData!.operationalData.totalKgsProcessed.toLocaleString()} kg</span>
                   </div>
                   <div class="metric">
                     <span>Total Customers:</span>
-                    <span>${reportData.operationalData.totalCustomers}</span>
+                    <span>${reportData!.operationalData.totalCustomers}</span>
                   </div>
                   <div class="metric">
                     <span>Milling Revenue:</span>
-                    <span class="positive">${reportData.operationalData.millingRevenue.toLocaleString()}</span>
+                    <span class="positive">${reportData!.operationalData.millingRevenue.toLocaleString()}</span>
                   </div>
                 </div>
               </div>
@@ -511,7 +511,7 @@ const PrintReportGenerator = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  ${Object.entries(reportData.dayBook.dailySummary)
+                  ${Object.entries(reportData!.dayBook.dailySummary)
                     .sort(([a], [b]) => new Date(a).getTime() - new Date(b).getTime())
                     .map(([date, data]) => `
                       <tr>

@@ -65,7 +65,7 @@ const ProfileCompletionModal = () => {
         const { data } = await supabase
           .from('employees')
           .select('*')
-          .eq('auth_user_id', employee.authUserId)
+          .eq('auth_user_id', employee.authUserId!)
           .single() as { data: any };
 
         if (data && !data.profile_completed) {

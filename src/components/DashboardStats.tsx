@@ -53,8 +53,8 @@ const DashboardStats = () => {
           supabase.from('finance_expenses').select('amount').gte('created_at', startOfMonth).lte('created_at', endOfMonth),
           supabase.from('suppliers').select('id').gte('created_at', startOfMonth).lte('created_at', endOfMonth),
           supabase.from('suppliers').select('id').gte('created_at', startOfPrevMonth).lte('created_at', endOfPrevMonth),
-          supabase.from('coffee_records').select('kilograms, bags').eq('date', todayStr),
-          supabase.from('coffee_records').select('kilograms, bags').eq('date', yesterdayStr),
+          supabase.from('coffee_records').select('kilograms, bags').eq('date', todayStr!),
+          supabase.from('coffee_records').select('kilograms, bags').eq('date', yesterdayStr!),
           supabase.from('finance_cash_transactions').select('amount, transaction_type').gte('created_at', `${todayStr}T00:00:00`).lte('created_at', `${todayStr}T23:59:59`),
           supabase.from('finance_cash_transactions').select('amount, transaction_type').gte('created_at', `${yesterdayStr}T00:00:00`).lte('created_at', `${yesterdayStr}T23:59:59`),
           supabase.from('coffee_records').select('kilograms, date').gte('date', new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6).toISOString().split('T')[0]).lte('date', todayStr),
@@ -79,7 +79,7 @@ const DashboardStats = () => {
         const dayMap: Record<string, number> = {};
         for (let i = 6; i >= 0; i--) {
           const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
-          dayMap[d.toISOString().split('T')[0]] = 0;
+          dayMap[d.toISOString().split('T')[0]!] = 0;
         }
         weekCoffee?.forEach(r => { const k = r.date?.split('T')[0]; if (k && dayMap[k] !== undefined) dayMap[k] += Number(r.kilograms) || 0; });
         const weeklySparkline = Object.values(dayMap).map(v => ({ v: Math.round(v) }));
@@ -90,8 +90,8 @@ const DashboardStats = () => {
           supplierCount: suppliers?.length || 0,
           inventoryData: { totalBags, totalKgs },
           prevMonth: { coffeeKgs: prevKgs, coffeeBatches: prevBatches.size, revenue: prevRevenue, suppliers: prevSuppliers?.length || 0 },
-          todayData: { coffeeKgs: sumKgs(todayCoffee), bags: sumBags(todayCoffee), revenue: sumRev(todayTx) },
-          yesterdayData: { coffeeKgs: sumKgs(yesterdayCoffee), bags: sumBags(yesterdayCoffee), revenue: sumRev(yesterdayTx) },
+          todayData: { coffeeKgs: sumKgs(todayCoffee!), bags: sumBags(todayCoffee!), revenue: sumRev(todayTx!) },
+          yesterdayData: { coffeeKgs: sumKgs(yesterdayCoffee!), bags: sumBags(yesterdayCoffee!), revenue: sumRev(yesterdayTx!) },
           weeklySparkline,
         });
       } catch (err) { console.error('Dashboard fetch error:', err); }

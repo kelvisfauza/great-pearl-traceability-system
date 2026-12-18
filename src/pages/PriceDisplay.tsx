@@ -296,7 +296,7 @@ const PriceDisplay = ({ companyMode = false }: { companyMode?: boolean }) => {
             onPause={() => setPaused(value => !value)}
             onPrevious={() => setActiveIndex(index => (index - 1 + slides.length) % slides.length)}
             onNext={() => setActiveIndex(index => (index + 1) % slides.length)}
-            slideLabel={currentSlide.label}
+            slideLabel={currentSlide!.label}
             slideIndex={activeIndex}
             slideCount={slides.length}
             onRefresh={refreshAll}
@@ -305,15 +305,15 @@ const PriceDisplay = ({ companyMode = false }: { companyMode?: boolean }) => {
           />
 
           <div className="tv-slide-content relative flex-1 min-h-0 overflow-hidden">
-            <DisplayAudioCue slideId={currentSlide.id} enabled={!companyMode} headlines={briefing?.headlines ?? []} />
+            <DisplayAudioCue slideId={currentSlide!.id} enabled={!companyMode} headlines={briefing?.headlines ?? []} />
 
-            <div key={currentSlide.id} className="animate-fadeIn h-full">
-              {currentSlide.content}
+            <div key={currentSlide!.id} className="animate-fadeIn h-full">
+              {currentSlide!.content}
             </div>
 
           </div>
           <nav aria-label="Presentation slides" className="tv-slide-navigation flex items-center gap-4 px-12 py-3 border-t border-border shrink-0">
-            <span className="text-lg text-primary font-medium w-72 shrink-0">{String(activeIndex + 1).padStart(2, '0')} / {slides.length} · {currentSlide.label}</span>
+            <span className="text-lg text-primary font-medium w-72 shrink-0">{String(activeIndex + 1).padStart(2, '0')} / {slides.length} · {currentSlide!.label}</span>
             <div className="flex gap-2 flex-1">{slides.map((slide, index) => <Button key={slide.id} variant="ghost" size="icon" aria-label={`Go to ${slide.label}`} title={slide.label} aria-current={index === activeIndex ? 'step' : undefined} className={`h-10 min-h-0 flex-1 rounded-none ${index === activeIndex ? 'text-primary' : 'text-muted-foreground'}`} onClick={() => setActiveIndex(index)}><span className={`block h-1 w-full ${index === activeIndex ? 'bg-primary' : 'bg-border'}`} /></Button>)}</div>
           </nav>
 

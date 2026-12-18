@@ -29,8 +29,8 @@ const GlobalErrorCaptureInitializer = () => {
       department: employee?.department || 'Unknown'
     };
 
-    globalErrorCapture.setUserContext(context);
-    consoleCapture.setUserContext(context);
+    globalErrorCapture.setUserContext((context as any));
+    consoleCapture.setUserContext((context as any));
 
     // This is intentionally a console call so it appears in the IT console monitor.
     console.info(`Console monitoring active for: ${context.name} (${context.department})`);

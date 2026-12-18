@@ -38,7 +38,7 @@ const DepartmentRankingSection = ({ data }: { data: WholeBusinessData }) => {
         <div className="space-y-4">
           {data.departmentScores.map((dept, i) => (
             <div key={dept.department} className="flex items-start gap-3 p-3 rounded-lg border">
-              <div className="flex-shrink-0 mt-1">{rankIcon(i)}</div>
+              <div className="shrink-0 mt-1">{rankIcon(i)}</div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between mb-1">
                   <h4 className="font-semibold">{dept.department}</h4>

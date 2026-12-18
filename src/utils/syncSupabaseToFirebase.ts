@@ -66,7 +66,7 @@ export const syncSupabaseToFirebase = async () => {
         } else {
           // Update existing employee in Firebase
           console.log(`🔄 Updating ${supabaseEmp.name} in Firebase`);
-          const firebaseDocId = firebaseSnapshot.docs[0].id;
+          const firebaseDocId = firebaseSnapshot.docs[0]!.id;
           await updateDoc(doc(db, 'employees', firebaseDocId), firebaseData);
           updatedCount++;
         }

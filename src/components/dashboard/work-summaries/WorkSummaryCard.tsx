@@ -1,6 +1,6 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { LucideIcon } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Badge } from "@/components/ui/badge";
 
 interface WorkItem {
@@ -41,7 +41,7 @@ const WorkSummaryCard = ({ title, icon: TitleIcon, color, items }: WorkSummaryCa
                 onClick={() => item.link && navigate(item.link)}
                 className={`flex items-center gap-3 p-3 rounded-lg ${item.bgColor} ${item.link ? 'cursor-pointer hover:opacity-80 transition-opacity' : ''}`}
               >
-                <Icon className={`h-4 w-4 flex-shrink-0 ${item.color}`} />
+                <Icon className={`h-4 w-4 shrink-0 ${item.color}`} />
                 <div className="min-w-0">
                   <p className="text-lg font-bold leading-none">
                     {item.value}

@@ -119,7 +119,7 @@ const TENS = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 
 
 const chunkToWords = (n: number): string => {
   if (n === 0) return '';
-  if (n < 20) return ONES[n];
+  if (n < 20) return ONES[n]!;
   if (n < 100) return `${TENS[Math.floor(n / 10)]}${n % 10 ? ' ' + ONES[n % 10] : ''}`;
   return `${ONES[Math.floor(n / 100)]} Hundred${n % 100 ? ' ' + chunkToWords(n % 100) : ''}`;
 };
@@ -413,7 +413,7 @@ const SalesReceiptTemplateDownload = () => {
   const [values, setValues] = useState<ReceiptValues>({
     receiptNo: '',
     date: new Date().toLocaleDateString('en-GB'),
-    cropYear: currentCropYear(),
+    cropYear: currentCropYear()!,
     buyerName: '',
     buyerContact: '',
     vehicleNo: '',

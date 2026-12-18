@@ -56,7 +56,7 @@ export const DobInput: React.FC<DobInputProps> = ({
 
   const emit = (next: typeof parts) => {
     const complete =
-      next.day.length === 2 && next.month.length === 2 && next.year.length === 4;
+      next.day!.length === 2 && next.month!.length === 2 && next.year!.length === 4;
     const iso = complete ? `${next.year}-${next.month}-${next.day}` : "";
     onChange(iso);
     if (complete) onComplete?.(iso);
@@ -94,8 +94,8 @@ export const DobInput: React.FC<DobInputProps> = ({
     const next = iso
       ? { year: iso[1], month: iso[2], day: iso[3] }
       : {
-          day: dmy![1].padStart(2, "0"),
-          month: dmy![2].padStart(2, "0"),
+          day: dmy![1]!.padStart(2, "0"),
+          month: dmy![2]!.padStart(2, "0"),
           year: dmy![3],
         };
     setParts(next);
@@ -112,7 +112,7 @@ export const DobInput: React.FC<DobInputProps> = ({
           )}
           <div className="flex flex-col items-center gap-1">
             <input
-              ref={(el) => (refs.current[part] = el)}
+              ref={(el) => { refs.current[part] = el; }}
               value={parts[part]}
               onChange={(e) => handleChange(part, e.target.value)}
               onKeyDown={(e) => handleKeyDown(part, e)}
@@ -126,7 +126,7 @@ export const DobInput: React.FC<DobInputProps> = ({
               placeholder={PLACEHOLDERS[part]}
               maxLength={LENGTHS[part]}
               className={cn(
-                "h-14 rounded-xl border-2 border-input bg-muted/40 text-center text-2xl font-semibold tabular-nums outline-none transition-all duration-200",
+                "h-14 rounded-xl border-2 border-input bg-muted/40 text-center text-2xl font-semibold tabular-nums outline-hidden transition-all duration-200",
                 "placeholder:text-base placeholder:font-normal placeholder:text-muted-foreground/60",
                 "focus:scale-105 focus:border-primary focus:bg-background focus:shadow-lg focus:shadow-primary/20 focus:ring-4 focus:ring-primary/15",
                 "disabled:cursor-not-allowed disabled:opacity-50",

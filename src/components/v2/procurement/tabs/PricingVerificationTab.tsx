@@ -27,7 +27,7 @@ const PricingVerificationTab = () => {
         const { data: records } = await supabase
           .from('coffee_records')
           .select('id, coffee_type, supplier_name')
-          .in('id', recordIds);
+          .in('id', (recordIds! as any));
 
         if (records) {
           coffeeTypeMap = Object.fromEntries(records.map(r => [r.id, r.coffee_type]));

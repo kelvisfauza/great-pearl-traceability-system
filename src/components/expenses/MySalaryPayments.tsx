@@ -113,7 +113,7 @@ const MySalaryPayments = () => {
     const { data } = await supabase
       .from('employee_salary_payments')
       .select('*')
-      .eq('employee_email', employee?.email)
+      .eq('employee_email', employee?.email!)
       .order('created_at', { ascending: false });
     setPayments((data as SalaryPayment[]) || []);
     setLoading(false);

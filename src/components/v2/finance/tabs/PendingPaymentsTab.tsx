@@ -12,7 +12,7 @@ import { Loader2, Search, CreditCard, CheckCircle2, DollarSign, Coffee, Trash2, 
 import { openBulkGRNPrintWindow, GRNData } from "@/utils/bulkGRNPrint";
 import { toast } from "sonner";
 import GRNScannerDialog from "@/components/finance/GRNScannerDialog";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { getGrnPayCode } from "@/utils/grnPayCode";
 import { hasActiveGrnPrint } from "@/lib/grnPrintState";
 
@@ -218,7 +218,7 @@ const PendingPaymentsTab = () => {
       stones: q.stones,
       outturn: q.outturn_percentage ?? q.outturn,
       calculatorComments: q.comments,
-    };
+    } as any;
   };
 
   const printGrns = async (items: FinanceLot[]) => {

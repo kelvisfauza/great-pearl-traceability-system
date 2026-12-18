@@ -61,12 +61,12 @@ const DailyProcurementReport = () => {
             .select("name")
             .ilike("email", userEmail)
             .maybeSingle();
-          setName(emp?.name || auth.user?.user_metadata?.name || userEmail);
+          setName(emp?.name || auth.user?.user_metadata?.["name"] || userEmail);
 
           const { data: report } = await supabase
             .from("procurement_daily_reports")
             .select("*")
-            .eq("report_date", today)
+            .eq("report_date", today!)
             .ilike("submitted_by_email", userEmail)
             .maybeSingle();
 
@@ -126,13 +126,13 @@ const DailyProcurementReport = () => {
       if (reportId) {
         const { error } = await supabase
           .from("procurement_daily_reports")
-          .update(payload)
+          .update((payload as any))
           .eq("id", reportId);
         if (error) throw error;
       } else {
         const { data, error } = await supabase
           .from("procurement_daily_reports")
-          .insert(payload)
+          .insert((payload! as any))
           .select("id")
           .single();
         if (error) throw error;
@@ -246,7 +246,7 @@ const DailyProcurementReport = () => {
             {existing ? "Update & resend to admins" : "Submit to admins"}
           </Button>
           <span className="text-xs text-muted-foreground">
-            Filing as {name || email || "—"} for {new Date(today).toLocaleDateString("en-GB")}
+            Filing as {name || email || "—"} for {new Date(today!).toLocaleDateString("en-GB")}
           </span>
         </div>
       </CardContent>

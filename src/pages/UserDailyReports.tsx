@@ -169,7 +169,7 @@ const UserDailyReports = () => {
 
   const renderReportDetail = (report: DailyReport) => {
     const data = report.report_data || {};
-    const isMonthly = data.is_monthly_report === true || data.is_monthly_report === 'true';
+    const isMonthly = data["is_monthly_report"] === true || data["is_monthly_report"] === 'true';
     const deptQuestions = getQuestionsForDepartment(report.department);
     const known = new Set(deptQuestions.map((q) => q.id));
     const prettify = (k: string) =>
@@ -194,8 +194,8 @@ const UserDailyReports = () => {
               {isMonthly ? 'Monthly Report' : 'Daily Report'} - {report.department}
             </DialogTitle>
             <DialogDescription>
-              {report.employee_name} • {isMonthly && data.report_month
-                ? format(parseISO(`${data.report_month}-01`), 'MMMM yyyy')
+              {report.employee_name} • {isMonthly && data["report_month"]
+                ? format(parseISO(`${data["report_month"]}-01`), 'MMMM yyyy')
                 : format(parseISO(report.report_date), 'MMMM d, yyyy')}
             </DialogDescription>
           </DialogHeader>
@@ -398,7 +398,7 @@ const UserDailyReports = () => {
           reports={filteredAllReports}
           startDate={startDate}
           endDate={endDate}
-          employeeName={selectedEmployee !== 'all' ? employees.find(e => e.id === selectedEmployee)?.name : undefined}
+          employeeName={(selectedEmployee !== 'all' ? employees.find(e => e.id === selectedEmployee)?.name : undefined)!}
         />
       </div>
     </Layout>

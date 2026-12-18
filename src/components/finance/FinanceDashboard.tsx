@@ -309,7 +309,7 @@ export function FinanceDashboard({ activeSection, onNavigate }: { activeSection:
               data-testid={`finance-card-${card.id}`}
               onClick={() => onNavigate(card.id)}
               className={cn(
-                'group relative overflow-hidden rounded-xl border bg-card text-left shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                'group relative overflow-hidden rounded-xl border bg-card text-left shadow-sm transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
                 isDashboard ? 'min-h-[160px] p-4' : 'min-w-[190px] max-w-[220px] shrink-0 p-3',
                 selected
                   ? 'border-primary bg-primary/10 ring-1 ring-primary/30'

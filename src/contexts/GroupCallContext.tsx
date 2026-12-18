@@ -272,7 +272,7 @@ export const GroupCallProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
     pc.ontrack = (ev) => {
       const [stream] = ev.streams;
-      updateParticipant(peerId, { stream, joined: true });
+      updateParticipant(peerId, { stream: stream!, joined: true });
     };
 
     pc.onicecandidate = (ev) => {
@@ -633,7 +633,7 @@ export const GroupCallProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
     // Stash names for later
     unique.forEach(i => nameByUserRef.current.set(i.userId, i.name));
-    nameByUserRef.current.set(myId, user?.user_metadata?.name || user?.email || 'You');
+    nameByUserRef.current.set(myId, user?.user_metadata?.["name"] || user?.email || 'You');
 
     // Refresh ICE servers (TURN credentials) before any peer connection is created.
     await ensureIceServers();
@@ -721,7 +721,7 @@ export const GroupCallProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       await (supabase as any).from('group_call_participants').update({ status: 'declined' }).eq('call_id', inc.callId).eq('user_id', myId);
       return;
     }
-    nameByUserRef.current.set(myId, user?.user_metadata?.name || user?.email || 'You');
+    nameByUserRef.current.set(myId, user?.user_metadata?.["name"] || user?.email || 'You');
     nameByUserRef.current.set(inc.hostId, inc.hostName);
     setActive({ id: inc.callId, hostId: inc.hostId, type: inc.type, title: inc.title, conversationId: null });
     activeRef.current = { id: inc.callId, hostId: inc.hostId, type: inc.type, title: inc.title, conversationId: null };
@@ -751,7 +751,7 @@ export const GroupCallProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       toast({ title: 'Camera/mic blocked', description: e?.message, variant: 'destructive' });
       return;
     }
-    nameByUserRef.current.set(myId, user?.user_metadata?.name || user?.email || 'You');
+    nameByUserRef.current.set(myId, user?.user_metadata?.["name"] || user?.email || 'You');
     nameByUserRef.current.set(hostId, hostName);
     setActive({ id: callId, hostId, type, title, conversationId: null });
     activeRef.current = { id: callId, hostId, type, title, conversationId: null };
@@ -1170,7 +1170,7 @@ export const GroupCallProvider: React.FC<{ children: React.ReactNode }> = ({ chi
             // Tell the host we're busy so their UI can show "X is on another call"
             try {
               const busyCh = supabase.channel(`group-call:${call.id}`, { config: { broadcast: { self: false } } });
-              const myName = user?.user_metadata?.name || user?.email || 'A participant';
+              const myName = user?.user_metadata?.["name"] || user?.email || 'A participant';
               await new Promise<void>((resolve) => {
                 let done = false;
                 busyCh.subscribe((status) => {

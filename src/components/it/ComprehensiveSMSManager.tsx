@@ -143,13 +143,13 @@ export const ComprehensiveSMSManager = () => {
 
       console.log('Setting SMS data - Logs:', logsData?.length, 'Failures:', failuresData?.length);
       setSmsLogs(logsData || []);
-      setSmsFailures(failuresData || []);
+      setSmsFailures(((failuresData || [])! as any));
     } catch (error) {
       console.error('Error fetching SMS data:', error);
       console.log('Detailed error:', JSON.stringify(error, null, 2));
       toast({
         title: "Error",
-        description: `Failed to fetch SMS data: ${error.message || 'Unknown error'}`,
+        description: `Failed to fetch SMS data: ${(error as any).message || 'Unknown error'}`,
         variant: "destructive",
       });
     } finally {

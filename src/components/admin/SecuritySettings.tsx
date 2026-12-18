@@ -88,7 +88,8 @@ export default function SecuritySettings() {
     setSaving(false);
     if (error) return toast({ title: "Save failed", description: error.message, variant: "destructive" });
     toast({ title: "Security policy saved", description: "Changes take effect immediately." });
-  };
+  return undefined;
+};
 
   const toggleRow = (key: keyof Policy, title: string, desc: string) => (
     <div className="flex items-start justify-between gap-4 py-3 border-b last:border-0">
@@ -122,20 +123,23 @@ export default function SecuritySettings() {
     if (error) return toast({ title: "Revoke failed", description: error.message, variant: "destructive" });
     setDevices((ds) => ds.filter((d) => d.id !== id));
     toast({ title: "Device revoked", description: "The device must verify again on next login." });
-  };
+  return undefined;
+};
 
   const trustDevice = async (id: string, trusted: boolean) => {
     const { error } = await supabase.from("device_sessions").update({ is_trusted: trusted }).eq("id", id);
     if (error) return toast({ title: "Update failed", description: error.message, variant: "destructive" });
     setDevices((ds) => ds.map((d) => (d.id === id ? { ...d, is_trusted: trusted } : d)));
-  };
+  return undefined;
+};
 
   const revokeBiometric = async (id: string) => {
     const { error } = await supabase.from("biometric_credentials").delete().eq("id", id);
     if (error) return toast({ title: "Revoke failed", description: error.message, variant: "destructive" });
     setBiometrics((bs) => bs.filter((b) => b.id !== id));
     toast({ title: "Biometric credential removed" });
-  };
+  return undefined;
+};
 
   const addIp = async () => {
     const ip = newIp.trim();
@@ -143,26 +147,29 @@ export default function SecuritySettings() {
     const { data: userRes } = await supabase.auth.getUser();
     const { data, error } = await supabase
       .from("network_whitelist")
-      .insert({ ip_address: ip, description: newIpDesc.trim() || null, is_active: true, created_by: userRes?.user?.email || null })
+      .insert({ ip_address: ip, description: newIpDesc.trim() || null, is_active: true, created_by: (userRes?.user?.email || null)! })
       .select()
       .single();
     if (error) return toast({ title: "Could not add IP", description: error.message, variant: "destructive" });
     setWhitelist((w) => [data, ...w]);
     setNewIp(""); setNewIpDesc("");
     toast({ title: "IP added to whitelist" });
-  };
+  return undefined;
+};
 
   const toggleIp = async (id: string, active: boolean) => {
     const { error } = await supabase.from("network_whitelist").update({ is_active: active }).eq("id", id);
     if (error) return toast({ title: "Update failed", description: error.message, variant: "destructive" });
     setWhitelist((w) => w.map((x) => (x.id === id ? { ...x, is_active: active } : x)));
-  };
+  return undefined;
+};
 
   const removeIp = async (id: string) => {
     const { error } = await supabase.from("network_whitelist").delete().eq("id", id);
     if (error) return toast({ title: "Delete failed", description: error.message, variant: "destructive" });
     setWhitelist((w) => w.filter((x) => x.id !== id));
-  };
+  return undefined;
+};
 
   if (loading) {
     return (

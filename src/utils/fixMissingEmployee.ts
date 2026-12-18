@@ -10,7 +10,7 @@ export const createMissingEmployeeRecord = async (email: string, authUserId: str
 
     if (!employeeSnapshot.empty) {
       console.log('Employee record already exists');
-      return employeeSnapshot.docs[0].data();
+      return employeeSnapshot.docs[0]!.data();
     }
 
     // Create the missing employee record

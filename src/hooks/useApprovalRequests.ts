@@ -328,12 +328,12 @@ const sendExpenseApprovalNotification = async (request: ApprovalRequest) => {
         console.log('🔄 Step 2: Tracking workflow step...');
         await trackWorkflowStep({
           paymentId: request.details?.paymentId || id,
-          qualityAssessmentId: request.details?.qualityAssessmentId,
+          qualityAssessmentId: request.details?.qualityAssessmentId!,
           fromDepartment: 'Admin',
           toDepartment: status === 'Approved' ? 'Operations' : 'Finance',
           action: status === 'Approved' ? 'approved' : 'rejected',
-          reason: rejectionReason,
-          comments: rejectionComments,
+          reason: rejectionReason!,
+          comments: rejectionComments!,
           processedBy: 'Operations Manager',
           status: 'completed'
         });

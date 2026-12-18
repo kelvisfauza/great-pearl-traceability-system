@@ -74,7 +74,7 @@ export const DisbursePaymentModal: React.FC<Props> = ({ target, onClose, onDone,
         });
         const { data: ar } = await supabase.from('approval_requests').select('admin_approved_1_by,admin_approved_1_at,admin_approved_2_by,admin_approved_2_at,admin_final_approval_by,admin_final_approval_at').eq('id', target.requestId).maybeSingle();
         const a: any = ar || {};
-        setReceipt({
+        setReceipt(({
           reference: data.payout_ref || `REL-${target.requestId.slice(0, 8).toUpperCase()}`,
           title: target.title, amount: Number(target.amount), recipientName: target.recipientName,
           phone: provider === 'cash' ? undefined : phone.trim(), channel: provider,
@@ -84,7 +84,7 @@ export const DisbursePaymentModal: React.FC<Props> = ({ target, onClose, onDone,
             { label: 'Admin 2', by: a.admin_approved_2_by, at: a.admin_approved_2_at },
             { label: 'Admin final', by: a.admin_approved_1_by ? null : a.admin_final_approval_by, at: a.admin_final_approval_at },
           ],
-        });
+        } as any));
         onDone?.();
         onClose();
       }

@@ -95,9 +95,9 @@ const StoreReportsList = () => {
             reports: 0
           };
         }
-        acc[report.sold_to].totalSold += report.kilograms_sold;
-        acc[report.sold_to].totalAdvances += report.advances_given;
-        acc[report.sold_to].reports += 1;
+        acc[report.sold_to]!.totalSold += report.kilograms_sold;
+        acc[report.sold_to]!.totalAdvances += report.advances_given;
+        acc[report.sold_to]!.reports += 1;
       }
       return acc;
     }, {} as Record<string, { name: string; totalSold: number; totalAdvances: number; reports: number }>);
@@ -212,7 +212,7 @@ const StoreReportsList = () => {
     try {
       const filePath = await uploadReportDocument(file);
 
-      setEditFormData(prev => ({
+      setEditFormData((prev: any) => ({
         ...prev,
         [`${fieldPrefix}_url`]: filePath,
         [`${fieldPrefix}_name`]: file.name
@@ -742,7 +742,7 @@ const StoreReportsList = () => {
                     id="edit_date"
                     type="date"
                     value={editFormData.date || ''}
-                    onChange={(e) => setEditFormData(prev => ({ ...prev, date: e.target.value }))}
+                    onChange={(e) => setEditFormData((prev: any) => ({ ...prev, date: e.target.value }))}
                   />
                 </div>
 
@@ -750,7 +750,7 @@ const StoreReportsList = () => {
                   <Label htmlFor="edit_coffee_type">Coffee Type</Label>
                   <Select 
                     value={editFormData.coffee_type || ''} 
-                    onValueChange={(value) => setEditFormData(prev => ({ ...prev, coffee_type: value }))}
+                    onValueChange={(value) => setEditFormData((prev: any) => ({ ...prev, coffee_type: value }))}
                   >
                     <SelectTrigger>
                       <SelectValue placeholder="Select coffee type" />
@@ -769,7 +769,7 @@ const StoreReportsList = () => {
                     type="number"
                     step="0.01"
                     value={editFormData.kilograms_bought || 0}
-                    onChange={(e) => setEditFormData(prev => ({ ...prev, kilograms_bought: parseFloat(e.target.value) || 0 }))}
+                    onChange={(e) => setEditFormData((prev: any) => ({ ...prev, kilograms_bought: parseFloat(e.target.value) || 0 }))}
                   />
                 </div>
 
@@ -780,7 +780,7 @@ const StoreReportsList = () => {
                     type="number"
                     step="0.01"
                     value={editFormData.average_buying_price || 0}
-                    onChange={(e) => setEditFormData(prev => ({ ...prev, average_buying_price: parseFloat(e.target.value) || 0 }))}
+                    onChange={(e) => setEditFormData((prev: any) => ({ ...prev, average_buying_price: parseFloat(e.target.value) || 0 }))}
                   />
                 </div>
 
@@ -791,7 +791,7 @@ const StoreReportsList = () => {
                     type="number"
                     step="0.01"
                     value={editFormData.kilograms_sold || 0}
-                    onChange={(e) => setEditFormData(prev => ({ ...prev, kilograms_sold: parseFloat(e.target.value) || 0 }))}
+                    onChange={(e) => setEditFormData((prev: any) => ({ ...prev, kilograms_sold: parseFloat(e.target.value) || 0 }))}
                   />
                 </div>
 
@@ -801,7 +801,7 @@ const StoreReportsList = () => {
                     id="edit_bags_sold"
                     type="number"
                     value={editFormData.bags_sold || 0}
-                    onChange={(e) => setEditFormData(prev => ({ ...prev, bags_sold: parseInt(e.target.value) || 0 }))}
+                    onChange={(e) => setEditFormData((prev: any) => ({ ...prev, bags_sold: parseInt(e.target.value) || 0 }))}
                   />
                 </div>
 
@@ -811,7 +811,7 @@ const StoreReportsList = () => {
                     id="edit_sold_to"
                     type="text"
                     value={editFormData.sold_to || ''}
-                    onChange={(e) => setEditFormData(prev => ({ ...prev, sold_to: e.target.value }))}
+                    onChange={(e) => setEditFormData((prev: any) => ({ ...prev, sold_to: e.target.value }))}
                     placeholder="Customer/buyer name"
                   />
                 </div>
@@ -822,7 +822,7 @@ const StoreReportsList = () => {
                     id="edit_bags_left"
                     type="number"
                     value={editFormData.bags_left || 0}
-                    onChange={(e) => setEditFormData(prev => ({ ...prev, bags_left: parseInt(e.target.value) || 0 }))}
+                    onChange={(e) => setEditFormData((prev: any) => ({ ...prev, bags_left: parseInt(e.target.value) || 0 }))}
                   />
                 </div>
 
@@ -833,7 +833,7 @@ const StoreReportsList = () => {
                     type="number"
                     step="0.01"
                     value={editFormData.kilograms_left || 0}
-                    onChange={(e) => setEditFormData(prev => ({ ...prev, kilograms_left: parseFloat(e.target.value) || 0 }))}
+                    onChange={(e) => setEditFormData((prev: any) => ({ ...prev, kilograms_left: parseFloat(e.target.value) || 0 }))}
                   />
                 </div>
 
@@ -844,7 +844,7 @@ const StoreReportsList = () => {
                     type="number"
                     step="0.01"
                     value={editFormData.kilograms_unbought || 0}
-                    onChange={(e) => setEditFormData(prev => ({ ...prev, kilograms_unbought: parseFloat(e.target.value) || 0 }))}
+                    onChange={(e) => setEditFormData((prev: any) => ({ ...prev, kilograms_unbought: parseFloat(e.target.value) || 0 }))}
                   />
                 </div>
 
@@ -855,7 +855,7 @@ const StoreReportsList = () => {
                     type="number"
                     step="0.01"
                     value={editFormData.advances_given || 0}
-                    onChange={(e) => setEditFormData(prev => ({ ...prev, advances_given: parseFloat(e.target.value) || 0 }))}
+                    onChange={(e) => setEditFormData((prev: any) => ({ ...prev, advances_given: parseFloat(e.target.value) || 0 }))}
                   />
                 </div>
 
@@ -865,7 +865,7 @@ const StoreReportsList = () => {
                     id="edit_input_by"
                     type="text"
                     value={editFormData.input_by || ''}
-                    onChange={(e) => setEditFormData(prev => ({ ...prev, input_by: e.target.value }))}
+                    onChange={(e) => setEditFormData((prev: any) => ({ ...prev, input_by: e.target.value }))}
                     placeholder="Your name"
                   />
                 </div>
@@ -917,7 +917,7 @@ const StoreReportsList = () => {
                 <Textarea
                   id="edit_comments"
                   value={editFormData.comments || ''}
-                  onChange={(e) => setEditFormData(prev => ({ ...prev, comments: e.target.value }))}
+                  onChange={(e) => setEditFormData((prev: any) => ({ ...prev, comments: e.target.value }))}
                   placeholder="Additional notes or observations"
                   rows={3}
                 />

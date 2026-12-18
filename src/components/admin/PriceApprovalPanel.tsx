@@ -324,13 +324,13 @@ await savePrices({
 
       // Send to all recipients
       for (let i = 0; i < allPhones.length; i++) {
-        await sendSmsWithDelay(allPhones[i], message, i === 0 ? 0 : 500);
+        await sendSmsWithDelay(allPhones[i]!, message, i === 0 ? 0 : 500);
       }
 
       // Trainees / interns — BulkSMS.com route, all registered numbers
       for (let i = 0; i < traineePhones.length; i++) {
         await sendSmsWithDelay(
-          traineePhones[i],
+          traineePhones[i]!,
           message,
           500,
           request.is_correction ? 'price_correction_intern' : 'price_update_intern'
@@ -362,7 +362,7 @@ await savePrices({
       const supplierMessage = buildPriceSms(stationValues(request), date, { correction: !!request.is_correction, closing: 'Deliver your coffee today.' });
 
       for (let i = 0; i < supplierPhones.length; i++) {
-        await sendSmsWithDelay(supplierPhones[i], supplierMessage, 500);
+        await sendSmsWithDelay(supplierPhones[i]!, supplierMessage, 500);
       }
       return { sent, failed };
     } catch (error) {

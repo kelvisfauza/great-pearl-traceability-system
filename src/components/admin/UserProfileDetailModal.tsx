@@ -94,7 +94,7 @@ const UserProfileDetailModal: React.FC<Props> = ({ open, onClose, employee }) =>
         {/* Header */}
         <div className="flex flex-col items-center text-center gap-3 pb-2">
           <Avatar className="h-20 w-20">
-            <SignedAvatarImage src={employee.avatar_url} alt={employee.name} />
+            <SignedAvatarImage src={employee.avatar_url!} alt={employee.name} />
             <AvatarFallback className="text-xl bg-primary/10">{initials}</AvatarFallback>
           </Avatar>
           <div>
@@ -114,9 +114,9 @@ const UserProfileDetailModal: React.FC<Props> = ({ open, onClose, employee }) =>
           <h3 className="text-sm font-semibold text-muted-foreground mb-1">Work Information</h3>
           <InfoRow icon={Building2} label="Department" value={employee.department} />
           <InfoRow icon={Briefcase} label="Position" value={employee.position} />
-          <InfoRow icon={IdCard} label="Employee ID" value={employee.employee_id} />
+          <InfoRow icon={IdCard} label="Employee ID" value={employee.employee_id!} />
           <InfoRow icon={Mail} label="Email" value={employee.email} />
-          <InfoRow icon={Phone} label="Phone" value={employee.phone} />
+          <InfoRow icon={Phone} label="Phone" value={employee.phone!} />
           <InfoRow icon={Calendar} label="Join Date" value={formatDate(employee.join_date)} />
           <InfoRow icon={CreditCard} label="Salary" value={formatCurrency(employee.salary)} />
         </div>
@@ -126,14 +126,14 @@ const UserProfileDetailModal: React.FC<Props> = ({ open, onClose, employee }) =>
         {/* Personal Info */}
         <div>
           <h3 className="text-sm font-semibold text-muted-foreground mb-1">Personal Information</h3>
-          <InfoRow icon={User} label="Gender" value={employee.gender} />
+          <InfoRow icon={User} label="Gender" value={employee.gender!} />
           <InfoRow icon={Calendar} label="Date of Birth" value={formatDate(employee.date_of_birth)} />
-          <InfoRow icon={Heart} label="Marital Status" value={employee.marital_status} />
-          <InfoRow icon={MapPin} label="District" value={employee.district} />
-          <InfoRow icon={MapPin} label="Address" value={employee.address} />
-          <InfoRow icon={Users} label="Tribe" value={employee.tribe} />
-          <InfoRow icon={IdCard} label="National ID" value={employee.national_id_number} />
-          <InfoRow icon={User} label="ID Name" value={employee.national_id_name} />
+          <InfoRow icon={Heart} label="Marital Status" value={employee.marital_status!} />
+          <InfoRow icon={MapPin} label="District" value={employee.district!} />
+          <InfoRow icon={MapPin} label="Address" value={employee.address!} />
+          <InfoRow icon={Users} label="Tribe" value={employee.tribe!} />
+          <InfoRow icon={IdCard} label="National ID" value={employee.national_id_number!} />
+          <InfoRow icon={User} label="ID Name" value={employee.national_id_name!} />
         </div>
 
         {/* Next of Kin */}
@@ -142,10 +142,10 @@ const UserProfileDetailModal: React.FC<Props> = ({ open, onClose, employee }) =>
             <Separator />
             <div>
               <h3 className="text-sm font-semibold text-muted-foreground mb-1">Emergency / Next of Kin</h3>
-              <InfoRow icon={Users} label="Next of Kin" value={employee.next_of_kin_name} />
-              <InfoRow icon={Phone} label="Next of Kin Phone" value={employee.next_of_kin_phone} />
-              <InfoRow icon={Heart} label="Relationship" value={employee.next_of_kin_relationship} />
-              <InfoRow icon={Phone} label="Emergency Contact" value={employee.emergency_contact} />
+              <InfoRow icon={Users} label="Next of Kin" value={employee.next_of_kin_name!} />
+              <InfoRow icon={Phone} label="Next of Kin Phone" value={employee.next_of_kin_phone!} />
+              <InfoRow icon={Heart} label="Relationship" value={employee.next_of_kin_relationship!} />
+              <InfoRow icon={Phone} label="Emergency Contact" value={employee.emergency_contact!} />
             </div>
           </>
         )}
@@ -156,9 +156,9 @@ const UserProfileDetailModal: React.FC<Props> = ({ open, onClose, employee }) =>
             <Separator />
             <div>
               <h3 className="text-sm font-semibold text-muted-foreground mb-1">Banking Details</h3>
-              <InfoRow icon={CreditCard} label="Bank" value={employee.bank_name} />
-              <InfoRow icon={User} label="Account Name" value={employee.account_name} />
-              <InfoRow icon={CreditCard} label="Account Number" value={employee.account_number} />
+              <InfoRow icon={CreditCard} label="Bank" value={employee.bank_name!} />
+              <InfoRow icon={User} label="Account Name" value={employee.account_name!} />
+              <InfoRow icon={CreditCard} label="Account Number" value={employee.account_number!} />
             </div>
           </>
         )}

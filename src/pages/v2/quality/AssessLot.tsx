@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,7 +18,7 @@ const AssessLot = () => {
       const { data, error } = await supabase
         .from('coffee_records')
         .select('*')
-        .eq('id', id)
+        .eq('id', id!)
         .single();
       
       if (error) throw error;

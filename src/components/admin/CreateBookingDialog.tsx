@@ -125,10 +125,10 @@ const CreateBookingDialog = ({ open, onOpenChange }: CreateBookingDialogProps) =
       coffee_type: formData.coffee_type as 'Arabica' | 'Robusta',
       booked_quantity_kg: parseFloat(formData.booked_quantity_kg),
       booked_price_per_kg: parseFloat(formData.booked_price_per_kg),
-      expected_delivery_date: formData.expected_delivery_date || undefined,
+      expected_delivery_date: (formData.expected_delivery_date || undefined)!,
       expiry_date: format(expiryDate, 'yyyy-MM-dd'),
-      notes: formData.notes || undefined,
-      supplier_phone: formData.supplier_phone || undefined,
+      notes: (formData.notes || undefined)!,
+      supplier_phone: (formData.supplier_phone || undefined)!,
       created_by: employee?.name || 'Unknown'
     });
 

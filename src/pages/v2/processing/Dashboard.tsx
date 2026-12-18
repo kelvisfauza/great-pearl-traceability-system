@@ -4,7 +4,7 @@ import V2Navigation from "@/components/v2/V2Navigation";
 import PriceTicker from "@/components/PriceTicker";
 import { Factory, Cog, Package, Scale, Timer, CheckCircle2, Activity, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 
 const ProcessingDashboard = () => {
   const { employee } = useAuth();

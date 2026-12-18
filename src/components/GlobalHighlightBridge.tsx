@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useLocation, useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "@/lib/router-compat";
 
 /**
  * Universal search-result highlighter.
@@ -85,7 +85,7 @@ const GlobalHighlightBridge = () => {
         setTimeout(() => attempt(tries + 1), 400);
         return;
       }
-      targets[0].scrollIntoView({ behavior: "smooth", block: "center" });
+      targets[0]!.scrollIntoView({ behavior: "smooth", block: "center" });
       targets.forEach((el) => {
         el.classList.add(...HIGHLIGHT_CLASSES);
         marked.push(el);

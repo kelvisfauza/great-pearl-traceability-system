@@ -28,8 +28,8 @@ export async function backfillSalesTracking() {
     
     snapshot.forEach(doc => {
       const data = doc.data();
-      const type = (data.coffee_type || '').toLowerCase().trim();
-      const kg = Number(data.kilograms || 0);
+      const type = (data["coffee_type"] || '').toLowerCase().trim();
+      const kg = Number(data["kilograms"] || 0);
       
       if (kg > 0 && type) {
         if (!coffeeRecordsByType[type]) {
@@ -37,16 +37,16 @@ export async function backfillSalesTracking() {
         }
         coffeeRecordsByType[type].push({
           id: doc.id,
-          batch: data.batch_number || '',
+          batch: data["batch_number"] || '',
           kg: kg,
-          created: data.created_at || new Date().toISOString()
+          created: data["created_at"] || new Date().toISOString()
         });
       }
     });
     
     // Sort by creation date (FIFO)
     Object.keys(coffeeRecordsByType).forEach(type => {
-      coffeeRecordsByType[type].sort((a, b) => 
+      coffeeRecordsByType[type]!.sort((a, b) => 
         new Date(a.created).getTime() - new Date(b.created).getTime()
       );
     });

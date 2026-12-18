@@ -37,7 +37,7 @@ export const useSupplierSubcontracts = () => {
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      setSubcontracts(data || []);
+      setSubcontracts(((data || [])! as any));
     } catch (error: any) {
       console.error('Error fetching subcontracts:', error);
       toast({
@@ -66,7 +66,7 @@ export const useSupplierSubcontracts = () => {
         data.forEach(item => {
           const match = item.contract_ref.match(/GPC\s*(\d+)/);
           if (match) {
-            const num = parseInt(match[1]);
+            const num = parseInt(match[1]!);
             if (num > maxNum) maxNum = num;
           }
         });
@@ -93,7 +93,7 @@ export const useSupplierSubcontracts = () => {
 
       if (error) throw error;
 
-      setSubcontracts(prev => [newContract, ...prev]);
+      setSubcontracts((prev => [newContract, ...prev] as any));
       toast({
         title: "Success",
         description: `Subcontract ${contract_ref} created successfully`

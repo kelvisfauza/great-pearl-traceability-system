@@ -46,7 +46,7 @@ export const useCombinedCustomerBalances = () => {
 
       if (error) throw error;
 
-      return (supabaseCustomers || []).map(customer => ({
+      return ((supabaseCustomers || []) as any[]).map((customer): any => ({
         id: customer.id,
         name: customer.full_name,
         phone: customer.phone,
@@ -80,14 +80,14 @@ export const useCombinedCustomerBalances = () => {
         // Convert supplier advances to customer balance format
         firebaseCustomers.push({
           id: doc.id,
-          name: advance.supplier_name || 'Unknown Supplier',
-          phone: advance.phone || undefined,
-          address: advance.location || undefined,
-          current_balance: advance.amount || 0,
+          name: advance["supplier_name"] || 'Unknown Supplier',
+          phone: advance["phone"] || undefined,
+          address: advance["location"] || undefined,
+          current_balance: advance["amount"] || 0,
           status: 'Active',
           source: 'firebase' as const,
-          created_at: advance.created_at || new Date().toISOString(),
-          opening_balance: advance.amount || 0
+          created_at: advance["created_at"] || new Date().toISOString(),
+          opening_balance: advance["amount"] || 0
         });
       });
 
@@ -108,7 +108,7 @@ export const useCombinedCustomerBalances = () => {
 
       if (error) throw error;
 
-      return (supabasePayments || []).map(payment => ({
+      return ((supabasePayments || []) as any[]).map((payment): any => ({
         id: payment.id,
         customer_id: payment.customer_id,
         customer_name: payment.customer_name,
@@ -192,7 +192,7 @@ export const useCombinedCustomerBalances = () => {
             previous_balance: previousBalance,
             new_balance: newBalance,
             payment_method: paymentData.payment_method,
-            notes: paymentData.notes,
+            notes: paymentData.notes!,
             date: paymentData.date,
             created_by: paymentData.created_by
           }])

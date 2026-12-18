@@ -107,7 +107,7 @@ const AwardPerDiemDialog = ({ financeAward = false }: { financeAward?: boolean }
       try {
         await sendPaymentReceipt({
           paymentType: 'general',
-          paidTo: { name: emp.name, phone: emp.phone || '', email: emp.email || undefined },
+          paidTo: { name: emp.name, phone: emp.phone || '', email: (emp.email || undefined)! },
           description: `Per Diem Award — ${reason}`,
           invoiceNumber: reference,
           amount: parseFloat(amount),
@@ -118,8 +118,8 @@ const AwardPerDiemDialog = ({ financeAward = false }: { financeAward?: boolean }
           paidOn: new Date().toISOString(),
           processedBy: employee?.name || 'Finance',
           notes: 'Per diem credited to employee wallet.',
-          recipientEmail: emp.email || undefined,
-          recipientPhone: emp.phone || undefined,
+          recipientEmail: (emp.email || undefined)!,
+          recipientPhone: (emp.phone || undefined)!,
         });
       } catch (receiptErr) {
         console.error('Per diem receipt failed:', receiptErr);
@@ -160,7 +160,7 @@ const AwardPerDiemDialog = ({ financeAward = false }: { financeAward?: boolean }
         <div><p className="font-medium">{request.employee_name}</p><p className="text-xs text-muted-foreground">{request.document_number} · Admin approved</p><p className="text-sm">UGX {Number(request.amount).toLocaleString()}</p></div>
         <Button onClick={() => {
           setRequestId(request.id); setSelectedEmployee(request.employee_id); setRefNumber(request.document_number);
-          setAmount(String(request.amount)); setReason(request.form_data.purpose || ''); setWorkType(request.form_data.workType || 'other'); setOpen(true);
+          setAmount(String(request.amount)); setReason(request.form_data["purpose"] || ''); setWorkType(request.form_data["workType"] || 'other'); setOpen(true);
         }}>Award per diem for {request.employee_name}</Button>
       </div>)}
       {financeAward && financeAuthorized && (
@@ -188,8 +188,8 @@ const AwardPerDiemDialog = ({ financeAward = false }: { financeAward?: boolean }
                 setSelectedEmployee(request.employee_id);
                 setRefNumber(request.document_number);
                 setAmount(String(request.amount));
-                setReason(request.form_data.purpose || "");
-                setWorkType(request.form_data.workType || "other");
+                setReason(request.form_data["purpose"] || "");
+                setWorkType(request.form_data["workType"] || "other");
               }}>
                 <SelectTrigger><SelectValue placeholder="Select printed request" /></SelectTrigger>
                 <SelectContent>{requests?.map(r => <SelectItem key={r.id} value={r.id}>{r.employee_name} — {r.document_number}</SelectItem>)}</SelectContent>

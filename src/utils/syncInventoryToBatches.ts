@@ -87,7 +87,7 @@ export const addCoffeeRecordToBatches = async (record: CoffeeRecordForBatch) => 
     return { added: false, kilograms: 0 };
   }
 
-  const batchDate = (record.date || new Date().toISOString().split("T")[0]).slice(0, 10);
+  const batchDate = (record.date || new Date().toISOString().split("T")[0])!.slice(0, 10);
   const batch = await getOrCreateDailyBatch(record.coffee_type, batchDate);
 
   const kg = Number(record.kilograms || 0);

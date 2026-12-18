@@ -94,7 +94,7 @@ export const AddExpenseModal = ({ open, onClose, onSuccess }: AddExpenseModalPro
           current_balance: newBalance,
           updated_by: employee?.name || 'Finance'
         })
-        .eq('id', cashBalance?.id);
+        .eq('id', cashBalance?.id!);
 
       if (balanceError) throw balanceError;
 
@@ -118,14 +118,14 @@ export const AddExpenseModal = ({ open, onClose, onSuccess }: AddExpenseModalPro
       // Also record in daily tasks for tracking
       await supabase
         .from('daily_tasks')
-        .insert({
+        .insert(({
           task_type: 'expense',
           description: `${formData.category}: ${formData.description}`,
           amount: amount,
           completed_by: employee?.name || 'Finance Department',
           department: 'Finance',
           date: new Date().toISOString().split('T')[0]
-        });
+        } as any));
 
       toast({
         title: "Expense Added",

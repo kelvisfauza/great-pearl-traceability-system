@@ -47,7 +47,7 @@ export const updateEmployeePermissions = async (email: string, updates: {
     const employeeSnapshot = await getDocs(employeesQuery);
     if (!employeeSnapshot.empty) {
       const employeeDoc = employeeSnapshot.docs[0];
-      await updateDoc(doc(db, 'employees', employeeDoc.id), {
+      await updateDoc(doc(db, 'employees', employeeDoc!.id), {
         ...updates,
         updated_at: new Date().toISOString(),
       });

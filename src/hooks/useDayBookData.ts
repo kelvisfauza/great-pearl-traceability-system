@@ -159,7 +159,7 @@ export const useDayBookData = (selectedDate: Date = new Date()) => {
               const supplierMatch = transaction.notes?.match(/Payment to (.+?) -/);
               if (supplierMatch) {
                 report.suppliersPaid.push({
-                  supplier: supplierMatch[1],
+                  supplier: supplierMatch[1]!,
                   amount: amount,
                   batchNumber: transaction.reference || '',
                   inputBy: transaction.created_by || 'System'

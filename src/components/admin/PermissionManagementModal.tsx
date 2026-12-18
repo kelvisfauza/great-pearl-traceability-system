@@ -71,7 +71,7 @@ const PermissionManagementModal: React.FC<PermissionManagementModalProps> = ({
   const handleRoleChange = (role: string) => {
     setSelectedRole(role);
     if (role in GRANULAR_ROLE_PRESETS) {
-      setSelectedPermissions([...GRANULAR_ROLE_PRESETS[role]]);
+      setSelectedPermissions([...(GRANULAR_ROLE_PRESETS[role] ?? [])]);
     }
   };
 
@@ -112,7 +112,7 @@ const PermissionManagementModal: React.FC<PermissionManagementModalProps> = ({
 
   const handleResetToRoleDefaults = () => {
     if (selectedRole in GRANULAR_ROLE_PRESETS) {
-      setSelectedPermissions([...GRANULAR_ROLE_PRESETS[selectedRole]]);
+      setSelectedPermissions([...(GRANULAR_ROLE_PRESETS[selectedRole] ?? [])]);
     }
   };
 

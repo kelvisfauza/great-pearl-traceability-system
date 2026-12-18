@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from '@/lib/router-compat';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -101,7 +101,7 @@ const ScanWeighBridge = () => {
       const r = data[i * 4];
       const g = data[i * 4 + 1];
       const b = data[i * 4 + 2];
-      const gray = (r + g + b) / 3;
+      const gray = (r! + g! + b!) / 3;
       // Thermal receipts are very white/bright
       binary[i] = gray > 170 ? 1 : 0;
     }

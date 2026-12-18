@@ -58,7 +58,7 @@ const FaceEnrollment: React.FC = () => {
     try {
       const deviceLabel =
         typeof navigator !== 'undefined'
-          ? navigator.userAgent.split(') ')[0].split('(').pop()?.slice(0, 60) || 'This device'
+          ? navigator.userAgent.split(') ')[0]!.split('(').pop()?.slice(0, 60) || 'This device'
           : 'This device';
 
       const payload = {

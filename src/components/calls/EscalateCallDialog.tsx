@@ -33,7 +33,7 @@ const EscalateCallDialog = ({ open, onClose, currentPeer, callType, onEscalate }
       setLoading(true);
       try {
         const directoryUsers = await loadEmployeeDirectory({
-          currentUserId: user?.id,
+          currentUserId: user?.id!,
           excludeUserIds: [currentPeer?.userId],
         });
         setUsers(directoryUsers);

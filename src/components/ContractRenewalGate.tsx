@@ -88,7 +88,7 @@ const ContractRenewalGate = () => {
         return;
       }
       const c = (contracts || [])[0];
-      const todayDate = new Date(today);
+      const todayDate = new Date(today!);
       if (c && c.contract_end_date && new Date(c.contract_end_date) < todayDate) {
         // Has an actual expired contract row
         setExpired(c as ExpiredContract);
@@ -102,7 +102,7 @@ const ContractRenewalGate = () => {
           if (derivedEnd < todayDate) {
             setExpired({
               id: null,
-              contract_end_date: derivedEnd.toISOString().split('T')[0],
+              contract_end_date: derivedEnd.toISOString().split('T')[0]!,
               contract_type: 'Fixed Term (provisional)',
               position: (employee as any).position || 'N/A',
               department: (employee as any).department || 'N/A',
@@ -269,7 +269,7 @@ const ContractRenewalGate = () => {
               <TabsContent value="accept" className="space-y-5 mt-0">
               <div className="space-y-2">
                 <Label>Renewal duration: <span className="text-primary font-semibold">{months} month{months > 1 ? 's' : ''}</span></Label>
-                <Slider value={[months]} onValueChange={(v) => setMonths(v[0])} min={3} max={6} step={1} />
+                <Slider value={[months]} onValueChange={(v) => setMonths(v[0]!)} min={3} max={6} step={1} />
                 <p className="text-xs text-muted-foreground">Minimum 3 months, maximum 6 months</p>
               </div>
 
@@ -332,7 +332,7 @@ const ContractRenewalGate = () => {
 
                 <div className="space-y-2">
                   <Label>Renewal duration: <span className="text-primary font-semibold">{months} month{months > 1 ? 's' : ''}</span></Label>
-                  <Slider value={[months]} onValueChange={(v) => setMonths(v[0])} min={3} max={6} step={1} />
+                  <Slider value={[months]} onValueChange={(v) => setMonths(v[0]!)} min={3} max={6} step={1} />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

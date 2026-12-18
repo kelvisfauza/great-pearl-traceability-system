@@ -30,7 +30,7 @@ export default function PerDiemRequestApprovals() {
     setBusy(id);
     try {
       const { error } = await supabase.rpc('review_per_diem_request', {
-        p_id: id, p_approve: approve, p_reason: approve ? undefined : reason.trim(),
+        p_id: id, p_approve: approve, p_reason: (approve ? undefined : reason.trim())!,
       });
       if (error) throw error;
       await Promise.all([
@@ -60,10 +60,10 @@ export default function PerDiemRequestApprovals() {
       return <article key={r.id} className="space-y-3 rounded-lg border bg-card p-4">
         <div className="flex flex-wrap justify-between gap-2"><div><h4 className="font-medium">{r.employee_name}</h4><p className="text-xs font-mono text-muted-foreground break-all">{r.document_number}</p></div><strong>UGX {Number(r.amount).toLocaleString()}</strong></div>
         <dl className="grid gap-2 text-sm sm:grid-cols-2">
-          <div><dt className="text-muted-foreground">Purpose</dt><dd className="break-words">{r.form_data.purpose}</dd></div>
-          <div><dt className="text-muted-foreground">Destination</dt><dd className="break-words">{r.form_data.destination}</dd></div>
-          <div><dt className="text-muted-foreground">Dates</dt><dd>{r.form_data.startDate} — {r.form_data.endDate}</dd></div>
-          <div><dt className="text-muted-foreground">Days / daily rate</dt><dd>{r.form_data.days} / UGX {Number(r.form_data.ratePerDay).toLocaleString()}</dd></div>
+          <div><dt className="text-muted-foreground">Purpose</dt><dd className="break-words">{r.form_data["purpose"]}</dd></div>
+          <div><dt className="text-muted-foreground">Destination</dt><dd className="break-words">{r.form_data["destination"]}</dd></div>
+          <div><dt className="text-muted-foreground">Dates</dt><dd>{r.form_data["startDate"]} — {r.form_data["endDate"]}</dd></div>
+          <div><dt className="text-muted-foreground">Days / daily rate</dt><dd>{r.form_data["days"]} / UGX {Number(r.form_data["ratePerDay"]).toLocaleString()}</dd></div>
         </dl>
         {own ? <p className="text-sm text-muted-foreground">Another administrator must review your request.</p> : <>
           {rejectId === r.id && <div className="space-y-2"><Label htmlFor={`reject-${r.id}`}>Reason for rejection</Label><Textarea id={`reject-${r.id}`} value={reason} onChange={e => setReason(e.target.value)} maxLength={1000} /></div>}

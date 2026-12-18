@@ -18,7 +18,7 @@ export interface HolidayTheme {
 
 export const useHolidayTheme = () => {
   const today = new Date().toISOString().split("T")[0];
-  const todayMonth = today.slice(5); // MM-DD
+  const todayMonth = today!.slice(5); // MM-DD
 
   return useQuery({
     queryKey: ["holiday-theme", today],
@@ -27,7 +27,7 @@ export const useHolidayTheme = () => {
       const { data: exactMatch } = await supabase
         .from("public_holidays")
         .select("*")
-        .eq("holiday_date", today)
+        .eq("holiday_date", today!)
         .eq("is_active", true)
         .maybeSingle();
 

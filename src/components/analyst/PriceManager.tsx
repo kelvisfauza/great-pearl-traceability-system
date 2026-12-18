@@ -68,8 +68,8 @@ const PriceManager = () => {
       
       // Update global prices with fetched data and save to database
       await updateMarketPrices({
-        iceArabica: mockData[0].price,
-        iceRobusta: mockData[1].price
+        iceArabica: mockData[0]!.price,
+        iceRobusta: mockData[1]!.price
       });
 
       toast({

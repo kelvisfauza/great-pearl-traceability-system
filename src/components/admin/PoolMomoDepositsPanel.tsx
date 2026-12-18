@@ -73,7 +73,8 @@ export default function PoolMomoDepositsPanel({ canDeposit, onPosted }: { canDep
     } catch (e: any) {
       toast.error(e.message);
     } finally { setBusy(false); }
-  };
+  return undefined;
+};
 
   return (
     <Card>

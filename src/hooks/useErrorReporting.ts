@@ -162,9 +162,9 @@ export const useErrorReporting = () => {
         errorType,
         severity,
         component,
-        stackTrace,
+        stackTrace: stackTrace!,
         userAgent: navigator.userAgent,
-        userId,
+        userId: userId!,
         timestamp: new Date().toISOString(),
         status: 'open',
         recommendation,
@@ -184,7 +184,8 @@ export const useErrorReporting = () => {
         variant: "destructive"
       });
     }
-  };
+  return undefined;
+};
 
   const fetchErrors = async () => {
     try {

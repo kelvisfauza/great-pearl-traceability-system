@@ -44,7 +44,7 @@ export default function DisplayTvSettings() {
   return <div className="space-y-8">
     <section className="space-y-3">
       <h3 className="font-semibold">Slide speed: {s.speed.toFixed(1)}×</h3>
-      <Slider min={0.5} max={4} step={0.1} value={[s.speed]} onValueChange={([v]) => setS(p => ({ ...p, speed: v }))} />
+      <Slider min={0.5} max={4} step={0.1} value={[s.speed]} onValueChange={([v]) => setS((p => ({ ...p, speed: v }) as any))} />
       <p className="text-sm text-muted-foreground">A 16-second slide now shows for {Math.round(scaledDuration(16000, s.speed) / 1000)} seconds. Higher is faster.</p>
     </section>
 

@@ -222,7 +222,7 @@ const SessionLogs = () => {
                 {/* Location */}
                 {log.location_address && (
                   <p className="text-xs text-muted-foreground flex items-center gap-1">
-                    <MapPin className="h-3 w-3 text-primary flex-shrink-0" />
+                    <MapPin className="h-3 w-3 text-primary shrink-0" />
                     <span className="truncate">{log.location_address}</span>
                     {savedCoordinate(log.latitude, log.longitude) && (
                       <span className="text-[10px] text-muted-foreground/60">

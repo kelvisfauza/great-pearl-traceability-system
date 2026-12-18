@@ -51,28 +51,28 @@ export default function V3Receiving() {
   const create = useMutation({
     mutationFn: async () => {
       const seq = Date.now().toString().slice(-6);
-      const gross = Number(form.gross_weight || 0);
-      const tare = Number(form.tare_weight || 0);
+      const gross = Number(form["gross_weight"] || 0);
+      const tare = Number(form["tare_weight"] || 0);
       const net = gross > 0 ? gross - tare : 0;
-      const { error } = await supabase.from('v3_receiving_records').insert({
+      const { error } = await supabase.from('v3_receiving_records').insert(({
         receiving_number: `YEDA-RCV-${seq}`,
         sample_code: `S-${seq}`,
-        branch_id: form.branch_id || null,
-        supplier_id: form.supplier_id || null,
-        workflow: form.workflow,
-        coffee_type: form.coffee_type,
-        processing_type: form.processing_type || null,
-        bags: Number(form.bags || 0),
-        packaging_type: form.packaging_type || null,
+        branch_id: form["branch_id"] || null,
+        supplier_id: form["supplier_id"] || null,
+        workflow: form["workflow"],
+        coffee_type: form["coffee_type"]!,
+        processing_type: form["processing_type"] || null,
+        bags: Number(form["bags"] || 0),
+        packaging_type: form["packaging_type"] || null,
         gross_weight: gross || null,
         tare_weight: tare || null,
         net_weight: net || null,
-        reference_price: form.reference_price ? Number(form.reference_price) : null,
-        vehicle: form.vehicle || null,
-        driver_name: form.driver_name || null,
-        status: form.workflow === 'quality_first' ? 'awaiting_quality' : 'draft',
+        reference_price: form["reference_price"] ? Number(form["reference_price"]) : null,
+        vehicle: form["vehicle"] || null,
+        driver_name: form["driver_name"] || null,
+        status: form["workflow"] === 'quality_first' ? 'awaiting_quality' : 'draft',
         created_by: (await supabase.auth.getUser()).data.user?.id,
-      });
+      } as any));
       if (error) throw error;
     },
     onSuccess: () => {
@@ -123,7 +123,7 @@ export default function V3Receiving() {
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <Label>Workflow</Label>
-                <Select value={form.workflow} onValueChange={(v) => setForm({ ...form, workflow: v })}>
+                <Select value={form["workflow"]} onValueChange={(v) => setForm({ ...form, workflow: v })}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="quality_first">A — Quality first</SelectItem>
@@ -133,21 +133,21 @@ export default function V3Receiving() {
               </div>
               <div>
                 <Label>Branch</Label>
-                <Select value={form.branch_id} onValueChange={(v) => setForm({ ...form, branch_id: v })}>
+                <Select value={form["branch_id"]} onValueChange={(v) => setForm({ ...form, branch_id: v })}>
                   <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
                   <SelectContent>{branches.map((b: any) => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
               <div>
                 <Label>Supplier</Label>
-                <Select value={form.supplier_id} onValueChange={(v) => setForm({ ...form, supplier_id: v })}>
+                <Select value={form["supplier_id"]} onValueChange={(v) => setForm({ ...form, supplier_id: v })}>
                   <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
                   <SelectContent>{suppliers.map((s: any) => <SelectItem key={s.id} value={s.id}>{s.code} — {s.name}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
               <div>
                 <Label>Coffee type</Label>
-                <Select value={form.coffee_type} onValueChange={(v) => setForm({ ...form, coffee_type: v })}>
+                <Select value={form["coffee_type"]} onValueChange={(v) => setForm({ ...form, coffee_type: v })}>
                   <SelectTrigger><SelectValue placeholder="Select coffee type" /></SelectTrigger>
                   <SelectContent>
                     {coffeeTypes.map((t: any) => <SelectItem key={t.id} value={t.name}>{t.name}</SelectItem>)}
@@ -156,7 +156,7 @@ export default function V3Receiving() {
               </div>
               <div>
                 <Label>Processing type</Label>
-                <Select value={form.processing_type || ''} onValueChange={(v) => setForm({ ...form, processing_type: v })}>
+                <Select value={form["processing_type"] || ''} onValueChange={(v) => setForm({ ...form, processing_type: v })}>
                   <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="Washed">Washed</SelectItem>
@@ -166,10 +166,10 @@ export default function V3Receiving() {
                   </SelectContent>
                 </Select>
               </div>
-              <div><Label>Bags</Label><Input type="number" value={form.bags || ''} onChange={(e) => setForm({ ...form, bags: e.target.value })} /></div>
+              <div><Label>Bags</Label><Input type="number" value={form["bags"] || ''} onChange={(e) => setForm({ ...form, bags: e.target.value })} /></div>
               <div>
                 <Label>Packaging</Label>
-                <Select value={form.packaging_type || ''} onValueChange={(v) => setForm({ ...form, packaging_type: v })}>
+                <Select value={form["packaging_type"] || ''} onValueChange={(v) => setForm({ ...form, packaging_type: v })}>
                   <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="Sisal bags">Sisal bags</SelectItem>
@@ -178,11 +178,11 @@ export default function V3Receiving() {
                   </SelectContent>
                 </Select>
               </div>
-              <div><Label>Gross weight (kg)</Label><Input type="number" value={form.gross_weight || ''} onChange={(e) => setForm({ ...form, gross_weight: e.target.value })} /></div>
-              <div><Label>Tare weight (kg)</Label><Input type="number" value={form.tare_weight || ''} onChange={(e) => setForm({ ...form, tare_weight: e.target.value })} /></div>
-              <div><Label>Reference price (UGX/kg)</Label><Input type="number" value={form.reference_price || ''} onChange={(e) => setForm({ ...form, reference_price: e.target.value })} /></div>
-              <div><Label>Driver name</Label><Input value={form.driver_name || ''} onChange={(e) => setForm({ ...form, driver_name: e.target.value })} /></div>
-              <div><Label>Vehicle</Label><Input value={form.vehicle || ''} onChange={(e) => setForm({ ...form, vehicle: e.target.value })} /></div>
+              <div><Label>Gross weight (kg)</Label><Input type="number" value={form["gross_weight"] || ''} onChange={(e) => setForm({ ...form, gross_weight: e.target.value })} /></div>
+              <div><Label>Tare weight (kg)</Label><Input type="number" value={form["tare_weight"] || ''} onChange={(e) => setForm({ ...form, tare_weight: e.target.value })} /></div>
+              <div><Label>Reference price (UGX/kg)</Label><Input type="number" value={form["reference_price"] || ''} onChange={(e) => setForm({ ...form, reference_price: e.target.value })} /></div>
+              <div><Label>Driver name</Label><Input value={form["driver_name"] || ''} onChange={(e) => setForm({ ...form, driver_name: e.target.value })} /></div>
+              <div><Label>Vehicle</Label><Input value={form["vehicle"] || ''} onChange={(e) => setForm({ ...form, vehicle: e.target.value })} /></div>
             </div>
             <DialogFooter><Button onClick={() => create.mutate()} disabled={create.isPending}>Create record</Button></DialogFooter>
           </DialogContent>

@@ -68,7 +68,7 @@ const EUDRInventoryLinking = () => {
         .order('purchase_date', { ascending: false });
 
       if (error) throw error;
-      setSources(data || []);
+      setSources(((data || [])! as any));
     } catch (error) {
       console.error('Error fetching inventory sources:', error);
       toast.error('Failed to load inventory sources');
@@ -79,7 +79,7 @@ const EUDRInventoryLinking = () => {
 
   const getSupplierDisplay = (source: InventorySource) => {
     const supplier = source.supplier_id ? suppliers[source.supplier_id] : null;
-    return formatSupplierDisplay({ supplier, fallbackName: source.supplier_name });
+    return formatSupplierDisplay({ supplier: supplier!, fallbackName: source.supplier_name });
   };
 
   useEffect(() => {
@@ -129,10 +129,10 @@ const EUDRInventoryLinking = () => {
       filtered = filtered.filter(s => s.purchase_date === today);
     } else if (dateFilter === 'week') {
       const weekAgo = new Date(now.setDate(now.getDate() - 7)).toISOString().split('T')[0];
-      filtered = filtered.filter(s => s.purchase_date >= weekAgo);
+      filtered = filtered.filter(s => s.purchase_date >= weekAgo!);
     } else if (dateFilter === 'month') {
       const monthAgo = new Date(now.setMonth(now.getMonth() - 1)).toISOString().split('T')[0];
-      filtered = filtered.filter(s => s.purchase_date >= monthAgo);
+      filtered = filtered.filter(s => s.purchase_date >= monthAgo!);
     }
 
     return filtered;
@@ -182,7 +182,7 @@ const EUDRInventoryLinking = () => {
           total_receipts: selectedSources.length,
           batch_number: batchNumber,
           total_bulked_coffee: totalSelectedKg,
-          date: new Date().toISOString().split('T')[0],
+          date: new Date().toISOString().split('T')[0]!,
           status: 'documented',
           documentation_notes: documentNotes || `Traced from ${selectedSources.length} inventory receipts`
         })

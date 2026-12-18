@@ -1,6 +1,6 @@
 
 import React, { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -61,7 +61,7 @@ const Auth = () => {
   const { toast } = useToast();
   const [microsoftEnabled, setMicrosoftEnabled] = useState(false);
   useEffect(() => {
-    const url = import.meta.env.VITE_SUPABASE_URL; const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+    const url = import.meta.env["VITE_SUPABASE_URL"]; const key = import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
     fetch(`${url}/auth/v1/settings`, { headers: { apikey: key } }).then(r => r.json()).then(d => setMicrosoftEnabled(d?.external?.azure === true)).catch(() => {});
   }, []);
   const { data: holiday } = useHolidayTheme();
@@ -212,7 +212,7 @@ const Auth = () => {
     setShowSystemSelection(false);
     setFaceError('');
     setError('');
-    const fallbackName = String(user.user_metadata?.full_name || user.user_metadata?.name || user.email || 'User');
+    const fallbackName = String(user.user_metadata?.["full_name"] || user.user_metadata?.["name"] || user.email || 'User');
     setPendingLoginEmail(employee?.email || user.email || '');
     setWelcomeName(
       employee?.name || fallbackName
@@ -310,7 +310,7 @@ const Auth = () => {
       const { data: { user } } = await supabase.auth.getUser();
       console.log('👤 User data retrieved:', user?.email);
       const requiresPasswordChange = result.requiresPasswordChange || 
-                                    user?.user_metadata?.requires_password_change === true;
+                                    user?.user_metadata?.["requires_password_change"] === true;
       
       if (requiresPasswordChange) {
         console.log('🔐 User requires password change');
@@ -360,7 +360,7 @@ const Auth = () => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       // New devices stay pending until an admin (or the user's email link) approves them.
-      const metaName = (user?.user_metadata?.full_name || user?.user_metadata?.name || '').trim();
+      const metaName = (user?.user_metadata?.["full_name"] || user?.user_metadata?.["name"] || '').trim();
       if (metaName) {
         displayName = metaName;
       } else if (pendingLoginEmail) {
@@ -375,7 +375,7 @@ const Auth = () => {
       console.warn('Could not resolve welcome name:', e);
     }
     if (!displayName) {
-      displayName = (pendingLoginEmail || email).split('@')[0].replace(/[._-]+/g, ' ');
+      displayName = (pendingLoginEmail || email).split('@')[0]!.replace(/[._-]+/g, ' ');
     }
     setWelcomeName(displayName);
     setShowWelcomeSplash(true);
@@ -849,7 +849,7 @@ const Auth = () => {
 
                     required
                     disabled={loading}
-                    className="auth-input w-full h-12 pl-12 pr-4 rounded-xl outline-none transition-all duration-200"
+                    className="auth-input w-full h-12 pl-12 pr-4 rounded-xl outline-hidden transition-all duration-200"
                     style={{
                       background: '#ffffff',
                       border: `1px solid ${focusedField === 'email' ? 'rgba(201,168,76,0.75)' : 'rgba(6,78,59,0.14)'}`,
@@ -894,7 +894,7 @@ const Auth = () => {
 
                     required
                     disabled={loading}
-                    className="auth-input w-full h-12 pl-12 pr-11 rounded-xl outline-none transition-all duration-200"
+                    className="auth-input w-full h-12 pl-12 pr-11 rounded-xl outline-hidden transition-all duration-200"
                     style={{
                       background: '#ffffff',
                       border: `1px solid ${focusedField === 'password' ? 'rgba(201,168,76,0.75)' : 'rgba(6,78,59,0.14)'}`,
@@ -921,7 +921,7 @@ const Auth = () => {
                 className="flex items-start gap-2 p-3 rounded-xl text-sm"
                 style={{ background: 'rgba(220,38,38,0.08)', border: '1px solid rgba(220,38,38,0.25)', color: '#991b1b' }}
               >
-                <AlertCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />
+                <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
                 <span>{error}</span>
               </div>
             )}
@@ -1108,7 +1108,7 @@ const Auth = () => {
                   className="flex items-start gap-2 p-3 rounded-md text-xs"
                   style={{ background: 'rgba(220,38,38,0.08)', border: '1px solid rgba(220,38,38,0.25)', color: '#991b1b' }}
                 >
-                  <AlertCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />
+                  <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
                   <span>{faceError}</span>
                 </div>
               )}

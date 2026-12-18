@@ -27,7 +27,8 @@ const FeatureAnnouncementModal = ({ onOpenAnnouncement }: FeatureAnnouncementMod
       }, 2000);
       return () => clearTimeout(timer);
     }
-  }, []);
+  return undefined;
+}, []);
 
   const handleClose = () => {
     setIsOpen(false);

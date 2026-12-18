@@ -168,15 +168,15 @@ export const testSpecificAccount = async (email: string, password: string) => {
     const employeeSnapshot = await getDocs(employeeQuery);
     
     if (!employeeSnapshot.empty) {
-      const employee = employeeSnapshot.docs[0].data();
+      const employee = employeeSnapshot.docs[0]!.data();
       console.log(`  ✅ Employee record found!`);
-      console.log(`  👤 Name: ${employee.name}`);
-      console.log(`  🏢 Department: ${employee.department}`);
-      console.log(`  🔗 Auth UID: ${employee.authUserId}`);
+      console.log(`  👤 Name: ${employee["name"]}`);
+      console.log(`  🏢 Department: ${employee["department"]}`);
+      console.log(`  🔗 Auth UID: ${employee["authUserId"]}`);
       
-      if (employee.authUserId !== userCredential.user.uid) {
+      if (employee["authUserId"] !== userCredential.user.uid) {
         console.log(`  ⚠️ UID mismatch! Updating employee record...`);
-        await updateDoc(doc(db, 'employees', employeeSnapshot.docs[0].id), {
+        await updateDoc(doc(db, 'employees', employeeSnapshot.docs[0]!.id), {
           authUserId: userCredential.user.uid,
           updated_at: new Date().toISOString()
         });

@@ -36,7 +36,7 @@ const EmployeeOfTheMonthWidget = () => {
     'July', 'August', 'September', 'October', 'November', 'December'];
 
   const firstWinner = winners[0];
-  const monthLabel = `${monthNames[firstWinner?.month] || ''} ${firstWinner?.year || ''}`;
+  const monthLabel = `${monthNames[firstWinner?.month!] || ''} ${firstWinner?.year || ''}`;
 
   const rankIcons = [
     <Crown className="h-5 w-5 text-amber-500" />,

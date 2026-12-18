@@ -45,10 +45,10 @@ const MonthlyReconciliation = () => {
     // Helper function to add sections
     const addSection = (title: string, items: Array<{ label: string; value: string }>) => {
       doc.setFontSize(12);
-      doc.setFont(undefined, "bold");
+      doc.setFont((undefined as any), "bold");
       doc.text(title, 20, yPos);
       yPos += 7;
-      doc.setFont(undefined, "normal");
+      doc.setFont((undefined as any), "normal");
       doc.setFontSize(10);
 
       items.forEach(item => {

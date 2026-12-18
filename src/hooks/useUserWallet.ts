@@ -128,10 +128,10 @@ export const useUserWallet = () => {
           return {
             id: w.id,
             amount: Number(w.amount) || 0,
-            service_fee: Number(details?.service_fee ?? withdrawalServiceCharge(Number(w.amount))),
+            service_fee: Number(details?.["service_fee"] ?? withdrawalServiceCharge(Number(w.amount))),
             phone_number: w.disbursement_phone || 'N/A',
             status: w.status || 'pending',
-            request_ref: details?.ref || details?.withdrawal_id || w.id,
+            request_ref: details?.["ref"] || details?.["withdrawal_id"] || w.id,
             channel: normalizeApprovalChannel(w.disbursement_method),
             created_at: w.created_at,
             approval_stage: w.approval_stage || undefined,

@@ -2,7 +2,7 @@ import Layout from "@/components/Layout";
 import { FieldOperationsManagement } from "@/components/admin/FieldOperationsManagement";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Printer } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useFieldOperationsData } from "@/hooks/useFieldOperationsData";
 import { format } from "date-fns";
 import { useToast } from "@/hooks/use-toast";

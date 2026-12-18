@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -159,10 +159,10 @@ export default function MobileGrnScanner() {
             const capabilities = scanner.getRunningTrackCapabilities?.() as any;
             const advanced: Record<string, unknown> = {};
             if (capabilities?.zoom) {
-              advanced.zoom = Math.min(3, Number(capabilities.zoom.max || 2));
+              advanced["zoom"] = Math.min(3, Number(capabilities.zoom.max || 2));
             }
             if (Array.isArray(capabilities?.focusMode) && capabilities.focusMode.includes("continuous")) {
-              advanced.focusMode = "continuous";
+              advanced["focusMode"] = "continuous";
             }
             if (Object.keys(advanced).length) {
               await scanner.applyVideoConstraints({ advanced: [advanced] } as any);
@@ -304,7 +304,8 @@ export default function MobileGrnScanner() {
                   const ref = parseGrnReference(manual) || manual.trim();
                   if (!ref) return toast.error("Enter a GRN number");
                   send(ref);
-                }}
+                return undefined;
+}}
               >
                 Send
               </Button>

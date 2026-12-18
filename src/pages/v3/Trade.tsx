@@ -57,8 +57,8 @@ export default function V3Trade() {
     mutationFn: async () => {
       const { data, error } = await (supabase.rpc as any)('v3_allocate_to_contract', {
         p_contract_id: allocContract.id,
-        p_batch_id: allocForm.batch_id,
-        p_kilograms: Number(allocForm.kilograms || 0),
+        p_batch_id: allocForm["batch_id"],
+        p_kilograms: Number(allocForm["kilograms"] || 0),
       });
       if (error) throw error;
       return data as any;
@@ -90,23 +90,23 @@ export default function V3Trade() {
 
   const create = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from('v3_contracts').insert({
-        contract_number: `YEDA-${form.contract_type === 'buyer' ? 'BC' : 'SC'}-${Date.now().toString().slice(-6)}`,
-        contract_type: form.contract_type,
-        counterparty_name: form.counterparty_name,
-        counterparty_country: form.counterparty_country || null,
-        coffee_type: form.coffee_type,
-        grade: form.grade || null,
-        quality_spec: form.quality_spec || null,
-        quantity_kg: Number(form.quantity_kg || 0),
-        price: Number(form.price || 0),
-        currency: form.currency,
-        incoterm: form.incoterm || null,
-        payment_terms: form.payment_terms || null,
-        delivery_from: form.delivery_from || null,
-        delivery_to: form.delivery_to || null,
+      const { error } = await supabase.from('v3_contracts').insert(({
+        contract_number: `YEDA-${form["contract_type"] === 'buyer' ? 'BC' : 'SC'}-${Date.now().toString().slice(-6)}`,
+        contract_type: form["contract_type"],
+        counterparty_name: form["counterparty_name"]!,
+        counterparty_country: form["counterparty_country"] || null,
+        coffee_type: form["coffee_type"]!,
+        grade: form["grade"] || null,
+        quality_spec: form["quality_spec"] || null,
+        quantity_kg: Number(form["quantity_kg"] || 0),
+        price: Number(form["price"] || 0),
+        currency: form["currency"],
+        incoterm: form["incoterm"] || null,
+        payment_terms: form["payment_terms"] || null,
+        delivery_from: form["delivery_from"] || null,
+        delivery_to: form["delivery_to"] || null,
         created_by: (await supabase.auth.getUser()).data.user?.id,
-      });
+      } as any));
       if (error) throw error;
     },
     onSuccess: () => {
@@ -129,7 +129,7 @@ export default function V3Trade() {
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <Label>Type</Label>
-                <Select value={form.contract_type} onValueChange={(v) => setForm({ ...form, contract_type: v })}>
+                <Select value={form["contract_type"]} onValueChange={(v) => setForm({ ...form, contract_type: v })}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="buyer">Buyer contract</SelectItem>
@@ -137,16 +137,16 @@ export default function V3Trade() {
                   </SelectContent>
                 </Select>
               </div>
-              <div><Label>Counterparty</Label><Input value={form.counterparty_name || ''} onChange={(e) => setForm({ ...form, counterparty_name: e.target.value })} /></div>
-              <div><Label>Country</Label><Input value={form.counterparty_country || ''} onChange={(e) => setForm({ ...form, counterparty_country: e.target.value })} /></div>
-              <div><Label>Coffee type</Label><Input value={form.coffee_type || ''} onChange={(e) => setForm({ ...form, coffee_type: e.target.value })} /></div>
-              <div><Label>Grade</Label><Input value={form.grade || ''} onChange={(e) => setForm({ ...form, grade: e.target.value })} /></div>
-              <div><Label>Quantity (kg)</Label><Input type="number" value={form.quantity_kg || ''} onChange={(e) => setForm({ ...form, quantity_kg: e.target.value })} /></div>
-              <div><Label>Price / kg</Label><Input type="number" value={form.price || ''} onChange={(e) => setForm({ ...form, price: e.target.value })} /></div>
-              <div><Label>Currency</Label><Input value={form.currency || ''} onChange={(e) => setForm({ ...form, currency: e.target.value })} /></div>
-              <div><Label>Incoterm</Label><Input value={form.incoterm || ''} onChange={(e) => setForm({ ...form, incoterm: e.target.value })} /></div>
-              <div><Label>Delivery from</Label><Input type="date" value={form.delivery_from || ''} onChange={(e) => setForm({ ...form, delivery_from: e.target.value })} /></div>
-              <div><Label>Delivery to</Label><Input type="date" value={form.delivery_to || ''} onChange={(e) => setForm({ ...form, delivery_to: e.target.value })} /></div>
+              <div><Label>Counterparty</Label><Input value={form["counterparty_name"] || ''} onChange={(e) => setForm({ ...form, counterparty_name: e.target.value })} /></div>
+              <div><Label>Country</Label><Input value={form["counterparty_country"] || ''} onChange={(e) => setForm({ ...form, counterparty_country: e.target.value })} /></div>
+              <div><Label>Coffee type</Label><Input value={form["coffee_type"] || ''} onChange={(e) => setForm({ ...form, coffee_type: e.target.value })} /></div>
+              <div><Label>Grade</Label><Input value={form["grade"] || ''} onChange={(e) => setForm({ ...form, grade: e.target.value })} /></div>
+              <div><Label>Quantity (kg)</Label><Input type="number" value={form["quantity_kg"] || ''} onChange={(e) => setForm({ ...form, quantity_kg: e.target.value })} /></div>
+              <div><Label>Price / kg</Label><Input type="number" value={form["price"] || ''} onChange={(e) => setForm({ ...form, price: e.target.value })} /></div>
+              <div><Label>Currency</Label><Input value={form["currency"] || ''} onChange={(e) => setForm({ ...form, currency: e.target.value })} /></div>
+              <div><Label>Incoterm</Label><Input value={form["incoterm"] || ''} onChange={(e) => setForm({ ...form, incoterm: e.target.value })} /></div>
+              <div><Label>Delivery from</Label><Input type="date" value={form["delivery_from"] || ''} onChange={(e) => setForm({ ...form, delivery_from: e.target.value })} /></div>
+              <div><Label>Delivery to</Label><Input type="date" value={form["delivery_to"] || ''} onChange={(e) => setForm({ ...form, delivery_to: e.target.value })} /></div>
             </div>
             <DialogFooter><Button onClick={() => create.mutate()} disabled={create.isPending}>Create</Button></DialogFooter>
           </DialogContent>
@@ -223,7 +223,7 @@ export default function V3Trade() {
             </p>
             <div>
               <Label>Stock batch</Label>
-              <Select value={allocForm.batch_id} onValueChange={(v) => setAllocForm({ ...allocForm, batch_id: v })}>
+              <Select value={allocForm["batch_id"]} onValueChange={(v) => setAllocForm({ ...allocForm, batch_id: v })}>
                 <SelectTrigger><SelectValue placeholder="Select a processed batch" /></SelectTrigger>
                 <SelectContent>
                   {batches.map((b: any) => (
@@ -233,7 +233,7 @@ export default function V3Trade() {
               </Select>
               {batches.length === 0 && <p className="text-xs text-muted-foreground mt-1">No processed or export-ready stock is available.</p>}
             </div>
-            <div><Label>Kilograms</Label><Input type="number" value={allocForm.kilograms || ''} onChange={(e) => setAllocForm({ ...allocForm, kilograms: e.target.value })} /></div>
+            <div><Label>Kilograms</Label><Input type="number" value={allocForm["kilograms"] || ''} onChange={(e) => setAllocForm({ ...allocForm, kilograms: e.target.value })} /></div>
           </div>
           <DialogFooter><Button onClick={() => allocate.mutate()} disabled={allocate.isPending}>Allocate</Button></DialogFooter>
         </DialogContent>

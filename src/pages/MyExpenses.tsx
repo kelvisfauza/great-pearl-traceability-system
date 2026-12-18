@@ -125,7 +125,7 @@ const MyExpenses = () => {
         .order('created_at', { ascending: false });
       
       if (error) throw error;
-      setMyRequests(data || []);
+      setMyRequests(((data || [])! as any));
     } catch (error) {
       console.error('Error fetching requests:', error);
       toast({
@@ -213,7 +213,7 @@ const MyExpenses = () => {
           requestedby_name: employee.name,
           requestedby_position: employee.position,
           department: employee.department,
-          daterequested: new Date().toISOString().split('T')[0],
+          daterequested: new Date().toISOString().split('T')[0]!,
           priority: 'Medium',
            status: 'Pending Admin',
            approval_stage: 'pending_admin',
@@ -308,7 +308,7 @@ const MyExpenses = () => {
           requestedby_name: employee.name,
           requestedby_position: employee.position,
           department: employee.department,
-          daterequested: new Date().toISOString().split('T')[0],
+          daterequested: new Date().toISOString().split('T')[0]!,
           priority: 'Medium',
            status: 'Pending Admin',
            approval_stage: 'pending_admin',
@@ -403,7 +403,7 @@ const MyExpenses = () => {
           requestedby_name: employee.name,
           requestedby_position: employee.position,
           department: employee.department,
-          daterequested: new Date().toISOString().split('T')[0],
+          daterequested: new Date().toISOString().split('T')[0]!,
           priority: 'High',
            status: 'Pending Admin',
            approval_stage: 'pending_admin',
@@ -727,16 +727,16 @@ const MyExpenses = () => {
                           </div>
                           <ApprovalProgressTracker
                             requiresThreeApprovals={!!request.requires_three_approvals}
-                            financeApprovedAt={request.finance_approved_at}
+                            financeApprovedAt={request.finance_approved_at!}
                             financeReviewAt={(request as any).finance_review_at}
                             financeReviewBy={(request as any).finance_review_by}
-                            adminApprovedAt={request.admin_approved_at}
+                            adminApprovedAt={request.admin_approved_at!}
                             adminFinalApprovalAt={(request as any).admin_final_approval_at}
                             adminFinalApprovalBy={(request as any).admin_final_approval_by}
-                            adminApproved1At={request.admin_approved_1_at}
-                            adminApproved1By={request.admin_approved_1_by}
-                            adminApproved2At={request.admin_approved_2_at}
-                            adminApproved2By={request.admin_approved_2_by}
+                            adminApproved1At={request.admin_approved_1_at!}
+                            adminApproved1By={request.admin_approved_1_by!}
+                            adminApproved2At={request.admin_approved_2_at!}
+                            adminApproved2By={request.admin_approved_2_by!}
                             status={request.status}
                           />
                           {request.rejection_reason && (
@@ -815,16 +815,16 @@ const MyExpenses = () => {
                           </div>
                           <ApprovalProgressTracker
                             requiresThreeApprovals={!!request.requires_three_approvals}
-                            financeApprovedAt={request.finance_approved_at}
+                            financeApprovedAt={request.finance_approved_at!}
                             financeReviewAt={(request as any).finance_review_at}
                             financeReviewBy={(request as any).finance_review_by}
-                            adminApprovedAt={request.admin_approved_at}
+                            adminApprovedAt={request.admin_approved_at!}
                             adminFinalApprovalAt={(request as any).admin_final_approval_at}
                             adminFinalApprovalBy={(request as any).admin_final_approval_by}
-                            adminApproved1At={request.admin_approved_1_at}
-                            adminApproved1By={request.admin_approved_1_by}
-                            adminApproved2At={request.admin_approved_2_at}
-                            adminApproved2By={request.admin_approved_2_by}
+                            adminApproved1At={request.admin_approved_1_at!}
+                            adminApproved1By={request.admin_approved_1_by!}
+                            adminApproved2At={request.admin_approved_2_at!}
+                            adminApproved2By={request.admin_approved_2_by!}
                             status={request.status}
                           />
                           {request.rejection_reason && (

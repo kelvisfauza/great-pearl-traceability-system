@@ -66,8 +66,8 @@ test('actual Settings handler preserves fixed test delivery to saved contact', a
   const res = await run(new Request('https://example.test', { method: 'POST', body: JSON.stringify({ channel: 'sms' }) }));
   assert.equal((await res.json()).success, true);
   assert.equal(messages.length, 1);
-  assert.equal(messages[0].phone, '0700000001');
-  assert.equal(messages[0].message, SETTINGS_TEST_MESSAGE);
+  assert.equal(messages[0]!["phone"], '0700000001');
+  assert.equal(messages[0]!["message"], SETTINGS_TEST_MESSAGE);
 });
 
 for (const name of ['system-sms', 'test-sms', 'send-infobip-sms', 'send-salary-sms-manual']) {

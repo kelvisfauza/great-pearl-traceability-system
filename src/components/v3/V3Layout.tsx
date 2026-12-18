@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink, useNavigate } from '@/lib/router-compat';
 import {
   LayoutDashboard, PackagePlus, FlaskConical, Warehouse, Factory,
   FileSignature, Truck, Ship, Banknote, ShieldCheck, Settings2, ArrowLeft, Menu, Receipt, Users,

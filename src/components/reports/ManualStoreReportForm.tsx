@@ -58,7 +58,7 @@ const ManualStoreReportForm = () => {
         delivery_note_name: formData.delivery_note_name
       });
 
-      await addStoreReport(formData);
+      await addStoreReport((formData! as any));
       
       toast.success("Manual store report submitted successfully");
       
@@ -126,8 +126,8 @@ const ManualStoreReportForm = () => {
           [nameField]: file.name
         };
         console.log(`📝 Form data updated for ${fieldPrefix}:`, {
-          [urlField]: updated[urlField],
-          [nameField]: updated[nameField]
+          [urlField]: (updated as any)[urlField],
+          [nameField]: (updated as any)[nameField]
         });
         return updated;
       });
@@ -173,7 +173,7 @@ const ManualStoreReportForm = () => {
                   accept=".jpg,.jpeg,.png,.pdf"
                   onChange={(e) => handleFileUpload(e, 'attachment')}
                   disabled={uploadingFile}
-                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                 />
                 {formData.attachment_name && (
                   <div className="flex items-center gap-2 p-2 bg-primary/10 border border-primary/20 rounded">
@@ -192,7 +192,7 @@ const ManualStoreReportForm = () => {
                   accept=".jpg,.jpeg,.png,.pdf"
                   onChange={(e) => handleFileUpload(e, 'delivery_note')}
                   disabled={uploadingFile}
-                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                 />
                 {formData.delivery_note_name && (
                   <div className="flex items-center gap-2 p-2 bg-primary/10 border border-primary/20 rounded">

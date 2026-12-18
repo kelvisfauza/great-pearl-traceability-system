@@ -94,7 +94,7 @@ const QualityOverviewTab = ({ onNavigate, tabIds }: Props) => {
           .is("qm_action", null),
         (supabase as any).from("quality_reevaluations").select("id", { count: "exact", head: true }).eq("status", "pending"),
         (supabase as any).from("quality_analysis_files").select("id", { count: "exact", head: true }),
-        supabase.from("quality_assessments").select("id", { count: "exact", head: true }).eq("date_assessed", today),
+        supabase.from("quality_assessments").select("id", { count: "exact", head: true }).eq("date_assessed", today!),
       ]);
 
       return {
@@ -131,7 +131,7 @@ const QualityOverviewTab = ({ onNavigate, tabIds }: Props) => {
             ? dayRows.reduce((s, r) => s + (Number(r[k]) || 0), 0) / dayRows.length
             : 0;
         return {
-          day: d.slice(5),
+          day: d!.slice(5),
           assessments: dayRows.length,
           moisture: Number(avg("moisture").toFixed(2)),
           outturn: Number(avg("outturn").toFixed(2)),
@@ -214,7 +214,7 @@ const QualityOverviewTab = ({ onNavigate, tabIds }: Props) => {
         .from("quality_daily_checklists")
         .select("*")
         .eq("employee_email", employee?.email || "")
-        .eq("checklist_date", today)
+        .eq("checklist_date", today!)
         .maybeSingle();
       return data as any;
     },

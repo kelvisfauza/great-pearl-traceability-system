@@ -50,7 +50,7 @@ const ApprovalProgressTracker = ({
   const effectiveAdminAt = adminFinalApprovalAt || adminApprovedAt;
   const effectiveAdminBy = adminFinalApprovalBy || adminApprovedBy;
 
-  const steps: ApprovalStep[] = requiresThreeApprovals
+  const steps: ApprovalStep[] = ((requiresThreeApprovals
     ? [
         {
           label: 'Admin 1',
@@ -89,7 +89,7 @@ const ApprovalProgressTracker = ({
           approvedBy: effectiveFinanceBy,
           approvedAt: effectiveFinanceAt,
         },
-      ];
+      ])! as any);
 
   const approvedCount = steps.filter((s) => s.approved).length;
   const totalSteps = steps.length;

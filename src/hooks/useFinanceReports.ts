@@ -233,7 +233,7 @@ export const useFinanceReports = (selectedDate: Date = new Date()) => {
       const advancesSnapshot = await getDocs(advancesQuery);
       advancesSnapshot.forEach(doc => {
         const advance = doc.data();
-        const advanceAmount = Number(advance.amount_ugx) || 0;
+        const advanceAmount = Number(advance["amount_ugx"]) || 0;
         
         report.totalCashOut += advanceAmount;
         
@@ -241,13 +241,13 @@ export const useFinanceReports = (selectedDate: Date = new Date()) => {
         report.transactions.push({
           id: doc.id,
           type: 'expense',
-          supplier: `Supplier Advance - ${advance.supplier_name || 'Unknown'}`,
+          supplier: `Supplier Advance - ${advance["supplier_name"] || 'Unknown'}`,
           amount: advanceAmount,
           amountPaid: advanceAmount,
           balance: 0,
           status: 'Advance Given',
-          date: new Date(advance.issued_at).toLocaleDateString(),
-          batchNumber: advance.supplier_code || 'ADV'
+          date: new Date(advance["issued_at"]).toLocaleDateString(),
+          batchNumber: advance["supplier_code"] || 'ADV'
         });
       });
 

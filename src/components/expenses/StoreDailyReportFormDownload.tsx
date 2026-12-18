@@ -115,8 +115,8 @@ const generateStoreForms = async (numbers: string[]) => {
 
   for (let i = 0; i < numbers.length; i++) {
     if (i > 0) doc.addPage();
-    const qr = await buildDocumentQr(numbers[i].replace(/\s+/g, '-'));
-    drawPage(numbers[i], qr);
+    const qr = await buildDocumentQr(numbers[i]!.replace(/\s+/g, '-'));
+    drawPage(numbers[i]!, qr);
   }
   const first = numbers[0], last = numbers[numbers.length - 1];
   await doc.save((numbers.length > 1 ? `Store-Daily-Reports-${first}-to-${last}.pdf` : `Store-Daily-Report-${first}.pdf`).replace(/\s/g, ''));

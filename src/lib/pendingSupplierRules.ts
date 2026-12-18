@@ -29,7 +29,7 @@ export function validatePendingSupplier(input: PendingSupplierInput): PendingSup
     value: {
       name,
       origin,
-      phone: (input.phone || '').trim() || undefined,
+      phone: ((input.phone || '').trim() || undefined)!,
       openingBalance,
       coffeeRecordId: input.coffeeRecordId || null,
       deliveryLabel: input.deliveryLabel || null,

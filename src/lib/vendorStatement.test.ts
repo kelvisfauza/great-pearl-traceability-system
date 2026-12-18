@@ -27,7 +27,7 @@ it('printed subset totals match the filtered records, not the full account', () 
 });
 it('payment initiators are not presented as unrecorded approvers', () => {
   const [record] = vendorStatementRecords([], [{ id: 'x', created_at: '2026-11-30T12:00:00Z', initiated_by_name: 'Staff', yo_status: 'cash', amount: 50000 }]);
-  assert.equal(record.initiatedBy, 'Staff');
-  assert.equal(record.adminBy, '');
-  assert.equal(record.financeBy, '');
+  assert.equal(record!.initiatedBy, 'Staff');
+  assert.equal(record!.adminBy, '');
+  assert.equal(record!.financeBy, '');
 });

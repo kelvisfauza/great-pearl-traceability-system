@@ -123,7 +123,7 @@ export const useQualityControl = () => {
       const normalizedCoffeeData = (coffeeData || []).map((record: any) => {
         const supplier = record.supplier_id ? suppliersById.get(record.supplier_id) : null;
         const { displayName, code } = formatSupplierDisplay({
-          supplier,
+          supplier: supplier!,
           fallbackName: record.supplier_name,
           includeCode: false,
         });
@@ -172,7 +172,7 @@ export const useQualityControl = () => {
     return rows.map(assessment => {
       const coffeeRecord: any = byId.get(assessment.store_record_id) || (assessment.batch_number ? byBatch.get(assessment.batch_number) : undefined);
       const supplier = coffeeRecord?.supplier_id ? suppliersById.get(coffeeRecord.supplier_id) : null;
-      const { displayName, code } = formatSupplierDisplay({ supplier, fallbackName: coffeeRecord?.supplier_name, includeCode: false });
+      const { displayName, code } = formatSupplierDisplay({ supplier: supplier!, fallbackName: coffeeRecord?.supplier_name, includeCode: false });
       return {
         ...assessment,
         supplier_name: displayName,
@@ -581,26 +581,26 @@ export const useQualityControl = () => {
         .from('quality_assessments')
         .update({
           moisture: updates.moisture,
-          group1_defects: updates.group1_defects,
+          group1_defects: updates.group1_defects!,
           group2_defects: updates.group2_defects,
-          below12: updates.below12,
+          below12: updates.below12!,
           pods: updates.pods,
           husks: updates.husks,
           stones: updates.stones,
           // Calculator results
-          fm: updates.fm,
-          clean_d14: updates.clean_d14,
+          fm: updates.fm!,
+          clean_d14: updates.clean_d14!,
           outturn: updates.outturn,
           outturn_price: updates.outturn_price,
-          final_price: updates.final_price,
+          final_price: updates.final_price!,
           quality_note: updates.quality_note,
           reject_outturn_price: updates.reject_outturn_price,
           reject_final: updates.reject_final,
           suggested_price: updates.suggested_price,
-          comments: updates.comments,
+          comments: updates.comments!,
           status: updates.status || 'assessed',
           updated_at: new Date().toISOString()
-        })
+        } as any)
         .eq('id', id)
         .select()
         .single();
@@ -625,7 +625,7 @@ export const useQualityControl = () => {
           const { data: coffeeRecord } = await supabase
             .from('coffee_records')
             .select('kilograms')
-            .eq('id', updatedAssessment.store_record_id)
+            .eq('id', updatedAssessment.store_record_id!)
             .single();
 
           if (coffeeRecord) {

@@ -96,7 +96,7 @@ export const resyncInventoryBatches = async (): Promise<ResyncResult> => {
       for (const row of data || []) {
         const match = String(row.batch_code || '').match(/^B(\d+)/);
         if (match) {
-          const n = parseInt(match[1], 10);
+          const n = parseInt(match[1]!, 10);
           if (!isNaN(n)) max = Math.max(max, n);
         }
       }

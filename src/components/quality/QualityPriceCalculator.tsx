@@ -134,7 +134,7 @@ const QualityPriceCalculator = () => {
       }
 
       if (data) {
-        setReferencePrices(data);
+        setReferencePrices((data! as any));
         // Set initial reference price based on coffee type
         const price = coffeeType === 'arabica' 
           ? (data.arabica_buying_price || data.drugar_local) 
@@ -376,7 +376,7 @@ const QualityPriceCalculator = () => {
 
       if (error) throw error;
 
-      setSavedAnalysis(data);
+      setSavedAnalysis((data! as any));
       setSaveDialogOpen(false);
       setSupplierName('');
       

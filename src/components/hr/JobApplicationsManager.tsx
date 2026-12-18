@@ -23,7 +23,7 @@ const openCv = async (cvUrl: string) => {
     const marker = "/job-applications/";
     const idx = cvUrl.indexOf(marker);
     if (idx !== -1) {
-      const path = decodeURIComponent(cvUrl.slice(idx + marker.length).split("?")[0]);
+      const path = decodeURIComponent(cvUrl.slice(idx + marker.length).split("?")[0]!);
       const { data, error } = await supabase.storage
         .from("job-applications")
         .createSignedUrl(path, 60 * 60);
@@ -197,7 +197,7 @@ const JobApplicationsManager = () => {
       if (error) throw error;
 
       // Send SMS notification
-      const smsMessage = STATUS_SMS_MESSAGES.Pending(form.applicant_name.trim(), refCode);
+      const smsMessage = STATUS_SMS_MESSAGES["Pending"]!(form.applicant_name.trim(), refCode);
       try {
         await sendSms(form.phone.trim(), smsMessage, form.applicant_name.trim());
         toast.success("SMS notification sent to applicant");

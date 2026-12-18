@@ -211,7 +211,7 @@ const NotificationPanel = ({ isOpen, onClose }: NotificationPanelProps) => {
                                 {notification.title}
                               </h4>
                               {!notification.isRead && (
-                                <div className="w-2 h-2 bg-primary rounded-full animate-pulse flex-shrink-0"></div>
+                                <div className="w-2 h-2 bg-primary rounded-full animate-pulse shrink-0"></div>
                               )}
                             </div>
                             <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed">
@@ -222,7 +222,7 @@ const NotificationPanel = ({ isOpen, onClose }: NotificationPanelProps) => {
                         <div className="flex items-center gap-2">
                           <Badge 
                             variant="outline" 
-                            className={`text-xs flex-shrink-0 transition-colors ${getPriorityColor(notification.priority)}`}
+                            className={`text-xs shrink-0 transition-colors ${getPriorityColor(notification.priority)}`}
                           >
                             {notification.priority}
                           </Badge>

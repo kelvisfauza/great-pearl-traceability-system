@@ -12,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { Wallet, Loader2, Printer, PlusCircle, ShieldCheck, ArrowLeft } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 const fmt = (n: number) => `UGX ${Number(n || 0).toLocaleString()}`;
 
@@ -105,7 +105,8 @@ export default function BudgetWallet() {
     } finally {
       setSubmitting(false);
     }
-  };
+  return undefined;
+};
 
   const statusColor = (s: string) => ({
     pending: "bg-yellow-100 text-yellow-800",

@@ -69,7 +69,7 @@ export interface MarketIntelligenceReport {
 }
 
 export const getDefaultReport = (coffeeType: 'robusta' | 'drugar', analystName: string): MarketIntelligenceReport => ({
-  report_date: new Date().toISOString().split('T')[0],
+  report_date: new Date().toISOString().split('T')[0]!,
   reporting_period: 'daily',
   coffee_type: coffeeType,
   analyst_name: analystName,

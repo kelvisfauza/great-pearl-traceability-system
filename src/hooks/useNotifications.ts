@@ -121,7 +121,7 @@ export const useNotifications = () => {
     try {
       const { error } = await supabase
         .from('notifications')
-        .insert({
+        .insert(({
           type: 'system',
           title,
           message,
@@ -129,7 +129,7 @@ export const useNotifications = () => {
           target_department: targetDepartment,
           target_role: targetRole,
           is_read: false
-        });
+        } as any));
 
       if (error) throw error;
       console.log('System notification created');
@@ -157,14 +157,14 @@ export const useNotifications = () => {
 
       const { error } = await supabase
         .from('notifications')
-        .insert({
+        .insert(({
           type: 'system',
           title: 'New Role Assigned',
           message: `You have been assigned the role of ${role} by ${assignedBy}. You can now access: ${permissionsList}`,
           priority: 'high',
           target_user_id: targetEmployee?.id,
           is_read: false
-        });
+        } as any));
 
       if (error) throw error;
       console.log('Role assignment notification created');
@@ -279,7 +279,7 @@ export const useNotifications = () => {
       if (notifications.length > 0) {
         const { error } = await supabase
           .from('notifications')
-          .insert(notifications);
+          .insert((notifications! as any));
 
         if (error) throw error;
         console.log(`Announcement created for ${notifications.length} employees`);
@@ -396,7 +396,8 @@ export const useNotifications = () => {
         supabase.removeChannel(channel);
       };
     }
-  }, [employee?.id, fetchNotifications]);
+  return undefined;
+}, [employee?.id, fetchNotifications]);
 
   return {
     notifications,

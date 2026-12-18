@@ -68,7 +68,7 @@ export const AddVehicleModal = ({ open, onOpenChange }: AddVehicleModalProps) =>
       if (error instanceof ZodError) {
         toast({
           title: "Validation Error",
-          description: error.errors[0].message,
+          description: error.errors[0]!.message,
           variant: "destructive"
         });
       } else {

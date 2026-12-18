@@ -3,7 +3,7 @@ import { escapeHtml } from "@/lib/escapeHtml";
 import { useMemo, useState } from "react";
 import { getSpecificWithdrawalLabel } from "@/lib/transactionLabel";
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -230,22 +230,22 @@ const UserStatement = ({ embedded = false, initialUserId = null }: { embedded?: 
   const negativeAnalysis = useMemo(() => {
     const negs = totals.enriched.filter((e) => e.running < 0);
     if (negs.length === 0) return null;
-    const min = negs.reduce((m, e) => (e.running < m.running ? e : m), negs[0]);
+    const min = negs.reduce((m, e) => (e.running < m!.running ? e : m), negs[0]);
     const first = negs[0];
     const last = negs[negs.length - 1];
     // Find the entry that first pushed the balance below zero
     const triggerIdx = totals.enriched.findIndex((e) => e.running < 0);
     const trigger = triggerIdx >= 0 ? totals.enriched[triggerIdx] : first;
-    const beforeTrigger = triggerIdx > 0 ? totals.enriched[triggerIdx - 1].running : 0;
+    const beforeTrigger = triggerIdx > 0 ? totals.enriched[triggerIdx - 1]!.running : 0;
     return {
       count: negs.length,
-      firstDate: first.created_at,
-      lastDate: last.created_at,
-      lowest: min.running,
-      lowestDate: min.created_at,
+      firstDate: first!.created_at,
+      lastDate: last!.created_at,
+      lowest: min!.running,
+      lowestDate: min!.created_at,
       trigger,
       beforeTrigger,
-      currentlyNegative: totals.enriched.length > 0 && totals.enriched[totals.enriched.length - 1].running < 0,
+      currentlyNegative: totals.enriched.length > 0 && totals.enriched[totals.enriched.length - 1]!.running < 0,
     };
   }, [totals.enriched]);
 
@@ -582,7 +582,7 @@ const UserStatement = ({ embedded = false, initialUserId = null }: { embedded?: 
                             setSendingEmail(true);
                             try {
                               const negLine = negativeAnalysis
-                                ? `Your wallet running balance dipped below zero ${negativeAnalysis.count} time(s) between ${new Date(negativeAnalysis.firstDate).toLocaleDateString()} and ${new Date(negativeAnalysis.lastDate).toLocaleDateString()}. The lowest point recorded was ${fmt(negativeAnalysis.lowest)} on ${new Date(negativeAnalysis.lowestDate).toLocaleDateString()}. The first entry that pushed the balance into the negative was a ${negativeAnalysis.trigger.entry_type} of ${fmt(Number(negativeAnalysis.trigger.amount))} on ${new Date(negativeAnalysis.trigger.created_at).toLocaleString()}, when the prior balance was ${fmt(negativeAnalysis.beforeTrigger)}.`
+                                ? `Your wallet running balance dipped below zero ${negativeAnalysis.count} time(s) between ${new Date(negativeAnalysis.firstDate).toLocaleDateString()} and ${new Date(negativeAnalysis.lastDate).toLocaleDateString()}. The lowest point recorded was ${fmt(negativeAnalysis.lowest)} on ${new Date(negativeAnalysis.lowestDate).toLocaleDateString()}. The first entry that pushed the balance into the negative was a ${negativeAnalysis.trigger!.entry_type} of ${fmt(Number(negativeAnalysis.trigger!.amount))} on ${new Date(negativeAnalysis.trigger!.created_at).toLocaleString()}, when the prior balance was ${fmt(negativeAnalysis.beforeTrigger)}.`
                                 : `Our records do not show any negative running balance on your wallet at this time.`;
                               const message = [
                                 `We have reviewed your wallet statement following your inquiry about the negative balances appearing in your transaction history.`,
@@ -744,17 +744,17 @@ const UserStatement = ({ embedded = false, initialUserId = null }: { embedded?: 
                         <div className="rounded bg-white/70 border border-amber-200 p-2 mb-2">
                               <div className="text-xs text-muted-foreground">First trigger entry</div>
                               <div className="font-medium">
-                                {new Date(negativeAnalysis.trigger.created_at).toLocaleString()} ·{" "}
-                                <Badge variant="outline" className="ml-1">{negativeAnalysis.trigger.entry_type}</Badge>
+                                {new Date(negativeAnalysis.trigger!.created_at).toLocaleString()} ·{" "}
+                                <Badge variant="outline" className="ml-1">{negativeAnalysis.trigger!.entry_type}</Badge>
                               </div>
                               <div className="text-xs mt-1">
                                 Balance before: <strong>{fmt(negativeAnalysis.beforeTrigger)}</strong> →
-                                {" "}entry amount: <strong className={Number(negativeAnalysis.trigger.amount) < 0 ? "text-red-700" : "text-emerald-700"}>{fmt(Number(negativeAnalysis.trigger.amount))}</strong> →
-                                {" "}resulting balance: <strong className="text-orange-700">{fmt(negativeAnalysis.trigger.running)}</strong>
+                                {" "}entry amount: <strong className={Number(negativeAnalysis.trigger!.amount) < 0 ? "text-red-700" : "text-emerald-700"}>{fmt(Number(negativeAnalysis.trigger!.amount))}</strong> →
+                                {" "}resulting balance: <strong className="text-orange-700">{fmt(negativeAnalysis.trigger!.running)}</strong>
                               </div>
-                              {negativeAnalysis.trigger.metadata?.description && (
+                              {negativeAnalysis.trigger!.metadata?.description && (
                                 <div className="text-xs text-muted-foreground mt-1 italic">
-                                  "{negativeAnalysis.trigger.metadata.description}"
+                                  "{negativeAnalysis.trigger!.metadata.description}"
                                 </div>
                               )}
                             </div>
@@ -791,7 +791,7 @@ const UserStatement = ({ embedded = false, initialUserId = null }: { embedded?: 
                               <TableRow><TableCell colSpan={5} className="text-center py-8 text-muted-foreground">Loading…</TableCell></TableRow>
                             )}
                             {!isLoading && totals.enriched.slice().reverse().map((e) => (
-                              <TableRow key={e.id} className="cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset" tabIndex={0}
+                              <TableRow key={e.id} className="cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset" tabIndex={0}
                                 aria-label={`View transaction ${e.reference || e.entry_type}`}
                                 onClick={() => setDetailEntry(e)}
                                 onKeyDown={(event) => {

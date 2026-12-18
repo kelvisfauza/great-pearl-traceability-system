@@ -16,7 +16,7 @@ import BankDepositApprovals from '@/components/admin/BankDepositApprovals';
 import QuotationApprovals from '@/components/quotations/QuotationApprovals';
 import DeviceLoginApprovals from '@/components/admin/DeviceLoginApprovals';
 import { useAuth } from '@/contexts/AuthContext';
-import { Navigate } from 'react-router-dom';
+import { Navigate } from '@/lib/router-compat';
 import { useUnifiedApprovalRequests } from '@/hooks/useUnifiedApprovalRequests';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Inbox, Wallet, ClipboardList, ShieldCheck, History } from 'lucide-react';

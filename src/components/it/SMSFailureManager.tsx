@@ -37,7 +37,7 @@ export const SMSFailureManager = () => {
 
       if (error) throw error;
       
-      setFailures(data || []);
+      setFailures(((data || [])! as any));
     } catch (error) {
       console.error('Error fetching SMS failures:', error);
       toast({

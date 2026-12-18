@@ -10,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AlertTriangle, RefreshCw, ArrowUpRight, UserCheck } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { toast } from 'sonner';
 import CoffeeFlagActions, { COFFEE_FLAG_RULES } from './CoffeeFlagActions';
 
@@ -91,12 +91,12 @@ export default function SystemRedFlagsPanel() {
         <Input className="w-full sm:w-64" placeholder="Search this page" aria-label="Search red flags" value={search} onChange={e => setSearch(e.target.value)} />
       </div>
       {error ? <div className="text-destructive">Red flags could not be loaded. <Button variant="link" onClick={() => refetch()}>Retry</Button></div> : isLoading ? <p className="text-muted-foreground">Loading tasks…</p> : rows.length === 0 ? <p className="text-muted-foreground">No tasks match this view.</p> : <div className="divide-y">{rows.map(f => <div key={f.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-3">
-        <div className="min-w-0 space-y-1"><div className="flex flex-wrap gap-2"><Badge variant={f.severity === 'critical' ? 'destructive' : 'outline'}>{f.severity}</Badge><Badge variant="secondary">{f.department}</Badge><span className="text-xs text-muted-foreground">{f.status === 'in_progress' ? 'In progress' : f.status === 'resolved' ? 'Resolved' : 'Needs review'}{f.assigned_to === user?.id ? ' · Assigned to you' : f.assigned_to ? ' · Assigned to another admin' : ''}</span></div><p className="text-sm font-medium break-words">{f.title}</p><p className="text-xs text-muted-foreground break-words">{String(f.details.form_number || f.details.batch || f.details.supplier || f.details.reference || '')} · Detected {new Date(f.first_detected_at).toLocaleDateString('en-GB')}</p></div>
+        <div className="min-w-0 space-y-1"><div className="flex flex-wrap gap-2"><Badge variant={f.severity === 'critical' ? 'destructive' : 'outline'}>{f.severity}</Badge><Badge variant="secondary">{f.department}</Badge><span className="text-xs text-muted-foreground">{f.status === 'in_progress' ? 'In progress' : f.status === 'resolved' ? 'Resolved' : 'Needs review'}{f.assigned_to === user?.id ? ' · Assigned to you' : f.assigned_to ? ' · Assigned to another admin' : ''}</span></div><p className="text-sm font-medium break-words">{f.title}</p><p className="text-xs text-muted-foreground break-words">{String(f.details["form_number"] || f.details["batch"] || f.details["supplier"] || f.details["reference"] || '')} · Detected {new Date(f.first_detected_at).toLocaleDateString('en-GB')}</p></div>
         <Button variant="outline" size="sm" onClick={() => { setSelected(f); setNotes(f.review_notes || ''); }}>Review task</Button>
       </div>)}</div>}
       <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground"><span>Page {page + 1} · {data?.count || 0} tasks</span><div className="flex gap-2"><Button size="sm" variant="ghost" disabled={page === 0} onClick={() => setPage(p => p - 1)}>Previous</Button><Button size="sm" variant="ghost" disabled={(page + 1) * 25 >= (data?.count || 0)} onClick={() => setPage(p => p + 1)}>Next</Button></div></div>
       <Dialog open={!!selected} onOpenChange={open => { if (!open) setSelected(null); }}><DialogContent className="max-h-[85vh] overflow-y-auto"><DialogHeader><DialogTitle>{selected?.title}</DialogTitle></DialogHeader>
-        <p className="text-sm">{String(selected?.details.action || '')}</p>
+        <p className="text-sm">{String(selected?.details["action"] || '')}</p>
         <dl className="space-y-2 text-sm">{Object.entries(selected?.details || {}).filter(([k]) => k !== 'action' && !['fingerprint','lot_id','record_id'].includes(k)).map(([key, value]) => <div key={key}><dt className="font-medium capitalize">{key.replace(/_/g, ' ')}</dt><dd className="text-muted-foreground break-words"><FlagDetailValue name={key} value={value} /></dd></div>)}</dl>
         {selected && selected.status !== 'resolved' && COFFEE_FLAG_RULES.includes(selected.rule_key) && <CoffeeFlagActions ruleKey={selected.rule_key} fingerprint={selected.fingerprint} details={selected.details as any} onDone={() => { client.invalidateQueries({ queryKey: ['system-red-flags'] }); setSelected(null); }} />}
         <label htmlFor="flag-notes" className="text-sm font-medium">Review notes</label><Textarea id="flag-notes" value={notes} onChange={e => setNotes(e.target.value)} disabled={!editable} />

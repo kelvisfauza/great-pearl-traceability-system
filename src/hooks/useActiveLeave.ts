@@ -33,7 +33,7 @@ export const useActiveLeave = () => {
       const active = data?.find((req) => {
         const details = req.details as any;
         if (!details?.start_date || !details?.end_date) return false;
-        return today >= details.start_date && today <= details.end_date;
+        return today! >= details.start_date && today! <= details.end_date;
       });
 
       if (!active) return null;

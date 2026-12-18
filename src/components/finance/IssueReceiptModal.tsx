@@ -52,11 +52,11 @@ const IssueReceiptModal: React.FC<IssueReceiptModalProps> = ({ open, onClose }) 
         const data = doc.data();
         return {
           id: doc.id,
-          batch_number: data.batch_number || '',
-          supplier_name: data.supplier_name || '',
-          kilograms: data.kilograms || 0,
-          grade: data.grade || 'Unknown',
-          date_delivered: data.date_delivered || data.created_at || '',
+          batch_number: data["batch_number"] || '',
+          supplier_name: data["supplier_name"] || '',
+          kilograms: data["kilograms"] || 0,
+          grade: data["grade"] || 'Unknown',
+          date_delivered: data["date_delivered"] || data["created_at"] || '',
           status: 'Delivered',
           ...data
         };

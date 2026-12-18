@@ -47,15 +47,15 @@ const QuotationJourney = ({ quotation: q, revisions }: { quotation: Quotation; r
     return list;
   }, [q, revisions]);
 
-  const [left, setLeft] = useState(versions[0].key);
-  const [right, setRight] = useState(versions[versions.length - 1].key);
+  const [left, setLeft] = useState(versions[0]!.key);
+  const [right, setRight] = useState(versions[versions.length - 1]!.key);
   const [compare, setCompare] = useState(false);
   const [viewKey, setViewKey] = useState<string | null>(null);
 
   const L = versions.find((v) => v.key === left) || versions[0];
   const R = versions.find((v) => v.key === right) || versions[versions.length - 1];
-  const original = versions[0].amount;
-  const latest = versions[versions.length - 1].amount;
+  const original = versions[0]!.amount;
+  const latest = versions[versions.length - 1]!.amount;
 
   return (
     <div className="space-y-3 rounded-lg border p-3">
@@ -88,7 +88,7 @@ const QuotationJourney = ({ quotation: q, revisions }: { quotation: Quotation; r
           </thead>
           <tbody>
             {versions.map((v, i) => {
-              const prev = i > 0 ? versions[i - 1].amount : null;
+              const prev = i > 0 ? versions[i - 1]!.amount : null;
               const diff = prev != null && v.amount != null ? v.amount - prev : null;
               return (
                 <tr key={v.key} className="border-b align-top">
@@ -137,7 +137,7 @@ const QuotationJourney = ({ quotation: q, revisions }: { quotation: Quotation; r
                   </Select>
                 </div>
               </div>
-              <QuotationViewer path={side.v.file_path} name={side.v.file_name} height={460} />
+              <QuotationViewer path={side.v!.file_path} name={side.v!.file_name} height={460} />
             </div>
           ))}
         </div>

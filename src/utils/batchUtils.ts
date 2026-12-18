@@ -10,7 +10,7 @@ export const generateBatchNumber = async (dateStr?: string): Promise<string> => 
   try {
     // Use provided date or today
     const targetDate = dateStr || new Date().toISOString().split('T')[0];
-    const datePrefix = targetDate.replace(/-/g, ''); // YYYYMMDD
+    const datePrefix = targetDate!.replace(/-/g, ''); // YYYYMMDD
 
     // Atomic allocation in the database — prevents two users getting the same
     // batch number when saving at the same time.
@@ -61,7 +61,7 @@ export const generateBatchNumber = async (dateStr?: string): Promise<string> => 
   } catch (error) {
     console.error('Error generating batch number:', error);
     // Fallback: use date + random 3-digit number
-    const today = new Date().toISOString().split('T')[0].replace(/-/g, '');
+    const today = new Date().toISOString().split('T')[0]!.replace(/-/g, '');
     const random = Math.floor(Math.random() * 900) + 100;
     return `${today}${random}`;
   }
@@ -250,7 +250,7 @@ export const migrateBatchNumbersToNewFormat = async (): Promise<{migrated: numbe
       }
 
       const recordDate = record.date || record.created_at?.split('T')[0] || new Date().toISOString().split('T')[0];
-      const newBatchNumber = getNextSequence(recordDate);
+      const newBatchNumber = getNextSequence(recordDate!);
 
       const { error: updateError } = await supabase
         .from('coffee_records')
@@ -273,7 +273,7 @@ export const migrateBatchNumbersToNewFormat = async (): Promise<{migrated: numbe
       }
 
       const recordDate = record.transaction_date || record.created_at?.split('T')[0] || new Date().toISOString().split('T')[0];
-      const newBatchNumber = getNextSequence(recordDate);
+      const newBatchNumber = getNextSequence(recordDate!);
 
       const { error: updateError } = await supabase
         .from('store_records')

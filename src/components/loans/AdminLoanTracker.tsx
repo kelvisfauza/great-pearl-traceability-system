@@ -83,7 +83,7 @@ const AdminLoanTracker = () => {
       .map(loan => {
         const reps = (allRepayments || []).filter((r: any) => r.loan_id === loan.id);
         const nextDue = reps.find((r: any) => r.status !== 'paid');
-        const overdueCount = reps.filter((r: any) => r.status === 'overdue' || (r.status === 'pending' && r.due_date < today)).length;
+        const overdueCount = reps.filter((r: any) => r.status === 'overdue' || (r.status === 'pending' && r.due_date < today!)).length;
         const totalPaid = reps.reduce((s: number, r: any) => s + (r.amount_paid || 0), 0);
         return { ...loan, nextDue, overdueCount, totalPaid, repayments: reps };
       })
@@ -99,7 +99,7 @@ const AdminLoanTracker = () => {
 
     allRepayments
       .filter((r: any) => r.status !== 'paid' && r.loans?.status === 'active')
-      .filter((r: any) => r.due_date <= futureLimit.toISOString().split('T')[0])
+      .filter((r: any) => r.due_date <= futureLimit.toISOString().split('T')[0]!)
       .forEach((r: any) => {
         const day = r.due_date;
         if (!upcoming[day]) upcoming[day] = [];
@@ -115,7 +115,7 @@ const AdminLoanTracker = () => {
   const overdueInstallments = useMemo(() => {
     if (!allRepayments) return [];
     return allRepayments.filter((r: any) => 
-      (r.status === 'overdue' || (r.status === 'pending' && r.due_date < today)) &&
+      (r.status === 'overdue' || (r.status === 'pending' && r.due_date < today!)) &&
       r.loans?.status === 'active'
     ).sort((a: any, b: any) => a.due_date.localeCompare(b.due_date));
   }, [allRepayments, today]);
@@ -149,7 +149,7 @@ const AdminLoanTracker = () => {
 
   const getDayLabel = (dateStr: string) => {
     const d = new Date(dateStr);
-    const daysDiff = Math.round((d.getTime() - new Date(today).getTime()) / 86400000);
+    const daysDiff = Math.round((d.getTime() - new Date(today!).getTime()) / 86400000);
     if (daysDiff === 0) return 'Today';
     if (daysDiff === 1) return 'Tomorrow';
     if (daysDiff === -1) return 'Yesterday';
@@ -159,7 +159,7 @@ const AdminLoanTracker = () => {
 
   const getStatusBadge = (status: string, dueDate: string) => {
     if (status === 'paid') return <Badge className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400">Paid</Badge>;
-    if (status === 'overdue' || (status === 'pending' && dueDate < today))
+    if (status === 'overdue' || (status === 'pending' && dueDate < today!))
       return <Badge variant="destructive">Overdue</Badge>;
     if (status === 'partial') return <Badge className="bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400">Partial</Badge>;
     return <Badge variant="secondary">Pending</Badge>;
@@ -368,9 +368,9 @@ const AdminLoanTracker = () => {
                 {sortedCalendarDays.map(day => {
                   const items = weeklyCalendar[day];
                   const isToday = day === today;
-                  const isPast = day < today;
+                  const isPast = day < today!;
                   const isExpanded = expandedDay === day;
-                  const totalDue = items.reduce((s: number, r: any) => s + ((r.amount_due || 0) - (r.amount_paid || 0)), 0);
+                  const totalDue = items!.reduce((s: number, r: any) => s + ((r.amount_due || 0) - (r.amount_paid || 0)), 0);
 
                   return (
                     <div key={day} className={`border rounded-lg overflow-hidden ${isToday ? 'border-primary ring-2 ring-primary/20' : isPast ? 'border-red-300 dark:border-red-700' : 'border-border'}`}>
@@ -388,19 +388,19 @@ const AdminLoanTracker = () => {
                               {new Date(day).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })}
                               <span className="text-xs text-muted-foreground ml-2">({getDayLabel(day)})</span>
                             </p>
-                            <p className="text-xs text-muted-foreground">{items.length} payment{items.length > 1 ? 's' : ''} • Total: UGX {totalDue.toLocaleString()}</p>
+                            <p className="text-xs text-muted-foreground">{items!.length} payment{items!.length > 1 ? 's' : ''} • Total: UGX {totalDue.toLocaleString()}</p>
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
                           <Badge variant={isPast ? 'destructive' : isToday ? 'default' : 'secondary'}>
-                            {items.length}
+                            {items!.length}
                           </Badge>
                           {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                         </div>
                       </button>
                       {isExpanded && (
                         <div className="divide-y">
-                          {items.map((r: any) => {
+                          {items!.map((r: any) => {
                             const remaining = (r.amount_due || 0) - (r.amount_paid || 0);
                             return (
                               <div key={r.id} className="flex items-center justify-between px-4 py-2.5 bg-background">
@@ -449,7 +449,7 @@ const AdminLoanTracker = () => {
                 </div>
                 {overdueInstallments.map((r: any) => {
                   const remaining = (r.amount_due || 0) - (r.amount_paid || 0);
-                  const daysOverdue = Math.round((new Date(today).getTime() - new Date(r.due_date).getTime()) / 86400000);
+                  const daysOverdue = Math.round((new Date(today!).getTime() - new Date(r.due_date).getTime()) / 86400000);
                   return (
                     <div key={r.id} className="flex items-center justify-between p-3 rounded-lg border border-red-200 dark:border-red-800 bg-red-50/50 dark:bg-red-950/20">
                       <div className="flex items-center gap-3">
@@ -496,7 +496,7 @@ const AdminLoanTracker = () => {
         <BorrowerDetailDialog 
           selectedBorrower={selectedBorrower} 
           onClose={() => setSelectedBorrower(null)} 
-          today={today}
+          today={today!}
           getStatusBadge={getStatusBadge}
         />
       </CardContent>
@@ -985,7 +985,7 @@ const BorrowerHistoryTab = ({ allRepayments, activeLoans }: { allRepayments: any
       }
       const reps = (allReps || []).filter(r => r.loan_id === loan.id);
       const paidReps = reps.filter(r => r.status === 'paid');
-      grouped[loan.employee_email].loans.push({ ...loan, paidCount: paidReps.length, totalInstallments: reps.length });
+      grouped[loan.employee_email]!.loans.push({ ...loan, paidCount: paidReps.length, totalInstallments: reps.length });
     });
 
     return Object.entries(grouped)

@@ -76,7 +76,7 @@ const AnalystDailyReminders: React.FC<AnalystDailyRemindersProps> = ({
       const { data, error } = await supabase
         .from('market_reports')
         .select('id')
-        .eq('report_date', today)
+        .eq('report_date', today!)
         .limit(1);
 
       if (error) throw error;
@@ -98,7 +98,7 @@ const AnalystDailyReminders: React.FC<AnalystDailyRemindersProps> = ({
       const today = getTodayDate();
       const eatHour = getEATHour();
       
-      const pricesSet = await checkPricesSetForDate(today);
+      const pricesSet = await checkPricesSetForDate(today!);
       const reportCreated = await checkReportCreatedToday();
       
       setPricesSetToday(pricesSet);
@@ -115,7 +115,7 @@ const AnalystDailyReminders: React.FC<AnalystDailyRemindersProps> = ({
       // Evening (after 7 PM): check if tomorrow's prices are set
       if (eatHour >= 19) {
         const tomorrow = getTomorrowDate();
-        const tomorrowSet = await checkPricesSetForDate(tomorrow);
+        const tomorrowSet = await checkPricesSetForDate(tomorrow!);
         setTomorrowPricesSet(tomorrowSet);
         
         if (!tomorrowSet) {
@@ -145,7 +145,7 @@ const AnalystDailyReminders: React.FC<AnalystDailyRemindersProps> = ({
       
       if (eatHour >= 19) {
         const tomorrow = getTomorrowDate();
-        const tomorrowSet = await checkPricesSetForDate(tomorrow);
+        const tomorrowSet = await checkPricesSetForDate(tomorrow!);
         setTomorrowPricesSet(tomorrowSet);
         
         if (!tomorrowSet) {

@@ -10,5 +10,5 @@ test('balance owed = opening + delivery value - payments, in date order', () => 
   assert.equal(r.totalPaid, 1_000_000);
   assert.equal(r.balance, 10000 + 2_400_000 - 1_000_000);
   assert.deepEqual(r.lines.map(l => l.description), ['Opening balance', 'd1', 'p1', 'd2']);
-  assert.equal(r.lines[2].balance, 610000);
+  assert.equal(r.lines[2]!.balance, 610000);
 });

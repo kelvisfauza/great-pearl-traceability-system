@@ -146,7 +146,7 @@ export const useApprovalSystem = () => {
         console.error('❌ Critical error sending SMS notifications:', smsError);
         toast({
           title: "SMS Notification Failed",
-          description: `Request created but approvers were not notified via SMS: ${smsError.message}`,
+          description: `Request created but approvers were not notified via SMS: ${(smsError as any).message}`,
           variant: "destructive"
         });
       }

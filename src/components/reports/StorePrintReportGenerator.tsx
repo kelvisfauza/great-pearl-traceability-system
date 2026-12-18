@@ -138,7 +138,7 @@ const StorePrintReportGenerator = () => {
       // For leftInStore, get the latest value for each coffee type
       Object.keys(coffeeTypeAnalysis).forEach(type => {
         const typeReports = filteredReports.filter(r => r.coffee_type === type).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-        coffeeTypeAnalysis[type].leftInStore = typeReports.length > 0 ? typeReports[0].kilograms_left : 0;
+        coffeeTypeAnalysis[type]!.leftInStore = typeReports.length > 0 ? typeReports[0]!.kilograms_left : 0;
       });
 
       // Calculate weighted average prices for each coffee type
@@ -146,7 +146,7 @@ const StorePrintReportGenerator = () => {
         const typeReports = filteredReports.filter(r => r.coffee_type === type);
         const totalTypeWeightedPrice = typeReports.reduce((sum, r) => sum + (r.kilograms_bought * r.average_buying_price), 0);
         const totalTypeBought = typeReports.reduce((sum, r) => sum + r.kilograms_bought, 0);
-        coffeeTypeAnalysis[type].avgPrice = totalTypeBought > 0
+        coffeeTypeAnalysis[type]!.avgPrice = totalTypeBought > 0
           ? totalTypeWeightedPrice / totalTypeBought
           : 0;
       });
@@ -319,7 +319,7 @@ const StorePrintReportGenerator = () => {
 
             <div class="report-title">
               STORE OPERATIONS REPORT<br>
-              <small>Period: ${format(parseISO(reportData.dateRange.from), 'MMMM dd, yyyy')} - ${format(parseISO(reportData.dateRange.to), 'MMMM dd, yyyy')}</small>
+              <small>Period: ${format(parseISO(reportData!.dateRange.from), 'MMMM dd, yyyy')} - ${format(parseISO(reportData!.dateRange.to), 'MMMM dd, yyyy')}</small>
             </div>
 
             <!-- Store Balance Sheet -->
@@ -336,30 +336,30 @@ const StorePrintReportGenerator = () => {
                 <tbody>
                   <tr>
                     <td colspan="2">Coffee Inventory</td>
-                    <td class="amount">${reportData.summary.totalKgLeft.toLocaleString()} kg</td>
-                    <td class="amount">${(reportData.summary.totalKgLeft * reportData.summary.averageBuyingPrice).toLocaleString()}</td>
+                    <td class="amount">${reportData!.summary.totalKgLeft.toLocaleString()} kg</td>
+                    <td class="amount">${(reportData!.summary.totalKgLeft * reportData!.summary.averageBuyingPrice).toLocaleString()}</td>
                   </tr>
                   <tr>
                     <td style="padding-left: 20px;">Coffee (Bought)</td>
                     <td></td>
-                    <td class="amount">${(reportData.summary.totalKgLeft - reportData.summary.totalKgUnbought).toLocaleString()} kg</td>
-                    <td class="amount">${((reportData.summary.totalKgLeft - reportData.summary.totalKgUnbought) * reportData.summary.averageBuyingPrice).toLocaleString()}</td>
+                    <td class="amount">${(reportData!.summary.totalKgLeft - reportData!.summary.totalKgUnbought).toLocaleString()} kg</td>
+                    <td class="amount">${((reportData!.summary.totalKgLeft - reportData!.summary.totalKgUnbought) * reportData!.summary.averageBuyingPrice).toLocaleString()}</td>
                   </tr>
                   <tr>
                     <td style="padding-left: 20px;">Coffee (Unbought)</td>
                     <td></td>
-                    <td class="amount">${reportData.summary.totalKgUnbought.toLocaleString()} kg</td>
+                    <td class="amount">${reportData!.summary.totalKgUnbought.toLocaleString()} kg</td>
                     <td class="amount">0</td>
                   </tr>
                   <tr>
                     <td colspan="2">Bag Inventory</td>
-                    <td class="amount">${reportData.summary.totalBagsLeft.toLocaleString()} bags</td>
+                    <td class="amount">${reportData!.summary.totalBagsLeft.toLocaleString()} bags</td>
                     <td class="amount">-</td>
                   </tr>
                   <tr class="total-row">
                     <td colspan="2"><strong>Total Inventory Value</strong></td>
-                    <td class="amount"><strong>${reportData.summary.totalKgLeft.toLocaleString()} kg</strong></td>
-                    <td class="amount"><strong>${(reportData.summary.totalKgLeft * reportData.summary.averageBuyingPrice).toLocaleString()}</strong></td>
+                    <td class="amount"><strong>${reportData!.summary.totalKgLeft.toLocaleString()} kg</strong></td>
+                    <td class="amount"><strong>${(reportData!.summary.totalKgLeft * reportData!.summary.averageBuyingPrice).toLocaleString()}</strong></td>
                   </tr>
                 </tbody>
               </table>
@@ -374,15 +374,15 @@ const StorePrintReportGenerator = () => {
                 <tbody>
                   <tr>
                     <td colspan="2">Advances Given to Suppliers</td>
-                    <td class="amount">${reportData.summary.totalAdvancesGiven.toLocaleString()}</td>
+                    <td class="amount">${reportData!.summary.totalAdvancesGiven.toLocaleString()}</td>
                   </tr>
                   <tr>
                     <td colspan="2">Estimated Coffee Purchase Value</td>
-                    <td class="amount">${(reportData.summary.totalKgBought * reportData.summary.averageBuyingPrice).toLocaleString()}</td>
+                    <td class="amount">${(reportData!.summary.totalKgBought * reportData!.summary.averageBuyingPrice).toLocaleString()}</td>
                   </tr>
                   <tr class="total-row">
                     <td colspan="2"><strong>Total Outgoing Value</strong></td>
-                    <td class="amount"><strong>${(reportData.summary.totalAdvancesGiven + (reportData.summary.totalKgBought * reportData.summary.averageBuyingPrice)).toLocaleString()}</strong></td>
+                    <td class="amount"><strong>${(reportData!.summary.totalAdvancesGiven + (reportData!.summary.totalKgBought * reportData!.summary.averageBuyingPrice)).toLocaleString()}</strong></td>
                   </tr>
                 </tbody>
               </table>
@@ -402,28 +402,28 @@ const StorePrintReportGenerator = () => {
                 <tbody>
                   <tr>
                     <td>Coffee Inventory</td>
-                    <td class="amount">${(reportData.summary.totalKgLeft * reportData.summary.averageBuyingPrice).toLocaleString()}</td>
+                    <td class="amount">${(reportData!.summary.totalKgLeft * reportData!.summary.averageBuyingPrice).toLocaleString()}</td>
                     <td class="amount">-</td>
                   </tr>
                   <tr>
                     <td>Coffee Purchases</td>
-                    <td class="amount">${(reportData.summary.totalKgBought * reportData.summary.averageBuyingPrice).toLocaleString()}</td>
+                    <td class="amount">${(reportData!.summary.totalKgBought * reportData!.summary.averageBuyingPrice).toLocaleString()}</td>
                     <td class="amount">-</td>
                   </tr>
                   <tr>
                     <td>Advances to Suppliers</td>
-                    <td class="amount">${reportData.summary.totalAdvancesGiven.toLocaleString()}</td>
+                    <td class="amount">${reportData!.summary.totalAdvancesGiven.toLocaleString()}</td>
                     <td class="amount">-</td>
                   </tr>
                   <tr>
                     <td>Sales Revenue (Estimated)</td>
                     <td class="amount">-</td>
-                    <td class="amount">${(reportData.summary.totalKgSold * reportData.summary.averageBuyingPrice * 1.2).toLocaleString()}</td>
+                    <td class="amount">${(reportData!.summary.totalKgSold * reportData!.summary.averageBuyingPrice * 1.2).toLocaleString()}</td>
                   </tr>
                   <tr class="total-row">
                     <td><strong>TOTALS</strong></td>
-                    <td class="amount"><strong>${(reportData.summary.totalKgLeft * reportData.summary.averageBuyingPrice + reportData.summary.totalKgBought * reportData.summary.averageBuyingPrice + reportData.summary.totalAdvancesGiven).toLocaleString()}</strong></td>
-                    <td class="amount"><strong>${(reportData.summary.totalKgSold * reportData.summary.averageBuyingPrice * 1.2).toLocaleString()}</strong></td>
+                    <td class="amount"><strong>${(reportData!.summary.totalKgLeft * reportData!.summary.averageBuyingPrice + reportData!.summary.totalKgBought * reportData!.summary.averageBuyingPrice + reportData!.summary.totalAdvancesGiven).toLocaleString()}</strong></td>
+                    <td class="amount"><strong>${(reportData!.summary.totalKgSold * reportData!.summary.averageBuyingPrice * 1.2).toLocaleString()}</strong></td>
                   </tr>
                 </tbody>
               </table>
@@ -437,38 +437,38 @@ const StorePrintReportGenerator = () => {
                   <h4>Purchase Analysis</h4>
                   <div class="metric">
                     <span>Total Kgs Bought:</span>
-                    <span class="positive">${reportData.summary.totalKgBought.toLocaleString()} kg</span>
+                    <span class="positive">${reportData!.summary.totalKgBought.toLocaleString()} kg</span>
                   </div>
                   <div class="metric">
                     <span>Average Buying Price:</span>
-                    <span>${reportData.summary.averageBuyingPrice.toLocaleString()}/kg</span>
+                    <span>${reportData!.summary.averageBuyingPrice.toLocaleString()}/kg</span>
                   </div>
                   <div class="metric">
                     <span>Total Purchase Value:</span>
-                    <span class="negative">${(reportData.summary.totalKgBought * reportData.summary.averageBuyingPrice).toLocaleString()}</span>
+                    <span class="negative">${(reportData!.summary.totalKgBought * reportData!.summary.averageBuyingPrice).toLocaleString()}</span>
                   </div>
                   <div class="metric">
                     <span>Total Advances:</span>
-                    <span class="negative">${reportData.summary.totalAdvancesGiven.toLocaleString()}</span>
+                    <span class="negative">${reportData!.summary.totalAdvancesGiven.toLocaleString()}</span>
                   </div>
                 </div>
                 <div class="card">
                   <h4>Sales & Inventory</h4>
                   <div class="metric">
                     <span>Total Kgs Sold:</span>
-                    <span class="positive">${reportData.summary.totalKgSold.toLocaleString()} kg</span>
+                    <span class="positive">${reportData!.summary.totalKgSold.toLocaleString()} kg</span>
                   </div>
                   <div class="metric">
                     <span>Total Bags Sold:</span>
-                    <span>${reportData.summary.totalBagsSold.toLocaleString()}</span>
+                    <span>${reportData!.summary.totalBagsSold.toLocaleString()}</span>
                   </div>
                   <div class="metric">
                     <span>Kgs Left in Store:</span>
-                    <span class="neutral">${reportData.summary.totalKgLeft.toLocaleString()} kg</span>
+                    <span class="neutral">${reportData!.summary.totalKgLeft.toLocaleString()} kg</span>
                   </div>
                   <div class="metric">
                     <span>Kgs Unbought:</span>
-                    <span class="neutral">${reportData.summary.totalKgUnbought.toLocaleString()} kg</span>
+                    <span class="neutral">${reportData!.summary.totalKgUnbought.toLocaleString()} kg</span>
                   </div>
                 </div>
               </div>
@@ -488,7 +488,7 @@ const StorePrintReportGenerator = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  ${Object.entries(reportData.coffeeTypeAnalysis).map(([type, data]) => `
+                  ${Object.entries(reportData!.coffeeTypeAnalysis).map(([type, data]) => `
                     <tr>
                       <td><strong>${type}</strong></td>
                       <td class="amount positive">${data.totalBought.toLocaleString()}</td>
@@ -515,7 +515,7 @@ const StorePrintReportGenerator = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  ${Object.entries(reportData.dailyBreakdown)
+                  ${Object.entries(reportData!.dailyBreakdown)
                     .sort(([a], [b]) => new Date(a).getTime() - new Date(b).getTime())
                     .map(([date, data]) => `
                       <tr>

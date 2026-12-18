@@ -42,13 +42,13 @@ const ExcelReports = () => {
       const { data: sessionData } = await supabase.auth.getSession();
       const token = sessionData?.session?.access_token;
       const res = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/excel-files`,
+        `${import.meta.env["VITE_SUPABASE_URL"]}/functions/v1/excel-files`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
-            apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+            apikey: import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"],
           },
           body: JSON.stringify({ action: "download", id: file.id }),
         }

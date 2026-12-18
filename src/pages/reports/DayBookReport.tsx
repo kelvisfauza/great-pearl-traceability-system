@@ -2,7 +2,7 @@ import Layout from "@/components/Layout";
 import DayBook from "@/components/reports/DayBook";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 const DayBookReport = () => {
   const navigate = useNavigate();

@@ -114,7 +114,7 @@ export const usePriceApprovals = () => {
         .lte('reviewed_at', `${today}T23:59:59`)
         .limit(1);
 
-      return (approvedToday && approvedToday.length > 0);
+      return !!(approvedToday && approvedToday.length > 0);
     } catch (error) {
       console.error('Error checking for correction:', error);
       return false;

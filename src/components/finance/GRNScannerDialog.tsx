@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -43,11 +43,11 @@ export function parseGrnReference(text: string): string | null {
 
   // Path-based: /grn/<ref>, /verify/<ref>, /grn-verify/<ref>
   const path = value.match(/\/(?:grn|verify|grn-verify|verification)\/([^/?#\s]+)/i);
-  if (path) return normalizeRef(decodeURIComponent(path[1]));
+  if (path) return normalizeRef(decodeURIComponent(path[1]!));
 
   // Query-string based: ?grn=... | ?batch=... | ?ref=... | ?code=...
   const query = value.match(/[?&](?:grn|batch|batch_number|ref|reference|code)=([^&#\s]+)/i);
-  if (query) return normalizeRef(decodeURIComponent(query[1]));
+  if (query) return normalizeRef(decodeURIComponent(query[1]!));
 
   // Secure pay code (GAC-K7Q-M4X-T9 or K7QM4XT9B)
   if (looksLikePayCode(value)) return `GAC-${normalizePayCode(value)}`;

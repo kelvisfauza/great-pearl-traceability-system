@@ -3,8 +3,8 @@ import { strict as assert } from 'node:assert';
 
 // Run against the connected project's public endpoint; no staff session required.
 async function verify(code: string) {
-  const url = process.env.VITE_SUPABASE_URL;
-  const key = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+  const url = process.env["VITE_SUPABASE_URL"];
+  const key = process.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
   if (!url || !key) throw new Error('Supabase public configuration is required');
   const response = await fetch(`${url}/rest/v1/rpc/verify_by_code`, {
     method: 'POST',

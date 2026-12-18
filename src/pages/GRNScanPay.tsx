@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate } from '@/lib/router-compat';
 import { getGrnPayCode, formatPayCode } from '@/utils/grnPayCode';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -139,7 +139,8 @@ export default function GRNScanPay() {
     const next = nextPending(rawRef);
     if (!next) return toast.info('No more GRNs in the queue');
     openRef(next);
-  };
+  return undefined;
+};
 
   // Next pending referral assigned to me (so finance never has to go back to the referrals list)
   const nextReferral = useMemo(() => {
@@ -163,7 +164,8 @@ export default function GRNScanPay() {
     } finally {
       setOpeningReferral(false);
     }
-  };
+  return undefined;
+};
 
   const { data, isLoading } = useQuery({
     queryKey: ['grn-scan-lot', batch],

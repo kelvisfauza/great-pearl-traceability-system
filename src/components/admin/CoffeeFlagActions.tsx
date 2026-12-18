@@ -13,7 +13,7 @@ const ugx = (n: unknown) => (n == null ? '—' : `UGX ${Number(n).toLocaleString
 export default function CoffeeFlagActions({ ruleKey, fingerprint, details, onDone }: { ruleKey: string; fingerprint: string; details: Record<string, any>; onDone: () => void }) {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
-  const [price, setPrice] = useState<string>(String(details.quality_price ?? ''));
+  const [price, setPrice] = useState<string>(String(details["quality_price"] ?? ''));
 
   const run = async (action: string, target: string, keep?: string, value?: number, confirmText?: string) => {
     if (confirmText && !window.confirm(confirmText)) return;
@@ -28,8 +28,8 @@ export default function CoffeeFlagActions({ ruleKey, fingerprint, details, onDon
     finally { setBusy(false); }
   };
 
-  const records: Rec[] = details.records || [];
-  const unpaid = details.finance_status !== 'PAID';
+  const records: Rec[] = details["records"] || [];
+  const unpaid = details["finance_status"] !== 'PAID';
 
   return (
     <div className="space-y-3 rounded-md border p-3">
@@ -49,12 +49,12 @@ export default function CoffeeFlagActions({ ruleKey, fingerprint, details, onDon
         </div>
       ))}
       {ruleKey === 'lot_unassessed_extra' && (
-        <Button size="sm" variant="destructive" disabled={busy || !unpaid} onClick={() => run('delete_lot', details.lot_id, undefined, undefined, 'Delete this leftover Finance entry?')}>Delete leftover entry</Button>
+        <Button size="sm" variant="destructive" disabled={busy || !unpaid} onClick={() => run('delete_lot', details["lot_id"], undefined, undefined, 'Delete this leftover Finance entry?')}>Delete leftover entry</Button>
       )}
       {ruleKey === 'lot_price_mismatch' && (
         <div className="flex flex-wrap items-center gap-2">
           <Input className="w-36" type="number" value={price} onChange={e => setPrice(e.target.value)} aria-label="Price per kg" disabled={!unpaid} />
-          <Button size="sm" disabled={busy || !unpaid} onClick={() => run('set_lot_price', details.lot_id, undefined, Number(price))}>Set Finance price</Button>
+          <Button size="sm" disabled={busy || !unpaid} onClick={() => run('set_lot_price', details["lot_id"], undefined, Number(price))}>Set Finance price</Button>
           {!unpaid && <span className="text-xs text-muted-foreground">Already paid – record the difference and accept.</span>}
         </div>
       )}

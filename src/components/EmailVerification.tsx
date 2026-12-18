@@ -36,7 +36,8 @@ export const EmailVerification = ({ email, onVerificationComplete, onCancel }: E
     } else if (countdown === 0) {
       setCanResend(true);
     }
-  }, [countdown]);
+  return undefined;
+}, [countdown]);
 
   const sendVerificationCode = async () => {
     setIsSendingCode(true);

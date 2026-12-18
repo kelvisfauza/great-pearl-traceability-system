@@ -1,5 +1,5 @@
 import { Component, Suspense, useState, type ReactNode } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "@/lib/router-compat";
 import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,9 +8,9 @@ import { ArrowLeft, ArrowUpRight, ChevronRight, Loader2, Search, Settings2, Shie
 import { settingsCategories, settingsTools } from "@/components/admin/settingsCatalog";
 
 class SettingsToolBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
+  override state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
-  render() {
+  override render() {
     if (this.state.failed) return <div role="alert" className="py-10 space-y-4"><p className="text-destructive">This control could not be opened. If reloading does not help, report it for investigation.</p><div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => window.location.reload()}>Reload settings</Button><Button asChild><Link to="/admin/system-settings?tool=problem-resolution">Report problem</Link></Button></div></div>;
     return this.props.children;
   }

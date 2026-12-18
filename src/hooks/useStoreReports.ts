@@ -87,7 +87,7 @@ export const useStoreReports = () => {
       // Sort by date
       uniqueReports.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
       
-      setReports(uniqueReports);
+      setReports((uniqueReports! as any));
     } catch (error) {
       console.error('Error fetching store reports:', error);
       toast({

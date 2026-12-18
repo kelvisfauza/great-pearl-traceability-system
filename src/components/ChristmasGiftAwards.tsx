@@ -49,7 +49,7 @@ export default function ChristmasGiftAwards() {
   const act = async (action: 'review' | 'approve' | 'reject', id?: string) => {
     setBusy(true);
     try {
-      const { data, error: actionError } = await supabase.rpc('christmas_gift_action', action === 'review' ? { p_action: action, p_employee_id: who, p_score: Number(score), p_evidence: evidence.trim() } : { p_action: action, p_award_id: id });
+      const { data, error: actionError } = await supabase.rpc('christmas_gift_action', ((action === 'review' ? { p_action: action, p_employee_id: who, p_score: Number(score), p_evidence: evidence.trim() } : { p_action: action, p_award_id: id })! as any));
       const result = data as { ok?: boolean; error?: string } | null;
       if (actionError || !result?.ok) throw new Error(actionError?.message || result?.error || 'Gift decision could not be saved');
       toast.success(action === 'review' ? 'Assessment sent to Finance' : action === 'approve' ? 'Gift approved; no wallet credit until it is opened' : 'Gift rejected');

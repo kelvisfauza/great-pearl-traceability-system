@@ -105,9 +105,9 @@ const MillingCustomerReportModal = ({ customer, onClose }: MillingCustomerReport
                 <Calendar
                   initialFocus
                   mode="range"
-                  defaultMonth={dateRange.from}
+                  defaultMonth={dateRange.from!}
                   selected={dateRange as any}
-                  onSelect={(range) => setDateRange(range || {})}
+                  onSelect={(range) => setDateRange(((range || {})! as any))}
                   numberOfMonths={2}
                   className="pointer-events-auto"
                 />

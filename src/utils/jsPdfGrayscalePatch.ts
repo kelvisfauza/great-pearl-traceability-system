@@ -34,7 +34,7 @@ const toRGB = (args: unknown[]): RGB | null => {
     if (s.startsWith("#")) return parseHex(s);
     if (namedColors[s]) return namedColors[s];
     const m = s.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
-    if (m) return { r: +m[1], g: +m[2], b: +m[3] };
+    if (m) return { r: +m[1]!, g: +m[2]!, b: +m[3]! };
     return null;
   }
   if (typeof a === "number") {

@@ -19,7 +19,7 @@ interface Row {
 const pad = (n: number) => String(n).padStart(2, "0");
 const monthRange = (ym: string) => {
   const [y, m] = ym.split("-").map(Number);
-  return { from: `${ym}-01`, to: `${ym}-${pad(new Date(y, m, 0).getDate())}` };
+  return { from: `${ym}-01`, to: `${ym}-${pad(new Date(y!, m!, 0).getDate())}` };
 };
 const fmt = (n: number) => n.toLocaleString("en-UG", { maximumFractionDigits: 2 });
 
