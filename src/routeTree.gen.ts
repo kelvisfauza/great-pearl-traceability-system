@@ -139,8 +139,10 @@ import { Route as VerifyCodeRouteImport } from './routes/verify/$code'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable/oauth/consent'
 import { Route as ApiPublicSignInCodeRouteImport } from './routes/api/public/sign-in-code'
 import { Route as ApiPublicSignInEmailRouteImport } from './routes/api/public/sign-in-email'
+import { Route as ApiPublicStaffHomeRouteImport } from './routes/api/public/staff-home'
 import { Route as ApiPublicStaffSessionRouteImport } from './routes/api/public/staff-session'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
+import { Route as ApiPublicWalletRouteImport } from './routes/api/public/wallet'
 import { Route as V2HrIndexRouteImport } from './routes/v2/hr/index'
 import { Route as V2HrAbsenceAppealsRouteImport } from './routes/v2/hr/absence-appeals'
 import { Route as V2HrAirtimeRouteImport } from './routes/v2/hr/airtime'
@@ -806,6 +808,11 @@ const ApiPublicSignInEmailRoute = ApiPublicSignInEmailRouteImport.update({
   path: '/api/public/sign-in-email',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicStaffHomeRoute = ApiPublicStaffHomeRouteImport.update({
+  id: '/api/public/staff-home',
+  path: '/api/public/staff-home',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicStaffSessionRoute = ApiPublicStaffSessionRouteImport.update({
   id: '/api/public/staff-session',
   path: '/api/public/staff-session',
@@ -814,6 +821,11 @@ const ApiPublicStaffSessionRoute = ApiPublicStaffSessionRouteImport.update({
 const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
   id: '/api/public/version',
   path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicWalletRoute = ApiPublicWalletRouteImport.update({
+  id: '/api/public/wallet',
+  path: '/api/public/wallet',
   getParentRoute: () => rootRouteImport,
 } as any)
 const V2HrIndexRoute = V2HrIndexRouteImport.update({
@@ -1014,8 +1026,10 @@ export interface FileRoutesByFullPath {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/sign-in-code': typeof ApiPublicSignInCodeRouteWithChildren
   '/api/public/sign-in-email': typeof ApiPublicSignInEmailRoute
+  '/api/public/staff-home': typeof ApiPublicStaffHomeRoute
   '/api/public/staff-session': typeof ApiPublicStaffSessionRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/wallet': typeof ApiPublicWalletRoute
   '/v2/hr/absence-appeals': typeof V2HrAbsenceAppealsRoute
   '/v2/hr/airtime': typeof V2HrAirtimeRoute
   '/v2/hr/attendance': typeof V2HrAttendanceRoute
@@ -1161,8 +1175,10 @@ export interface FileRoutesByTo {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/sign-in-code': typeof ApiPublicSignInCodeRouteWithChildren
   '/api/public/sign-in-email': typeof ApiPublicSignInEmailRoute
+  '/api/public/staff-home': typeof ApiPublicStaffHomeRoute
   '/api/public/staff-session': typeof ApiPublicStaffSessionRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/wallet': typeof ApiPublicWalletRoute
   '/v2/hr/absence-appeals': typeof V2HrAbsenceAppealsRoute
   '/v2/hr/airtime': typeof V2HrAirtimeRoute
   '/v2/hr/attendance': typeof V2HrAttendanceRoute
@@ -1309,8 +1325,10 @@ export interface FileRoutesById {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/sign-in-code': typeof ApiPublicSignInCodeRouteWithChildren
   '/api/public/sign-in-email': typeof ApiPublicSignInEmailRoute
+  '/api/public/staff-home': typeof ApiPublicStaffHomeRoute
   '/api/public/staff-session': typeof ApiPublicStaffSessionRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/wallet': typeof ApiPublicWalletRoute
   '/v2/hr/absence-appeals': typeof V2HrAbsenceAppealsRoute
   '/v2/hr/airtime': typeof V2HrAirtimeRoute
   '/v2/hr/attendance': typeof V2HrAttendanceRoute
@@ -1458,8 +1476,10 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/api/public/sign-in-code'
     | '/api/public/sign-in-email'
+    | '/api/public/staff-home'
     | '/api/public/staff-session'
     | '/api/public/version'
+    | '/api/public/wallet'
     | '/v2/hr/absence-appeals'
     | '/v2/hr/airtime'
     | '/v2/hr/attendance'
@@ -1605,8 +1625,10 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/api/public/sign-in-code'
     | '/api/public/sign-in-email'
+    | '/api/public/staff-home'
     | '/api/public/staff-session'
     | '/api/public/version'
+    | '/api/public/wallet'
     | '/v2/hr/absence-appeals'
     | '/v2/hr/airtime'
     | '/v2/hr/attendance'
@@ -1752,8 +1774,10 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/api/public/sign-in-code'
     | '/api/public/sign-in-email'
+    | '/api/public/staff-home'
     | '/api/public/staff-session'
     | '/api/public/version'
+    | '/api/public/wallet'
     | '/v2/hr/absence-appeals'
     | '/v2/hr/airtime'
     | '/v2/hr/attendance'
@@ -1900,8 +1924,10 @@ export interface RootRouteChildren {
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiPublicSignInCodeRoute: typeof ApiPublicSignInCodeRouteWithChildren
   ApiPublicSignInEmailRoute: typeof ApiPublicSignInEmailRoute
+  ApiPublicStaffHomeRoute: typeof ApiPublicStaffHomeRoute
   ApiPublicStaffSessionRoute: typeof ApiPublicStaffSessionRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
+  ApiPublicWalletRoute: typeof ApiPublicWalletRoute
   V2HrAbsenceAppealsRoute: typeof V2HrAbsenceAppealsRoute
   V2HrAirtimeRoute: typeof V2HrAirtimeRoute
   V2HrAttendanceRoute: typeof V2HrAttendanceRoute
@@ -2828,6 +2854,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicSignInEmailRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/staff-home': {
+      id: '/api/public/staff-home'
+      path: '/api/public/staff-home'
+      fullPath: '/api/public/staff-home'
+      preLoaderRoute: typeof ApiPublicStaffHomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/staff-session': {
       id: '/api/public/staff-session'
       path: '/api/public/staff-session'
@@ -2840,6 +2873,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/version'
       fullPath: '/api/public/version'
       preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/wallet': {
+      id: '/api/public/wallet'
+      path: '/api/public/wallet'
+      fullPath: '/api/public/wallet'
+      preLoaderRoute: typeof ApiPublicWalletRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/v2/hr/': {
@@ -3078,8 +3118,10 @@ const rootRouteChildren: RootRouteChildren = {
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiPublicSignInCodeRoute: ApiPublicSignInCodeRouteWithChildren,
   ApiPublicSignInEmailRoute: ApiPublicSignInEmailRoute,
+  ApiPublicStaffHomeRoute: ApiPublicStaffHomeRoute,
   ApiPublicStaffSessionRoute: ApiPublicStaffSessionRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
+  ApiPublicWalletRoute: ApiPublicWalletRoute,
   V2HrAbsenceAppealsRoute: V2HrAbsenceAppealsRoute,
   V2HrAirtimeRoute: V2HrAirtimeRoute,
   V2HrAttendanceRoute: V2HrAttendanceRoute,

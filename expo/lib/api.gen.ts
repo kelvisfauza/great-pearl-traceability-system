@@ -54,6 +54,48 @@ export function checkStaffSession(input: CheckStaffSessionInput): Promise<CheckS
   return api.post<CheckStaffSessionOutput>(`/api/public/staff-session`, input).then((data) => _knownEnums(data, {"props":{"access":{"enum":["granted","code_required","disabled","no_staff_record","device_blocked"]}}}) as CheckStaffSessionOutput);
 }
 
+export interface GetMyWalletOutput {
+  balance: number;
+  pendingWithdrawals: number;
+  available: number;
+  feeCharged: number;
+  transactions: {
+    id: string;
+    title: string;
+    amount: number;
+    createdAt: string;
+  }[];
+}
+export function getMyWallet(): Promise<GetMyWalletOutput> {
+  return api.get<GetMyWalletOutput>(`/api/public/wallet`);
+}
+
+export interface GetStaffHomeOutput {
+  staff: {
+    name: string;
+    department: string | null;
+  };
+  balanceCheck: {
+    nextFee: number;
+    shownToday: boolean;
+  };
+  approvalQueues: {
+    key: string;
+    label: string;
+    count: number;
+  }[];
+  myRequests: {
+    id: string;
+    title: string;
+    amount: number | null;
+    stage: string;
+    createdAt: string;
+  }[];
+}
+export function getStaffHome(): Promise<GetStaffHomeOutput> {
+  return api.get<GetStaffHomeOutput>(`/api/public/staff-home`);
+}
+
 export interface ResolveSignInEmailInput {
   email: string;
 }
@@ -70,6 +112,22 @@ export interface SendSignInCodeOutput {
 }
 export function sendSignInCode(): Promise<SendSignInCodeOutput> {
   return api.post<SendSignInCodeOutput>(`/api/public/sign-in-code`);
+}
+
+export interface ShowMyWalletOutput {
+  balance: number;
+  pendingWithdrawals: number;
+  available: number;
+  feeCharged: number;
+  transactions: {
+    id: string;
+    title: string;
+    amount: number;
+    createdAt: string;
+  }[];
+}
+export function showMyWallet(): Promise<ShowMyWalletOutput> {
+  return api.post<ShowMyWalletOutput>(`/api/public/wallet`);
 }
 
 export interface VerifySignInCodeInput {

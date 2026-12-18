@@ -1,1 +1,2 @@
 - Phone sign-in keeps the password step in the phone's auth client; account, device-approval and code checks run in the staff-session operations under src/routes/api/public (staffAccess + the existing verification service), so web and phone share one rule set.
+- The phone shows the wallet only through showMyWallet/getMyWallet, which run the existing balance-check routine server-side, so the phone cannot skip the balance-check rule; home counts reuse requestActionCounts.

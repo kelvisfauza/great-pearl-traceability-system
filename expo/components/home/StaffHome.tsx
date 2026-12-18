@@ -1,0 +1,362 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ActivityIndicator, AppState, FlatList, Pressable, RefreshControl, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { Button } from "@/components/ui/Button";
+import { Text } from "@/components/ui/Text";
+import {
+  ApiError,
+  getMyWallet,
+  getStaffHome,
+  showMyWallet,
+  type GetMyWalletOutput,
+  type GetStaffHomeOutput,
+} from "@/lib/api.gen";
+import { ugandaTime, ugx } from "@/lib/format";
+import { readable } from "@/lib/layout";
+import { BackendUnavailableError } from "@/lib/lovable-api";
+import { useStaffSession, type Staff } from "@/lib/staff-session";
+import { brand, space, useThemeColors } from "@/lib/theme";
+
+type Transaction = GetMyWalletOutput["transactions"][number];
+
+type HomeState = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; data: GetStaffHomeOutput };
+type WalletState =
+  | { kind: "hidden" }
+  | { kind: "loading" }
+  | { kind: "error"; message: string }
+  | { kind: "shown"; data: GetMyWalletOutput; feeCharged: number };
+
+function problem(error: unknown, what: string): string {
+  if (error instanceof BackendUnavailableError) return "Your records are not available in this preview.";
+  return `We could not load ${what}. Check your connection and try again.`;
+}
+
+function SectionTitle({ children, detail }: { children: string; detail?: string }) {
+  return (
+    <View className="mb-stack mt-group flex-row items-baseline justify-between">
+      <Text accessibilityRole="header" className="flex-1 font-body-semibold text-lg">
+        {children}
+      </Text>
+      {detail ? <Text variant="caption">{detail}</Text> : null}
+    </View>
+  );
+}
+
+function Skeleton({ rows }: { rows: number }) {
+  return (
+    <View accessibilityLabel="Loading" className="gap-stack">
+      {Array.from({ length: rows }, (_, i) => (
+        <View key={i} className="min-h-[56px] rounded-card bg-muted" />
+      ))}
+    </View>
+  );
+}
+
+export function StaffHome({ staff, deviceApproved }: { staff: Staff; deviceApproved: boolean }) {
+  const { signOut, retry: recheckSession } = useStaffSession();
+  const insets = useSafeAreaInsets();
+  const colors = useThemeColors();
+  const [home, setHome] = useState<HomeState>({ kind: "loading" });
+  const [wallet, setWallet] = useState<WalletState>({ kind: "hidden" });
+  const [refreshing, setRefreshing] = useState(false);
+  const walletRef = useRef(wallet);
+  walletRef.current = wallet;
+  const firstName = staff.name.trim().split(/\s+/)[0] ?? staff.name;
+
+  // An account disabled or signed out elsewhere is sent back through the sign-in checks.
+  const refused = useCallback(
+    (error: unknown) => {
+      if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
+        void recheckSession();
+        return true;
+      }
+      return false;
+    },
+    [recheckSession],
+  );
+
+  const loadHome = useCallback(
+    async (quiet: boolean) => {
+      if (!quiet) setHome({ kind: "loading" });
+      try {
+        setHome({ kind: "ready", data: await getStaffHome() });
+      } catch (error) {
+        if (refused(error)) return;
+        // A background refresh that fails keeps what is already on screen.
+        if (!quiet) setHome({ kind: "error", message: problem(error, "your approvals and requests") });
+      }
+    },
+    [refused],
+  );
+
+  // Refreshes a balance that is already showing; never runs another balance check.
+  const refreshWallet = useCallback(async () => {
+    const current = walletRef.current;
+    if (current.kind !== "shown") return;
+    try {
+      setWallet({ kind: "shown", data: await getMyWallet(), feeCharged: current.feeCharged });
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 403) setWallet({ kind: "hidden" });
+    }
+  }, []);
+
+  const showWallet = useCallback(async () => {
+    if (walletRef.current.kind === "loading") return;
+    setWallet({ kind: "loading" });
+    try {
+      const data = await showMyWallet();
+      setWallet({ kind: "shown", data, feeCharged: data.feeCharged });
+      void loadHome(true);
+    } catch (error) {
+      if (refused(error)) return;
+      setWallet({ kind: "error", message: problem(error, "your wallet") });
+    }
+  }, [loadHome, refused]);
+
+  useEffect(() => {
+    void loadHome(false);
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state !== "active") return;
+      void loadHome(true);
+      void refreshWallet();
+    });
+    return () => subscription.remove();
+  }, [loadHome, refreshWallet]);
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await Promise.all([loadHome(true), refreshWallet()]);
+    setRefreshing(false);
+  }, [loadHome, refreshWallet]);
+
+  const data = home.kind === "ready" ? home.data : null;
+  const nextFee = data?.balanceCheck.nextFee ?? null;
+  const waiting = data ? data.approvalQueues.reduce((sum, queue) => sum + queue.count, 0) : 0;
+  const transactions: Transaction[] = wallet.kind === "shown" ? wallet.data.transactions : [];
+
+  const header = (
+    <View>
+      <Text variant="caption">{[staff.department, "Great Agro Coffee"].filter(Boolean).join(" · ")}</Text>
+      <Text
+        accessibilityRole="header"
+        className="mt-inline font-display text-foreground"
+        style={{ fontSize: 32, lineHeight: 38 }}
+      >
+        Hello, {firstName}
+      </Text>
+
+      <View className="mt-margin overflow-hidden rounded-hero border border-brand-gold/30 bg-brand-emerald p-margin">
+        <Text className="text-sm text-brand-gold">Wallet balance</Text>
+        {wallet.kind === "shown" ? (
+          <>
+            <Text
+              accessibilityLabel={`Wallet balance ${ugx(wallet.data.balance)}`}
+              className="mt-inline font-display text-brand-cream"
+              style={{ fontSize: 36, lineHeight: 44 }}
+            >
+              {ugx(wallet.data.balance)}
+            </Text>
+            <Text className="mt-stack text-sm text-brand-cream/80">
+              Available {ugx(wallet.data.available)}
+              {wallet.data.pendingWithdrawals > 0 ? ` · ${ugx(wallet.data.pendingWithdrawals)} held for withdrawals` : ""}
+            </Text>
+            {wallet.feeCharged > 0 ? (
+              <Text className="mt-inline text-sm text-brand-cream/80">
+                A balance-check fee of {ugx(wallet.feeCharged)} was taken for this look.
+              </Text>
+            ) : null}
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setWallet({ kind: "hidden" })}
+              className="mt-item min-h-[44px] items-center justify-center self-start rounded-control bg-brand-cream/10 px-4 active:bg-brand-cream/20"
+            >
+              <Text className="font-body-medium text-brand-cream">Hide balance</Text>
+            </Pressable>
+          </>
+        ) : (
+          <>
+            <Text
+              accessibilityLabel="Balance hidden"
+              className="mt-inline font-display text-brand-cream"
+              style={{ fontSize: 36, lineHeight: 44 }}
+            >
+              UGX ••••••
+            </Text>
+            <Text className="mt-stack text-sm text-brand-cream/80">
+              {wallet.kind === "error"
+                ? wallet.message
+                : nextFee === null
+                  ? "Your balance stays hidden until you ask to see it."
+                  : nextFee > 0
+                    ? `You have already looked today. This look costs ${ugx(nextFee)} from your wallet.`
+                    : "Your first look each day is free."}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Show balance"
+              disabled={wallet.kind === "loading"}
+              onPress={() => void showWallet()}
+              className="mt-item min-h-[48px] items-center justify-center rounded-control bg-brand-gold px-4 active:bg-brand-gold/85"
+            >
+              {wallet.kind === "loading" ? (
+                <ActivityIndicator color={brand.deep} />
+              ) : (
+                <Text className="font-body-semibold text-brand-deep">
+                  {nextFee !== null && nextFee > 0 ? `Show balance · ${ugx(nextFee)}` : "Show balance"}
+                </Text>
+              )}
+            </Pressable>
+          </>
+        )}
+      </View>
+
+      {home.kind === "loading" ? (
+        <View className="mt-group">
+          <Skeleton rows={3} />
+        </View>
+      ) : null}
+
+      {home.kind === "error" ? (
+        <View className="mt-group rounded-card bg-card p-inset">
+          <Text>{home.message}</Text>
+          <Button className="mt-item" onPress={() => void loadHome(false)}>
+            Try again
+          </Button>
+        </View>
+      ) : null}
+
+      {data && data.approvalQueues.length > 0 ? (
+        <>
+          <SectionTitle detail={waiting > 0 ? `${waiting} waiting` : undefined}>Waiting for your approval</SectionTitle>
+          <View className="rounded-card bg-card px-inset">
+            {waiting === 0 ? (
+              <Text variant="caption" className="py-inset">
+                Nothing is waiting for your decision.
+              </Text>
+            ) : (
+              data.approvalQueues
+                .filter((queue) => queue.count > 0)
+                .map((queue, index) => (
+                  <View
+                    key={queue.key}
+                    className={`min-h-[52px] flex-row items-center gap-item py-item ${index > 0 ? "border-t-hairline border-border" : ""}`}
+                  >
+                    <Text className="flex-1">{queue.label}</Text>
+                    <View className="min-w-[32px] items-center rounded-control bg-primary px-2 py-1">
+                      <Text className="font-body-semibold text-sm text-primary-foreground">{queue.count}</Text>
+                    </View>
+                  </View>
+                ))
+            )}
+          </View>
+          {waiting > 0 ? (
+            <Text variant="caption" className="mt-stack">
+              Review and decide these on the website for now.
+            </Text>
+          ) : null}
+        </>
+      ) : null}
+
+      {data ? (
+        <>
+          <SectionTitle>Your requests in progress</SectionTitle>
+          <View className="rounded-card bg-card px-inset">
+            {data.myRequests.length === 0 ? (
+              <Text variant="caption" className="py-inset">
+                You have no requests waiting for approval.
+              </Text>
+            ) : (
+              data.myRequests.map((request, index) => (
+                <View
+                  key={request.id}
+                  className={`flex-row items-center gap-item py-item ${index > 0 ? "border-t-hairline border-border" : ""}`}
+                >
+                  <View className="flex-1">
+                    <Text numberOfLines={2}>{request.title}</Text>
+                    <Text variant="caption" className="mt-inline">
+                      {request.stage} · {ugandaTime(request.createdAt)}
+                    </Text>
+                  </View>
+                  {request.amount !== null ? <Text className="font-body-medium">{ugx(request.amount)}</Text> : null}
+                </View>
+              ))
+            )}
+          </View>
+        </>
+      ) : null}
+
+      <SectionTitle>Recent transactions</SectionTitle>
+      {wallet.kind !== "shown" ? (
+        <View className="rounded-card bg-card p-inset">
+          <Text variant="caption">Show your balance to see your latest wallet transactions.</Text>
+        </View>
+      ) : transactions.length === 0 ? (
+        <View className="rounded-card bg-card p-inset">
+          <Text variant="caption">No wallet transactions yet.</Text>
+        </View>
+      ) : null}
+    </View>
+  );
+
+  const footer = (
+    <View className="mt-group">
+      {!deviceApproved ? (
+        <View className="mb-inset rounded-card bg-card p-inset">
+          <Text className="font-body-semibold">This phone is waiting for approval</Text>
+          <Text variant="caption" className="mt-inline">
+            Open the link in the email we sent you, or ask an administrator to approve it. Until then you will be asked
+            for a code each time you sign in.
+          </Text>
+        </View>
+      ) : null}
+      <Text variant="caption" className="mb-item">
+        Signed in as {staff.email}
+      </Text>
+      <Button variant="tinted" onPress={() => void signOut()}>
+        Sign out
+      </Button>
+    </View>
+  );
+
+  return (
+    <View className="flex-1 bg-background">
+      <FlatList
+        data={transactions}
+        keyExtractor={(item) => item.id}
+        ListHeaderComponent={header}
+        ListFooterComponent={footer}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void onRefresh()} tintColor={colors.primary} />}
+        contentContainerStyle={[
+          readable,
+          {
+            paddingTop: insets.top + space.margin,
+            paddingBottom: insets.bottom + space.group,
+            paddingLeft: insets.left + space.margin,
+            paddingRight: insets.right + space.margin,
+          },
+        ]}
+        renderItem={({ item, index }) => {
+          const credit = item.amount >= 0;
+          const last = index === transactions.length - 1;
+          return (
+            <View
+              className={`flex-row items-center gap-item bg-card px-inset py-item ${index === 0 ? "rounded-t-card" : "border-t-hairline border-border"} ${last ? "rounded-b-card" : ""}`}
+            >
+              <View className="flex-1">
+                <Text numberOfLines={2}>{item.title}</Text>
+                <Text variant="caption" className="mt-inline">
+                  {ugandaTime(item.createdAt)}
+                </Text>
+              </View>
+              <Text className={`font-body-semibold ${credit ? "text-primary" : "text-destructive"}`}>
+                {credit ? "+" : "−"}
+                {ugx(Math.abs(item.amount)).replace("UGX ", "")}
+              </Text>
+            </View>
+          );
+        }}
+      />
+    </View>
+  );
+}

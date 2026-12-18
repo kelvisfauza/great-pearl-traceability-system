@@ -7,7 +7,9 @@
 - [x] Phone sign-in with existing staff accounts: same email/password (alternate email too), disabled or inactive accounts and rejected phones blocked and signed out (also when the app reopens), verification code on a new or unapproved phone through the existing code service, new phones wait in the existing device approvals with the email link. Seven rule tests pass; all screens checked in the phone preview with practice answers; the four sign-in checks refuse callers who are not signed in.
 - [ ] Real staff sign-in on the phone app (real code text, approval of a real phone) — owner or a colleague to try it; not possible from here without a real account. Not checked on a real iPhone or Android phone.
 - [ ] Publish the website so installed phone builds can reach the new sign-in checks — owner's decision (publishing also puts the upgraded website live).
-- [ ] Phone Today screen: items waiting for me, my wallet balance and recent entries, my requests — read as the signed-in user through the phone's own operations.
+- [x] Phone home screen: wallet balance (hidden until asked, through the existing balance-check routine with its fee shown before the tap), queues waiting for the person's approval counted as on the website, own requests in progress and last 10 wallet transactions; every read runs as the signed-in person and refuses disabled accounts. Fourteen rule tests pass; checked in the phone preview with practice records; all reads refuse signed-out callers.
+- [ ] Home screen with a real staff sign-in (real balance, queues and transactions) — owner or a colleague to try it; not possible from here without a real account.
+- [ ] Approving or rejecting from the phone — not built; the home screen only shows counts.
 - [ ] Remove the old Capacitor android folder and packages once the phone app replaces the old Android package — owner's go-ahead needed.
 
 # Saved 2026 Christmas vouchers on the management screen
