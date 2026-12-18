@@ -1,7 +1,9 @@
 # Upgrade to TanStack Start (needed before the phone app)
-- [x] New foundation, 140 page files with their sign-in/role checks verified, theme carried over, build passes.
-- [ ] Resume with "continue the migration": re-run install/build/typecheck, serve and runtime checks, behind-the-scenes services step (all 224 currently left in place), then write .lovable/project.json and record completion.
-- [ ] After the upgrade: add the Android and iPhone app in this project.
+- [x] Foundation, 140 pages, theme, sign-in/role guards carried over; build and strict code check pass.
+- [x] Fixed a redirect freeze for signed-out visitors on protected pages; every page opened in a browser signed out and with a stubbed practice administrator session.
+- [x] Reviewed 224 services: 223 stay in place (jobs, callbacks, payments, messaging, sign-in); only the fingerprint sign-in notice moved into the app.
+- [ ] Owner to click through the preview with a real sign-in, then publish — real signed-in data could not be checked from here.
+- [ ] Add the Android and iPhone app in this project (starts on the next message; uses the same accounts and data unless the owner answers otherwise).
 
 # Saved 2026 Christmas vouchers on the management screen
 - [x] Admins see the 12 saved 2026 vouchers under Work Tasks → Christmas Gifts as review-only records with an Assess shortcut that selects the employee; no pay, claim or transfer control. Browser check passed with practice records and made no writes.

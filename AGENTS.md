@@ -70,7 +70,8 @@
 
 - Keep V1 desktop/mobile and V2 navigation grouping aligned while preserving existing route paths and permission guards, so menu organization does not change access rights or bookmarked links.
 - Temporarily pause My Deductions by rendering an unavailable page at its existing route rather than changing deductions data, so direct links remain safe and the feature can be restored later.
-- Package Android with Capacitor's bundled web assets instead of a remote preview URL, so installed copies do not depend on a temporary development site. Build the app bundle with `CAPACITOR_BUILD=true npm run build` (sets Vite base to './'); the normal web build keeps base '/' so deep links refresh correctly.- Record part payments for any Finance-stage payment through the finance-partial-payment function and the partial_payments tables, finalizing the source item only when the balance reaches zero, so each flow keeps a single paid/balance record and cannot be paid twice.
+- TanStack Start, browser-rendered (defaultSsr false); router-compat Navigate fires once per target so guards cannot loop. Money, messaging, scheduled and sign-in services stay Edge Functions (fixed URLs). Phone apps use Expo, not the old Capacitor package.
+- Record part payments for any Finance-stage payment through the finance-partial-payment function and the partial_payments tables, finalizing the source item only when the balance reaches zero, so each flow keeps a single paid/balance record and cannot be paid twice.
 - Bounced GosentePay payouts restore amount+fee via idempotent gosentepay_reverse_payout.
 - Wallet withdrawals leave only via the user_wallets debit, never also Operations.
 - Provider/bank charges leave treasury with the payout: GosentePay fees debit Operations via trigger (returned on bounce); bank charges post against Cash at Bank.

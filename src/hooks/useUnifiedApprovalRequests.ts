@@ -1,4 +1,3 @@
-// @ts-nocheck - withdrawal_requests table has columns not yet in generated types
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -155,7 +154,7 @@ export const useUnifiedApprovalRequests = () => {
         if (!withdrawalError && withdrawalRequests) {
           // Enrich with employee names
           const enrichedWithdrawals = await Promise.all(
-            (withdrawalRequests || []).map(async (req) => {
+            ((withdrawalRequests || []) as any[]).map(async (req: any) => {
               // money_requests table doesn't have requester_name/requester_email columns
               // Must look up from employees table using requested_by (email) or user_id
               let empName = req.requested_by || req.user_id;
@@ -312,7 +311,7 @@ export const useUnifiedApprovalRequests = () => {
             description: req.reason,
             amount: '0',
             requestedBy: req.requested_by,
-            dateRequested: new Date(req.created_at).toLocaleDateString(),
+            dateRequested: new Date(req.created_at as string).toLocaleDateString(),
             priority: 'High',
             status: 'Pending',
             details: {
@@ -320,8 +319,8 @@ export const useUnifiedApprovalRequests = () => {
               record_id: req.record_id,
               record_data: req.record_data
             },
-            createdAt: req.created_at,
-            updatedAt: req.updated_at
+            createdAt: req.created_at as string,
+            updatedAt: req.updated_at as string,
           }));
           allRequests.push(...transformedDeletion);
           console.log('Fetched Supabase deletion requests:', transformedDeletion.length);
@@ -556,7 +555,7 @@ export const useUnifiedApprovalRequests = () => {
                 p_description: `Reversal: withdrawal service fee (UGX ${feeAmt.toLocaleString()} — withdrawal rejected)`,
                 p_reference: `PROFIT-REVERSAL-WD-FEE-${iwId}`,
                 p_user_email: request.details.requester_email || null,
-                p_user_name: null,
+                p_user_name: null as any,
                 p_metadata: { source: 'instant_withdrawal', instant_withdrawal_id: iwId, profit_type: 'withdraw_fee', reversal: true, fee_amount: feeAmt },
               });
             } catch (e) {
@@ -593,7 +592,7 @@ export const useUnifiedApprovalRequests = () => {
         const adminName = employee?.name || employee?.email || 'Admin';
         
         // Fetch current withdrawal state
-        const { data: currentWithdrawal, error: wFetchError } = await supabase
+        const { data: currentWithdrawal, error: wFetchError } = await (supabase as any)
           .from('approval_requests' as any)
           .select('*')
           .eq('id', withdrawalId)
@@ -814,7 +813,7 @@ export const useUnifiedApprovalRequests = () => {
               }).eq('id', withdrawalId);
 
               // Deduct from tracked GosentePay balance
-              const { data: currentBal } = await supabase
+              const { data: currentBal } = await (supabase as any)
                 .from('gosentepay_balance')
                 .select('balance')
                 .order('updated_at', { ascending: false })
@@ -854,7 +853,7 @@ export const useUnifiedApprovalRequests = () => {
         // Send SMS to requester
         try {
           const recipientEmail = request.details?.requester_email || request.requestedBy;
-          const { data: recipientEmp } = await supabase
+          const { data: recipientEmp } = await (supabase as any)
             .from('employees')
             .select('phone, name')
             .eq('email', recipientEmail)
@@ -922,7 +921,7 @@ export const useUnifiedApprovalRequests = () => {
         if (!result?.ok) {
           return { blocked: true, reason: result?.error || 'This request could not be decided. Please refresh and try again.' };
         }
-        const updateData: { status?: string } = { status: result.status };
+        const updateData: { status?: string | undefined } = { status: result.status };
 
         if (updateData.status === 'Pending Finance') {
           notifyFinancePending(request, employee?.name || 'Admin');
@@ -1056,7 +1055,7 @@ export const useUnifiedApprovalRequests = () => {
         // Financial requests and salary advances are handled above
         if (status === 'Approved' && !['Money Request', 'Salary Payment', 'Requisition', 'Expense', 'Salary Advance', 'Salary Request'].includes(request.requestType)) {
           // Handle deletion requests
-          if (request.type === 'deletion' && request.details?.table_name && request.details?.record_id) {
+          if ((request.type as string) === 'deletion' && request.details?.table_name && request.details?.record_id) {
             try {
               const { error: deleteError } = await supabase
                 .from(request.details.table_name)
@@ -1106,7 +1105,7 @@ export const useUnifiedApprovalRequests = () => {
             comments: rejectionComments,
             processedBy: 'Operations Manager',
             status: 'completed'
-          });
+          } as any);
           console.log('Workflow step tracked successfully');
         } catch (error) {
           console.error('Warning: Failed to track workflow step:', error);

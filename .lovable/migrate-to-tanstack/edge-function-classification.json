@@ -3,7 +3,7 @@
   {
    "name": "admin-approval-code",
    "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: issues or verifies sign-in/approval credentials; cannot be verified without a signed-in session; calls other left services with internal credentials: send-sms; shares Deno helper modules with services that stay: message-policy.ts",
    "outcome": "left"
   },
   {
@@ -51,19 +51,19 @@
   {
    "name": "approve-contract-renewal",
    "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: calls other left services with internal credentials: send-transactional-email; shares Deno helper modules with services that stay: internal-auth.ts",
    "outcome": "left"
   },
   {
    "name": "approve-payroll-run",
    "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: moves or approves money; owner rule forbids live payment testing, so a runtime change cannot be verified",
    "outcome": "left"
   },
   {
    "name": "archive-data",
    "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: shares Deno helper modules with services that stay: internal-auth.ts",
    "outcome": "left"
   },
   {
@@ -117,13 +117,13 @@
   {
    "name": "auto-login",
    "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: issues or verifies sign-in/approval credentials; cannot be verified without a signed-in session; shares Deno helper modules with services that stay: redact-logs.ts,safe-redirect.ts",
    "outcome": "left"
   },
   {
    "name": "backup-management",
    "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: shares Deno helper modules with services that stay: backup-rules.ts",
    "outcome": "left"
   },
   {
@@ -303,13 +303,13 @@
   {
    "name": "cleanup-users",
    "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: issues or verifies sign-in/approval credentials; cannot be verified without a signed-in session; shares Deno helper modules with services that stay: internal-auth.ts,redact-logs.ts",
    "outcome": "left"
   },
   {
    "name": "coffee-market-briefing",
    "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: shares Deno helper modules with services that stay: internal-auth.ts",
    "outcome": "left"
   },
   {
@@ -327,7 +327,7 @@
   {
    "name": "create-investment",
    "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: moves or approves money; owner rule forbids live payment testing, so a runtime change cannot be verified; calls other left services with internal credentials: send-transactional-email",
    "outcome": "left"
   },
   {
@@ -411,7 +411,7 @@
   {
    "name": "dispatch-form-upload",
    "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: shares Deno helper modules with services that stay: file-check.ts,internal-auth.ts",
    "outcome": "left"
   },
   {
@@ -423,19 +423,19 @@
   {
    "name": "employee-charge",
    "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: moves or approves money; owner rule forbids live payment testing, so a runtime change cannot be verified; calls other left services with internal credentials: send-sms,send-transactional-email",
    "outcome": "left"
   },
   {
    "name": "employee-suspension",
    "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: calls other left services with internal credentials: send-sms,send-transactional-email; shares Deno helper modules with services that stay: message-policy.ts",
    "outcome": "left"
   },
   {
    "name": "entra-directory",
    "classification": "internal-only",
-   "signal": "called from 2 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: calls other left services with internal credentials: send-sms; shares Deno helper modules with services that stay: message-policy.ts",
    "outcome": "left"
   },
   {
@@ -447,7 +447,7 @@
   {
    "name": "excel-files",
    "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: app-only caller; not yet translated",
    "outcome": "left"
   },
   {
@@ -465,7 +465,7 @@
   {
    "name": "face-login",
    "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: issues or verifies sign-in/approval credentials; cannot be verified without a signed-in session; shares Deno helper modules with services that stay: safe-redirect.ts",
    "outcome": "left"
   },
   {
@@ -477,37 +477,37 @@
   {
    "name": "finance-partial-payment",
    "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: moves or approves money; owner rule forbids live payment testing, so a runtime change cannot be verified; calls other left services with internal credentials: send-sms,send-transactional-email; shares Deno helper modules with services that stay: gosentepay.ts,meal-payment-rules.ts,treasury.ts,yo-payments.ts",
    "outcome": "left"
   },
   {
    "name": "finance-wallet-withdraw",
    "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: moves or approves money; owner rule forbids live payment testing, so a runtime change cannot be verified; calls other left services with internal credentials: send-sms; shares Deno helper modules with services that stay: gosentepay.ts,yo-payments.ts",
    "outcome": "left"
   },
   {
    "name": "finance-withdrawal-history",
    "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: shares Deno helper modules with services that stay: withdrawal-history-rules.ts",
    "outcome": "left"
   },
   {
    "name": "fingerprint-approve",
    "classification": "internal-only",
-   "signal": "called from 2 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: issues or verifies sign-in/approval credentials; cannot be verified without a signed-in session; shares Deno helper modules with services that stay: internal-auth.ts",
    "outcome": "left"
   },
   {
    "name": "fingerprint-login",
    "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
-   "outcome": "left"
+   "signal": "called from src/pages/Auth.tsx only; static unavailable response, no secrets",
+   "outcome": "migrated"
   },
   {
    "name": "fix-pending-payments",
    "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: moves or approves money; owner rule forbids live payment testing, so a runtime change cannot be verified",
    "outcome": "left"
   },
   {
@@ -531,7 +531,7 @@
   {
    "name": "generate-report",
    "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: shares Deno helper modules with services that stay: internal-auth.ts",
    "outcome": "left"
   },
   {
@@ -543,7 +543,7 @@
   {
    "name": "get-ice-servers",
    "classification": "internal-only",
-   "signal": "called from 2 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: shares Deno helper modules with services that stay: internal-auth.ts",
    "outcome": "left"
   },
   {
@@ -591,7 +591,7 @@
   {
    "name": "handle-approval-action",
    "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: moves or approves money; owner rule forbids live payment testing, so a runtime change cannot be verified; shares Deno helper modules with services that stay: approval-action-scope.ts",
    "outcome": "left"
   },
   {
@@ -602,14 +602,14 @@
   },
   {
    "name": "handle-email-unsubscribe",
-   "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "classification": "unknown",
+   "signal": "called from src; left: public endpoint without sign-in, reachable from emailed links, QR codes or public forms; URL is load-bearing",
    "outcome": "left"
   },
   {
    "name": "hr-airtime-batch",
    "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: moves or approves money; owner rule forbids live payment testing, so a runtime change cannot be verified; calls other left services with internal credentials: send-sms,send-transactional-email; shares Deno helper modules with services that stay: internal-auth.ts,treasury.ts,yo-payments.ts",
    "outcome": "left"
   },
   {
@@ -621,7 +621,7 @@
   {
    "name": "investment-early-withdraw",
    "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: moves or approves money; owner rule forbids live payment testing, so a runtime change cannot be verified",
    "outcome": "left"
   },
   {
@@ -645,7 +645,7 @@
   {
    "name": "loan-topup-alert",
    "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: app-only caller; not yet translated",
    "outcome": "left"
   },
   {
@@ -657,7 +657,7 @@
   {
    "name": "loyalty-reenabled-notify",
    "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: calls other left services with internal credentials: send-sms,send-transactional-email",
    "outcome": "left"
   },
   {
@@ -669,7 +669,7 @@
   {
    "name": "lunch-allowance-release",
    "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: moves or approves money; owner rule forbids live payment testing, so a runtime change cannot be verified; calls other left services with internal credentials: send-sms,send-transactional-email; shares Deno helper modules with services that stay: gosentepay.ts,treasury.ts",
    "outcome": "left"
   },
   {
@@ -723,7 +723,7 @@
   {
    "name": "notify-admin-new-submission",
    "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: calls other left services with internal credentials: send-transactional-email",
    "outcome": "left"
   },
   {
@@ -765,7 +765,7 @@
   {
    "name": "overdraft-activate",
    "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: moves or approves money; owner rule forbids live payment testing, so a runtime change cannot be verified; calls other left services with internal credentials: send-transactional-email; shares Deno helper modules with services that stay: internal-auth.ts",
    "outcome": "left"
   },
   {
@@ -819,7 +819,7 @@
   {
    "name": "prepay-june-allowances",
    "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: moves or approves money; owner rule forbids live payment testing, so a runtime change cannot be verified; calls other left services with internal credentials: send-sms,send-transactional-email; shares Deno helper modules with services that stay: internal-auth.ts,yo-payments.ts",
    "outcome": "left"
   },
   {
@@ -885,7 +885,7 @@
   {
    "name": "procurement-daily-report",
    "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: shares Deno helper modules with services that stay: internal-auth.ts",
    "outcome": "left"
   },
   {
@@ -902,8 +902,8 @@
   },
   {
    "name": "public-employee-avatar",
-   "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "classification": "unknown",
+   "signal": "called from src; left: public endpoint without sign-in, reachable from emailed links, QR codes or public forms; URL is load-bearing",
    "outcome": "left"
   },
   {
@@ -951,7 +951,7 @@
   {
    "name": "record-loan-repayment",
    "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: moves or approves money; owner rule forbids live payment testing, so a runtime change cannot be verified; shares Deno helper modules with services that stay: internal-auth.ts",
    "outcome": "left"
   },
   {
@@ -963,7 +963,7 @@
   {
    "name": "resend-approval-sms",
    "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: calls other left services with internal credentials: send-sms; shares Deno helper modules with services that stay: internal-auth.ts",
    "outcome": "left"
   },
   {
@@ -999,7 +999,7 @@
   {
    "name": "run-payroll-preview",
    "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: shares Deno helper modules with services that stay: statutory.ts",
    "outcome": "left"
   },
   {
@@ -1041,7 +1041,7 @@
   {
    "name": "send-call-push",
    "classification": "internal-only",
-   "signal": "called from 2 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: shares Deno helper modules with services that stay: internal-auth.ts",
    "outcome": "left"
   },
   {
@@ -1095,7 +1095,7 @@
   {
    "name": "send-message",
    "classification": "internal-only",
-   "signal": "called from 2 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: shares Deno helper modules with services that stay: internal-auth.ts,message-policy.ts",
    "outcome": "left"
   },
   {
@@ -1179,19 +1179,19 @@
   {
    "name": "submit-contract-renewal",
    "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: app-only caller; not yet translated",
    "outcome": "left"
   },
   {
    "name": "submit-job-application",
-   "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "classification": "unknown",
+   "signal": "called from src; left: public endpoint without sign-in, reachable from emailed links, QR codes or public forms; URL is load-bearing; calls other left services with internal credentials: send-sms,send-transactional-email; shares Deno helper modules with services that stay: file-check.ts",
    "outcome": "left"
   },
   {
    "name": "submit-support-ticket",
-   "classification": "internal-only",
-   "signal": "called from 2 src file(s); not yet translated (turn ended)",
+   "classification": "unknown",
+   "signal": "called from src; left: public endpoint without sign-in, reachable from emailed links, QR codes or public forms; URL is load-bearing; calls other left services with internal credentials: send-transactional-email",
    "outcome": "left"
   },
   {
@@ -1215,7 +1215,7 @@
   {
    "name": "system-problem-management",
    "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: calls other left services with internal credentials: send-transactional-email; shares Deno helper modules with services that stay: problem-resolution-rules.ts",
    "outcome": "left"
   },
   {
@@ -1233,7 +1233,7 @@
   {
    "name": "teams-notify",
    "classification": "internal-only",
-   "signal": "called from 4 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: app-only caller; not yet translated",
    "outcome": "left"
   },
   {
@@ -1257,13 +1257,13 @@
   {
    "name": "transcribe-call-recording",
    "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: shares Deno helper modules with services that stay: recording-path.ts",
    "outcome": "left"
   },
   {
    "name": "treasury-momo-deposit",
    "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: moves or approves money; owner rule forbids live payment testing, so a runtime change cannot be verified; calls other left services with internal credentials: gosentepay-callback; shares Deno helper modules with services that stay: gosentepay.ts,ipn-auth.ts,yo-payments.ts",
    "outcome": "left"
   },
   {
@@ -1281,7 +1281,7 @@
   {
    "name": "twofa-verification",
    "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: issues or verifies sign-in/approval credentials; cannot be verified without a signed-in session; calls other left services with internal credentials: send-sms,sms-login-link; shares Deno helper modules with services that stay: message-policy.ts,redact-logs.ts,whatsapp.ts",
    "outcome": "left"
   },
   {
@@ -1323,7 +1323,7 @@
   {
    "name": "vault-pin-reset",
    "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: issues or verifies sign-in/approval credentials; cannot be verified without a signed-in session; calls other left services with internal credentials: send-sms,send-transactional-email",
    "outcome": "left"
   },
   {
@@ -1335,7 +1335,7 @@
   {
    "name": "weighbridge-upload-ticket",
    "classification": "internal-only",
-   "signal": "called from 1 src file(s); not yet translated (turn ended)",
+   "signal": "called from src; left: shares Deno helper modules with services that stay: file-check.ts",
    "outcome": "left"
   },
   {

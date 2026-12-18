@@ -1,4 +1,5 @@
 
+import { fingerprintLogin } from "@/lib/fingerprintLogin.functions";
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from '@/lib/router-compat';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -436,10 +437,7 @@ const Auth = () => {
     }
     setFingerBusy(true);
     try {
-      const { data: begin, error: beginErr } = await supabase.functions.invoke('fingerprint-login', {
-        body: { action: 'begin', email: targetEmail },
-      });
-      if (beginErr) throw beginErr;
+      const begin = await fingerprintLogin({ data: { action: 'begin', email: targetEmail } });
       if (!begin?.ok) {
         setFingerError(begin?.error || 'Fingerprint sign-in is not available for this account.');
         return;
@@ -452,7 +450,7 @@ const Auth = () => {
           challenge,
           allowCredentials: [
             {
-              id: Uint8Array.from(atob(begin.credential_id), (c) => c.charCodeAt(0)),
+              id: Uint8Array.from(atob(begin.credential_id ?? ''), (c) => c.charCodeAt(0)),
               type: 'public-key',
               transports: ['internal'],
             },
@@ -466,10 +464,9 @@ const Auth = () => {
 
       const presentedId = btoa(String.fromCharCode(...new Uint8Array(assertion.rawId)));
 
-      const { data, error: finishErr } = await supabase.functions.invoke('fingerprint-login', {
-        body: { action: 'finish', email: targetEmail, credential_id: presentedId },
+      const data = await fingerprintLogin({
+        data: { action: 'finish', email: targetEmail, credential_id: presentedId },
       });
-      if (finishErr) throw finishErr;
       if (!data?.ok) {
         setFingerError(data?.error || 'Fingerprint not recognized. Please try again.');
         return;

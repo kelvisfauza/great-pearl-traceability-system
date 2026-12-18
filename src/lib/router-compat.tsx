@@ -10,12 +10,13 @@ import {
   useRouter,
   useLinkProps,
   Link as TSLink,
-  Navigate as TSNavigate,
   Outlet as TSOutlet,
 } from "@tanstack/react-router";
 import {
   useMemo,
   useCallback,
+  useLayoutEffect,
+  useRef,
   forwardRef,
   type ComponentProps,
   type CSSProperties,
@@ -164,16 +165,25 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
 // ---------- Navigate ----------
 
 export function Navigate({ to, replace, state }: { to: string; replace?: boolean; state?: unknown }) {
-  const { pathname, search, hash } = parseTo(to);
-  return (
-    <TSNavigate
-      to={pathname as never}
-      {...(search ? { search: search as never } : {})}
-      {...(hash ? { hash } : {})}
-      {...(state !== undefined ? { state: state as never } : {})}
-      {...(replace !== undefined ? { replace } : {})}
-    />
-  );
+  const nav = tsNavigate();
+  // Navigate once per target. TanStack's own <Navigate> navigates again on every re-render;
+  // a guard that also reads the location re-renders when navigation starts, which restarts
+  // the pending navigation forever and freezes the page for signed-out visitors.
+  const key = `${to}|${replace === true}`;
+  const fired = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    if (fired.current === key) return;
+    fired.current = key;
+    const { pathname, search, hash } = parseTo(to);
+    void nav({
+      to: pathname as never,
+      ...(search ? { search: search as never } : {}),
+      ...(hash ? { hash } : {}),
+      ...(state !== undefined ? { state: state as never } : {}),
+      ...(replace !== undefined ? { replace } : {}),
+    });
+  }, [key, nav, to, replace, state]);
+  return null;
 }
 
 // ---------- Outlet ----------
