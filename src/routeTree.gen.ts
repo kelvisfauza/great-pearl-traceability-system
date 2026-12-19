@@ -160,6 +160,7 @@ import { Route as ApiPublicMillingDeskRouteImport } from './routes/api/public/mi
 import { Route as ApiPublicMillingHullingRouteImport } from './routes/api/public/milling-hulling'
 import { Route as ApiPublicMillingPaymentRouteImport } from './routes/api/public/milling-payment'
 import { Route as ApiPublicMyLoansRouteImport } from './routes/api/public/my-loans'
+import { Route as ApiPublicMySettingsRouteImport } from './routes/api/public/my-settings'
 import { Route as ApiPublicOverdraftRouteImport } from './routes/api/public/overdraft'
 import { Route as ApiPublicPaymentTrackerRouteImport } from './routes/api/public/payment-tracker'
 import { Route as ApiPublicProcurementDeskRouteImport } from './routes/api/public/procurement-desk'
@@ -975,6 +976,11 @@ const ApiPublicMyLoansRoute = ApiPublicMyLoansRouteImport.update({
   path: '/api/public/my-loans',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicMySettingsRoute = ApiPublicMySettingsRouteImport.update({
+  id: '/api/public/my-settings',
+  path: '/api/public/my-settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicOverdraftRoute = ApiPublicOverdraftRouteImport.update({
   id: '/api/public/overdraft',
   path: '/api/public/overdraft',
@@ -1427,6 +1433,7 @@ export interface FileRoutesByFullPath {
   '/api/public/milling-hulling': typeof ApiPublicMillingHullingRoute
   '/api/public/milling-payment': typeof ApiPublicMillingPaymentRoute
   '/api/public/my-loans': typeof ApiPublicMyLoansRoute
+  '/api/public/my-settings': typeof ApiPublicMySettingsRoute
   '/api/public/overdraft': typeof ApiPublicOverdraftRoute
   '/api/public/payment-tracker': typeof ApiPublicPaymentTrackerRoute
   '/api/public/procurement-desk': typeof ApiPublicProcurementDeskRoute
@@ -1636,6 +1643,7 @@ export interface FileRoutesByTo {
   '/api/public/milling-hulling': typeof ApiPublicMillingHullingRoute
   '/api/public/milling-payment': typeof ApiPublicMillingPaymentRoute
   '/api/public/my-loans': typeof ApiPublicMyLoansRoute
+  '/api/public/my-settings': typeof ApiPublicMySettingsRoute
   '/api/public/overdraft': typeof ApiPublicOverdraftRoute
   '/api/public/payment-tracker': typeof ApiPublicPaymentTrackerRoute
   '/api/public/procurement-desk': typeof ApiPublicProcurementDeskRoute
@@ -1846,6 +1854,7 @@ export interface FileRoutesById {
   '/api/public/milling-hulling': typeof ApiPublicMillingHullingRoute
   '/api/public/milling-payment': typeof ApiPublicMillingPaymentRoute
   '/api/public/my-loans': typeof ApiPublicMyLoansRoute
+  '/api/public/my-settings': typeof ApiPublicMySettingsRoute
   '/api/public/overdraft': typeof ApiPublicOverdraftRoute
   '/api/public/payment-tracker': typeof ApiPublicPaymentTrackerRoute
   '/api/public/procurement-desk': typeof ApiPublicProcurementDeskRoute
@@ -2057,6 +2066,7 @@ export interface FileRouteTypes {
     | '/api/public/milling-hulling'
     | '/api/public/milling-payment'
     | '/api/public/my-loans'
+    | '/api/public/my-settings'
     | '/api/public/overdraft'
     | '/api/public/payment-tracker'
     | '/api/public/procurement-desk'
@@ -2266,6 +2276,7 @@ export interface FileRouteTypes {
     | '/api/public/milling-hulling'
     | '/api/public/milling-payment'
     | '/api/public/my-loans'
+    | '/api/public/my-settings'
     | '/api/public/overdraft'
     | '/api/public/payment-tracker'
     | '/api/public/procurement-desk'
@@ -2475,6 +2486,7 @@ export interface FileRouteTypes {
     | '/api/public/milling-hulling'
     | '/api/public/milling-payment'
     | '/api/public/my-loans'
+    | '/api/public/my-settings'
     | '/api/public/overdraft'
     | '/api/public/payment-tracker'
     | '/api/public/procurement-desk'
@@ -2685,6 +2697,7 @@ export interface RootRouteChildren {
   ApiPublicMillingHullingRoute: typeof ApiPublicMillingHullingRoute
   ApiPublicMillingPaymentRoute: typeof ApiPublicMillingPaymentRoute
   ApiPublicMyLoansRoute: typeof ApiPublicMyLoansRoute
+  ApiPublicMySettingsRoute: typeof ApiPublicMySettingsRoute
   ApiPublicOverdraftRoute: typeof ApiPublicOverdraftRoute
   ApiPublicPaymentTrackerRoute: typeof ApiPublicPaymentTrackerRoute
   ApiPublicProcurementDeskRoute: typeof ApiPublicProcurementDeskRoute
@@ -3799,6 +3812,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMyLoansRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/my-settings': {
+      id: '/api/public/my-settings'
+      path: '/api/public/my-settings'
+      fullPath: '/api/public/my-settings'
+      preLoaderRoute: typeof ApiPublicMySettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/overdraft': {
       id: '/api/public/overdraft'
       path: '/api/public/overdraft'
@@ -4379,6 +4399,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMillingHullingRoute: ApiPublicMillingHullingRoute,
   ApiPublicMillingPaymentRoute: ApiPublicMillingPaymentRoute,
   ApiPublicMyLoansRoute: ApiPublicMyLoansRoute,
+  ApiPublicMySettingsRoute: ApiPublicMySettingsRoute,
   ApiPublicOverdraftRoute: ApiPublicOverdraftRoute,
   ApiPublicPaymentTrackerRoute: ApiPublicPaymentTrackerRoute,
   ApiPublicProcurementDeskRoute: ApiPublicProcurementDeskRoute,

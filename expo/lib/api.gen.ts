@@ -944,6 +944,34 @@ export function getMySendDesk(input: GetMySendDeskInput = {}): Promise<GetMySend
   return api.get<GetMySendDeskOutput>(`/api/public/vault-send` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface GetMySettingsOutput {
+  profile: {
+    name: string;
+    email: string;
+    staffNumber: string | null;
+    department: string | null;
+    position: string | null;
+    role: string;
+    phone: string | null;
+    address: string | null;
+    emergencyContact: string | null;
+  };
+  systemSettings:
+    | {
+        title: string;
+        items: {
+          key: string;
+          title: string;
+          keywords: string;
+          url: string;
+        }[];
+      }[]
+    | null;
+}
+export function getMySettings(): Promise<GetMySettingsOutput> {
+  return api.get<GetMySettingsOutput>(`/api/public/my-settings`);
+}
+
 export interface GetMyVaultOutput {
   hasPin: boolean;
   lockedUntil: string | null;
@@ -1977,6 +2005,30 @@ export interface UpdateItErrorOutput {
 }
 export function updateItError(input: UpdateItErrorInput): Promise<UpdateItErrorOutput> {
   return api.patch<UpdateItErrorOutput>(`/api/public/it-problems`, input);
+}
+
+export interface UpdateMyProfileInput {
+  phone?: string;
+  address?: string;
+  emergencyContact?: string;
+}
+export interface UpdateMyProfileOutput {
+  ok: boolean;
+  message: string;
+  profile: {
+    name: string;
+    email: string;
+    staffNumber: string | null;
+    department: string | null;
+    position: string | null;
+    role: string;
+    phone: string | null;
+    address: string | null;
+    emergencyContact: string | null;
+  };
+}
+export function updateMyProfile(input: UpdateMyProfileInput = {}): Promise<UpdateMyProfileOutput> {
+  return api.patch<UpdateMyProfileOutput>(`/api/public/my-settings`, input);
 }
 
 export interface UpdateSupplierInput {

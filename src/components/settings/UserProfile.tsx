@@ -70,20 +70,30 @@ const UserProfile = ({ employee }: UserProfileProps) => {
         return;
       }
 
-      // Update Supabase employee record using auth_user_id
-      const { error } = await supabase
-        .from('employees')
-        .update({
-          name: formData.name,
-          phone: formData.phone,
-          address: formData.address,
-          emergency_contact: formData.emergency_contact,
-          updated_at: new Date().toISOString()
-        })
-        .eq('auth_user_id', employee.authUserId);
+      // Contact details go through the own-profile routine, which every staff member may use; the direct
+      // update below is refused for ordinary staff and used to report success without saving anything.
+      const { data: saved, error } = await (supabase as any).rpc('update_own_employee_profile', {
+        _phone: formData.phone?.trim() || null,
+        _address: formData.address?.trim() || null,
+        _emergency_contact: formData.emergency_contact?.trim() || null,
+      });
 
-      if (error) {
-        throw error;
+      if (error || saved?.success !== true) {
+        throw error || new Error('Profile was not saved');
+      }
+
+      if (formData.name.trim() && formData.name.trim() !== employee.name) {
+        const { data: renamed, error: nameError } = await supabase
+          .from('employees')
+          .update({ name: formData.name.trim(), updated_at: new Date().toISOString() })
+          .eq('auth_user_id', employee.authUserId)
+          .select('id');
+        if (nameError || !renamed?.length) {
+          setIsEditing(false);
+          toast({ title: "Contact details saved", description: "Your name was not changed. Ask Human Resources to correct it.", variant: "destructive" });
+          if (fetchEmployeeData) await fetchEmployeeData();
+          return;
+        }
       }
 
       setIsEditing(false);
