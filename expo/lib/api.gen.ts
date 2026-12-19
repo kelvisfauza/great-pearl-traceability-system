@@ -216,6 +216,74 @@ export function decidePendingApproval(input: DecidePendingApprovalInput): Promis
   return api.post<DecidePendingApprovalOutput>(`/api/public/approvals`, input);
 }
 
+export interface GetInventoryBatchInput {
+  batchId: string;
+}
+export interface GetInventoryBatchOutput {
+  batch: {
+    id: string;
+    batchCode: string;
+    coffeeType: string;
+    date: string;
+    receivedKg: number;
+    remainingKg: number;
+    status: string;
+    soldOut: boolean;
+  };
+  deliveries: {
+    id: string;
+    supplier: string;
+    kilograms: number;
+    date: string;
+  }[];
+  sales: {
+    id: string;
+    customer: string | null;
+    kilograms: number;
+    date: string;
+  }[];
+}
+export function getInventoryBatch(input: GetInventoryBatchInput): Promise<GetInventoryBatchOutput> {
+  return api.get<GetInventoryBatchOutput>(`/api/public/inventory-batch` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface GetInventoryStockInput {
+  search?: string;
+}
+export interface GetInventoryStockOutput {
+  summary: {
+    activeBatches: number;
+    soldOutBatches: number;
+    availableKg: number;
+    robustaKg: number;
+    arabicaKg: number;
+    remainingPercent: number;
+  };
+  active: {
+    id: string;
+    batchCode: string;
+    coffeeType: string;
+    date: string;
+    receivedKg: number;
+    remainingKg: number;
+    status: string;
+    soldOut: boolean;
+  }[];
+  soldOut: {
+    id: string;
+    batchCode: string;
+    coffeeType: string;
+    date: string;
+    receivedKg: number;
+    remainingKg: number;
+    status: string;
+    soldOut: boolean;
+  }[];
+}
+export function getInventoryStock(input: GetInventoryStockInput = {}): Promise<GetInventoryStockOutput> {
+  return api.get<GetInventoryStockOutput>(`/api/public/inventory-stock` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface GetMyWalletOutput {
   balance: number;
   pendingWithdrawals: number;

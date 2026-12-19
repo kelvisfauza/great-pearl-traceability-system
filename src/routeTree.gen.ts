@@ -138,6 +138,8 @@ import { Route as VerifyIndexRouteImport } from './routes/verify/index'
 import { Route as VerifyCodeRouteImport } from './routes/verify/$code'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable/oauth/consent'
 import { Route as ApiPublicApprovalsRouteImport } from './routes/api/public/approvals'
+import { Route as ApiPublicInventoryBatchRouteImport } from './routes/api/public/inventory-batch'
+import { Route as ApiPublicInventoryStockRouteImport } from './routes/api/public/inventory-stock'
 import { Route as ApiPublicLabSamplesRouteImport } from './routes/api/public/lab-samples'
 import { Route as ApiPublicQualityApprovalsRouteImport } from './routes/api/public/quality-approvals'
 import { Route as ApiPublicQualityAssessmentRouteImport } from './routes/api/public/quality-assessment'
@@ -816,6 +818,16 @@ const ApiPublicApprovalsRoute = ApiPublicApprovalsRouteImport.update({
   path: '/api/public/approvals',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicInventoryBatchRoute = ApiPublicInventoryBatchRouteImport.update({
+  id: '/api/public/inventory-batch',
+  path: '/api/public/inventory-batch',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicInventoryStockRoute = ApiPublicInventoryStockRouteImport.update({
+  id: '/api/public/inventory-stock',
+  path: '/api/public/inventory-stock',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicLabSamplesRoute = ApiPublicLabSamplesRouteImport.update({
   id: '/api/public/lab-samples',
   path: '/api/public/lab-samples',
@@ -1110,6 +1122,8 @@ export interface FileRoutesByFullPath {
   '/verify/': typeof VerifyIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/approvals': typeof ApiPublicApprovalsRoute
+  '/api/public/inventory-batch': typeof ApiPublicInventoryBatchRoute
+  '/api/public/inventory-stock': typeof ApiPublicInventoryStockRoute
   '/api/public/lab-samples': typeof ApiPublicLabSamplesRoute
   '/api/public/quality-approvals': typeof ApiPublicQualityApprovalsRoute
   '/api/public/quality-assessment': typeof ApiPublicQualityAssessmentRoute
@@ -1272,6 +1286,8 @@ export interface FileRoutesByTo {
   '/verify': typeof VerifyIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/approvals': typeof ApiPublicApprovalsRoute
+  '/api/public/inventory-batch': typeof ApiPublicInventoryBatchRoute
+  '/api/public/inventory-stock': typeof ApiPublicInventoryStockRoute
   '/api/public/lab-samples': typeof ApiPublicLabSamplesRoute
   '/api/public/quality-approvals': typeof ApiPublicQualityApprovalsRoute
   '/api/public/quality-assessment': typeof ApiPublicQualityAssessmentRoute
@@ -1435,6 +1451,8 @@ export interface FileRoutesById {
   '/verify/': typeof VerifyIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/approvals': typeof ApiPublicApprovalsRoute
+  '/api/public/inventory-batch': typeof ApiPublicInventoryBatchRoute
+  '/api/public/inventory-stock': typeof ApiPublicInventoryStockRoute
   '/api/public/lab-samples': typeof ApiPublicLabSamplesRoute
   '/api/public/quality-approvals': typeof ApiPublicQualityApprovalsRoute
   '/api/public/quality-assessment': typeof ApiPublicQualityAssessmentRoute
@@ -1599,6 +1617,8 @@ export interface FileRouteTypes {
     | '/verify/'
     | '/.lovable/oauth/consent'
     | '/api/public/approvals'
+    | '/api/public/inventory-batch'
+    | '/api/public/inventory-stock'
     | '/api/public/lab-samples'
     | '/api/public/quality-approvals'
     | '/api/public/quality-assessment'
@@ -1761,6 +1781,8 @@ export interface FileRouteTypes {
     | '/verify'
     | '/.lovable/oauth/consent'
     | '/api/public/approvals'
+    | '/api/public/inventory-batch'
+    | '/api/public/inventory-stock'
     | '/api/public/lab-samples'
     | '/api/public/quality-approvals'
     | '/api/public/quality-assessment'
@@ -1923,6 +1945,8 @@ export interface FileRouteTypes {
     | '/verify/'
     | '/.lovable/oauth/consent'
     | '/api/public/approvals'
+    | '/api/public/inventory-batch'
+    | '/api/public/inventory-stock'
     | '/api/public/lab-samples'
     | '/api/public/quality-approvals'
     | '/api/public/quality-assessment'
@@ -2086,6 +2110,8 @@ export interface RootRouteChildren {
   VerifyIndexRoute: typeof VerifyIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiPublicApprovalsRoute: typeof ApiPublicApprovalsRoute
+  ApiPublicInventoryBatchRoute: typeof ApiPublicInventoryBatchRoute
+  ApiPublicInventoryStockRoute: typeof ApiPublicInventoryStockRoute
   ApiPublicLabSamplesRoute: typeof ApiPublicLabSamplesRoute
   ApiPublicQualityApprovalsRoute: typeof ApiPublicQualityApprovalsRoute
   ApiPublicQualityAssessmentRoute: typeof ApiPublicQualityAssessmentRoute
@@ -3023,6 +3049,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicApprovalsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/inventory-batch': {
+      id: '/api/public/inventory-batch'
+      path: '/api/public/inventory-batch'
+      fullPath: '/api/public/inventory-batch'
+      preLoaderRoute: typeof ApiPublicInventoryBatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/inventory-stock': {
+      id: '/api/public/inventory-stock'
+      path: '/api/public/inventory-stock'
+      fullPath: '/api/public/inventory-stock'
+      preLoaderRoute: typeof ApiPublicInventoryStockRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/lab-samples': {
       id: '/api/public/lab-samples'
       path: '/api/public/lab-samples'
@@ -3384,6 +3424,8 @@ const rootRouteChildren: RootRouteChildren = {
   VerifyIndexRoute: VerifyIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiPublicApprovalsRoute: ApiPublicApprovalsRoute,
+  ApiPublicInventoryBatchRoute: ApiPublicInventoryBatchRoute,
+  ApiPublicInventoryStockRoute: ApiPublicInventoryStockRoute,
   ApiPublicLabSamplesRoute: ApiPublicLabSamplesRoute,
   ApiPublicQualityApprovalsRoute: ApiPublicQualityApprovalsRoute,
   ApiPublicQualityAssessmentRoute: ApiPublicQualityAssessmentRoute,
