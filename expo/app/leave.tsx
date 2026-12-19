@@ -116,7 +116,7 @@ export default function LeaveScreen() {
                 placeholder="YYYY-MM-DD"
                 keyboardType="number-pad"
                 value={start}
-                onChangeText={(value) => setStart(dayText(value))}
+                onChangeText={(value) => { setProblem(null); setStart(dayText(value)); }}
               />
             </View>
             <View className="flex-1">
@@ -127,7 +127,7 @@ export default function LeaveScreen() {
                 placeholder="YYYY-MM-DD"
                 keyboardType="number-pad"
                 value={end}
-                onChangeText={(value) => setEnd(dayText(value))}
+                onChangeText={(value) => { setProblem(null); setEnd(dayText(value)); }}
               />
             </View>
           </View>

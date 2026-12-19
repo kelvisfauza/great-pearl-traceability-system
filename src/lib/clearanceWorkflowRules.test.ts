@@ -1,6 +1,6 @@
 import { it } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { allocateFromBatches, batchClearanceLine, validateClearanceConfirmation } from './clearanceWorkflowRules';
+import { allocateFromBatches, batchClearanceLine, contractIsOpen, contractsForClearance, validateClearanceConfirmation } from './clearanceWorkflowRules';
 const batch = { id: 'batch-1', batch_code: 'B001', coffee_type: 'Arabica', remaining_kilograms: 500 };
 it('automatically sources reference, type and weight from the selected batch', () => assert.deepEqual(batchClearanceLine(batch), { batch_id: 'batch-1', lot_ref: 'B001', coffee_type: 'Arabica', weight_kg: 500, bags: 0 }));
 it('does not release more than available batch kilograms', () => assert.throws(() => batchClearanceLine(batch, 501)));
@@ -11,3 +11,7 @@ it('Procurement can map KCL BUGOYE to its selected Kyagalanyi Coffee Limited con
 it('confirms the matching contract', () => assert.equal(validateClearanceConfirmation('contract', 'c1', 'Buyer', [{ id: 'c1', buyer_name: 'Buyer' }]).contractId, 'c1'));const pool = [{ id: 'a', batch_code: 'A', coffee_type: 'Arabica', remaining_kilograms: 4776.7 }, { id: 'r', batch_code: 'R', coffee_type: 'Robusta', remaining_kilograms: 9000 }, { id: 'b', batch_code: 'B', coffee_type: 'Arabica', remaining_kilograms: 14370 }];
 it('takes kilograms from the oldest batches of the type first', () => assert.deepEqual(allocateFromBatches(pool, 'arabica', 10000).map(l => [l.batch_id, l.weight_kg]), [['a', 4776.7], ['b', 5223.3]]));
 it('refuses more kilograms than in stock for the type', () => assert.throws(() => allocateFromBatches(pool, 'Arabica', 20000)));
+const open = [{ id: 'k', buyer_name: 'Kyagalanyi Coffee Limited' }, { id: 'o', buyer_name: 'Olam' }];
+it('offers the contracts whose buyer loosely matches the destination', () => assert.deepEqual(contractsForClearance('Kyagalanyi', open), { contracts: [open[0]], matched: true }));
+it('offers every open contract when no buyer matches', () => assert.deepEqual(contractsForClearance('KCL BUGOYE', open), { contracts: open, matched: false }));
+it('treats cancelled, closed and completed contracts as unavailable', () => assert.deepEqual(['active', 'Cancelled', 'closed', 'COMPLETED', null].map(contractIsOpen), [true, false, false, false, true]));

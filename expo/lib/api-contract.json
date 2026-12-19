@@ -450,6 +450,57 @@
       }
     },
     {
+      "name": "confirmClearance",
+      "method": "POST",
+      "path": "/api/public/clearance-confirmation",
+      "file": "src/routes/api/public/clearance-confirmation.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "contract",
+              "spot"
+            ]
+          },
+          "contractId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id",
+          "basis"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "createQualityAssessment",
       "method": "POST",
       "path": "/api/public/quality-assessment",
@@ -1316,6 +1367,82 @@
       }
     },
     {
+      "name": "getClearanceContracts",
+      "method": "GET",
+      "path": "/api/public/clearance-confirmation",
+      "file": "src/routes/api/public/clearance-confirmation.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "formNumber": {
+            "type": "string"
+          },
+          "buyer": {
+            "type": "string"
+          },
+          "kilograms": {
+            "type": "number"
+          },
+          "waiting": {
+            "type": "boolean"
+          },
+          "matched": {
+            "type": "boolean"
+          },
+          "contracts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "reference": {
+                  "type": "string"
+                },
+                "buyer": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "reference",
+                "buyer"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "formNumber",
+          "buyer",
+          "kilograms",
+          "waiting",
+          "matched",
+          "contracts"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getDailyProcurementReport",
       "method": "GET",
       "path": "/api/public/procurement-report",
@@ -1392,6 +1519,293 @@
           "date",
           "filingAs",
           "report"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getDispatchDesk",
+      "method": "GET",
+      "path": "/api/public/dispatch",
+      "file": "src/routes/api/public/dispatch.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "canConfirm": {
+            "type": "boolean"
+          },
+          "waiting": {
+            "type": "number"
+          },
+          "clearances": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "formNumber": {
+                  "type": "string"
+                },
+                "deliveryNote": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "date": {
+                  "type": "string"
+                },
+                "buyer": {
+                  "type": "string"
+                },
+                "vehicle": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "driver": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "coffeeType": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "bags": {
+                  "type": "number"
+                },
+                "kilograms": {
+                  "type": "number"
+                },
+                "waiting": {
+                  "type": "boolean"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "saleAttached": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "formNumber",
+                "deliveryNote",
+                "date",
+                "buyer",
+                "vehicle",
+                "driver",
+                "coffeeType",
+                "bags",
+                "kilograms",
+                "waiting",
+                "state",
+                "saleAttached"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "monitoring": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "formNumber": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "buyer": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "vehicles": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "coffeeType": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "storeKilograms": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "buyerKilograms": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "difference": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "scanAttached": {
+                  "type": "boolean"
+                },
+                "state": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "formNumber",
+                "date",
+                "buyer",
+                "vehicles",
+                "coffeeType",
+                "storeKilograms",
+                "buyerKilograms",
+                "difference",
+                "scanAttached",
+                "state"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "reports": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "buyer": {
+                  "type": "string"
+                },
+                "coffeeType": {
+                  "type": "string"
+                },
+                "trucks": {
+                  "type": "number"
+                },
+                "storeKilograms": {
+                  "type": "number"
+                },
+                "buyerKilograms": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "deductedKilograms": {
+                  "type": "number"
+                },
+                "preparedBy": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "state": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "date",
+                "buyer",
+                "coffeeType",
+                "trucks",
+                "storeKilograms",
+                "buyerKilograms",
+                "deductedKilograms",
+                "preparedBy",
+                "state"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "canConfirm",
+          "waiting",
+          "clearances",
+          "monitoring",
+          "reports"
         ],
         "additionalProperties": false
       }
@@ -8004,6 +8418,7 @@
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/approvals.ts": "sha256:07ce98936122f7ce0ef2be4d9660f225e7fa92b606e2fd157ddaebb29ea812c9",
+    "src/lib/api-schemas/dispatch.ts": "sha256:93b64f784df958914faf3ada9be1ffee50a561a2660402223b2f35267e056855",
     "src/lib/api-schemas/eudr.ts": "sha256:5a0fbb665cf210316328df13b751e3c40b904b13f037b2f29d0e1a6525a71e34",
     "src/lib/api-schemas/inventory.ts": "sha256:3855275105df58fde3a0b047b6c237bcb62e6c746a79c4c561745584bfd9b518",
     "src/lib/api-schemas/leave.ts": "sha256:536b5041838e4509061496c0f6318f837a0431ad6cd8c41c9ea0076ed1339947",
@@ -8027,8 +8442,10 @@
     "src/lib/approvalActionEmails.core.ts": "sha256:5957dcd5890deebcd85e0d23edec55e440ba48a3c12b4bce652ac54c022a4ab8",
     "src/lib/assessmentPayload.ts": "sha256:ca98c05a6f9ba311b2bdaf940628b1b43a6bfd12ce45a59fb82a59fb90f56178",
     "src/lib/assessmentPricing.ts": "sha256:7cc35f5784da77a4ab80dd44c05d03c37f151a22585fce69f6143397199c226f",
+    "src/lib/clearanceWorkflowRules.ts": "sha256:41cdc495562f6b3cd1d432dfc6bb397ba6eb64550f93ff67f849e607355cfba3",
     "src/lib/coffeeRejectionRules.ts": "sha256:9ccb481a026c99dbf2adf7091fb6fe765bd602dd6b526c4ccbc083e54969c346",
     "src/lib/deliveryQuality.ts": "sha256:b51d75e3bb623069124e2ec7ad6a7d2ff1e5c0c87d140403e1999968d241d69a",
+    "src/lib/dispatch.server.ts": "sha256:f36528d0932d7e5a8208862a8333084a09503ee29689f3f16b643206f5693111",
     "src/lib/eudr-desk.server.ts": "sha256:1b11ccea97bb1f45f99a6f78537e64ea336b7856b23157374463964f64ffebfb",
     "src/lib/eudrSummary.ts": "sha256:a08a1c1354c9bcfed026ff8962f18e2cec744e8bcab29f088b303286708bce54",
     "src/lib/inventory-stock.server.ts": "sha256:644078117ce0d60b447d156b1d4b0289d764fc272f51c4b9b3ab71b0ffb3ddf5",
@@ -8085,7 +8502,7 @@
     "src/lib/trade.server.ts": "sha256:ce79f920430390563b161621dd783ed0473f9be76af04999b0785b738eeb5dda",
     "src/lib/trainee.ts": "sha256:4039bcf9982f38b422eb8794b753ab5a520d8ff7d193dcf19e604837c7a24917",
     "src/lib/transactionLabel.ts": "sha256:8fe2d46f2919eb91f367a3f31e21243d17edc699797080c67a81fcaf84fc414c",
-    "src/lib/treasury.server.ts": "sha256:b6c4c2c10782ac7c29ba7c0e35a89d0b68696fb93607a1115baf79743f0e7869",
+    "src/lib/treasury.server.ts": "sha256:c25f81497cf24a298b5a8143cb5ff47617fddf0b8612e394205b33c16f989dd0",
     "src/lib/treasuryMove.ts": "sha256:82646e0bce31eaf6edb093a7e0dafc623bb5826f846bfbe25a131657d3881efa",
     "src/lib/vault-money.server.ts": "sha256:8d6e0f5bb3f6aa2b108c330a00c11809afe0e0fb08fa0263cccf767983f1ff2e",
     "src/lib/vault-services.server.ts": "sha256:04c4e0f2c0b48298b5b07c8489b26b4033d7a641a0f5528d45575f676353813f",
@@ -8096,6 +8513,8 @@
     "src/lib/withdrawalApprovalRules.ts": "sha256:8f042170ce1fb4468894e8ed9c7801756e5786a673f065acc1e7a554f16db5d7",
     "src/lib/withdrawalServiceCharge.ts": "sha256:8afeafc9fc66cf7731506891f466cf97815b558a22cf142b1a807883d415160f",
     "src/routes/api/public/approvals.ts": "sha256:b12872ae9fe93c36591a85243fb0cc8742693cdb51cd7bb5b4a268c817117112",
+    "src/routes/api/public/clearance-confirmation.ts": "sha256:50f42db67a499894efde76679a860ef9c8e6cfcd55f9a3c6c73b09e2fe5cc079",
+    "src/routes/api/public/dispatch.ts": "sha256:6cae3b9963d16f3415c32b0e9281beecdfb6e3ee2583b3a967654b1e016845e8",
     "src/routes/api/public/eudr-desk.ts": "sha256:21586f5eb34c9c3748cd55fb30ee65acb0770035e11e3b355ad715c378937011",
     "src/routes/api/public/eudr-document.ts": "sha256:eb4f89c8c1ae26763d2a8defd3536de9682988b0345678e86715a31cf40af709",
     "src/routes/api/public/inventory-batch.ts": "sha256:e8bd2049492dbe860f26117556776a6605e1e9a73f6d4e2528c7c0c7287e4113",

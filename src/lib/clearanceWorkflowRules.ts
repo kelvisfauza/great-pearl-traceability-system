@@ -25,3 +25,18 @@ export function allocateFromBatches(batches: ClearanceBatch[], coffeeType: strin
   }
   return lines;
 }
+
+const CLOSED_CONTRACT = ['cancelled', 'canceled', 'closed', 'completed'];
+/** Whether a buyer contract can still take a clearance. */
+export const contractIsOpen = (status: string | null | undefined) => !CLOSED_CONTRACT.includes(String(status ?? '').toLowerCase());
+
+/**
+ * The contracts offered when confirming a clearance: those whose buyer name loosely matches Store's destination
+ * label either way ("Kyagalanyi" vs "Kyagalanyi Coffee Limited"); when none match, every open contract.
+ */
+export function contractsForClearance<T extends { buyer_name: string | null }>(buyer: string | null | undefined, open: T[]): { contracts: T[]; matched: boolean } {
+  const norm = (v: string) => v.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const wanted = norm(String(buyer ?? ''));
+  const matched = wanted ? open.filter(c => { const name = norm(String(c.buyer_name ?? '')); return name && (name.includes(wanted) || wanted.includes(name)); }) : [];
+  return matched.length ? { contracts: matched, matched: true } : { contracts: open, matched: false };
+}

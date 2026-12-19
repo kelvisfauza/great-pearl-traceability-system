@@ -149,6 +149,17 @@ export default function EudrScreen() {
         returnKeyType="search"
         className="mb-item"
       />
+      {state.kind === "ready" ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Dispatch and clearance"
+          onPress={() => router.push("/dispatch")}
+          className="mb-item min-h-[52px] justify-center rounded-card bg-card px-inset py-stack active:bg-secondary"
+        >
+          <Text className="font-body-medium">Dispatch and clearance</Text>
+          <Text variant="caption">Clearance forms, monitoring forms and dispatch reports</Text>
+        </Pressable>
+      ) : null}
       {state.kind === "loading" ? (
         <View accessibilityLabel="Loading EUDR Documentation" className="gap-stack">
           {[0, 1, 2, 3, 4].map((i) => (

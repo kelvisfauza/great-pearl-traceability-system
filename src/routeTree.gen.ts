@@ -138,6 +138,8 @@ import { Route as VerifyIndexRouteImport } from './routes/verify/index'
 import { Route as VerifyCodeRouteImport } from './routes/verify/$code'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable/oauth/consent'
 import { Route as ApiPublicApprovalsRouteImport } from './routes/api/public/approvals'
+import { Route as ApiPublicClearanceConfirmationRouteImport } from './routes/api/public/clearance-confirmation'
+import { Route as ApiPublicDispatchRouteImport } from './routes/api/public/dispatch'
 import { Route as ApiPublicEudrDeskRouteImport } from './routes/api/public/eudr-desk'
 import { Route as ApiPublicEudrDocumentRouteImport } from './routes/api/public/eudr-document'
 import { Route as ApiPublicInventoryBatchRouteImport } from './routes/api/public/inventory-batch'
@@ -855,6 +857,17 @@ const ApiPublicApprovalsRoute = ApiPublicApprovalsRouteImport.update({
   path: '/api/public/approvals',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicClearanceConfirmationRoute =
+  ApiPublicClearanceConfirmationRouteImport.update({
+    id: '/api/public/clearance-confirmation',
+    path: '/api/public/clearance-confirmation',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicDispatchRoute = ApiPublicDispatchRouteImport.update({
+  id: '/api/public/dispatch',
+  path: '/api/public/dispatch',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicEudrDeskRoute = ApiPublicEudrDeskRouteImport.update({
   id: '/api/public/eudr-desk',
   path: '/api/public/eudr-desk',
@@ -1356,6 +1369,8 @@ export interface FileRoutesByFullPath {
   '/verify/': typeof VerifyIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/approvals': typeof ApiPublicApprovalsRoute
+  '/api/public/clearance-confirmation': typeof ApiPublicClearanceConfirmationRoute
+  '/api/public/dispatch': typeof ApiPublicDispatchRoute
   '/api/public/eudr-desk': typeof ApiPublicEudrDeskRoute
   '/api/public/eudr-document': typeof ApiPublicEudrDocumentRoute
   '/api/public/inventory-batch': typeof ApiPublicInventoryBatchRoute
@@ -1557,6 +1572,8 @@ export interface FileRoutesByTo {
   '/verify': typeof VerifyIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/approvals': typeof ApiPublicApprovalsRoute
+  '/api/public/clearance-confirmation': typeof ApiPublicClearanceConfirmationRoute
+  '/api/public/dispatch': typeof ApiPublicDispatchRoute
   '/api/public/eudr-desk': typeof ApiPublicEudrDeskRoute
   '/api/public/eudr-document': typeof ApiPublicEudrDocumentRoute
   '/api/public/inventory-batch': typeof ApiPublicInventoryBatchRoute
@@ -1759,6 +1776,8 @@ export interface FileRoutesById {
   '/verify/': typeof VerifyIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/approvals': typeof ApiPublicApprovalsRoute
+  '/api/public/clearance-confirmation': typeof ApiPublicClearanceConfirmationRoute
+  '/api/public/dispatch': typeof ApiPublicDispatchRoute
   '/api/public/eudr-desk': typeof ApiPublicEudrDeskRoute
   '/api/public/eudr-document': typeof ApiPublicEudrDocumentRoute
   '/api/public/inventory-batch': typeof ApiPublicInventoryBatchRoute
@@ -1962,6 +1981,8 @@ export interface FileRouteTypes {
     | '/verify/'
     | '/.lovable/oauth/consent'
     | '/api/public/approvals'
+    | '/api/public/clearance-confirmation'
+    | '/api/public/dispatch'
     | '/api/public/eudr-desk'
     | '/api/public/eudr-document'
     | '/api/public/inventory-batch'
@@ -2163,6 +2184,8 @@ export interface FileRouteTypes {
     | '/verify'
     | '/.lovable/oauth/consent'
     | '/api/public/approvals'
+    | '/api/public/clearance-confirmation'
+    | '/api/public/dispatch'
     | '/api/public/eudr-desk'
     | '/api/public/eudr-document'
     | '/api/public/inventory-batch'
@@ -2364,6 +2387,8 @@ export interface FileRouteTypes {
     | '/verify/'
     | '/.lovable/oauth/consent'
     | '/api/public/approvals'
+    | '/api/public/clearance-confirmation'
+    | '/api/public/dispatch'
     | '/api/public/eudr-desk'
     | '/api/public/eudr-document'
     | '/api/public/inventory-batch'
@@ -2566,6 +2591,8 @@ export interface RootRouteChildren {
   VerifyIndexRoute: typeof VerifyIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiPublicApprovalsRoute: typeof ApiPublicApprovalsRoute
+  ApiPublicClearanceConfirmationRoute: typeof ApiPublicClearanceConfirmationRoute
+  ApiPublicDispatchRoute: typeof ApiPublicDispatchRoute
   ApiPublicEudrDeskRoute: typeof ApiPublicEudrDeskRoute
   ApiPublicEudrDocumentRoute: typeof ApiPublicEudrDocumentRoute
   ApiPublicInventoryBatchRoute: typeof ApiPublicInventoryBatchRoute
@@ -3541,6 +3568,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicApprovalsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/clearance-confirmation': {
+      id: '/api/public/clearance-confirmation'
+      path: '/api/public/clearance-confirmation'
+      fullPath: '/api/public/clearance-confirmation'
+      preLoaderRoute: typeof ApiPublicClearanceConfirmationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/dispatch': {
+      id: '/api/public/dispatch'
+      path: '/api/public/dispatch'
+      fullPath: '/api/public/dispatch'
+      preLoaderRoute: typeof ApiPublicDispatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/eudr-desk': {
       id: '/api/public/eudr-desk'
       path: '/api/public/eudr-desk'
@@ -4186,6 +4227,8 @@ const rootRouteChildren: RootRouteChildren = {
   VerifyIndexRoute: VerifyIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiPublicApprovalsRoute: ApiPublicApprovalsRoute,
+  ApiPublicClearanceConfirmationRoute: ApiPublicClearanceConfirmationRoute,
+  ApiPublicDispatchRoute: ApiPublicDispatchRoute,
   ApiPublicEudrDeskRoute: ApiPublicEudrDeskRoute,
   ApiPublicEudrDocumentRoute: ApiPublicEudrDocumentRoute,
   ApiPublicInventoryBatchRoute: ApiPublicInventoryBatchRoute,

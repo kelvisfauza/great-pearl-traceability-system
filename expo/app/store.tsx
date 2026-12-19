@@ -142,6 +142,17 @@ export default function StoreScreen() {
       {store.kind === "ready" ? (
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel="Dispatch and clearance"
+          onPress={() => router.push("/dispatch")}
+          className="mb-item min-h-[52px] justify-center rounded-card bg-card px-inset py-stack active:bg-secondary"
+        >
+          <Text className="font-body-medium">Dispatch and clearance</Text>
+          <Text variant="caption">Clearance forms, monitoring forms and dispatch reports</Text>
+        </Pressable>
+      ) : null}
+      {store.kind === "ready" ? (
+        <Pressable
+          accessibilityRole="button"
           accessibilityLabel="Sampling orders"
           onPress={() => router.push("/sampling-orders")}
           className="mb-group min-h-[52px] flex-row items-center gap-item rounded-card bg-card px-inset active:bg-secondary"

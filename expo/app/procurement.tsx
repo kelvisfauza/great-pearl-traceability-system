@@ -220,6 +220,17 @@ export default function ProcurementScreen() {
       {desk ? (
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel="Clearance confirmations"
+          onPress={() => router.push("/dispatch")}
+          className="mb-item min-h-[52px] justify-center rounded-card bg-card px-inset py-stack active:bg-secondary"
+        >
+          <Text className="font-body-medium">Clearance confirmations</Text>
+          <Text variant="caption">Confirm Store clearances against a contract or as a spot sale</Text>
+        </Pressable>
+      ) : null}
+      {desk ? (
+        <Pressable
+          accessibilityRole="button"
           accessibilityLabel={`Daily report, ${desk.reportFiledToday ? "filed today" : "not filed today"}`}
           onPress={() => router.push("/procurement-report")}
           className="mb-group min-h-[52px] flex-row items-center gap-item rounded-card bg-card px-inset py-stack active:bg-secondary"

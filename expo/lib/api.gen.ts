@@ -135,6 +135,19 @@ export function checkStaffSession(input: CheckStaffSessionInput): Promise<CheckS
   return api.post<CheckStaffSessionOutput>(`/api/public/staff-session`, input).then((data) => _knownEnums(data, {"props":{"access":{"enum":["granted","code_required","disabled","no_staff_record","device_blocked"]}}}) as CheckStaffSessionOutput);
 }
 
+export interface ConfirmClearanceInput {
+  id: string;
+  basis: "contract" | "spot";
+  contractId?: string;
+}
+export interface ConfirmClearanceOutput {
+  ok: boolean;
+  message: string;
+}
+export function confirmClearance(input: ConfirmClearanceInput): Promise<ConfirmClearanceOutput> {
+  return api.post<ConfirmClearanceOutput>(`/api/public/clearance-confirmation`, input);
+}
+
 export interface CreateQualityAssessmentInput {
   deliveryId: string;
   referencePrice: number;
@@ -318,6 +331,25 @@ export function fundTreasuryAccount(input: FundTreasuryAccountInput): Promise<Fu
   return api.post<FundTreasuryAccountOutput>(`/api/public/treasury-fund`, input);
 }
 
+export interface GetClearanceContractsInput {
+  id: string;
+}
+export interface GetClearanceContractsOutput {
+  formNumber: string;
+  buyer: string;
+  kilograms: number;
+  waiting: boolean;
+  matched: boolean;
+  contracts: {
+    id: string;
+    reference: string;
+    buyer: string;
+  }[];
+}
+export function getClearanceContracts(input: GetClearanceContractsInput): Promise<GetClearanceContractsOutput> {
+  return api.get<GetClearanceContractsOutput>(`/api/public/clearance-confirmation` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface GetDailyProcurementReportOutput {
   date: string;
   filingAs: string;
@@ -336,6 +368,54 @@ export interface GetDailyProcurementReportOutput {
 }
 export function getDailyProcurementReport(): Promise<GetDailyProcurementReportOutput> {
   return api.get<GetDailyProcurementReportOutput>(`/api/public/procurement-report`);
+}
+
+export interface GetDispatchDeskOutput {
+  canConfirm: boolean;
+  waiting: number;
+  clearances: {
+    id: string;
+    formNumber: string;
+    deliveryNote: string | null;
+    date: string;
+    buyer: string;
+    vehicle: string | null;
+    driver: string | null;
+    coffeeType: string | null;
+    bags: number;
+    kilograms: number;
+    waiting: boolean;
+    state: string;
+    saleAttached: boolean;
+  }[];
+  monitoring: {
+    id: string;
+    formNumber: string;
+    date: string;
+    buyer: string | null;
+    vehicles: string | null;
+    coffeeType: string | null;
+    storeKilograms: number | null;
+    buyerKilograms: number | null;
+    difference: number | null;
+    scanAttached: boolean;
+    state: string;
+  }[];
+  reports: {
+    id: string;
+    date: string;
+    buyer: string;
+    coffeeType: string;
+    trucks: number;
+    storeKilograms: number;
+    buyerKilograms: number | null;
+    deductedKilograms: number;
+    preparedBy: string | null;
+    state: string;
+  }[];
+}
+export function getDispatchDesk(): Promise<GetDispatchDeskOutput> {
+  return api.get<GetDispatchDeskOutput>(`/api/public/dispatch`);
 }
 
 export interface GetEudrDeskInput {
