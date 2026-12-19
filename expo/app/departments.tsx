@@ -59,8 +59,8 @@ export default function DepartmentsScreen() {
   const open = useCallback(async (item: Item) => {
     setOpenFailed(null);
     // Departments with a phone-made screen open it; the rest open their website screen.
-    if (item.key === "/store") {
-      router.push({ pathname: "/store", params: { url: item.url } });
+    if (item.key === "/store" || item.key === "/quality-control") {
+      router.push({ pathname: item.key === "/store" ? "/store" : "/quality", params: { url: item.url } });
       return;
     }
     try {

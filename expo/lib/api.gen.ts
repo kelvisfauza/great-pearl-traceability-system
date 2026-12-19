@@ -160,6 +160,44 @@ export function getMyWallet(): Promise<GetMyWalletOutput> {
   return api.get<GetMyWalletOutput>(`/api/public/wallet`);
 }
 
+export interface GetQualityDeskInput {
+  search?: string;
+}
+export interface GetQualityDeskOutput {
+  waiting: {
+    id: string;
+    date: string;
+    supplier: string;
+    coffeeType: string;
+    kilograms: number;
+    bags: number;
+    batchNumber: string;
+    daysWaiting: number;
+    overdue: boolean;
+  }[];
+  assessments: {
+    id: string;
+    batchNumber: string;
+    supplier: string;
+    coffeeType: string;
+    kilograms: number | null;
+    moisture: number;
+    group1: number | null;
+    group2: number | null;
+    outturn: number | null;
+    pricePerKg: number | null;
+    status: string;
+    rejected: boolean;
+    assessedBy: string;
+    assessedOn: string;
+    today: boolean;
+  }[];
+  assessedToday: number;
+}
+export function getQualityDesk(input: GetQualityDeskInput = {}): Promise<GetQualityDeskOutput> {
+  return api.get<GetQualityDeskOutput>(`/api/public/quality-desk` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface GetStaffHomeOutput {
   staff: {
     name: string;

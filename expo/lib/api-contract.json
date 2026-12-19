@@ -631,6 +631,191 @@
       }
     },
     {
+      "name": "getQualityDesk",
+      "method": "GET",
+      "path": "/api/public/quality-desk",
+      "file": "src/routes/api/public/quality-desk.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "search": {
+            "type": "string",
+            "maxLength": 100
+          }
+        }
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "waiting": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "supplier": {
+                  "type": "string"
+                },
+                "coffeeType": {
+                  "type": "string"
+                },
+                "kilograms": {
+                  "type": "number"
+                },
+                "bags": {
+                  "type": "number"
+                },
+                "batchNumber": {
+                  "type": "string"
+                },
+                "daysWaiting": {
+                  "type": "number"
+                },
+                "overdue": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "date",
+                "supplier",
+                "coffeeType",
+                "kilograms",
+                "bags",
+                "batchNumber",
+                "daysWaiting",
+                "overdue"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "assessments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "batchNumber": {
+                  "type": "string"
+                },
+                "supplier": {
+                  "type": "string"
+                },
+                "coffeeType": {
+                  "type": "string"
+                },
+                "kilograms": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "moisture": {
+                  "type": "number"
+                },
+                "group1": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "group2": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "outturn": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "pricePerKg": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "status": {
+                  "type": "string"
+                },
+                "rejected": {
+                  "type": "boolean"
+                },
+                "assessedBy": {
+                  "type": "string"
+                },
+                "assessedOn": {
+                  "type": "string"
+                },
+                "today": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "batchNumber",
+                "supplier",
+                "coffeeType",
+                "kilograms",
+                "moisture",
+                "group1",
+                "group2",
+                "outturn",
+                "pricePerKg",
+                "status",
+                "rejected",
+                "assessedBy",
+                "assessedOn",
+                "today"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "assessedToday": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "waiting",
+          "assessments",
+          "assessedToday"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getStaffHome",
       "method": "GET",
       "path": "/api/public/staff-home",
@@ -1563,6 +1748,7 @@
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/approvals.ts": "sha256:07ce98936122f7ce0ef2be4d9660f225e7fa92b606e2fd157ddaebb29ea812c9",
+    "src/lib/api-schemas/quality.ts": "sha256:560d53f23417097a963838276201f6c7d31deb01058548b41d6c1dcaa9d901b1",
     "src/lib/api-schemas/sampling.ts": "sha256:aa58533f90e8dfa0bca655f19eb97f7412d6ad5698ec707a3637d931e750fbea",
     "src/lib/api-schemas/staff-home.ts": "sha256:33b943ad5479c62073babfe03aa390393f3e8c9ef45d28178a762141d75141e9",
     "src/lib/api-schemas/staff-menu.ts": "sha256:7c266959266439f61a62fe88387be00d1d7077ed50970bd9cd5115c8f8316a6b",
@@ -1572,6 +1758,8 @@
     "src/lib/navigationActionCounts.ts": "sha256:d8dc8238339b61d9afc651822f7224f9bb2d5bf982b969d25bce7deb002e6147",
     "src/lib/phone-approvals.server.ts": "sha256:b1610faa92cbdc31638b70574d620b302a072c702187b9bda1ab5145463f5fb8",
     "src/lib/phoneApprovals.ts": "sha256:76eefe8308d9f94f5fb637de8fc57e7474a972c5426e1995f6d94899ec1d4a56",
+    "src/lib/quality-desk.server.ts": "sha256:ff9bd9d65ecde8799b3a26e4e9301ca997d74dff6dcbfed3466bf4b12ba52f64",
+    "src/lib/qualityDesk.ts": "sha256:89f061111730b8d46c68a1d56a88339b8f73df2dd1fa5c403ba68377104dd606",
     "src/lib/sampling-orders.server.ts": "sha256:17c5f3d146cf773710c60cfaa7d0debe216876c07181d83d5588dbca22ea4dfe",
     "src/lib/samplingDuplicates.ts": "sha256:5f84819758419ff0cb4dfcfab7e9ffefdb7580ccd0b240c688e5b71db36bdda1",
     "src/lib/samplingOrders.ts": "sha256:1209eb715e91aca2e0e9d7351dcaaf6fbb0808386c43c3954171fafa8c3af22a",
@@ -1587,6 +1775,7 @@
     "src/lib/trainee.ts": "sha256:4039bcf9982f38b422eb8794b753ab5a520d8ff7d193dcf19e604837c7a24917",
     "src/lib/transactionLabel.ts": "sha256:8fe2d46f2919eb91f367a3f31e21243d17edc699797080c67a81fcaf84fc414c",
     "src/routes/api/public/approvals.ts": "sha256:b12872ae9fe93c36591a85243fb0cc8742693cdb51cd7bb5b4a268c817117112",
+    "src/routes/api/public/quality-desk.ts": "sha256:db6973be12dd38b904cf33e9b1c934c5a042e3db6c23c4a813f3c9e5f5f76550",
     "src/routes/api/public/sampling-order-notice.ts": "sha256:79b42a5694562c2443a295b5a6833582372346cb3d4da71751045409cc8f89fc",
     "src/routes/api/public/sampling-orders.ts": "sha256:69abecd56552a488cdc090ac112816d5ae2203a40ecd9b7d21d153caa468e979",
     "src/routes/api/public/sign-in-code.ts": "sha256:3538c91b724f9271f5c8375dab71c9f605562e211282a7aea54d2a406aa67973",

@@ -138,6 +138,7 @@ import { Route as VerifyIndexRouteImport } from './routes/verify/index'
 import { Route as VerifyCodeRouteImport } from './routes/verify/$code'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable/oauth/consent'
 import { Route as ApiPublicApprovalsRouteImport } from './routes/api/public/approvals'
+import { Route as ApiPublicQualityDeskRouteImport } from './routes/api/public/quality-desk'
 import { Route as ApiPublicSamplingOrderNoticeRouteImport } from './routes/api/public/sampling-order-notice'
 import { Route as ApiPublicSamplingOrdersRouteImport } from './routes/api/public/sampling-orders'
 import { Route as ApiPublicSignInCodeRouteImport } from './routes/api/public/sign-in-code'
@@ -811,6 +812,11 @@ const ApiPublicApprovalsRoute = ApiPublicApprovalsRouteImport.update({
   path: '/api/public/approvals',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicQualityDeskRoute = ApiPublicQualityDeskRouteImport.update({
+  id: '/api/public/quality-desk',
+  path: '/api/public/quality-desk',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicSamplingOrderNoticeRoute =
   ApiPublicSamplingOrderNoticeRouteImport.update({
     id: '/api/public/sampling-order-notice',
@@ -1077,6 +1083,7 @@ export interface FileRoutesByFullPath {
   '/verify/': typeof VerifyIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/approvals': typeof ApiPublicApprovalsRoute
+  '/api/public/quality-desk': typeof ApiPublicQualityDeskRoute
   '/api/public/sampling-order-notice': typeof ApiPublicSamplingOrderNoticeRoute
   '/api/public/sampling-orders': typeof ApiPublicSamplingOrdersRoute
   '/api/public/sign-in-code': typeof ApiPublicSignInCodeRouteWithChildren
@@ -1234,6 +1241,7 @@ export interface FileRoutesByTo {
   '/verify': typeof VerifyIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/approvals': typeof ApiPublicApprovalsRoute
+  '/api/public/quality-desk': typeof ApiPublicQualityDeskRoute
   '/api/public/sampling-order-notice': typeof ApiPublicSamplingOrderNoticeRoute
   '/api/public/sampling-orders': typeof ApiPublicSamplingOrdersRoute
   '/api/public/sign-in-code': typeof ApiPublicSignInCodeRouteWithChildren
@@ -1392,6 +1400,7 @@ export interface FileRoutesById {
   '/verify/': typeof VerifyIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/approvals': typeof ApiPublicApprovalsRoute
+  '/api/public/quality-desk': typeof ApiPublicQualityDeskRoute
   '/api/public/sampling-order-notice': typeof ApiPublicSamplingOrderNoticeRoute
   '/api/public/sampling-orders': typeof ApiPublicSamplingOrdersRoute
   '/api/public/sign-in-code': typeof ApiPublicSignInCodeRouteWithChildren
@@ -1551,6 +1560,7 @@ export interface FileRouteTypes {
     | '/verify/'
     | '/.lovable/oauth/consent'
     | '/api/public/approvals'
+    | '/api/public/quality-desk'
     | '/api/public/sampling-order-notice'
     | '/api/public/sampling-orders'
     | '/api/public/sign-in-code'
@@ -1708,6 +1718,7 @@ export interface FileRouteTypes {
     | '/verify'
     | '/.lovable/oauth/consent'
     | '/api/public/approvals'
+    | '/api/public/quality-desk'
     | '/api/public/sampling-order-notice'
     | '/api/public/sampling-orders'
     | '/api/public/sign-in-code'
@@ -1865,6 +1876,7 @@ export interface FileRouteTypes {
     | '/verify/'
     | '/.lovable/oauth/consent'
     | '/api/public/approvals'
+    | '/api/public/quality-desk'
     | '/api/public/sampling-order-notice'
     | '/api/public/sampling-orders'
     | '/api/public/sign-in-code'
@@ -2023,6 +2035,7 @@ export interface RootRouteChildren {
   VerifyIndexRoute: typeof VerifyIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiPublicApprovalsRoute: typeof ApiPublicApprovalsRoute
+  ApiPublicQualityDeskRoute: typeof ApiPublicQualityDeskRoute
   ApiPublicSamplingOrderNoticeRoute: typeof ApiPublicSamplingOrderNoticeRoute
   ApiPublicSamplingOrdersRoute: typeof ApiPublicSamplingOrdersRoute
   ApiPublicSignInCodeRoute: typeof ApiPublicSignInCodeRouteWithChildren
@@ -2955,6 +2968,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicApprovalsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/quality-desk': {
+      id: '/api/public/quality-desk'
+      path: '/api/public/quality-desk'
+      fullPath: '/api/public/quality-desk'
+      preLoaderRoute: typeof ApiPublicQualityDeskRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/sampling-order-notice': {
       id: '/api/public/sampling-order-notice'
       path: '/api/public/sampling-order-notice'
@@ -3281,6 +3301,7 @@ const rootRouteChildren: RootRouteChildren = {
   VerifyIndexRoute: VerifyIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiPublicApprovalsRoute: ApiPublicApprovalsRoute,
+  ApiPublicQualityDeskRoute: ApiPublicQualityDeskRoute,
   ApiPublicSamplingOrderNoticeRoute: ApiPublicSamplingOrderNoticeRoute,
   ApiPublicSamplingOrdersRoute: ApiPublicSamplingOrdersRoute,
   ApiPublicSignInCodeRoute: ApiPublicSignInCodeRouteWithChildren,
