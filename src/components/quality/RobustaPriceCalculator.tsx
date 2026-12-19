@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { coffeeRejectionReason } from '@/lib/coffeeRejectionRules';
+import { robustaAssessmentResults } from '@/lib/assessmentPricing';
 import { RefreshCw, Loader2, Save } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -81,7 +82,6 @@ const RobustaPriceCalculator = ({ initialValues, onCalculationChange, embedded =
   const [verificationCode, setVerificationCode] = useState<string | null>(null);
   const printRef = useRef<HTMLDivElement>(null);
 
-  const TARGET_MOISTURE = 14;
 
 
   const [state, setState] = useState<RobustaState>({
@@ -159,39 +159,9 @@ const RobustaPriceCalculator = ({ initialValues, onCalculationChange, embedded =
     const stones = parseValue(state.stones);
     const discretion = parseValue(state.discretion);
 
-    // Calculate total FM (pods + husks + stones)
-    const totalFM = pods + husks + stones;
-    const isRejected = coffeeRejectionReason({ moisture, gp1: g1Defects, gp2: g2Defects, less12, pods, husks, stones }, false) !== null;
-
-    // Calculate total defects and outturn (G1, G2, Less12, and FM affect outturn)
-    const totalDefects = g1Defects + g2Defects + less12 + totalFM;
-    const outturn = 100 - totalDefects;
-
-    // Deduct only moisture above the agreed Robusta target.
-    const moistureDiff = moisture - TARGET_MOISTURE;
-    const moistureDeductionPercent = moistureDiff > 0 ? moistureDiff : 0;
-
-    // Excess G1/G2 defects and moisture combine with Less12 and foreign matter.
-    // Less 12 has equal deductions as pods (affects both outturn AND price)
-    const totalDeductionPercent = less12 + totalFM + moistureDeductionPercent
-      + Math.max(0, g1Defects - 3) + Math.max(0, g2Defects - 8);
-
-    // Deduction per kg = refPrice × totalDeductionPercent / 100
-    const deductionPerKg = (refPrice * totalDeductionPercent) / 100 + discretion;
-
-    // Actual price per kg = refPrice - deduction per kg
-    const actualPricePerKg = refPrice - deductionPerKg;
-
-    setResults({
-      totalDefects,
-      outturn,
-      totalFM,
-      isRejected,
-      moistureDeductionPercent,
-      totalDeductionPercent,
-      deductionPerKg,
-      actualPricePerKg: Math.max(0, actualPricePerKg)
-    });
+    setResults(robustaAssessmentResults({
+      refPrice, moisture, g1Defects, g2Defects, less12, pods, husks, stones, discretion,
+    }));
   };
 
   useEffect(() => {

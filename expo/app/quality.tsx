@@ -1,7 +1,8 @@
-import { Redirect, Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { Redirect, Stack, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { SymbolView } from "expo-symbols";
 import * as WebBrowser from "expo-web-browser";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FlatList, KeyboardAvoidingView, Platform, RefreshControl, View } from "react-native";
+import { FlatList, KeyboardAvoidingView, Platform, Pressable, RefreshControl, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/ui/Button";
@@ -13,6 +14,7 @@ import { kg, shortDay, ugx } from "@/lib/format";
 import { readable } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
 import { useStaffSession } from "@/lib/staff-session";
+import { symbolProps } from "@/lib/symbols";
 import { brand, space, useThemeColors } from "@/lib/theme";
 
 type Waiting = GetQualityDeskOutput["waiting"][number];
@@ -43,6 +45,7 @@ function readings(item: Assessment): string {
 export default function QualityScreen() {
   const { phase, retry: recheckSession } = useStaffSession();
   const { url } = useLocalSearchParams<{ url?: string }>();
+  const router = useRouter();
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
   const [state, setState] = useState<State>({ kind: "loading" });
@@ -223,7 +226,7 @@ export default function QualityScreen() {
                   {tab === "assessed" && !words
                     ? "The 50 newest assessments are listed. Search to find an older one. "
                     : ""}
-                  Assessments, pricing and receipt notes are still done on the website.
+                  Tap a waiting delivery to assess it. Approvals, price changes and receipt notes are still done on the website.
                 </Text>
                 {url ? (
                   <Button
@@ -255,7 +258,12 @@ export default function QualityScreen() {
             if (row.kind === "waiting") {
               const item = row.item;
               return (
-                <View accessible accessibilityLabel={`${item.supplier}, ${kg(item.kilograms)}, ${waitLabel(item)}`} className={shape}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Assess ${item.supplier}, ${kg(item.kilograms)}, ${waitLabel(item)}`}
+                  onPress={() => router.push({ pathname: "/quality-assess", params: { id: item.id } })}
+                  className={`${shape} active:bg-secondary`}
+                >
                   <View className="flex-1">
                     <Text numberOfLines={2} className="font-body-medium">
                       {item.supplier}
@@ -271,7 +279,8 @@ export default function QualityScreen() {
                     <Text className="font-body-semibold">{kg(item.kilograms)}</Text>
                     <Text variant="caption">{item.bags} bags</Text>
                   </View>
-                </View>
+                  <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={colors.mutedForeground} />
+                </Pressable>
               );
             }
             const item = row.item;

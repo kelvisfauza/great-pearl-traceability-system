@@ -3,6 +3,154 @@
   "unknownEnumValue": "__unknown__",
   "operations": [
     {
+      "name": "checkQualityAssessment",
+      "method": "POST",
+      "path": "/api/public/quality-assessment-check",
+      "file": "src/routes/api/public/quality-assessment-check.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "deliveryId": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F-]{36}$"
+          },
+          "referencePrice": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 1000000
+          },
+          "moisture": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "group1": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "group2": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "below12": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "pods": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "husks": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "stones": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "robustaInArabica": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "samplingOrderId": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F-]{36}$"
+          }
+        },
+        "required": [
+          "deliveryId",
+          "referencePrice",
+          "moisture"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "rejected": {
+                    "type": "boolean"
+                  },
+                  "reason": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "pricePerKg": {
+                    "type": "number"
+                  },
+                  "total": {
+                    "type": "number"
+                  },
+                  "outturn": {
+                    "type": "number"
+                  },
+                  "foreignMatter": {
+                    "type": "number"
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "route": {
+                    "type": "string",
+                    "enum": [
+                      "rejected",
+                      "finance",
+                      "approval"
+                    ]
+                  }
+                },
+                "required": [
+                  "rejected",
+                  "reason",
+                  "pricePerKg",
+                  "total",
+                  "outturn",
+                  "foreignMatter",
+                  "note",
+                  "route"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "ok",
+          "message",
+          "result"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "checkStaffSession",
       "method": "POST",
       "path": "/api/public/staff-session",
@@ -105,6 +253,122 @@
           "role",
           "email",
           "deviceApproved"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "createQualityAssessment",
+      "method": "POST",
+      "path": "/api/public/quality-assessment",
+      "file": "src/routes/api/public/quality-assessment.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "deliveryId": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F-]{36}$"
+          },
+          "referencePrice": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 1000000
+          },
+          "moisture": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "group1": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "group2": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "below12": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "pods": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "husks": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "stones": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "robustaInArabica": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "samplingOrderId": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F-]{36}$"
+          },
+          "confirmedPricePerKg": {
+            "type": "number",
+            "minimum": 0
+          },
+          "physicallyAssessedBy": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "formNumber": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "comments": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "deliveryId",
+          "referencePrice",
+          "moisture",
+          "confirmedPricePerKg"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "ok",
+          "message",
+          "reference"
         ],
         "additionalProperties": false
       }
@@ -1699,6 +1963,159 @@
       }
     },
     {
+      "name": "startQualityAssessment",
+      "method": "GET",
+      "path": "/api/public/quality-assessment",
+      "file": "src/routes/api/public/quality-assessment.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "deliveryId": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F-]{36}$"
+          }
+        },
+        "required": [
+          "deliveryId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "delivery": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string"
+              },
+              "supplier": {
+                "type": "string"
+              },
+              "coffeeType": {
+                "type": "string"
+              },
+              "robusta": {
+                "type": "boolean"
+              },
+              "kilograms": {
+                "type": "number"
+              },
+              "bags": {
+                "type": "number"
+              },
+              "batchNumber": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "date",
+              "supplier",
+              "coffeeType",
+              "robusta",
+              "kilograms",
+              "bags",
+              "batchNumber"
+            ],
+            "additionalProperties": false
+          },
+          "canAssess": {
+            "type": "boolean"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "route": {
+            "type": "string",
+            "enum": [
+              "finance",
+              "approval"
+            ]
+          },
+          "referencePrice": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "samplingOrders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "orderNumber": {
+                  "type": "string"
+                },
+                "sampleType": {
+                  "type": "string"
+                },
+                "sampledBy": {
+                  "type": "string"
+                },
+                "toLabAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                },
+                "received": {
+                  "type": "boolean"
+                },
+                "moisture": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "orderNumber",
+                "sampleType",
+                "sampledBy",
+                "toLabAt",
+                "received",
+                "moisture"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "delivery",
+          "canAssess",
+          "reason",
+          "route",
+          "referencePrice",
+          "samplingOrders"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "verifySignInCode",
       "method": "POST",
       "path": "/api/public/sign-in-code/verify",
@@ -1748,17 +2165,22 @@
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/approvals.ts": "sha256:07ce98936122f7ce0ef2be4d9660f225e7fa92b606e2fd157ddaebb29ea812c9",
-    "src/lib/api-schemas/quality.ts": "sha256:560d53f23417097a963838276201f6c7d31deb01058548b41d6c1dcaa9d901b1",
+    "src/lib/api-schemas/quality.ts": "sha256:3451198d7d6677d321d6cf18a1062460199875f829f88417d6237760d65acd1d",
     "src/lib/api-schemas/sampling.ts": "sha256:aa58533f90e8dfa0bca655f19eb97f7412d6ad5698ec707a3637d931e750fbea",
     "src/lib/api-schemas/staff-home.ts": "sha256:33b943ad5479c62073babfe03aa390393f3e8c9ef45d28178a762141d75141e9",
     "src/lib/api-schemas/staff-menu.ts": "sha256:7c266959266439f61a62fe88387be00d1d7077ed50970bd9cd5115c8f8316a6b",
     "src/lib/api-schemas/staff-session.ts": "sha256:cbf415585764bb2b8a22b6c238a5bc35bd77743cdbfb279822e7b221542a9c4b",
     "src/lib/api-schemas/store.ts": "sha256:18f8ead40b0e5bd9abff063ef186380e811a37d46c1cded2f9988bd5553a94c3",
     "src/lib/approvalActionEmails.core.ts": "sha256:5957dcd5890deebcd85e0d23edec55e440ba48a3c12b4bce652ac54c022a4ab8",
+    "src/lib/assessmentPayload.ts": "sha256:ca98c05a6f9ba311b2bdaf940628b1b43a6bfd12ce45a59fb82a59fb90f56178",
+    "src/lib/assessmentPricing.ts": "sha256:7cc35f5784da77a4ab80dd44c05d03c37f151a22585fce69f6143397199c226f",
+    "src/lib/coffeeRejectionRules.ts": "sha256:9ccb481a026c99dbf2adf7091fb6fe765bd602dd6b526c4ccbc083e54969c346",
     "src/lib/navigationActionCounts.ts": "sha256:d8dc8238339b61d9afc651822f7224f9bb2d5bf982b969d25bce7deb002e6147",
     "src/lib/phone-approvals.server.ts": "sha256:b1610faa92cbdc31638b70574d620b302a072c702187b9bda1ab5145463f5fb8",
     "src/lib/phoneApprovals.ts": "sha256:76eefe8308d9f94f5fb637de8fc57e7474a972c5426e1995f6d94899ec1d4a56",
+    "src/lib/quality-assessment.server.ts": "sha256:619d18f25944d2b43a13b60bfb7a69fb5e9ad47b507b6e7b0bc83171c40958f3",
     "src/lib/quality-desk.server.ts": "sha256:ff9bd9d65ecde8799b3a26e4e9301ca997d74dff6dcbfed3466bf4b12ba52f64",
+    "src/lib/qualityAssessmentRules.ts": "sha256:ff528ed9a37ad8d131a57b621b8ab8eb19d34773fd316d054c410e94281298ff",
     "src/lib/qualityDesk.ts": "sha256:89f061111730b8d46c68a1d56a88339b8f73df2dd1fa5c403ba68377104dd606",
     "src/lib/sampling-orders.server.ts": "sha256:17c5f3d146cf773710c60cfaa7d0debe216876c07181d83d5588dbca22ea4dfe",
     "src/lib/samplingDuplicates.ts": "sha256:5f84819758419ff0cb4dfcfab7e9ffefdb7580ccd0b240c688e5b71db36bdda1",
@@ -1775,6 +2197,8 @@
     "src/lib/trainee.ts": "sha256:4039bcf9982f38b422eb8794b753ab5a520d8ff7d193dcf19e604837c7a24917",
     "src/lib/transactionLabel.ts": "sha256:8fe2d46f2919eb91f367a3f31e21243d17edc699797080c67a81fcaf84fc414c",
     "src/routes/api/public/approvals.ts": "sha256:b12872ae9fe93c36591a85243fb0cc8742693cdb51cd7bb5b4a268c817117112",
+    "src/routes/api/public/quality-assessment-check.ts": "sha256:7169b7b38b8980cad691a30177def6da5fc67dd09b1cbe2cb624d6d19b8944f1",
+    "src/routes/api/public/quality-assessment.ts": "sha256:1e58cc9fb934ddc017568fe5c36703d1f28bd56cad77777245c59169cf667ca3",
     "src/routes/api/public/quality-desk.ts": "sha256:db6973be12dd38b904cf33e9b1c934c5a042e3db6c23c4a813f3c9e5f5f76550",
     "src/routes/api/public/sampling-order-notice.ts": "sha256:79b42a5694562c2443a295b5a6833582372346cb3d4da71751045409cc8f89fc",
     "src/routes/api/public/sampling-orders.ts": "sha256:69abecd56552a488cdc090ac112816d5ae2203a40ecd9b7d21d153caa468e979",

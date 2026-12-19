@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { coffeeRejectionReason } from '@/lib/coffeeRejectionRules';
+import { arabicaAssessmentResults } from '@/lib/assessmentPricing';
 import { RefreshCw } from 'lucide-react';
 import CoffeePricingTrail from '@/components/quality/CoffeePricingTrail';
 
@@ -65,7 +65,6 @@ const ArabicaPriceCalculator = ({ onPriceChange, onCalculationChange, initialVal
     rejectFinal: false
   });
 
-  const over = (x: number, lim: number) => Math.max(0, x - lim);
   const fmt = (n: number) => isFinite(n) ? n.toLocaleString('en-UG', { maximumFractionDigits: 0 }) : '—';
   const pct = (n: number) => isFinite(n) ? n.toFixed(1) + '%' : '—';
   
@@ -88,95 +87,10 @@ const ArabicaPriceCalculator = ({ onPriceChange, onCalculationChange, initialVal
     const stones = parseValue(state.stones);
     const discretion = parseValue(state.discretion);
 
-    // Derived calculations - Robusta in Arabica affects actual outturn
-    const fm = pods + husks + stones;
-    const actualOtt = 100 - (gp1 + gp2 + pods + husks + stones + less12 + robustaInArabica);
-
-    // CLEAN (D14) - Robusta in Arabica affects this
-    const cleanD14 = 100
-      - over(moisture, 14)
-      - over(gp1, 4)
-      - over(gp2, 10)
-      - over(less12, 1)
-      - robustaInArabica; // Robusta contamination reduces D14
-
-    // OUTTURN - Rejection if Robusta > 3% or GP1 > 14%
-    let outturn: number | string;
-    if (coffeeRejectionReason({ moisture, gp1, gp2, less12, pods, husks, stones, robustaInArabica })) {
-      outturn = 'REJECT';
-    } else {
-      outturn = 100
-        - over(moisture, 14)
-        - over(gp1, 4)
-        - over(gp2, 10)
-        - (pods > 0 ? pods : 0)
-        - (husks > 0 ? husks : 0)
-        - (stones > 0 ? stones : 0)
-        - over(less12, 1)
-        - robustaInArabica; // Robusta contamination reduces outturn
-    }
-
-    // Common penalty components
-    const moistPenalty = (moisture >= 14) ? over(moisture, 14) * refPrice * 0.02 : 0;
-    const gp1Penalty = over(gp1, 4) * 50;
-    const gp2Penalty = over(gp2, 10) * 20;
-    const d14LowPenalty = (cleanD14 < 78) ? (78 - cleanD14) * 50 : 0;
-    const d14HighBonus = (cleanD14 > 82) ? (cleanD14 - 82) * 50 : 0;
-
-    // OUTTURN PRICE - Added Robusta > 3% and GP1 > 14% rejection
-    let outturnPrice: number | string | null = null;
-    const rejectOutturnPrice = coffeeRejectionReason({ moisture, gp1, gp2, less12, pods, husks, stones, robustaInArabica }) !== null;
-    
-    if (refPrice <= 0 || isNaN(refPrice)) {
-      outturnPrice = null;
-    } else if (rejectOutturnPrice) {
-      outturnPrice = 'REJECT';
-    } else {
-      const premiumCondition = (gp1 <= 1 && gp2 <= 5 && moisture <= 13 && cleanD14 >= 80 && less12 <= 1 && robustaInArabica === 0);
-      const premiumBlock = Math.min((premiumCondition ? 2000 : 0) + d14HighBonus, 2000);
-      const less12Penalty_OP = over(less12, 1) * 30;
-      const robustaPenalty = robustaInArabica * 100; // Penalty for Robusta contamination
-      outturnPrice = refPrice + premiumBlock - moistPenalty - gp1Penalty - gp2Penalty - d14LowPenalty + d14HighBonus - less12Penalty_OP - robustaPenalty + discretion;
-    }
-
-    // FINAL PRICE - Added Robusta > 3% and GP1 > 14% rejection
-    let finalPrice: number | string | null = null;
-    const rejectFinal = coffeeRejectionReason({ moisture, gp1, gp2, less12, pods, husks, stones, robustaInArabica }) !== null;
-    
-    if (refPrice <= 0 || isNaN(refPrice)) {
-      finalPrice = null;
-    } else if (rejectFinal) {
-      finalPrice = 'REJECT';
-    } else {
-      const premiumConditionF = (gp1 <= 1 && gp2 <= 5 && moisture <= 13 && cleanD14 >= 80 && less12 <= 1 && pods === 0 && husks === 0 && stones === 0 && robustaInArabica === 0);
-      const premiumBlockF = Math.min((premiumConditionF ? 2000 : 0) + d14HighBonus, 2000);
-      const fmPenalty = pods * 100 + husks * 150 + stones * 150;
-      const less12Penalty_FP = over(less12, 1) * 40;
-      const robustaPenalty = robustaInArabica * 100; // Penalty for Robusta contamination
-      finalPrice = refPrice + premiumBlockF - moistPenalty - gp1Penalty - gp2Penalty - d14LowPenalty + d14HighBonus - fmPenalty - less12Penalty_FP - robustaPenalty + discretion;
-    }
-
-    // Quality Note - Added Robusta and GP1 rejection messages
-    let qualityNote = '';
-    const rejectionReason = coffeeRejectionReason({ moisture, gp1, gp2, less12, pods, husks, stones, robustaInArabica });
-    if (rejectionReason) qualityNote = `Rejected: ${rejectionReason}`;
-    else {
-      qualityNote = ((gp1 <= 1 && gp2 <= 5 && moisture <= 13 && cleanD14 >= 80 && less12 <= 1 && pods === 0 && husks === 0 && stones === 0 && robustaInArabica === 0)
-        ? 'Bonus: Premium Price Applied'
-        : 'Standard/Penalty Price Applied');
-    }
-
-    const newResults = {
-      fm,
-      actualOtt,
-      cleanD14,
-      outturn,
-      outturnPrice,
-      finalPrice,
-      qualityNote,
-      rejectOutturnPrice,
-      rejectFinal
-    };
+    const newResults = arabicaAssessmentResults({
+      refPrice, moisture, robustaInArabica, gp1, gp2, less12, pods, husks, stones, discretion,
+    });
+    const finalPrice = newResults.finalPrice;
 
     setResults(newResults);
 

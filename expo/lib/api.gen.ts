@@ -35,6 +35,37 @@ function _knownEnums(value: unknown, shape: EnumShape): unknown {
   return value;
 }
 
+export interface CheckQualityAssessmentInput {
+  deliveryId: string;
+  referencePrice: number;
+  moisture: number;
+  group1?: number;
+  group2?: number;
+  below12?: number;
+  pods?: number;
+  husks?: number;
+  stones?: number;
+  robustaInArabica?: number;
+  samplingOrderId?: string;
+}
+export interface CheckQualityAssessmentOutput {
+  ok: boolean;
+  message: string;
+  result: {
+    rejected: boolean;
+    reason: string | null;
+    pricePerKg: number;
+    total: number;
+    outturn: number;
+    foreignMatter: number;
+    note: string;
+    route: "rejected" | "finance" | "approval" | "__unknown__";
+  } | null;
+}
+export function checkQualityAssessment(input: CheckQualityAssessmentInput): Promise<CheckQualityAssessmentOutput> {
+  return api.post<CheckQualityAssessmentOutput>(`/api/public/quality-assessment-check`, input).then((data) => _knownEnums(data, {"props":{"result":{"anyOf":{"object":{"props":{"route":{"enum":["rejected","finance","approval"]}}}}}}}) as CheckQualityAssessmentOutput);
+}
+
 export interface CheckStaffSessionInput {
   deviceId: string;
   platform: string;
@@ -52,6 +83,32 @@ export interface CheckStaffSessionOutput {
 }
 export function checkStaffSession(input: CheckStaffSessionInput): Promise<CheckStaffSessionOutput> {
   return api.post<CheckStaffSessionOutput>(`/api/public/staff-session`, input).then((data) => _knownEnums(data, {"props":{"access":{"enum":["granted","code_required","disabled","no_staff_record","device_blocked"]}}}) as CheckStaffSessionOutput);
+}
+
+export interface CreateQualityAssessmentInput {
+  deliveryId: string;
+  referencePrice: number;
+  moisture: number;
+  group1?: number;
+  group2?: number;
+  below12?: number;
+  pods?: number;
+  husks?: number;
+  stones?: number;
+  robustaInArabica?: number;
+  samplingOrderId?: string;
+  confirmedPricePerKg: number;
+  physicallyAssessedBy?: string;
+  formNumber?: string;
+  comments?: string;
+}
+export interface CreateQualityAssessmentOutput {
+  ok: boolean;
+  message: string;
+  reference: string | null;
+}
+export function createQualityAssessment(input: CreateQualityAssessmentInput): Promise<CreateQualityAssessmentOutput> {
+  return api.post<CreateQualityAssessmentOutput>(`/api/public/quality-assessment`, input);
 }
 
 export interface CreateSamplingOrderInput {
@@ -395,6 +452,38 @@ export interface ShowMyWalletOutput {
 }
 export function showMyWallet(): Promise<ShowMyWalletOutput> {
   return api.post<ShowMyWalletOutput>(`/api/public/wallet`);
+}
+
+export interface StartQualityAssessmentInput {
+  deliveryId: string;
+}
+export interface StartQualityAssessmentOutput {
+  delivery: {
+    id: string;
+    date: string;
+    supplier: string;
+    coffeeType: string;
+    robusta: boolean;
+    kilograms: number;
+    bags: number;
+    batchNumber: string;
+  };
+  canAssess: boolean;
+  reason: string | null;
+  route: "finance" | "approval" | "__unknown__";
+  referencePrice: number | null;
+  samplingOrders: {
+    id: string;
+    orderNumber: string;
+    sampleType: string;
+    sampledBy: string;
+    toLabAt: string;
+    received: boolean;
+    moisture: number | null;
+  }[];
+}
+export function startQualityAssessment(input: StartQualityAssessmentInput): Promise<StartQualityAssessmentOutput> {
+  return api.get<StartQualityAssessmentOutput>(`/api/public/quality-assessment` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"route":{"enum":["finance","approval"]}}}) as StartQualityAssessmentOutput);
 }
 
 export interface VerifySignInCodeInput {
