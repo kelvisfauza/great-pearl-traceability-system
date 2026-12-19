@@ -1084,6 +1084,7 @@ export function sendMyVaultResetCode(): Promise<SendMyVaultResetCodeOutput> {
 export interface SendMyWithdrawalCodeInput {
   amount: number;
   phone: string;
+  again?: boolean;
 }
 export interface SendMyWithdrawalCodeOutput {
   ok: boolean;

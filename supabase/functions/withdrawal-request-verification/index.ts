@@ -4,7 +4,7 @@ import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { requireStaff } from '../_shared/internal-auth.ts';
 import { deliveryAccepted } from '../_shared/message-policy.ts';
 import { fiveDigitCode } from '../_shared/secure-random.ts';
-import { deliverWithdrawalCode, whatsappNumber, withdrawalCodeSms, yoolaWhatsAppAccepted } from './rules.ts';
+import { codeSentMessage, deliverWithdrawalCode, deliverWithdrawalCodeAgain, whatsappNumber, withdrawalCodeSms, yoolaWhatsAppAccepted } from './rules.ts';
 
 const json = (body: Record<string, unknown>, status = 200) => new Response(
   JSON.stringify(body),
@@ -148,7 +148,11 @@ Deno.serve(async (req) => {
       }
     };
 
-    const delivery = await deliverWithdrawalCode(sendSms, sendEmail, sendWhatsApp);
+    // A person whose code did not arrive asks again by text and email; WhatsApp stays first otherwise.
+    const again = body.channel === 'text_email';
+    const delivery = again
+      ? await deliverWithdrawalCodeAgain(sendSms, sendEmail)
+      : await deliverWithdrawalCode(sendSms, sendEmail, sendWhatsApp);
     if (!delivery.ok) {
       return json({ ok: false, success: false, error: 'The code could not be delivered by SMS or email. Please try again.' });
     }
@@ -158,7 +162,7 @@ Deno.serve(async (req) => {
       success: true,
       delivery: delivery.channel,
       expiresAt: issued.expires_at,
-      message: delivery.channel === 'whatsapp' ? 'Withdrawal code sent to your WhatsApp.' : delivery.channel === 'sms' ? 'Withdrawal code sent to your phone.' : 'SMS failed, so the code was sent to your email.',
+      message: codeSentMessage(delivery.channel, again),
     });
   } catch (error) {
     console.error('Withdrawal verification failed:', error instanceof Error ? error.message : 'unknown error');

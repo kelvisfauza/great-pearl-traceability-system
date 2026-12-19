@@ -130,6 +130,23 @@ export default function VaultWithdrawScreen() {
     }
   };
 
+  // The first code goes to WhatsApp; asked again, a new one goes by text and email.
+  const sendAgain = async () => {
+    if (busy || amount === null) return;
+    setBusy(true);
+    setProblem(null);
+    try {
+      const answer = await sendMyWithdrawalCode({ amount, phone: phone.trim(), again: true });
+      if (!answer.ok) return setProblem(answer.message);
+      setNotice(answer.message);
+      setCode("");
+    } catch (error) {
+      setProblem(refusedOrMessage(error, "send a new code"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const confirm = async () => {
     if (busy || amount === null) return;
     if (code.length !== 5) return setProblem("Enter the 5-digit code we sent you.");
@@ -258,7 +275,7 @@ export default function VaultWithdrawScreen() {
                 </Text>
               ) : null}
               <Text variant="caption">
-                We send a 5-digit code to confirm it is you. Every withdrawal is approved by Admin, then Finance releases the
+                We send a 5-digit code to your WhatsApp to confirm it is you. If it does not arrive, you can ask for a new one by text and email. Every withdrawal is approved by Admin, then Finance releases the
                 payment. Cash and bank withdrawals are requested on the website.
               </Text>
             </View>
@@ -291,6 +308,12 @@ export default function VaultWithdrawScreen() {
                   className={`min-h-[52px] text-center text-xl ${code ? "tracking-[6px]" : ""}`}
                 />
               </View>
+              <Button variant="tinted" className="min-h-[48px]" disabled={busy} onPress={() => void sendAgain()}>
+                Send a new code by text and email
+              </Button>
+              <Text variant="caption">
+                Use this if the code has not arrived. A new code replaces the old one, and you can ask again after 30 seconds.
+              </Text>
               <Button
                 variant="ghost"
                 disabled={busy}

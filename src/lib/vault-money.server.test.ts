@@ -87,6 +87,12 @@ describe("withdrawing from the phone", () => {
     expect(enough.calls).toEqual([{ name: "withdrawal-request-verification", body: { action: "send_code", amount: 30_000, method: "MOBILE_MONEY" } }]);
   });
 
+  it("asks for a code that did not arrive again by text and email", async () => {
+    const { client, calls } = fake({});
+    await sendWithdrawalCode(client, USER, { amount: 30_000, phone: "0772000111", again: true }, now);
+    expect(calls[0]?.body).toMatchObject({ action: "send_code", channel: "text_email" });
+  });
+
   it("saves nothing when the code is wrong", async () => {
     const { client, inserts } = fake({ code: { success: false, error: "Incorrect code. 2 attempts remaining." } });
     expect(await requestWithdrawal(client, USER, { amount: 30_000, phone: "0772000111", code: "00000" }, now)).toEqual({ ok: false, message: "Incorrect code. 2 attempts remaining.", reference: null, codeUsed: false });

@@ -444,7 +444,7 @@ export const WithdrawalModal: React.FC<WithdrawalModalProps> = ({
     return `UGX ${amount.toLocaleString()}`;
   };
 
-  const generateAndSendCode = async () => {
+  const generateAndSendCode = async (again = false) => {
     setSendingCode(true);
     try {
       await assertWalletWithdrawalAllowed(supabase, employee?.email || user?.email || '');
@@ -453,6 +453,8 @@ export const WithdrawalModal: React.FC<WithdrawalModalProps> = ({
           action: 'send_code',
           amount: amount ? Number(amount) : undefined,
           method: channel || undefined,
+          // A resend means the first code did not arrive: send the new one by text and email.
+          ...(again ? { channel: 'text_email' } : {}),
         },
       });
 
@@ -464,7 +466,9 @@ export const WithdrawalModal: React.FC<WithdrawalModalProps> = ({
         title: 'Verification Code Sent',
         description: data.delivery === 'sms'
           ? `A 5-digit code has been sent to your phone${employee?.phone ? ` (****${employee.phone.slice(-4)})` : ''}.`
-          : `SMS was unavailable, so the code was sent to your email (${employee?.email || user?.email}).`,
+          : data.delivery === 'email'
+            ? `SMS was unavailable, so the code was sent to your email (${employee?.email || user?.email}).`
+            : data.message || 'A 5-digit code has been sent to you.',
       });
 
       setStep('verify');
@@ -1009,7 +1013,7 @@ export const WithdrawalModal: React.FC<WithdrawalModalProps> = ({
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={generateAndSendCode}
+                  onClick={() => generateAndSendCode(true)}
                   disabled={sendingCode}
                 >
                   {sendingCode ? 'Resending...' : 'Resend Code'}

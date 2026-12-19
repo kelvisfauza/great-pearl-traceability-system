@@ -5048,6 +5048,9 @@
             "type": "string",
             "minLength": 9,
             "maxLength": 20
+          },
+          "again": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -5540,7 +5543,7 @@
     "src/lib/api-schemas/staff-session.ts": "sha256:cbf415585764bb2b8a22b6c238a5bc35bd77743cdbfb279822e7b221542a9c4b",
     "src/lib/api-schemas/store.ts": "sha256:18f8ead40b0e5bd9abff063ef186380e811a37d46c1cded2f9988bd5553a94c3",
     "src/lib/api-schemas/tracker.ts": "sha256:5a1fa4f1c7a9538fab3a35cc82b6b05b233a707f809e194b5c1ea4180f5a8233",
-    "src/lib/api-schemas/vault-money.ts": "sha256:4ef3cd6e7dc1020e88e1b8b98377fa5fa1459af9721743f9b7a4ed6adb427926",
+    "src/lib/api-schemas/vault-money.ts": "sha256:0dda883d9b24c2a91aa5f616ff466f4424265127351802999c3d919874f42f99",
     "src/lib/api-schemas/vault.ts": "sha256:1bc742c3f35c7c3aa8021eed9c461ac252bfc798749f6e3ce7d4121fe276d753",
     "src/lib/approvalActionEmails.core.ts": "sha256:5957dcd5890deebcd85e0d23edec55e440ba48a3c12b4bce652ac54c022a4ab8",
     "src/lib/assessmentPayload.ts": "sha256:ca98c05a6f9ba311b2bdaf940628b1b43a6bfd12ce45a59fb82a59fb90f56178",
@@ -5590,7 +5593,7 @@
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/lib/trainee.ts": "sha256:4039bcf9982f38b422eb8794b753ab5a520d8ff7d193dcf19e604837c7a24917",
     "src/lib/transactionLabel.ts": "sha256:8fe2d46f2919eb91f367a3f31e21243d17edc699797080c67a81fcaf84fc414c",
-    "src/lib/vault-money.server.ts": "sha256:3672ed98723e36880315f6caf1de464946c1f7e4a8753846e48d76d94fb95f5c",
+    "src/lib/vault-money.server.ts": "sha256:8d6e0f5bb3f6aa2b108c330a00c11809afe0e0fb08fa0263cccf767983f1ff2e",
     "src/lib/vault.server.ts": "sha256:dbeaf942a79a16cf991d8487a105018faaa64a3a2667986d22f6bbb2a8764882",
     "src/lib/vaultPin.ts": "sha256:a07a3ace77d9d445f004ce0ff1a842f0524b4c9916bbe96916392c03f5e98124",
     "src/lib/walletMoney.ts": "sha256:9b2faf8b6d6da90b40aa7fe0b915a789f9a06d13d7f7719b0f4605b0aefb7eb7",

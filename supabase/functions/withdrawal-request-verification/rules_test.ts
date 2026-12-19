@@ -1,5 +1,5 @@
 import { assertEquals, assertMatch } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import { deliverWithdrawalCode, whatsappNumber, withdrawalCodeSms, yoolaWhatsAppAccepted } from './rules.ts';
+import { codeSentMessage, deliverWithdrawalCodeAgain, deliverWithdrawalCode, whatsappNumber, withdrawalCodeSms, yoolaWhatsAppAccepted } from './rules.ts';
 
 Deno.test('withdrawal code SMS contains the code, expiry and sharing warning', () => {
   const message = withdrawalCodeSms('Alex Tumwine', '12345');
@@ -50,4 +50,21 @@ Deno.test('Yoola WhatsApp counts only real successful sends', () => {
   assertEquals(yoolaWhatsAppAccepted(true, { status: 'success', successful: 1 }), true);
   assertEquals(yoolaWhatsAppAccepted(true, { status: 'success', successful: 0 }), false);
   assertEquals(yoolaWhatsAppAccepted(false, { status: 'success', successful: 1 }), false);
+});
+
+Deno.test('a repeat request sends by text and email together, without WhatsApp', async () => {
+  let sms = 0;
+  let email = 0;
+  const result = await deliverWithdrawalCodeAgain(async () => { sms++; return true; }, async () => { email++; return true; });
+  assertEquals(result, { ok: true, channel: 'sms_email' });
+  assertEquals([sms, email], [1, 1]);
+  assertEquals(await deliverWithdrawalCodeAgain(async () => false, async () => true), { ok: true, channel: 'email' });
+  assertEquals(await deliverWithdrawalCodeAgain(async () => true, async () => false), { ok: true, channel: 'sms' });
+  assertEquals(await deliverWithdrawalCodeAgain(async () => false, async () => false), { ok: false, channel: null });
+});
+
+Deno.test('the message names where the code really went', () => {
+  assertEquals(codeSentMessage('whatsapp', false), 'Withdrawal code sent to your WhatsApp.');
+  assertMatch(codeSentMessage('sms_email', true), /text message and to your email/);
+  assertMatch(codeSentMessage('email', true), /text message could not be sent/);
 });

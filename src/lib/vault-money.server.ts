@@ -180,11 +180,14 @@ async function refusal(
   };
 }
 
-/** Sends the withdrawal code through the existing service (WhatsApp, then text, then email). */
+/**
+ * Sends the code through the existing code service (WhatsApp, then text, then email). Asked again because the
+ * first did not arrive, the service sends a new one by text and email together.
+ */
 export async function sendWithdrawalCode(
   supabase: Client,
   userId: string,
-  entry: { amount: number; phone: string },
+  entry: { amount: number; phone: string; again?: boolean | undefined },
   now: Date = new Date(),
 ): Promise<CodeSent> {
   const me = await ownRecord(supabase, userId);
@@ -192,7 +195,7 @@ export async function sendWithdrawalCode(
   const figures = { charge: check.quote.charge, total: check.quote.total };
   if (check.problem) return { ok: false, message: check.problem, ...figures };
   const { data, error } = await supabase.functions.invoke("withdrawal-request-verification", {
-    body: { action: "send_code", amount: entry.amount, method: "MOBILE_MONEY" },
+    body: { action: "send_code", amount: entry.amount, method: "MOBILE_MONEY", ...(entry.again ? { channel: "text_email" } : {}) },
   });
   const answer = (error ? null : data) as { success?: boolean; error?: string; message?: string } | null;
   if (error) console.error("Withdrawal code not sent:", error.message);

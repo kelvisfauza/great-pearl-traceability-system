@@ -21,7 +21,12 @@ export const WithdrawalDeskOutput = z.object({
   quote: z.object({ charge: z.number(), total: z.number(), problem: z.string().nullable() }).nullable(),
 });
 
-export const WithdrawalCodeInput = z.object({ amount: Amount, phone: Phone });
+export const WithdrawalCodeInput = z.object({
+  amount: Amount,
+  phone: Phone,
+  // True when the first code did not arrive: the new one goes by text and email instead of WhatsApp.
+  again: z.boolean().optional(),
+});
 
 export const WithdrawalCodeOutput = z.object({
   ok: z.boolean(),
