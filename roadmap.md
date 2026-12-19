@@ -239,4 +239,5 @@
 - [x] Phone app: Store screen (today's total, saved deliveries, search) — view only.
 - [x] Phone app Store: record a new delivery (coffee type, supplier, today or yesterday, kilograms, bags, sample question with the supplier's sampling order, batch number shown during entry); same checks as the website. Rule tests pass; tried in the phone preview with practice records only.
 - [ ] Phone app Store: a real delivery recorded with a real Store sign-in — owner or Store staff to try; not possible from here.
-- [ ] Phone app Store: sampling orders and clearance forms from the phone; then the next department (waits on Fauza choosing).
+- [ ] Phone app Store: sampling orders from the phone — see and create (Fauza chose this next, 19 Dec).
+- [ ] Phone app Store: clearance forms from the phone; then the next department.
