@@ -91,7 +91,7 @@ Deno.serve(async (req) => {
       const days = Math.floor((today.getTime() - negAt.getTime()) / 86_400_000);
       if (days !== 6) { skipped.push(`${a.employee_email}:day${days}`); continue; }
 
-      const { data: walletBalanceValue } = await admin.rpc("get_wallet_ledger_balance", { p_user_id: a.user_id });
+      const { data: walletBalanceValue } = await admin.rpc("get_wallet_balance", { user_uuid: a.user_id }); // the balance staff see, as the nightly charge uses
       const walletBalance = Number(walletBalanceValue) || 0;
       const outstanding = Math.max(Number(a.outstanding_balance) || 0, Math.max(0, -walletBalance));
       if (outstanding <= 0) { skipped.push(`${a.employee_email}:settled`); continue; }

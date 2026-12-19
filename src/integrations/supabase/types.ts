@@ -21352,6 +21352,10 @@ export type Database = {
         }
         Returns: Json
       }
+      ledger_entry_counts_in_wallet: {
+        Args: { p_entry_type: string; p_metadata: Json }
+        Returns: boolean
+      }
       link_quality_posting: {
         Args: { p_delivery_id?: string; p_id: string; p_order_id?: string }
         Returns: Json
@@ -21501,6 +21505,10 @@ export type Database = {
       }
       normalize_grn_pay_code: { Args: { p_code: string }; Returns: string }
       overdraft_activate: { Args: { p_email: string }; Returns: Json }
+      overdraft_charge_withdrawal_access_fees: {
+        Args: { p_since?: string }
+        Returns: Json
+      }
       overdraft_daily_maintenance: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -22488,6 +22496,10 @@ export type Database = {
       }
       wake_loyalty_arrears_notices: {
         Args: { p_run_id: string }
+        Returns: number
+      }
+      wallet_effective_balance_before: {
+        Args: { p_before: string; p_user_id: string }
         Returns: number
       }
       weekly_performance_source: {
