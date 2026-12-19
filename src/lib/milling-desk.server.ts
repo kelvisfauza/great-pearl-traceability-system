@@ -1,5 +1,5 @@
-// Server-only reads behind the phone Milling screen. Every read runs as the signed-in caller and is view-only:
-// recording hulling, payments, mobile-money collection, expenses and reports stay on the website.
+// Server-only reads behind the phone Milling screen. Every read runs as the signed-in caller. Recording is in
+// milling-record.server.ts; mobile-money collection, expenses, edits and reports stay on the website.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { z } from "zod/v4";
 

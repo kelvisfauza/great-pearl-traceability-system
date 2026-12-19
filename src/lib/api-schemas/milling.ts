@@ -56,3 +56,39 @@ export const MillingCustomersOutput = z.object({
     }),
   ),
 });
+
+// What the caller may record from the phone, decided as the saved records' own rules decide it.
+export const MillingRightsOutput = z.object({ canRecord: z.boolean(), canRecordPayments: z.boolean() });
+
+const CustomerId = z.string().regex(/^[0-9a-fA-F-]{36}$/);
+
+export const MillingHullingInput = z.object({
+  customerId: CustomerId,
+  kilograms: z.number().positive().max(100_000),
+  ratePerKg: z.number().positive().max(100_000),
+  amountPaid: z.number().min(0).max(1_000_000_000),
+  // The charge the person was shown; nothing is saved if the server works out a different one.
+  seenTotal: z.number().min(0),
+  notes: z.string().trim().max(500).optional(),
+});
+
+export const MillingPaymentInput = z.object({
+  customerId: CustomerId,
+  amount: z.number().positive().max(1_000_000_000),
+  method: z.enum(["Cash", "Mobile Money", "Bank Transfer"]),
+  notes: z.string().trim().max(500).optional(),
+});
+
+export const MillingCustomerInput = z.object({
+  name: z.string().trim().min(1).max(120),
+  phone: z.string().trim().max(20).optional(),
+  address: z.string().trim().max(200).optional(),
+  openingBalance: z.number().min(0).max(1_000_000_000).optional(),
+});
+
+export const MillingSavedOutput = z.object({
+  ok: z.boolean(),
+  message: z.string(),
+  // What the customer owes after the save; null when nothing was saved.
+  balance: z.number().nullable(),
+});

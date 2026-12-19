@@ -1,4 +1,4 @@
-import { Redirect, Stack, useLocalSearchParams } from "expo-router";
+import { Redirect, Stack, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import * as WebBrowser from "expo-web-browser";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -12,6 +12,7 @@ import { useToast } from "@/components/ui/Toast";
 import {
   ApiError,
   getMyVault,
+  getMyWallet,
   openMyVault,
   recoverMyVaultPin,
   sendMyVaultResetCode,
@@ -91,6 +92,7 @@ function PinField({
 export default function VaultScreen() {
   const { phase, retry: recheckSession } = useStaffSession();
   const { url } = useLocalSearchParams<{ url?: string }>();
+  const router = useRouter();
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
   const toast = useToast();
@@ -294,6 +296,26 @@ export default function VaultScreen() {
       if (message) setWallet({ kind: "error", message });
     }
   }, [failure, load]);
+
+  // Coming back from a deposit or a withdrawal: a balance that is showing is read again, without another
+  // balance check. A vault that closed meanwhile goes back to the PIN step.
+  const walletRef = useRef(wallet);
+  walletRef.current = wallet;
+  const visited = useRef(false);
+  useFocusEffect(
+    useCallback(() => {
+      if (!visited.current) {
+        visited.current = true;
+        return;
+      }
+      if (!vaultIsOpen(me)) return lock();
+      const current = walletRef.current;
+      if (current.kind !== "shown") return;
+      getMyWallet()
+        .then((data) => setWallet({ kind: "shown", data: { ...data, feeCharged: current.data.feeCharged } }))
+        .catch(() => undefined);
+    }, [lock, me]),
+  );
 
   const openSite = useCallback((link: string) => {
     void WebBrowser.openBrowserAsync(link, { toolbarColor: brand.emerald, controlsColor: brand.gold }).catch(() => undefined);
@@ -579,6 +601,15 @@ export default function VaultScreen() {
         )}
       </View>
 
+      <View className="mt-item flex-row gap-stack">
+        <Button variant="tinted" className="min-h-[48px] flex-1" onPress={() => router.push("/vault-deposit")}>
+          Deposit
+        </Button>
+        <Button className="min-h-[48px] flex-1" onPress={() => router.push("/vault-withdraw")}>
+          Withdraw
+        </Button>
+      </View>
+
       {wallet.kind === "shown" ? (
         <>
           <Text accessibilityRole="header" className="mb-stack mt-group font-body-semibold text-lg">
@@ -634,8 +665,8 @@ export default function VaultScreen() {
       </View>
 
       <Text variant="caption" className="mt-group">
-        Loans, advances and overdraft open on the website, which asks for your vault PIN again. Withdrawals, sending
-        money, statements and savings are on the website too.
+        Loans, advances and overdraft open on the website, which asks for your vault PIN again. Cash and bank
+        withdrawals, sending money, statements and savings are on the website too.
       </Text>
       {url ? (
         <Button variant="tinted" className="mt-item min-h-[48px]" onPress={() => openSite(url)}>

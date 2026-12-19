@@ -3,6 +3,106 @@
   "unknownEnumValue": "__unknown__",
   "operations": [
     {
+      "name": "addMillingCustomer",
+      "method": "POST",
+      "path": "/api/public/milling-customers",
+      "file": "src/routes/api/public/milling-customers.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "openingBalance": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000000000
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "balance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "ok",
+          "message",
+          "balance"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "checkMyDeposit",
+      "method": "GET",
+      "path": "/api/public/vault-deposit",
+      "file": "src/routes/api/public/vault-deposit.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "reference": {
+            "type": "string",
+            "pattern": "^DEP-[0-9]{10,16}-[0-9a-z]{4,12}$"
+          }
+        },
+        "required": [
+          "reference"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "completed",
+              "failed"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "checkQualityAssessment",
       "method": "POST",
       "path": "/api/public/quality-assessment-check",
@@ -1773,6 +1873,31 @@
       }
     },
     {
+      "name": "getMillingRights",
+      "method": "GET",
+      "path": "/api/public/milling-hulling",
+      "file": "src/routes/api/public/milling-hulling.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "canRecord": {
+            "type": "boolean"
+          },
+          "canRecordPayments": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "canRecord",
+          "canRecordPayments"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getMyVault",
       "method": "GET",
       "path": "/api/public/vault",
@@ -1903,6 +2028,109 @@
           "available",
           "feeCharged",
           "transactions"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getMyWithdrawalDesk",
+      "method": "GET",
+      "path": "/api/public/vault-withdrawal",
+      "file": "src/routes/api/public/vault-withdrawal.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 100000000
+          }
+        }
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "number"
+          },
+          "minimum": {
+            "type": "number"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "closed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lockedNote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "charge": {
+                    "type": "number"
+                  },
+                  "total": {
+                    "type": "number"
+                  },
+                  "problem": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "charge",
+                  "total",
+                  "problem"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "available",
+          "minimum",
+          "phone",
+          "closed",
+          "lockedNote",
+          "quote"
         ],
         "additionalProperties": false
       }
@@ -4377,6 +4605,148 @@
       }
     },
     {
+      "name": "recordMillingHulling",
+      "method": "POST",
+      "path": "/api/public/milling-hulling",
+      "file": "src/routes/api/public/milling-hulling.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F-]{36}$"
+          },
+          "kilograms": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 100000
+          },
+          "ratePerKg": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 100000
+          },
+          "amountPaid": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000000000
+          },
+          "seenTotal": {
+            "type": "number",
+            "minimum": 0
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "customerId",
+          "kilograms",
+          "ratePerKg",
+          "amountPaid",
+          "seenTotal"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "balance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "ok",
+          "message",
+          "balance"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "recordMillingPayment",
+      "method": "POST",
+      "path": "/api/public/milling-payment",
+      "file": "src/routes/api/public/milling-payment.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F-]{36}$"
+          },
+          "amount": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 1000000000
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "Cash",
+              "Mobile Money",
+              "Bank Transfer"
+            ]
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "customerId",
+          "amount",
+          "method"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "balance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "ok",
+          "message",
+          "balance"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "recoverMyVaultPin",
       "method": "POST",
       "path": "/api/public/vault-pin-recovery",
@@ -4416,6 +4786,70 @@
           "pin",
           "fee",
           "overdraft"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "requestMyWithdrawal",
+      "method": "POST",
+      "path": "/api/public/vault-withdrawal",
+      "file": "src/routes/api/public/vault-withdrawal.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 100000000
+          },
+          "phone": {
+            "type": "string",
+            "minLength": 9,
+            "maxLength": 20
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^[0-9]{5}$"
+          }
+        },
+        "required": [
+          "amount",
+          "phone",
+          "code"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "codeUsed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "message",
+          "reference",
+          "codeUsed"
         ],
         "additionalProperties": false
       }
@@ -4591,6 +5025,58 @@
         "required": [
           "ok",
           "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "sendMyWithdrawalCode",
+      "method": "POST",
+      "path": "/api/public/vault-withdrawal-code",
+      "file": "src/routes/api/public/vault-withdrawal-code.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 100000000
+          },
+          "phone": {
+            "type": "string",
+            "minLength": 9,
+            "maxLength": 20
+          }
+        },
+        "required": [
+          "amount",
+          "phone"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "charge": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "ok",
+          "message",
+          "charge",
+          "total"
         ],
         "additionalProperties": false
       }
@@ -4780,6 +5266,61 @@
           "available",
           "feeCharged",
           "transactions"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "startMyDeposit",
+      "method": "POST",
+      "path": "/api/public/vault-deposit",
+      "file": "src/routes/api/public/vault-deposit.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 100000000
+          },
+          "phone": {
+            "type": "string",
+            "minLength": 9,
+            "maxLength": 20
+          }
+        },
+        "required": [
+          "amount",
+          "phone"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "ok",
+          "message",
+          "reference"
         ],
         "additionalProperties": false
       }
@@ -4989,7 +5530,7 @@
     "src/lib/api-schemas/approvals.ts": "sha256:07ce98936122f7ce0ef2be4d9660f225e7fa92b606e2fd157ddaebb29ea812c9",
     "src/lib/api-schemas/eudr.ts": "sha256:5a0fbb665cf210316328df13b751e3c40b904b13f037b2f29d0e1a6525a71e34",
     "src/lib/api-schemas/inventory.ts": "sha256:3855275105df58fde3a0b047b6c237bcb62e6c746a79c4c561745584bfd9b518",
-    "src/lib/api-schemas/milling.ts": "sha256:c8aa1c44b3cf20977168a261b65a35bd2ca17ec29df3880edada8896a7651474",
+    "src/lib/api-schemas/milling.ts": "sha256:ef1fd8224c3cc25b3be0de52333a39736b67bfcaeffb90c65684a8395807e546",
     "src/lib/api-schemas/procurement.ts": "sha256:10ce854569a052cb46bfea60eee0298cde4fddb52c18bcd383a406c81d7bbcfd",
     "src/lib/api-schemas/quality.ts": "sha256:dbdf2ebae4ba210e328e08a23b4e8eeb7e2bfc2fa37c837c193b709ff920e177",
     "src/lib/api-schemas/review.ts": "sha256:475a4eb84fc6d58904738c64d78f0090237f706624dea33c21756230fc037c4c",
@@ -4999,6 +5540,7 @@
     "src/lib/api-schemas/staff-session.ts": "sha256:cbf415585764bb2b8a22b6c238a5bc35bd77743cdbfb279822e7b221542a9c4b",
     "src/lib/api-schemas/store.ts": "sha256:18f8ead40b0e5bd9abff063ef186380e811a37d46c1cded2f9988bd5553a94c3",
     "src/lib/api-schemas/tracker.ts": "sha256:5a1fa4f1c7a9538fab3a35cc82b6b05b233a707f809e194b5c1ea4180f5a8233",
+    "src/lib/api-schemas/vault-money.ts": "sha256:4ef3cd6e7dc1020e88e1b8b98377fa5fa1459af9721743f9b7a4ed6adb427926",
     "src/lib/api-schemas/vault.ts": "sha256:1bc742c3f35c7c3aa8021eed9c461ac252bfc798749f6e3ce7d4121fe276d753",
     "src/lib/approvalActionEmails.core.ts": "sha256:5957dcd5890deebcd85e0d23edec55e440ba48a3c12b4bce652ac54c022a4ab8",
     "src/lib/assessmentPayload.ts": "sha256:ca98c05a6f9ba311b2bdaf940628b1b43a6bfd12ce45a59fb82a59fb90f56178",
@@ -5010,7 +5552,9 @@
     "src/lib/inventory-stock.server.ts": "sha256:644078117ce0d60b447d156b1d4b0289d764fc272f51c4b9b3ab71b0ffb3ddf5",
     "src/lib/inventoryStock.ts": "sha256:ae70b2d92debb423556358728459197d1ff8849e5027e8a84cdf986666d0c839",
     "src/lib/lab-samples.server.ts": "sha256:c30e1ec6205c8ed9e03c314736f18332bf8b2185558527c10387a113d57af06e",
-    "src/lib/milling-desk.server.ts": "sha256:6cc627c7bfaa9aa40334e965d3cb4b76eb2cd8c27d2851ddb3032791cf574ec7",
+    "src/lib/milling-desk.server.ts": "sha256:b4b4c2cdd2b73fca1bbd40cc678342d4f78550f22fe849a1b0d51b3fad3cef77",
+    "src/lib/milling-record.server.ts": "sha256:6810c7a6d37f50e382d523ce007ca9267a3db4cc170f602e251c9f43c37e9ee4",
+    "src/lib/millingEntry.ts": "sha256:a6913258d0c5bfc6a236a1534ab41040e466af1c6fc65925494c8811379d6a2b",
     "src/lib/millingSummary.ts": "sha256:8dcd19c0a44ac01db7f4d73609ad4b7a940075bafca614af21056f0ea7dc7367",
     "src/lib/navigationActionCounts.ts": "sha256:d8dc8238339b61d9afc651822f7224f9bb2d5bf982b969d25bce7deb002e6147",
     "src/lib/payment-tracker.server.ts": "sha256:611d9dbdb8bf65acbaf6888903cc0042876c5e46117b2f971a2f668f67a01d51",
@@ -5046,16 +5590,23 @@
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/lib/trainee.ts": "sha256:4039bcf9982f38b422eb8794b753ab5a520d8ff7d193dcf19e604837c7a24917",
     "src/lib/transactionLabel.ts": "sha256:8fe2d46f2919eb91f367a3f31e21243d17edc699797080c67a81fcaf84fc414c",
+    "src/lib/vault-money.server.ts": "sha256:3672ed98723e36880315f6caf1de464946c1f7e4a8753846e48d76d94fb95f5c",
     "src/lib/vault.server.ts": "sha256:dbeaf942a79a16cf991d8487a105018faaa64a3a2667986d22f6bbb2a8764882",
     "src/lib/vaultPin.ts": "sha256:a07a3ace77d9d445f004ce0ff1a842f0524b4c9916bbe96916392c03f5e98124",
+    "src/lib/walletMoney.ts": "sha256:9b2faf8b6d6da90b40aa7fe0b915a789f9a06d13d7f7719b0f4605b0aefb7eb7",
+    "src/lib/walletWithdrawalGuard.ts": "sha256:51b2fc1df76d106004797f62510acd90e5083115a63fb044603ec921ebf6123b",
+    "src/lib/withdrawalApprovalRules.ts": "sha256:8f042170ce1fb4468894e8ed9c7801756e5786a673f065acc1e7a554f16db5d7",
+    "src/lib/withdrawalServiceCharge.ts": "sha256:8afeafc9fc66cf7731506891f466cf97815b558a22cf142b1a807883d415160f",
     "src/routes/api/public/approvals.ts": "sha256:b12872ae9fe93c36591a85243fb0cc8742693cdb51cd7bb5b4a268c817117112",
     "src/routes/api/public/eudr-desk.ts": "sha256:21586f5eb34c9c3748cd55fb30ee65acb0770035e11e3b355ad715c378937011",
     "src/routes/api/public/eudr-document.ts": "sha256:eb4f89c8c1ae26763d2a8defd3536de9682988b0345678e86715a31cf40af709",
     "src/routes/api/public/inventory-batch.ts": "sha256:e8bd2049492dbe860f26117556776a6605e1e9a73f6d4e2528c7c0c7287e4113",
     "src/routes/api/public/inventory-stock.ts": "sha256:c6536a75afe3f8bb07e6b0e31c01b26e94d2aa90e2f247aa0cbcd69f3e00a358",
     "src/routes/api/public/lab-samples.ts": "sha256:df53945b3cdd5c33e92d787c915532ed88f1bc8c4f98026a6350a6cbcc814b9d",
-    "src/routes/api/public/milling-customers.ts": "sha256:e5b4f384f4ed3cb65848d1c84c15570b4ecab334d4e8f089a3bf7ad97939bb0b",
+    "src/routes/api/public/milling-customers.ts": "sha256:c17d1a96aa27d40c858273adb0cc3e9a9a09952b518b3bab48a6528adb6c8da8",
     "src/routes/api/public/milling-desk.ts": "sha256:0a493caea449a0dcdebc71a0a16ce7a2812f0e9951a28b72951dc558c8d4437e",
+    "src/routes/api/public/milling-hulling.ts": "sha256:073fbb299b6876f90db83718f7613d7c4329743dc3d9d686c4fa98b9babf5baa",
+    "src/routes/api/public/milling-payment.ts": "sha256:692873ffee2841795016ff59656812457f4a5b7cebf30eed743c67a11237fc8d",
     "src/routes/api/public/payment-tracker.ts": "sha256:d3eb83e187ce80e9b3d2abaee262b74251a275d2f29b6a393e09cedaa7abcbc7",
     "src/routes/api/public/procurement-desk.ts": "sha256:4b52022f8d0b9038145849daa1ea9ddc7e21dbbe04192bda965d668d00f532eb",
     "src/routes/api/public/procurement-reminder.ts": "sha256:33c26d3167cecdcade8174372487e194bedb0200cee9419074e3236da4e2c0d2",
@@ -5078,9 +5629,12 @@
     "src/routes/api/public/store-delivery-batch.ts": "sha256:d35d476f19a75aa414ecaab0f5b8563bb913f5ff29947a5afa2fc41a9f80d40f",
     "src/routes/api/public/store-sampling-orders.ts": "sha256:ddc6663a566ea9169735399b4367ce8e347d0b925d1d32c14844b9c23e7e70fd",
     "src/routes/api/public/store-suppliers.ts": "sha256:63b024ae51cd58c9b2e1af41a6544e50d7aee61e89cef6b9061eb369f38dbc8c",
+    "src/routes/api/public/vault-deposit.ts": "sha256:bc8dd103af18e21f057138b7cbd98abe842235f0e398ac0ba6c8404011da6230",
     "src/routes/api/public/vault-pin-recovery.ts": "sha256:c95200c46bc6de58782fa483541131bdb42f35da497134228550d5fa51661db3",
     "src/routes/api/public/vault-pin.ts": "sha256:3813ae5b53b11f23f2d13d449ecbdd67d67df0fb880366f3cc3854f2ba44a6a3",
     "src/routes/api/public/vault-reset-code.ts": "sha256:487ee9b668bf577a032cd8eeec789e2f41c150263c1b6e13908d929cd95fc41f",
+    "src/routes/api/public/vault-withdrawal-code.ts": "sha256:c67078144114c110c1b1d67cbe9939fdccd66137d58c35ed9851eb57f75985a8",
+    "src/routes/api/public/vault-withdrawal.ts": "sha256:8151ba464a8ddacd552544ac25acc5616e04ffdff984278f85365a197b01b2ba",
     "src/routes/api/public/vault.ts": "sha256:daa57826391e465389407a1fa8ff8d161beb271c9213092588e2147a1f598d12",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
     "src/routes/api/public/wallet.ts": "sha256:398482122180e391c05259b4379db5666016d91c46ca7bad773f86557ea6374e"

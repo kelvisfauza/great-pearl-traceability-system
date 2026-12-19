@@ -1,4 +1,4 @@
-import { Redirect, Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { Redirect, Stack, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FlatList, KeyboardAvoidingView, Linking, Platform, Pressable, RefreshControl, View } from "react-native";
@@ -11,8 +11,10 @@ import { Text } from "@/components/ui/Text";
 import {
   ApiError,
   getMillingDesk,
+  getMillingRights,
   listMillingCustomers,
   type GetMillingDeskOutput,
+  type GetMillingRightsOutput,
   type ListMillingCustomersOutput,
 } from "@/lib/api.gen";
 import { kg, monthLabel, shortDay, ugx } from "@/lib/format";
@@ -30,8 +32,10 @@ type State = { kind: "loading" } | { kind: "error"; message: string } | { kind: 
 export default function MillingScreen() {
   const { phase, retry: recheckSession } = useStaffSession();
   const { url } = useLocalSearchParams<{ url?: string }>();
+  const router = useRouter();
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
+  const [rights, setRights] = useState<GetMillingRightsOutput | null>(null);
   const [state, setState] = useState<State>({ kind: "loading" });
   const [tab, setTab] = useState<Tab>("hulling");
   const [search, setSearch] = useState("");
@@ -81,7 +85,12 @@ export default function MillingScreen() {
   );
 
   useEffect(() => {
-    if (ready) void load(false);
+    if (!ready) return;
+    void load(false);
+    // The record buttons appear only for staff the saved records will accept; a failed read shows none.
+    getMillingRights()
+      .then(setRights)
+      .catch(() => undefined);
   }, [load, ready]);
 
   // Customers are read when their list is first opened, then a moment after each change to the search.
@@ -101,9 +110,15 @@ export default function MillingScreen() {
   useFocusEffect(
     useCallback(() => {
       if (!ready) return;
-      if (visited.current) void load(true);
+      // Coming back from a record form: the figures and the customers are read again.
+      if (visited.current) {
+        void load(true);
+        if (opened.current) void loadCustomers(search);
+      }
       visited.current = true;
-    }, [load, ready]),
+      // Only returning to the screen reads again; typing is handled above.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [load, loadCustomers, ready]),
   );
 
   if (!ready) return <Redirect href="/" />;
@@ -117,10 +132,10 @@ export default function MillingScreen() {
   const waitingForCustomers = tab === "customers" && customers === null && !customersFailed;
   const empty =
     tab === "hulling"
-      ? { title: "No hulling recorded yet", detail: "Hulling recorded on the website appears here." }
+      ? { title: "No hulling recorded yet", detail: "Hulling records appear here as they are saved." }
       : search.trim()
         ? { title: "Nothing matches that search", detail: "Try the customer's name or phone number." }
-        : { title: "No customers yet", detail: "Customers added on the website appear here." };
+        : { title: "No customers yet", detail: "Customers appear here as they are added." };
 
   const figures: [string, string][] = desk
     ? [
@@ -172,6 +187,31 @@ export default function MillingScreen() {
             <Text className="font-body-medium" style={{ fontVariant: ["tabular-nums"] }}>
               {ugx(desk.customers.owed)}
             </Text>
+          </View>
+        </View>
+      ) : null}
+      {desk && rights && (rights.canRecord || rights.canRecordPayments) ? (
+        <View className="mb-group gap-stack">
+          {rights.canRecord ? (
+            <Button className="min-h-[48px]" onPress={() => router.push({ pathname: "/milling-record", params: { kind: "hulling" } })}>
+              Record hulling
+            </Button>
+          ) : null}
+          <View className="flex-row gap-stack">
+            {rights.canRecordPayments ? (
+              <Button
+                variant="tinted"
+                className="min-h-[48px] flex-1"
+                onPress={() => router.push({ pathname: "/milling-record", params: { kind: "payment" } })}
+              >
+                Record payment
+              </Button>
+            ) : null}
+            {rights.canRecord ? (
+              <Button variant="tinted" className="min-h-[48px] flex-1" onPress={() => router.push("/milling-customer-new")}>
+                New customer
+              </Button>
+            ) : null}
           </View>
         </View>
       ) : null}
@@ -268,7 +308,7 @@ export default function MillingScreen() {
                   {tab === "hulling"
                     ? "The 50 newest hulling records are listed. "
                     : "Up to 50 customers are listed, those owing the most first. Search to find another. "}
-                  Recording hulling and payments, mobile-money collection, expenses and reports are on the website.
+                  Mobile-money collection, expenses, changing a record and reports are on the website.
                 </Text>
                 {url ? (
                   <Button

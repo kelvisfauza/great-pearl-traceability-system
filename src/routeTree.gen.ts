@@ -145,6 +145,8 @@ import { Route as ApiPublicInventoryStockRouteImport } from './routes/api/public
 import { Route as ApiPublicLabSamplesRouteImport } from './routes/api/public/lab-samples'
 import { Route as ApiPublicMillingCustomersRouteImport } from './routes/api/public/milling-customers'
 import { Route as ApiPublicMillingDeskRouteImport } from './routes/api/public/milling-desk'
+import { Route as ApiPublicMillingHullingRouteImport } from './routes/api/public/milling-hulling'
+import { Route as ApiPublicMillingPaymentRouteImport } from './routes/api/public/milling-payment'
 import { Route as ApiPublicPaymentTrackerRouteImport } from './routes/api/public/payment-tracker'
 import { Route as ApiPublicProcurementDeskRouteImport } from './routes/api/public/procurement-desk'
 import { Route as ApiPublicProcurementReminderRouteImport } from './routes/api/public/procurement-reminder'
@@ -167,9 +169,12 @@ import { Route as ApiPublicStoreDeliveryBatchRouteImport } from './routes/api/pu
 import { Route as ApiPublicStoreSamplingOrdersRouteImport } from './routes/api/public/store-sampling-orders'
 import { Route as ApiPublicStoreSuppliersRouteImport } from './routes/api/public/store-suppliers'
 import { Route as ApiPublicVaultRouteImport } from './routes/api/public/vault'
+import { Route as ApiPublicVaultDepositRouteImport } from './routes/api/public/vault-deposit'
 import { Route as ApiPublicVaultPinRouteImport } from './routes/api/public/vault-pin'
 import { Route as ApiPublicVaultPinRecoveryRouteImport } from './routes/api/public/vault-pin-recovery'
 import { Route as ApiPublicVaultResetCodeRouteImport } from './routes/api/public/vault-reset-code'
+import { Route as ApiPublicVaultWithdrawalRouteImport } from './routes/api/public/vault-withdrawal'
+import { Route as ApiPublicVaultWithdrawalCodeRouteImport } from './routes/api/public/vault-withdrawal-code'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicWalletRouteImport } from './routes/api/public/wallet'
 import { Route as V2HrIndexRouteImport } from './routes/v2/hr/index'
@@ -868,6 +873,16 @@ const ApiPublicMillingDeskRoute = ApiPublicMillingDeskRouteImport.update({
   path: '/api/public/milling-desk',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicMillingHullingRoute = ApiPublicMillingHullingRouteImport.update({
+  id: '/api/public/milling-hulling',
+  path: '/api/public/milling-hulling',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMillingPaymentRoute = ApiPublicMillingPaymentRouteImport.update({
+  id: '/api/public/milling-payment',
+  path: '/api/public/milling-payment',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPaymentTrackerRoute = ApiPublicPaymentTrackerRouteImport.update({
   id: '/api/public/payment-tracker',
   path: '/api/public/payment-tracker',
@@ -990,6 +1005,11 @@ const ApiPublicVaultRoute = ApiPublicVaultRouteImport.update({
   path: '/api/public/vault',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicVaultDepositRoute = ApiPublicVaultDepositRouteImport.update({
+  id: '/api/public/vault-deposit',
+  path: '/api/public/vault-deposit',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicVaultPinRoute = ApiPublicVaultPinRouteImport.update({
   id: '/api/public/vault-pin',
   path: '/api/public/vault-pin',
@@ -1006,6 +1026,18 @@ const ApiPublicVaultResetCodeRoute = ApiPublicVaultResetCodeRouteImport.update({
   path: '/api/public/vault-reset-code',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicVaultWithdrawalRoute =
+  ApiPublicVaultWithdrawalRouteImport.update({
+    id: '/api/public/vault-withdrawal',
+    path: '/api/public/vault-withdrawal',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicVaultWithdrawalCodeRoute =
+  ApiPublicVaultWithdrawalCodeRouteImport.update({
+    id: '/api/public/vault-withdrawal-code',
+    path: '/api/public/vault-withdrawal-code',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
   id: '/api/public/version',
   path: '/api/public/version',
@@ -1220,6 +1252,8 @@ export interface FileRoutesByFullPath {
   '/api/public/lab-samples': typeof ApiPublicLabSamplesRoute
   '/api/public/milling-customers': typeof ApiPublicMillingCustomersRoute
   '/api/public/milling-desk': typeof ApiPublicMillingDeskRoute
+  '/api/public/milling-hulling': typeof ApiPublicMillingHullingRoute
+  '/api/public/milling-payment': typeof ApiPublicMillingPaymentRoute
   '/api/public/payment-tracker': typeof ApiPublicPaymentTrackerRoute
   '/api/public/procurement-desk': typeof ApiPublicProcurementDeskRoute
   '/api/public/procurement-reminder': typeof ApiPublicProcurementReminderRoute
@@ -1242,9 +1276,12 @@ export interface FileRoutesByFullPath {
   '/api/public/store-sampling-orders': typeof ApiPublicStoreSamplingOrdersRoute
   '/api/public/store-suppliers': typeof ApiPublicStoreSuppliersRoute
   '/api/public/vault': typeof ApiPublicVaultRoute
+  '/api/public/vault-deposit': typeof ApiPublicVaultDepositRoute
   '/api/public/vault-pin': typeof ApiPublicVaultPinRoute
   '/api/public/vault-pin-recovery': typeof ApiPublicVaultPinRecoveryRoute
   '/api/public/vault-reset-code': typeof ApiPublicVaultResetCodeRoute
+  '/api/public/vault-withdrawal': typeof ApiPublicVaultWithdrawalRoute
+  '/api/public/vault-withdrawal-code': typeof ApiPublicVaultWithdrawalCodeRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/wallet': typeof ApiPublicWalletRoute
   '/v2/hr/absence-appeals': typeof V2HrAbsenceAppealsRoute
@@ -1398,6 +1435,8 @@ export interface FileRoutesByTo {
   '/api/public/lab-samples': typeof ApiPublicLabSamplesRoute
   '/api/public/milling-customers': typeof ApiPublicMillingCustomersRoute
   '/api/public/milling-desk': typeof ApiPublicMillingDeskRoute
+  '/api/public/milling-hulling': typeof ApiPublicMillingHullingRoute
+  '/api/public/milling-payment': typeof ApiPublicMillingPaymentRoute
   '/api/public/payment-tracker': typeof ApiPublicPaymentTrackerRoute
   '/api/public/procurement-desk': typeof ApiPublicProcurementDeskRoute
   '/api/public/procurement-reminder': typeof ApiPublicProcurementReminderRoute
@@ -1420,9 +1459,12 @@ export interface FileRoutesByTo {
   '/api/public/store-sampling-orders': typeof ApiPublicStoreSamplingOrdersRoute
   '/api/public/store-suppliers': typeof ApiPublicStoreSuppliersRoute
   '/api/public/vault': typeof ApiPublicVaultRoute
+  '/api/public/vault-deposit': typeof ApiPublicVaultDepositRoute
   '/api/public/vault-pin': typeof ApiPublicVaultPinRoute
   '/api/public/vault-pin-recovery': typeof ApiPublicVaultPinRecoveryRoute
   '/api/public/vault-reset-code': typeof ApiPublicVaultResetCodeRoute
+  '/api/public/vault-withdrawal': typeof ApiPublicVaultWithdrawalRoute
+  '/api/public/vault-withdrawal-code': typeof ApiPublicVaultWithdrawalCodeRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/wallet': typeof ApiPublicWalletRoute
   '/v2/hr/absence-appeals': typeof V2HrAbsenceAppealsRoute
@@ -1577,6 +1619,8 @@ export interface FileRoutesById {
   '/api/public/lab-samples': typeof ApiPublicLabSamplesRoute
   '/api/public/milling-customers': typeof ApiPublicMillingCustomersRoute
   '/api/public/milling-desk': typeof ApiPublicMillingDeskRoute
+  '/api/public/milling-hulling': typeof ApiPublicMillingHullingRoute
+  '/api/public/milling-payment': typeof ApiPublicMillingPaymentRoute
   '/api/public/payment-tracker': typeof ApiPublicPaymentTrackerRoute
   '/api/public/procurement-desk': typeof ApiPublicProcurementDeskRoute
   '/api/public/procurement-reminder': typeof ApiPublicProcurementReminderRoute
@@ -1599,9 +1643,12 @@ export interface FileRoutesById {
   '/api/public/store-sampling-orders': typeof ApiPublicStoreSamplingOrdersRoute
   '/api/public/store-suppliers': typeof ApiPublicStoreSuppliersRoute
   '/api/public/vault': typeof ApiPublicVaultRoute
+  '/api/public/vault-deposit': typeof ApiPublicVaultDepositRoute
   '/api/public/vault-pin': typeof ApiPublicVaultPinRoute
   '/api/public/vault-pin-recovery': typeof ApiPublicVaultPinRecoveryRoute
   '/api/public/vault-reset-code': typeof ApiPublicVaultResetCodeRoute
+  '/api/public/vault-withdrawal': typeof ApiPublicVaultWithdrawalRoute
+  '/api/public/vault-withdrawal-code': typeof ApiPublicVaultWithdrawalCodeRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/wallet': typeof ApiPublicWalletRoute
   '/v2/hr/absence-appeals': typeof V2HrAbsenceAppealsRoute
@@ -1757,6 +1804,8 @@ export interface FileRouteTypes {
     | '/api/public/lab-samples'
     | '/api/public/milling-customers'
     | '/api/public/milling-desk'
+    | '/api/public/milling-hulling'
+    | '/api/public/milling-payment'
     | '/api/public/payment-tracker'
     | '/api/public/procurement-desk'
     | '/api/public/procurement-reminder'
@@ -1779,9 +1828,12 @@ export interface FileRouteTypes {
     | '/api/public/store-sampling-orders'
     | '/api/public/store-suppliers'
     | '/api/public/vault'
+    | '/api/public/vault-deposit'
     | '/api/public/vault-pin'
     | '/api/public/vault-pin-recovery'
     | '/api/public/vault-reset-code'
+    | '/api/public/vault-withdrawal'
+    | '/api/public/vault-withdrawal-code'
     | '/api/public/version'
     | '/api/public/wallet'
     | '/v2/hr/absence-appeals'
@@ -1935,6 +1987,8 @@ export interface FileRouteTypes {
     | '/api/public/lab-samples'
     | '/api/public/milling-customers'
     | '/api/public/milling-desk'
+    | '/api/public/milling-hulling'
+    | '/api/public/milling-payment'
     | '/api/public/payment-tracker'
     | '/api/public/procurement-desk'
     | '/api/public/procurement-reminder'
@@ -1957,9 +2011,12 @@ export interface FileRouteTypes {
     | '/api/public/store-sampling-orders'
     | '/api/public/store-suppliers'
     | '/api/public/vault'
+    | '/api/public/vault-deposit'
     | '/api/public/vault-pin'
     | '/api/public/vault-pin-recovery'
     | '/api/public/vault-reset-code'
+    | '/api/public/vault-withdrawal'
+    | '/api/public/vault-withdrawal-code'
     | '/api/public/version'
     | '/api/public/wallet'
     | '/v2/hr/absence-appeals'
@@ -2113,6 +2170,8 @@ export interface FileRouteTypes {
     | '/api/public/lab-samples'
     | '/api/public/milling-customers'
     | '/api/public/milling-desk'
+    | '/api/public/milling-hulling'
+    | '/api/public/milling-payment'
     | '/api/public/payment-tracker'
     | '/api/public/procurement-desk'
     | '/api/public/procurement-reminder'
@@ -2135,9 +2194,12 @@ export interface FileRouteTypes {
     | '/api/public/store-sampling-orders'
     | '/api/public/store-suppliers'
     | '/api/public/vault'
+    | '/api/public/vault-deposit'
     | '/api/public/vault-pin'
     | '/api/public/vault-pin-recovery'
     | '/api/public/vault-reset-code'
+    | '/api/public/vault-withdrawal'
+    | '/api/public/vault-withdrawal-code'
     | '/api/public/version'
     | '/api/public/wallet'
     | '/v2/hr/absence-appeals'
@@ -2292,6 +2354,8 @@ export interface RootRouteChildren {
   ApiPublicLabSamplesRoute: typeof ApiPublicLabSamplesRoute
   ApiPublicMillingCustomersRoute: typeof ApiPublicMillingCustomersRoute
   ApiPublicMillingDeskRoute: typeof ApiPublicMillingDeskRoute
+  ApiPublicMillingHullingRoute: typeof ApiPublicMillingHullingRoute
+  ApiPublicMillingPaymentRoute: typeof ApiPublicMillingPaymentRoute
   ApiPublicPaymentTrackerRoute: typeof ApiPublicPaymentTrackerRoute
   ApiPublicProcurementDeskRoute: typeof ApiPublicProcurementDeskRoute
   ApiPublicProcurementReminderRoute: typeof ApiPublicProcurementReminderRoute
@@ -2314,9 +2378,12 @@ export interface RootRouteChildren {
   ApiPublicStoreSamplingOrdersRoute: typeof ApiPublicStoreSamplingOrdersRoute
   ApiPublicStoreSuppliersRoute: typeof ApiPublicStoreSuppliersRoute
   ApiPublicVaultRoute: typeof ApiPublicVaultRoute
+  ApiPublicVaultDepositRoute: typeof ApiPublicVaultDepositRoute
   ApiPublicVaultPinRoute: typeof ApiPublicVaultPinRoute
   ApiPublicVaultPinRecoveryRoute: typeof ApiPublicVaultPinRecoveryRoute
   ApiPublicVaultResetCodeRoute: typeof ApiPublicVaultResetCodeRoute
+  ApiPublicVaultWithdrawalRoute: typeof ApiPublicVaultWithdrawalRoute
+  ApiPublicVaultWithdrawalCodeRoute: typeof ApiPublicVaultWithdrawalCodeRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ApiPublicWalletRoute: typeof ApiPublicWalletRoute
   V2HrAbsenceAppealsRoute: typeof V2HrAbsenceAppealsRoute
@@ -3287,6 +3354,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMillingDeskRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/milling-hulling': {
+      id: '/api/public/milling-hulling'
+      path: '/api/public/milling-hulling'
+      fullPath: '/api/public/milling-hulling'
+      preLoaderRoute: typeof ApiPublicMillingHullingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/milling-payment': {
+      id: '/api/public/milling-payment'
+      path: '/api/public/milling-payment'
+      fullPath: '/api/public/milling-payment'
+      preLoaderRoute: typeof ApiPublicMillingPaymentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/payment-tracker': {
       id: '/api/public/payment-tracker'
       path: '/api/public/payment-tracker'
@@ -3441,6 +3522,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicVaultRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/vault-deposit': {
+      id: '/api/public/vault-deposit'
+      path: '/api/public/vault-deposit'
+      fullPath: '/api/public/vault-deposit'
+      preLoaderRoute: typeof ApiPublicVaultDepositRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/vault-pin': {
       id: '/api/public/vault-pin'
       path: '/api/public/vault-pin'
@@ -3460,6 +3548,20 @@ declare module '@tanstack/react-router' {
       path: '/api/public/vault-reset-code'
       fullPath: '/api/public/vault-reset-code'
       preLoaderRoute: typeof ApiPublicVaultResetCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/vault-withdrawal': {
+      id: '/api/public/vault-withdrawal'
+      path: '/api/public/vault-withdrawal'
+      fullPath: '/api/public/vault-withdrawal'
+      preLoaderRoute: typeof ApiPublicVaultWithdrawalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/vault-withdrawal-code': {
+      id: '/api/public/vault-withdrawal-code'
+      path: '/api/public/vault-withdrawal-code'
+      fullPath: '/api/public/vault-withdrawal-code'
+      preLoaderRoute: typeof ApiPublicVaultWithdrawalCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/version': {
@@ -3718,6 +3820,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicLabSamplesRoute: ApiPublicLabSamplesRoute,
   ApiPublicMillingCustomersRoute: ApiPublicMillingCustomersRoute,
   ApiPublicMillingDeskRoute: ApiPublicMillingDeskRoute,
+  ApiPublicMillingHullingRoute: ApiPublicMillingHullingRoute,
+  ApiPublicMillingPaymentRoute: ApiPublicMillingPaymentRoute,
   ApiPublicPaymentTrackerRoute: ApiPublicPaymentTrackerRoute,
   ApiPublicProcurementDeskRoute: ApiPublicProcurementDeskRoute,
   ApiPublicProcurementReminderRoute: ApiPublicProcurementReminderRoute,
@@ -3740,9 +3844,12 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicStoreSamplingOrdersRoute: ApiPublicStoreSamplingOrdersRoute,
   ApiPublicStoreSuppliersRoute: ApiPublicStoreSuppliersRoute,
   ApiPublicVaultRoute: ApiPublicVaultRoute,
+  ApiPublicVaultDepositRoute: ApiPublicVaultDepositRoute,
   ApiPublicVaultPinRoute: ApiPublicVaultPinRoute,
   ApiPublicVaultPinRecoveryRoute: ApiPublicVaultPinRecoveryRoute,
   ApiPublicVaultResetCodeRoute: ApiPublicVaultResetCodeRoute,
+  ApiPublicVaultWithdrawalRoute: ApiPublicVaultWithdrawalRoute,
+  ApiPublicVaultWithdrawalCodeRoute: ApiPublicVaultWithdrawalCodeRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   ApiPublicWalletRoute: ApiPublicWalletRoute,
   V2HrAbsenceAppealsRoute: V2HrAbsenceAppealsRoute,

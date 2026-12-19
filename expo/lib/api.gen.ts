@@ -35,6 +35,31 @@ function _knownEnums(value: unknown, shape: EnumShape): unknown {
   return value;
 }
 
+export interface AddMillingCustomerInput {
+  name: string;
+  phone?: string;
+  address?: string;
+  openingBalance?: number;
+}
+export interface AddMillingCustomerOutput {
+  ok: boolean;
+  message: string;
+  balance: number | null;
+}
+export function addMillingCustomer(input: AddMillingCustomerInput): Promise<AddMillingCustomerOutput> {
+  return api.post<AddMillingCustomerOutput>(`/api/public/milling-customers`, input);
+}
+
+export interface CheckMyDepositInput {
+  reference: string;
+}
+export interface CheckMyDepositOutput {
+  status: "pending" | "completed" | "failed" | "__unknown__";
+}
+export function checkMyDeposit(input: CheckMyDepositInput): Promise<CheckMyDepositOutput> {
+  return api.get<CheckMyDepositOutput>(`/api/public/vault-deposit` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"status":{"enum":["pending","completed","failed"]}}}) as CheckMyDepositOutput);
+}
+
 export interface CheckQualityAssessmentInput {
   deliveryId: string;
   referencePrice: number;
@@ -426,6 +451,14 @@ export function getMillingDesk(): Promise<GetMillingDeskOutput> {
   return api.get<GetMillingDeskOutput>(`/api/public/milling-desk`);
 }
 
+export interface GetMillingRightsOutput {
+  canRecord: boolean;
+  canRecordPayments: boolean;
+}
+export function getMillingRights(): Promise<GetMillingRightsOutput> {
+  return api.get<GetMillingRightsOutput>(`/api/public/milling-hulling`);
+}
+
 export interface GetMyVaultOutput {
   hasPin: boolean;
   lockedUntil: string | null;
@@ -457,6 +490,25 @@ export interface GetMyWalletOutput {
 }
 export function getMyWallet(): Promise<GetMyWalletOutput> {
   return api.get<GetMyWalletOutput>(`/api/public/wallet`);
+}
+
+export interface GetMyWithdrawalDeskInput {
+  amount?: number;
+}
+export interface GetMyWithdrawalDeskOutput {
+  available: number;
+  minimum: number;
+  phone: string | null;
+  closed: string | null;
+  lockedNote: string | null;
+  quote: {
+    charge: number;
+    total: number;
+    problem: string | null;
+  } | null;
+}
+export function getMyWithdrawalDesk(input: GetMyWithdrawalDeskInput = {}): Promise<GetMyWithdrawalDeskOutput> {
+  return api.get<GetMyWithdrawalDeskOutput>(`/api/public/vault-withdrawal` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface GetPaymentTrackerInput {
@@ -922,6 +974,38 @@ export function receiveLabSample(input: ReceiveLabSampleInput): Promise<ReceiveL
   return api.post<ReceiveLabSampleOutput>(`/api/public/lab-samples`, input);
 }
 
+export interface RecordMillingHullingInput {
+  customerId: string;
+  kilograms: number;
+  ratePerKg: number;
+  amountPaid: number;
+  seenTotal: number;
+  notes?: string;
+}
+export interface RecordMillingHullingOutput {
+  ok: boolean;
+  message: string;
+  balance: number | null;
+}
+export function recordMillingHulling(input: RecordMillingHullingInput): Promise<RecordMillingHullingOutput> {
+  return api.post<RecordMillingHullingOutput>(`/api/public/milling-hulling`, input);
+}
+
+export interface RecordMillingPaymentInput {
+  customerId: string;
+  amount: number;
+  method: "Cash" | "Mobile Money" | "Bank Transfer";
+  notes?: string;
+}
+export interface RecordMillingPaymentOutput {
+  ok: boolean;
+  message: string;
+  balance: number | null;
+}
+export function recordMillingPayment(input: RecordMillingPaymentInput): Promise<RecordMillingPaymentOutput> {
+  return api.post<RecordMillingPaymentOutput>(`/api/public/milling-payment`, input);
+}
+
 export interface RecoverMyVaultPinOutput {
   ok: boolean;
   message: string;
@@ -931,6 +1015,21 @@ export interface RecoverMyVaultPinOutput {
 }
 export function recoverMyVaultPin(): Promise<RecoverMyVaultPinOutput> {
   return api.post<RecoverMyVaultPinOutput>(`/api/public/vault-pin-recovery`);
+}
+
+export interface RequestMyWithdrawalInput {
+  amount: number;
+  phone: string;
+  code: string;
+}
+export interface RequestMyWithdrawalOutput {
+  ok: boolean;
+  message: string;
+  reference: string | null;
+  codeUsed: boolean;
+}
+export function requestMyWithdrawal(input: RequestMyWithdrawalInput): Promise<RequestMyWithdrawalOutput> {
+  return api.post<RequestMyWithdrawalOutput>(`/api/public/vault-withdrawal`, input);
 }
 
 export interface ReserveStoreDeliveryBatchInput {
@@ -982,6 +1081,20 @@ export function sendMyVaultResetCode(): Promise<SendMyVaultResetCodeOutput> {
   return api.post<SendMyVaultResetCodeOutput>(`/api/public/vault-reset-code`);
 }
 
+export interface SendMyWithdrawalCodeInput {
+  amount: number;
+  phone: string;
+}
+export interface SendMyWithdrawalCodeOutput {
+  ok: boolean;
+  message: string;
+  charge: number;
+  total: number;
+}
+export function sendMyWithdrawalCode(input: SendMyWithdrawalCodeInput): Promise<SendMyWithdrawalCodeOutput> {
+  return api.post<SendMyWithdrawalCodeOutput>(`/api/public/vault-withdrawal-code`, input);
+}
+
 export interface SendSignInCodeOutput {
   sent: boolean;
   sentToPhone: boolean;
@@ -1030,6 +1143,19 @@ export interface ShowMyWalletOutput {
 }
 export function showMyWallet(): Promise<ShowMyWalletOutput> {
   return api.post<ShowMyWalletOutput>(`/api/public/wallet`);
+}
+
+export interface StartMyDepositInput {
+  amount: number;
+  phone: string;
+}
+export interface StartMyDepositOutput {
+  ok: boolean;
+  message: string;
+  reference: string | null;
+}
+export function startMyDeposit(input: StartMyDepositInput): Promise<StartMyDepositOutput> {
+  return api.post<StartMyDepositOutput>(`/api/public/vault-deposit`, input);
 }
 
 export interface StartQualityAssessmentInput {
