@@ -143,6 +143,7 @@ import { Route as ApiPublicSignInEmailRouteImport } from './routes/api/public/si
 import { Route as ApiPublicStaffHomeRouteImport } from './routes/api/public/staff-home'
 import { Route as ApiPublicStaffMenuRouteImport } from './routes/api/public/staff-menu'
 import { Route as ApiPublicStaffSessionRouteImport } from './routes/api/public/staff-session'
+import { Route as ApiPublicStoreDeliveriesRouteImport } from './routes/api/public/store-deliveries'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicWalletRouteImport } from './routes/api/public/wallet'
 import { Route as V2HrIndexRouteImport } from './routes/v2/hr/index'
@@ -830,6 +831,12 @@ const ApiPublicStaffSessionRoute = ApiPublicStaffSessionRouteImport.update({
   path: '/api/public/staff-session',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicStoreDeliveriesRoute =
+  ApiPublicStoreDeliveriesRouteImport.update({
+    id: '/api/public/store-deliveries',
+    path: '/api/public/store-deliveries',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
   id: '/api/public/version',
   path: '/api/public/version',
@@ -1042,6 +1049,7 @@ export interface FileRoutesByFullPath {
   '/api/public/staff-home': typeof ApiPublicStaffHomeRoute
   '/api/public/staff-menu': typeof ApiPublicStaffMenuRoute
   '/api/public/staff-session': typeof ApiPublicStaffSessionRoute
+  '/api/public/store-deliveries': typeof ApiPublicStoreDeliveriesRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/wallet': typeof ApiPublicWalletRoute
   '/v2/hr/absence-appeals': typeof V2HrAbsenceAppealsRoute
@@ -1193,6 +1201,7 @@ export interface FileRoutesByTo {
   '/api/public/staff-home': typeof ApiPublicStaffHomeRoute
   '/api/public/staff-menu': typeof ApiPublicStaffMenuRoute
   '/api/public/staff-session': typeof ApiPublicStaffSessionRoute
+  '/api/public/store-deliveries': typeof ApiPublicStoreDeliveriesRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/wallet': typeof ApiPublicWalletRoute
   '/v2/hr/absence-appeals': typeof V2HrAbsenceAppealsRoute
@@ -1345,6 +1354,7 @@ export interface FileRoutesById {
   '/api/public/staff-home': typeof ApiPublicStaffHomeRoute
   '/api/public/staff-menu': typeof ApiPublicStaffMenuRoute
   '/api/public/staff-session': typeof ApiPublicStaffSessionRoute
+  '/api/public/store-deliveries': typeof ApiPublicStoreDeliveriesRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/wallet': typeof ApiPublicWalletRoute
   '/v2/hr/absence-appeals': typeof V2HrAbsenceAppealsRoute
@@ -1498,6 +1508,7 @@ export interface FileRouteTypes {
     | '/api/public/staff-home'
     | '/api/public/staff-menu'
     | '/api/public/staff-session'
+    | '/api/public/store-deliveries'
     | '/api/public/version'
     | '/api/public/wallet'
     | '/v2/hr/absence-appeals'
@@ -1649,6 +1660,7 @@ export interface FileRouteTypes {
     | '/api/public/staff-home'
     | '/api/public/staff-menu'
     | '/api/public/staff-session'
+    | '/api/public/store-deliveries'
     | '/api/public/version'
     | '/api/public/wallet'
     | '/v2/hr/absence-appeals'
@@ -1800,6 +1812,7 @@ export interface FileRouteTypes {
     | '/api/public/staff-home'
     | '/api/public/staff-menu'
     | '/api/public/staff-session'
+    | '/api/public/store-deliveries'
     | '/api/public/version'
     | '/api/public/wallet'
     | '/v2/hr/absence-appeals'
@@ -1952,6 +1965,7 @@ export interface RootRouteChildren {
   ApiPublicStaffHomeRoute: typeof ApiPublicStaffHomeRoute
   ApiPublicStaffMenuRoute: typeof ApiPublicStaffMenuRoute
   ApiPublicStaffSessionRoute: typeof ApiPublicStaffSessionRoute
+  ApiPublicStoreDeliveriesRoute: typeof ApiPublicStoreDeliveriesRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ApiPublicWalletRoute: typeof ApiPublicWalletRoute
   V2HrAbsenceAppealsRoute: typeof V2HrAbsenceAppealsRoute
@@ -2908,6 +2922,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicStaffSessionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/store-deliveries': {
+      id: '/api/public/store-deliveries'
+      path: '/api/public/store-deliveries'
+      fullPath: '/api/public/store-deliveries'
+      preLoaderRoute: typeof ApiPublicStoreDeliveriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/version': {
       id: '/api/public/version'
       path: '/api/public/version'
@@ -3162,6 +3183,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicStaffHomeRoute: ApiPublicStaffHomeRoute,
   ApiPublicStaffMenuRoute: ApiPublicStaffMenuRoute,
   ApiPublicStaffSessionRoute: ApiPublicStaffSessionRoute,
+  ApiPublicStoreDeliveriesRoute: ApiPublicStoreDeliveriesRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   ApiPublicWalletRoute: ApiPublicWalletRoute,
   V2HrAbsenceAppealsRoute: V2HrAbsenceAppealsRoute,

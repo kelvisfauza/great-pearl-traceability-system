@@ -150,6 +150,34 @@ export function listPendingApprovals(): Promise<ListPendingApprovalsOutput> {
   return api.get<ListPendingApprovalsOutput>(`/api/public/approvals`);
 }
 
+export interface ListStoreDeliveriesInput {
+  search?: string;
+  before?: string;
+}
+export interface ListStoreDeliveriesOutput {
+  today: {
+    deliveries: number;
+    kilograms: number;
+    bags: number;
+  };
+  deliveries: {
+    id: string;
+    date: string;
+    supplier: string;
+    coffeeType: string;
+    kilograms: number;
+    bags: number;
+    batchNumber: string | null;
+    stage: string;
+    sampleTaken: boolean | null;
+    recordedAt: string;
+  }[];
+  nextBefore: string | null;
+}
+export function listStoreDeliveries(input: ListStoreDeliveriesInput = {}): Promise<ListStoreDeliveriesOutput> {
+  return api.get<ListStoreDeliveriesOutput>(`/api/public/store-deliveries` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface ResolveSignInEmailInput {
   email: string;
 }

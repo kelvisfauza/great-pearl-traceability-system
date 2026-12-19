@@ -15,3 +15,17 @@ export function ugandaTime(iso: string): string {
   const hours = String(local.getUTCHours()).padStart(2, "0");
   return `${local.getUTCDate()} ${MONTHS[local.getUTCMonth()] ?? ""}, ${hours}:${minutes}`;
 }
+
+/** "1,250.5 kg" — up to one decimal, never a rounded-away half kilogram. */
+export function kg(amount: number): string {
+  const rounded = Math.round(amount * 10) / 10;
+  const [whole = "0", part] = Math.abs(rounded).toString().split(".");
+  return `${rounded < 0 ? "−" : ""}${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}${part ? `.${part}` : ""} kg`;
+}
+
+/** "18 Dec 2026" from a saved YYYY-MM-DD day. */
+export function dayLabel(day: string): string {
+  const [year, month, date] = day.split("-").map(Number);
+  if (!year || !month || !date) return day;
+  return `${date} ${MONTHS[month - 1] ?? ""} ${year}`;
+}

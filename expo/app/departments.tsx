@@ -1,4 +1,4 @@
-import { Redirect, Stack } from "expo-router";
+import { Redirect, Stack, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, RefreshControl, SectionList, View } from "react-native";
@@ -20,6 +20,7 @@ type MenuState = { kind: "loading" } | { kind: "error"; message: string } | { ki
 
 export default function DepartmentsScreen() {
   const { phase, retry: recheckSession } = useStaffSession();
+  const router = useRouter();
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
   const [menu, setMenu] = useState<MenuState>({ kind: "loading" });
@@ -57,12 +58,17 @@ export default function DepartmentsScreen() {
 
   const open = useCallback(async (item: Item) => {
     setOpenFailed(null);
+    // Departments with a phone-made screen open it; the rest open their website screen.
+    if (item.key === "/store") {
+      router.push({ pathname: "/store", params: { url: item.url } });
+      return;
+    }
     try {
       await WebBrowser.openBrowserAsync(item.url, { toolbarColor: brand.emerald, controlsColor: brand.gold });
     } catch {
       setOpenFailed(`We could not open ${item.name}. Try again.`);
     }
-  }, []);
+  }, [router]);
 
   if (!ready) return <Redirect href="/" />;
 
@@ -109,7 +115,7 @@ export default function DepartmentsScreen() {
         ListFooterComponent={
           menu.kind === "ready" ? (
             <Text variant="caption" className="mt-group">
-              Each department opens its website screen inside the app. The first time, sign in there once.
+              Store opens here in the app. The other departments open their website screen; the first time, sign in there once.
             </Text>
           ) : undefined
         }
