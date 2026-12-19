@@ -232,3 +232,5 @@
 - [x] Verify distinct and combined counts, workspace destinations and desktop/phone layouts with synthetic records; build passed and no real payment was attempted.
 - [x] Keep every dashboard card visible as a non-link selector, highlight the selection and verify its matching real items or tools render below on desktop and phone; all thirteen selectors passed with synthetic records.
 - [ ] Signed-in Finance verification with live records — blocked: external Supabase cannot mint a preview session; no live approval or payment was attempted.
+
+- [ ] Collect missed overdraft daily charges (before 19 Dec 2026) — waits on Fauza choosing the rate; figures in .lovable/reviews/missed-overdraft-charges.md. Missed access fees (UGX 4,698) collected 19 Dec.
