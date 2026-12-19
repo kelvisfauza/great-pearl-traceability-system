@@ -216,6 +216,26 @@ export function decidePendingApproval(input: DecidePendingApprovalInput): Promis
   return api.post<DecidePendingApprovalOutput>(`/api/public/approvals`, input);
 }
 
+export interface GetDailyProcurementReportOutput {
+  date: string;
+  filingAs: string;
+  report: {
+    suppliersVisited: number;
+    kilogramsPurchased: number;
+    averagePrice: number;
+    observations: string;
+    issues: string;
+    actionsTaken: string;
+    deliveriesExpected: string;
+    marketNotes: string;
+    planNextDay: string;
+    emailed: boolean;
+  } | null;
+}
+export function getDailyProcurementReport(): Promise<GetDailyProcurementReportOutput> {
+  return api.get<GetDailyProcurementReportOutput>(`/api/public/procurement-report`);
+}
+
 export interface GetInventoryBatchInput {
   batchId: string;
 }
@@ -324,6 +344,7 @@ export interface GetProcurementDeskOutput {
   }[];
   referencePricesUpdatedAt: string | null;
   suppliers: number;
+  reportFiledToday?: boolean;
   followUps: {
     urgent: number;
     followUp: number;
@@ -659,6 +680,26 @@ export interface ResolveSignInEmailOutput {
 }
 export function resolveSignInEmail(input: ResolveSignInEmailInput): Promise<ResolveSignInEmailOutput> {
   return api.get<ResolveSignInEmailOutput>(`/api/public/sign-in-email` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface SaveDailyProcurementReportInput {
+  suppliersVisited: number;
+  kilogramsPurchased: number;
+  averagePrice: number;
+  observations: string;
+  issues?: string;
+  actionsTaken?: string;
+  deliveriesExpected?: string;
+  marketNotes?: string;
+  planNextDay?: string;
+}
+export interface SaveDailyProcurementReportOutput {
+  ok: boolean;
+  message: string;
+  emailed: boolean;
+}
+export function saveDailyProcurementReport(input: SaveDailyProcurementReportInput): Promise<SaveDailyProcurementReportOutput> {
+  return api.post<SaveDailyProcurementReportOutput>(`/api/public/procurement-report`, input);
 }
 
 export interface SendSignInCodeOutput {

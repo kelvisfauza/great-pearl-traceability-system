@@ -17,6 +17,7 @@ import {
   severityLabel,
 } from "./procurementActions";
 import { priceChange, procurementWeek, summarizeProcurement, type PurchaseDelivery } from "./procurementAnalytics";
+import { reportFiledToday } from "./procurement-report.server";
 import { requireActiveStaff } from "./staff-home.server";
 import { deliverySearchTerm, kampalaDay } from "./storeDeliveries";
 
@@ -106,7 +107,7 @@ async function deliveryAssessments(supabase: Client, records: { id: string; batc
 export async function procurementDesk(supabase: Client, now: Date = new Date()): Promise<Desk> {
   const today = kampalaDay(now);
   const week = procurementWeek(today);
-  const [records, suppliers, bookings, supContracts, buyContracts, advances, prices] = await Promise.all([
+  const [records, suppliers, bookings, supContracts, buyContracts, advances, prices, filed] = await Promise.all([
     allDeliveries(supabase),
     supabase
       .from("suppliers")
@@ -136,6 +137,7 @@ export async function procurementDesk(supabase: Client, now: Date = new Date()):
       .select("drugar_local, wugar_local, robusta_faq_local, updated_at")
       .eq("price_type", "reference_prices")
       .limit(1),
+    reportFiledToday(supabase, today),
   ]);
   for (const read of [suppliers, bookings, supContracts, buyContracts, advances, prices]) {
     if (read.error) throw read.error;
@@ -206,6 +208,7 @@ export async function procurementDesk(supabase: Client, now: Date = new Date()):
     referencePrices,
     referencePricesUpdatedAt: saved?.updated_at ? new Date(saved.updated_at).toISOString() : null,
     suppliers: suppliers.data?.length ?? 0,
+    reportFiledToday: filed,
     followUps: {
       urgent: counts.critical,
       followUp: counts.warning,

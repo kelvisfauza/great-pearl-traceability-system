@@ -38,6 +38,8 @@ export const ProcurementDeskOutput = z.object({
   referencePrices: z.array(z.object({ grade: z.string(), pricePerKg: z.number() })),
   referencePricesUpdatedAt: z.string().nullable(),
   suppliers: z.number(),
+  // Whether the caller has filed today's daily procurement report.
+  reportFiledToday: z.boolean().optional(),
   followUps: z.object({
     urgent: z.number(),
     followUp: z.number(),
@@ -68,4 +70,48 @@ export const ProcurementSuppliersOutput = z.object({
       registered: z.string().nullable(),
     }),
   ),
+});
+
+// ---- The daily procurement report ----
+
+const note = z.string().max(4000).optional();
+
+export const DailyReportEntry = z.object({
+  suppliersVisited: z.number().int().min(0).max(100_000),
+  kilogramsPurchased: z.number().min(0).max(10_000_000),
+  averagePrice: z.number().min(0).max(1_000_000),
+  observations: z.string().max(4000),
+  issues: note,
+  actionsTaken: note,
+  deliveriesExpected: note,
+  marketNotes: note,
+  planNextDay: note,
+});
+
+const SavedDailyReport = z.object({
+  suppliersVisited: z.number(),
+  kilogramsPurchased: z.number(),
+  averagePrice: z.number(),
+  observations: z.string(),
+  issues: z.string(),
+  actionsTaken: z.string(),
+  deliveriesExpected: z.string(),
+  marketNotes: z.string(),
+  planNextDay: z.string(),
+  // Whether the administrators have been emailed this report.
+  emailed: z.boolean(),
+});
+
+export const DailyReportOutput = z.object({
+  // Today in Uganda, YYYY-MM-DD: the day the report is filed for.
+  date: z.string(),
+  filingAs: z.string(),
+  // The caller's own report for today, when they have filed one.
+  report: SavedDailyReport.nullable(),
+});
+
+export const SaveDailyReportOutput = z.object({
+  ok: z.boolean(),
+  message: z.string(),
+  emailed: z.boolean(),
 });

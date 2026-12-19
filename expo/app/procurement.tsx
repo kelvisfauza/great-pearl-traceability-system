@@ -1,4 +1,4 @@
-import { Redirect, Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { Redirect, Stack, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import * as WebBrowser from "expo-web-browser";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -41,6 +41,7 @@ const typeName = (type: string) => (type ? type.charAt(0).toUpperCase() + type.s
 export default function ProcurementScreen() {
   const { phase, retry: recheckSession } = useStaffSession();
   const { url } = useLocalSearchParams<{ url?: string }>();
+  const router = useRouter();
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
   const toast = useToast();
@@ -215,6 +216,22 @@ export default function ProcurementScreen() {
         </View>
       ) : null}
       {desk ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Daily report, ${desk.reportFiledToday ? "filed today" : "not filed today"}`}
+          onPress={() => router.push("/procurement-report")}
+          className="mb-group min-h-[52px] flex-row items-center gap-item rounded-card bg-card px-inset py-stack active:bg-secondary"
+        >
+          <View className="flex-1">
+            <Text className="font-body-medium">Daily report</Text>
+            <Text variant="caption" className={desk.reportFiledToday ? undefined : "text-destructive"}>
+              {desk.reportFiledToday ? "Filed today. Tap to change it." : "Not filed today. Due every working day."}
+            </Text>
+          </View>
+          <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={colors.mutedForeground} />
+        </Pressable>
+      ) : null}
+      {desk ? (
         <View className="mb-item">
           <Choice
             label="What to show"
@@ -317,7 +334,7 @@ export default function ProcurementScreen() {
                   {tab === "suppliers"
                     ? "The first 50 suppliers by name are listed. Search to find another. Tap a supplier to call them. "
                     : "Tap a follow-up with a phone number to call the supplier. "}
-                  Reminder texts, meal plans, clearance confirmations, contracts and reports are on the website.
+                  Reminder texts, meal plans, clearance confirmations, contracts and the other reports are on the website.
                 </Text>
                 {url ? (
                   <Button
