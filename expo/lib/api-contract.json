@@ -6354,7 +6354,7 @@
     "src/lib/trainee.ts": "sha256:4039bcf9982f38b422eb8794b753ab5a520d8ff7d193dcf19e604837c7a24917",
     "src/lib/transactionLabel.ts": "sha256:8fe2d46f2919eb91f367a3f31e21243d17edc699797080c67a81fcaf84fc414c",
     "src/lib/vault-money.server.ts": "sha256:8d6e0f5bb3f6aa2b108c330a00c11809afe0e0fb08fa0263cccf767983f1ff2e",
-    "src/lib/vault-services.server.ts": "sha256:295c449faa9689b43c982559bc825437187f8ded48db96a1a48a57549e009830",
+    "src/lib/vault-services.server.ts": "sha256:04c4e0f2c0b48298b5b07c8489b26b4033d7a641a0f5528d45575f676353813f",
     "src/lib/vault.server.ts": "sha256:dbeaf942a79a16cf991d8487a105018faaa64a3a2667986d22f6bbb2a8764882",
     "src/lib/vaultPin.ts": "sha256:a07a3ace77d9d445f004ce0ff1a842f0524b4c9916bbe96916392c03f5e98124",
     "src/lib/walletMoney.ts": "sha256:9b2faf8b6d6da90b40aa7fe0b915a789f9a06d13d7f7719b0f4605b0aefb7eb7",
