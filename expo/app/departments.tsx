@@ -14,6 +14,23 @@ import { useStaffSession } from "@/lib/staff-session";
 import { symbolProps } from "@/lib/symbols";
 import { brand, space, useThemeColors } from "@/lib/theme";
 
+// Departments with a phone-made screen, by their menu key; the rest open their website screen.
+const PHONE_SCREENS: Record<string, "/store" | "/quality" | "/inventory" | "/procurement" | "/procurement-review" | "/payment-tracker" | "/milling" | "/eudr" | "/vault" | "/suppliers" | "/leave" | "/treasury" | "/trade"> = {
+  "/store": "/store",
+  "/quality-control": "/quality",
+  "/inventory": "/inventory",
+  "/procurement": "/procurement",
+  "/procurement-review": "/procurement-review",
+  "/payment-tracker": "/payment-tracker",
+  "/milling": "/milling",
+  "/eudr-documentation": "/eudr",
+  "/vault": "/vault",
+  "/suppliers": "/suppliers",
+  "/apply-leave": "/leave",
+  "/admin/treasury": "/treasury",
+  "/data-analyst": "/trade",
+};
+
 type Section = GetStaffMenuOutput["sections"][number];
 type Item = Section["items"][number];
 type MenuState = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; sections: Section[] };
@@ -58,27 +75,7 @@ export default function DepartmentsScreen() {
 
   const open = useCallback(async (item: Item) => {
     setOpenFailed(null);
-    // Departments with a phone-made screen open it; the rest open their website screen.
-    const screen =
-      item.key === "/store"
-        ? "/store"
-        : item.key === "/quality-control"
-          ? "/quality"
-          : item.key === "/inventory"
-            ? "/inventory"
-            : item.key === "/procurement"
-              ? "/procurement"
-              : item.key === "/procurement-review"
-                ? "/procurement-review"
-                : item.key === "/payment-tracker"
-                  ? "/payment-tracker"
-                  : item.key === "/milling"
-                    ? "/milling"
-                    : item.key === "/eudr-documentation"
-                      ? "/eudr"
-                      : item.key === "/vault"
-                        ? "/vault"
-                        : null;
+    const screen = PHONE_SCREENS[item.key] ?? null;
     if (screen) {
       router.push({ pathname: screen, params: { url: item.url } });
       return;

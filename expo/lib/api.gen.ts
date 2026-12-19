@@ -50,6 +50,20 @@ export function addMillingCustomer(input: AddMillingCustomerInput): Promise<AddM
   return api.post<AddMillingCustomerOutput>(`/api/public/milling-customers`, input);
 }
 
+export interface ApplyForLeaveInput {
+  type: string;
+  start: string;
+  end: string;
+  reason?: string;
+}
+export interface ApplyForLeaveOutput {
+  ok: boolean;
+  message: string;
+}
+export function applyForLeave(input: ApplyForLeaveInput): Promise<ApplyForLeaveOutput> {
+  return api.post<ApplyForLeaveOutput>(`/api/public/leave`, input);
+}
+
 export interface ChangeMyOverdraftInput {
   action: "activate" | "close";
 }
@@ -288,6 +302,20 @@ export interface EvaluateMyLoanOutput {
 }
 export function evaluateMyLoan(input: EvaluateMyLoanInput): Promise<EvaluateMyLoanOutput> {
   return api.post<EvaluateMyLoanOutput>(`/api/public/loan-evaluation`, input);
+}
+
+export interface FundTreasuryAccountInput {
+  account: string;
+  amount: number;
+  channel: "yo_payments" | "gosente" | "cash" | "bank";
+  note?: string;
+}
+export interface FundTreasuryAccountOutput {
+  ok: boolean;
+  message: string;
+}
+export function fundTreasuryAccount(input: FundTreasuryAccountInput): Promise<FundTreasuryAccountOutput> {
+  return api.post<FundTreasuryAccountOutput>(`/api/public/treasury-fund`, input);
 }
 
 export interface GetDailyProcurementReportOutput {
@@ -572,6 +600,26 @@ export interface GetMillingRightsOutput {
 }
 export function getMillingRights(): Promise<GetMillingRightsOutput> {
   return api.get<GetMillingRightsOutput>(`/api/public/milling-hulling`);
+}
+
+export interface GetMyLeaveOutput {
+  today: string;
+  applyingAs: string;
+  types: string[];
+  requests: {
+    id: string;
+    type: string;
+    start: string | null;
+    end: string | null;
+    days: number;
+    reason: string;
+    state: string;
+    waiting: boolean;
+    requestedAt: string;
+  }[];
+}
+export function getMyLeave(): Promise<GetMyLeaveOutput> {
+  return api.get<GetMyLeaveOutput>(`/api/public/leave`);
 }
 
 export interface GetMyLoansOutput {
@@ -952,6 +1000,120 @@ export function getStaffMenu(): Promise<GetStaffMenuOutput> {
   return api.get<GetStaffMenuOutput>(`/api/public/staff-menu`);
 }
 
+export interface GetSupplierInput {
+  id: string;
+}
+export interface GetSupplierOutput {
+  id: string;
+  name: string;
+  code: string;
+  phone: string | null;
+  alternativePhone: string | null;
+  email: string | null;
+  origin: string | null;
+  registered: string | null;
+  canEdit: boolean;
+  bank: {
+    bankName: string | null;
+    accountName: string | null;
+    accountNumber: string | null;
+  } | null;
+  deliveryCount: number;
+  totalKilograms: number;
+  lastDelivery: string | null;
+  deliveries: {
+    id: string;
+    date: string;
+    kilograms: number;
+    bags: number;
+    coffeeType: string;
+    batch: string | null;
+    status: string;
+  }[];
+}
+export function getSupplier(input: GetSupplierInput): Promise<GetSupplierOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetSupplierOutput>(`/api/public/suppliers/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface GetTradeDeskOutput {
+  updatedAt: string | null;
+  iceArabica: number | null;
+  robustaInternational: number | null;
+  exchangeRate: number | null;
+  buying: {
+    coffee: string;
+    price: number | null;
+    outturn: number | null;
+    moisture: number | null;
+    foreignMatter: number | null;
+  }[];
+  localPrices: {
+    label: string;
+    price: number;
+  }[];
+  history: {
+    day: string;
+    arabica: number | null;
+    robusta: number | null;
+    sorted: number | null;
+    recordedBy: string | null;
+  }[];
+}
+export function getTradeDesk(): Promise<GetTradeDeskOutput> {
+  return api.get<GetTradeDeskOutput>(`/api/public/trade`);
+}
+
+export interface GetTreasuryOutput {
+  canAct: boolean;
+  canSeeMovements: boolean;
+  accountTotal: number;
+  yoBalance: number;
+  yoSyncedAt: string | null;
+  gosenteBalance: number;
+  bankBalance: number;
+  difference: number;
+  accounts: {
+    code: string;
+    name: string;
+    description: string | null;
+    balance: number;
+    alertLevel: number;
+    low: boolean;
+    fundable: boolean;
+  }[];
+  alerts: {
+    id: string;
+    account: string;
+    message: string;
+    at: string;
+  }[];
+}
+export function getTreasury(): Promise<GetTreasuryOutput> {
+  return api.get<GetTreasuryOutput>(`/api/public/treasury`);
+}
+
+export interface GetTreasuryMovementsInput {
+  account: string;
+}
+export interface GetTreasuryMovementsOutput {
+  account: string;
+  movements: {
+    id: string;
+    moneyIn: boolean;
+    amount: number;
+    balanceAfter: number;
+    description: string;
+    reference: string | null;
+    person: string | null;
+    otherAccount: string | null;
+    at: string;
+  }[];
+}
+export function getTreasuryMovements(input: GetTreasuryMovementsInput): Promise<GetTreasuryMovementsOutput> {
+  return api.get<GetTreasuryMovementsOutput>(`/api/public/treasury-movements` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface ListAssessmentApprovalsOutput {
   canApprove: boolean;
   waiting: {
@@ -1165,6 +1327,37 @@ export interface ListStoreSuppliersOutput {
 }
 export function listStoreSuppliers(input: ListStoreSuppliersInput = {}): Promise<ListStoreSuppliersOutput> {
   return api.get<ListStoreSuppliersOutput>(`/api/public/store-suppliers` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface ListSuppliersInput {
+  search?: string;
+}
+export interface ListSuppliersOutput {
+  total: number;
+  suppliers: {
+    id: string;
+    name: string;
+    code: string;
+    phone: string | null;
+    origin: string | null;
+  }[];
+}
+export function listSuppliers(input: ListSuppliersInput = {}): Promise<ListSuppliersOutput> {
+  return api.get<ListSuppliersOutput>(`/api/public/suppliers` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface MoveTreasuryFundsInput {
+  from: string;
+  to: string;
+  amount: number;
+  note?: string;
+}
+export interface MoveTreasuryFundsOutput {
+  ok: boolean;
+  message: string;
+}
+export function moveTreasuryFunds(input: MoveTreasuryFundsInput): Promise<MoveTreasuryFundsOutput> {
+  return api.post<MoveTreasuryFundsOutput>(`/api/public/treasury-move`, input);
 }
 
 export interface NotifySamplingOrderInput {
@@ -1501,6 +1694,26 @@ export interface SubmitLoanRequestOutput {
 }
 export function submitLoanRequest(input: SubmitLoanRequestInput): Promise<SubmitLoanRequestOutput> {
   return api.post<SubmitLoanRequestOutput>(`/api/public/loan-request`, input);
+}
+
+export interface UpdateSupplierInput {
+  id: string;
+  name: string;
+  origin: string;
+  phone?: string;
+  alternativePhone?: string;
+  email?: string | "";
+  bankName?: string;
+  accountName?: string;
+  accountNumber?: string;
+}
+export interface UpdateSupplierOutput {
+  ok: boolean;
+  message: string;
+}
+export function updateSupplier(input: UpdateSupplierInput): Promise<UpdateSupplierOutput> {
+  const { id, ...rest } = input;
+  return api.patch<UpdateSupplierOutput>(`/api/public/suppliers/${encodeURIComponent(String(id))}`, rest);
 }
 
 export interface VerifySignInCodeInput {

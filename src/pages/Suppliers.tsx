@@ -274,7 +274,7 @@ const Suppliers = () => {
             await supabase.functions.invoke('send-sms', {
               body: {
                 phone: phoneToSMS,
-                message: `Dear ${updates.name}, your profile at Great Pearl Coffee has been updated. Check your email for details or contact procurement.`,
+                message: `Dear ${updates.name}, your profile at Great Agro Coffee has been updated. Check your email for details or contact procurement.`,
                 userName: updates.name,
                 messageType: 'supplier_update',
               },

@@ -143,6 +143,7 @@ import { Route as ApiPublicEudrDocumentRouteImport } from './routes/api/public/e
 import { Route as ApiPublicInventoryBatchRouteImport } from './routes/api/public/inventory-batch'
 import { Route as ApiPublicInventoryStockRouteImport } from './routes/api/public/inventory-stock'
 import { Route as ApiPublicLabSamplesRouteImport } from './routes/api/public/lab-samples'
+import { Route as ApiPublicLeaveRouteImport } from './routes/api/public/leave'
 import { Route as ApiPublicLoanEvaluationRouteImport } from './routes/api/public/loan-evaluation'
 import { Route as ApiPublicLoanRepaymentRouteImport } from './routes/api/public/loan-repayment'
 import { Route as ApiPublicLoanRequestRouteImport } from './routes/api/public/loan-request'
@@ -176,6 +177,12 @@ import { Route as ApiPublicStoreDeliveriesRouteImport } from './routes/api/publi
 import { Route as ApiPublicStoreDeliveryBatchRouteImport } from './routes/api/public/store-delivery-batch'
 import { Route as ApiPublicStoreSamplingOrdersRouteImport } from './routes/api/public/store-sampling-orders'
 import { Route as ApiPublicStoreSuppliersRouteImport } from './routes/api/public/store-suppliers'
+import { Route as ApiPublicSuppliersRouteImport } from './routes/api/public/suppliers'
+import { Route as ApiPublicTradeRouteImport } from './routes/api/public/trade'
+import { Route as ApiPublicTreasuryRouteImport } from './routes/api/public/treasury'
+import { Route as ApiPublicTreasuryFundRouteImport } from './routes/api/public/treasury-fund'
+import { Route as ApiPublicTreasuryMoveRouteImport } from './routes/api/public/treasury-move'
+import { Route as ApiPublicTreasuryMovementsRouteImport } from './routes/api/public/treasury-movements'
 import { Route as ApiPublicVaultRouteImport } from './routes/api/public/vault'
 import { Route as ApiPublicVaultDepositRouteImport } from './routes/api/public/vault-deposit'
 import { Route as ApiPublicVaultPinRouteImport } from './routes/api/public/vault-pin'
@@ -199,6 +206,7 @@ import { Route as V2HrSalaryAdvancesRouteImport } from './routes/v2/hr/salary-ad
 import { Route as V2HrTimeDeductionsRouteImport } from './routes/v2/hr/time-deductions'
 import { Route as V2QualityIndexRouteImport } from './routes/v2/quality/index'
 import { Route as ApiPublicSignInCodeVerifyRouteImport } from './routes/api/public/sign-in-code.verify'
+import { Route as ApiPublicSuppliersIdRouteImport } from './routes/api/public/suppliers.$id'
 import { Route as V2QualityAssessIdRouteImport } from './routes/v2/quality/assess/$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -872,6 +880,11 @@ const ApiPublicLabSamplesRoute = ApiPublicLabSamplesRouteImport.update({
   path: '/api/public/lab-samples',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicLeaveRoute = ApiPublicLeaveRouteImport.update({
+  id: '/api/public/leave',
+  path: '/api/public/leave',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicLoanEvaluationRoute = ApiPublicLoanEvaluationRouteImport.update({
   id: '/api/public/loan-evaluation',
   path: '/api/public/loan-evaluation',
@@ -1051,6 +1064,37 @@ const ApiPublicStoreSuppliersRoute = ApiPublicStoreSuppliersRouteImport.update({
   path: '/api/public/store-suppliers',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSuppliersRoute = ApiPublicSuppliersRouteImport.update({
+  id: '/api/public/suppliers',
+  path: '/api/public/suppliers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicTradeRoute = ApiPublicTradeRouteImport.update({
+  id: '/api/public/trade',
+  path: '/api/public/trade',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicTreasuryRoute = ApiPublicTreasuryRouteImport.update({
+  id: '/api/public/treasury',
+  path: '/api/public/treasury',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicTreasuryFundRoute = ApiPublicTreasuryFundRouteImport.update({
+  id: '/api/public/treasury-fund',
+  path: '/api/public/treasury-fund',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicTreasuryMoveRoute = ApiPublicTreasuryMoveRouteImport.update({
+  id: '/api/public/treasury-move',
+  path: '/api/public/treasury-move',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicTreasuryMovementsRoute =
+  ApiPublicTreasuryMovementsRouteImport.update({
+    id: '/api/public/treasury-movements',
+    path: '/api/public/treasury-movements',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicVaultRoute = ApiPublicVaultRouteImport.update({
   id: '/api/public/vault',
   path: '/api/public/vault',
@@ -1171,6 +1215,11 @@ const ApiPublicSignInCodeVerifyRoute =
     path: '/verify',
     getParentRoute: () => ApiPublicSignInCodeRoute,
   } as any)
+const ApiPublicSuppliersIdRoute = ApiPublicSuppliersIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicSuppliersRoute,
+} as any)
 const V2QualityAssessIdRoute = V2QualityAssessIdRouteImport.update({
   id: '/v2/quality/assess/$id',
   path: '/v2/quality/assess/$id',
@@ -1312,6 +1361,7 @@ export interface FileRoutesByFullPath {
   '/api/public/inventory-batch': typeof ApiPublicInventoryBatchRoute
   '/api/public/inventory-stock': typeof ApiPublicInventoryStockRoute
   '/api/public/lab-samples': typeof ApiPublicLabSamplesRoute
+  '/api/public/leave': typeof ApiPublicLeaveRoute
   '/api/public/loan-evaluation': typeof ApiPublicLoanEvaluationRoute
   '/api/public/loan-repayment': typeof ApiPublicLoanRepaymentRoute
   '/api/public/loan-request': typeof ApiPublicLoanRequestRoute
@@ -1345,6 +1395,12 @@ export interface FileRoutesByFullPath {
   '/api/public/store-delivery-batch': typeof ApiPublicStoreDeliveryBatchRoute
   '/api/public/store-sampling-orders': typeof ApiPublicStoreSamplingOrdersRoute
   '/api/public/store-suppliers': typeof ApiPublicStoreSuppliersRoute
+  '/api/public/suppliers': typeof ApiPublicSuppliersRouteWithChildren
+  '/api/public/trade': typeof ApiPublicTradeRoute
+  '/api/public/treasury': typeof ApiPublicTreasuryRoute
+  '/api/public/treasury-fund': typeof ApiPublicTreasuryFundRoute
+  '/api/public/treasury-move': typeof ApiPublicTreasuryMoveRoute
+  '/api/public/treasury-movements': typeof ApiPublicTreasuryMovementsRoute
   '/api/public/vault': typeof ApiPublicVaultRoute
   '/api/public/vault-deposit': typeof ApiPublicVaultDepositRoute
   '/api/public/vault-pin': typeof ApiPublicVaultPinRoute
@@ -1368,6 +1424,7 @@ export interface FileRoutesByFullPath {
   '/v2/hr/': typeof V2HrIndexRoute
   '/v2/quality/': typeof V2QualityIndexRoute
   '/api/public/sign-in-code/verify': typeof ApiPublicSignInCodeVerifyRoute
+  '/api/public/suppliers/$id': typeof ApiPublicSuppliersIdRoute
   '/v2/quality/assess/$id': typeof V2QualityAssessIdRoute
 }
 export interface FileRoutesByTo {
@@ -1505,6 +1562,7 @@ export interface FileRoutesByTo {
   '/api/public/inventory-batch': typeof ApiPublicInventoryBatchRoute
   '/api/public/inventory-stock': typeof ApiPublicInventoryStockRoute
   '/api/public/lab-samples': typeof ApiPublicLabSamplesRoute
+  '/api/public/leave': typeof ApiPublicLeaveRoute
   '/api/public/loan-evaluation': typeof ApiPublicLoanEvaluationRoute
   '/api/public/loan-repayment': typeof ApiPublicLoanRepaymentRoute
   '/api/public/loan-request': typeof ApiPublicLoanRequestRoute
@@ -1538,6 +1596,12 @@ export interface FileRoutesByTo {
   '/api/public/store-delivery-batch': typeof ApiPublicStoreDeliveryBatchRoute
   '/api/public/store-sampling-orders': typeof ApiPublicStoreSamplingOrdersRoute
   '/api/public/store-suppliers': typeof ApiPublicStoreSuppliersRoute
+  '/api/public/suppliers': typeof ApiPublicSuppliersRouteWithChildren
+  '/api/public/trade': typeof ApiPublicTradeRoute
+  '/api/public/treasury': typeof ApiPublicTreasuryRoute
+  '/api/public/treasury-fund': typeof ApiPublicTreasuryFundRoute
+  '/api/public/treasury-move': typeof ApiPublicTreasuryMoveRoute
+  '/api/public/treasury-movements': typeof ApiPublicTreasuryMovementsRoute
   '/api/public/vault': typeof ApiPublicVaultRoute
   '/api/public/vault-deposit': typeof ApiPublicVaultDepositRoute
   '/api/public/vault-pin': typeof ApiPublicVaultPinRoute
@@ -1561,6 +1625,7 @@ export interface FileRoutesByTo {
   '/v2/hr': typeof V2HrIndexRoute
   '/v2/quality': typeof V2QualityIndexRoute
   '/api/public/sign-in-code/verify': typeof ApiPublicSignInCodeVerifyRoute
+  '/api/public/suppliers/$id': typeof ApiPublicSuppliersIdRoute
   '/v2/quality/assess/$id': typeof V2QualityAssessIdRoute
 }
 export interface FileRoutesById {
@@ -1699,6 +1764,7 @@ export interface FileRoutesById {
   '/api/public/inventory-batch': typeof ApiPublicInventoryBatchRoute
   '/api/public/inventory-stock': typeof ApiPublicInventoryStockRoute
   '/api/public/lab-samples': typeof ApiPublicLabSamplesRoute
+  '/api/public/leave': typeof ApiPublicLeaveRoute
   '/api/public/loan-evaluation': typeof ApiPublicLoanEvaluationRoute
   '/api/public/loan-repayment': typeof ApiPublicLoanRepaymentRoute
   '/api/public/loan-request': typeof ApiPublicLoanRequestRoute
@@ -1732,6 +1798,12 @@ export interface FileRoutesById {
   '/api/public/store-delivery-batch': typeof ApiPublicStoreDeliveryBatchRoute
   '/api/public/store-sampling-orders': typeof ApiPublicStoreSamplingOrdersRoute
   '/api/public/store-suppliers': typeof ApiPublicStoreSuppliersRoute
+  '/api/public/suppliers': typeof ApiPublicSuppliersRouteWithChildren
+  '/api/public/trade': typeof ApiPublicTradeRoute
+  '/api/public/treasury': typeof ApiPublicTreasuryRoute
+  '/api/public/treasury-fund': typeof ApiPublicTreasuryFundRoute
+  '/api/public/treasury-move': typeof ApiPublicTreasuryMoveRoute
+  '/api/public/treasury-movements': typeof ApiPublicTreasuryMovementsRoute
   '/api/public/vault': typeof ApiPublicVaultRoute
   '/api/public/vault-deposit': typeof ApiPublicVaultDepositRoute
   '/api/public/vault-pin': typeof ApiPublicVaultPinRoute
@@ -1755,6 +1827,7 @@ export interface FileRoutesById {
   '/v2/hr/': typeof V2HrIndexRoute
   '/v2/quality/': typeof V2QualityIndexRoute
   '/api/public/sign-in-code/verify': typeof ApiPublicSignInCodeVerifyRoute
+  '/api/public/suppliers/$id': typeof ApiPublicSuppliersIdRoute
   '/v2/quality/assess/$id': typeof V2QualityAssessIdRoute
 }
 export interface FileRouteTypes {
@@ -1894,6 +1967,7 @@ export interface FileRouteTypes {
     | '/api/public/inventory-batch'
     | '/api/public/inventory-stock'
     | '/api/public/lab-samples'
+    | '/api/public/leave'
     | '/api/public/loan-evaluation'
     | '/api/public/loan-repayment'
     | '/api/public/loan-request'
@@ -1927,6 +2001,12 @@ export interface FileRouteTypes {
     | '/api/public/store-delivery-batch'
     | '/api/public/store-sampling-orders'
     | '/api/public/store-suppliers'
+    | '/api/public/suppliers'
+    | '/api/public/trade'
+    | '/api/public/treasury'
+    | '/api/public/treasury-fund'
+    | '/api/public/treasury-move'
+    | '/api/public/treasury-movements'
     | '/api/public/vault'
     | '/api/public/vault-deposit'
     | '/api/public/vault-pin'
@@ -1950,6 +2030,7 @@ export interface FileRouteTypes {
     | '/v2/hr/'
     | '/v2/quality/'
     | '/api/public/sign-in-code/verify'
+    | '/api/public/suppliers/$id'
     | '/v2/quality/assess/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -2087,6 +2168,7 @@ export interface FileRouteTypes {
     | '/api/public/inventory-batch'
     | '/api/public/inventory-stock'
     | '/api/public/lab-samples'
+    | '/api/public/leave'
     | '/api/public/loan-evaluation'
     | '/api/public/loan-repayment'
     | '/api/public/loan-request'
@@ -2120,6 +2202,12 @@ export interface FileRouteTypes {
     | '/api/public/store-delivery-batch'
     | '/api/public/store-sampling-orders'
     | '/api/public/store-suppliers'
+    | '/api/public/suppliers'
+    | '/api/public/trade'
+    | '/api/public/treasury'
+    | '/api/public/treasury-fund'
+    | '/api/public/treasury-move'
+    | '/api/public/treasury-movements'
     | '/api/public/vault'
     | '/api/public/vault-deposit'
     | '/api/public/vault-pin'
@@ -2143,6 +2231,7 @@ export interface FileRouteTypes {
     | '/v2/hr'
     | '/v2/quality'
     | '/api/public/sign-in-code/verify'
+    | '/api/public/suppliers/$id'
     | '/v2/quality/assess/$id'
   id:
     | '__root__'
@@ -2280,6 +2369,7 @@ export interface FileRouteTypes {
     | '/api/public/inventory-batch'
     | '/api/public/inventory-stock'
     | '/api/public/lab-samples'
+    | '/api/public/leave'
     | '/api/public/loan-evaluation'
     | '/api/public/loan-repayment'
     | '/api/public/loan-request'
@@ -2313,6 +2403,12 @@ export interface FileRouteTypes {
     | '/api/public/store-delivery-batch'
     | '/api/public/store-sampling-orders'
     | '/api/public/store-suppliers'
+    | '/api/public/suppliers'
+    | '/api/public/trade'
+    | '/api/public/treasury'
+    | '/api/public/treasury-fund'
+    | '/api/public/treasury-move'
+    | '/api/public/treasury-movements'
     | '/api/public/vault'
     | '/api/public/vault-deposit'
     | '/api/public/vault-pin'
@@ -2336,6 +2432,7 @@ export interface FileRouteTypes {
     | '/v2/hr/'
     | '/v2/quality/'
     | '/api/public/sign-in-code/verify'
+    | '/api/public/suppliers/$id'
     | '/v2/quality/assess/$id'
   fileRoutesById: FileRoutesById
 }
@@ -2474,6 +2571,7 @@ export interface RootRouteChildren {
   ApiPublicInventoryBatchRoute: typeof ApiPublicInventoryBatchRoute
   ApiPublicInventoryStockRoute: typeof ApiPublicInventoryStockRoute
   ApiPublicLabSamplesRoute: typeof ApiPublicLabSamplesRoute
+  ApiPublicLeaveRoute: typeof ApiPublicLeaveRoute
   ApiPublicLoanEvaluationRoute: typeof ApiPublicLoanEvaluationRoute
   ApiPublicLoanRepaymentRoute: typeof ApiPublicLoanRepaymentRoute
   ApiPublicLoanRequestRoute: typeof ApiPublicLoanRequestRoute
@@ -2507,6 +2605,12 @@ export interface RootRouteChildren {
   ApiPublicStoreDeliveryBatchRoute: typeof ApiPublicStoreDeliveryBatchRoute
   ApiPublicStoreSamplingOrdersRoute: typeof ApiPublicStoreSamplingOrdersRoute
   ApiPublicStoreSuppliersRoute: typeof ApiPublicStoreSuppliersRoute
+  ApiPublicSuppliersRoute: typeof ApiPublicSuppliersRouteWithChildren
+  ApiPublicTradeRoute: typeof ApiPublicTradeRoute
+  ApiPublicTreasuryRoute: typeof ApiPublicTreasuryRoute
+  ApiPublicTreasuryFundRoute: typeof ApiPublicTreasuryFundRoute
+  ApiPublicTreasuryMoveRoute: typeof ApiPublicTreasuryMoveRoute
+  ApiPublicTreasuryMovementsRoute: typeof ApiPublicTreasuryMovementsRoute
   ApiPublicVaultRoute: typeof ApiPublicVaultRoute
   ApiPublicVaultDepositRoute: typeof ApiPublicVaultDepositRoute
   ApiPublicVaultPinRoute: typeof ApiPublicVaultPinRoute
@@ -3472,6 +3576,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicLabSamplesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/leave': {
+      id: '/api/public/leave'
+      path: '/api/public/leave'
+      fullPath: '/api/public/leave'
+      preLoaderRoute: typeof ApiPublicLeaveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/loan-evaluation': {
       id: '/api/public/loan-evaluation'
       path: '/api/public/loan-evaluation'
@@ -3703,6 +3814,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicStoreSuppliersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/suppliers': {
+      id: '/api/public/suppliers'
+      path: '/api/public/suppliers'
+      fullPath: '/api/public/suppliers'
+      preLoaderRoute: typeof ApiPublicSuppliersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/trade': {
+      id: '/api/public/trade'
+      path: '/api/public/trade'
+      fullPath: '/api/public/trade'
+      preLoaderRoute: typeof ApiPublicTradeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/treasury': {
+      id: '/api/public/treasury'
+      path: '/api/public/treasury'
+      fullPath: '/api/public/treasury'
+      preLoaderRoute: typeof ApiPublicTreasuryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/treasury-fund': {
+      id: '/api/public/treasury-fund'
+      path: '/api/public/treasury-fund'
+      fullPath: '/api/public/treasury-fund'
+      preLoaderRoute: typeof ApiPublicTreasuryFundRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/treasury-move': {
+      id: '/api/public/treasury-move'
+      path: '/api/public/treasury-move'
+      fullPath: '/api/public/treasury-move'
+      preLoaderRoute: typeof ApiPublicTreasuryMoveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/treasury-movements': {
+      id: '/api/public/treasury-movements'
+      path: '/api/public/treasury-movements'
+      fullPath: '/api/public/treasury-movements'
+      preLoaderRoute: typeof ApiPublicTreasuryMovementsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/vault': {
       id: '/api/public/vault'
       path: '/api/public/vault'
@@ -3864,6 +4017,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicSignInCodeVerifyRouteImport
       parentRoute: typeof ApiPublicSignInCodeRoute
     }
+    '/api/public/suppliers/$id': {
+      id: '/api/public/suppliers/$id'
+      path: '/$id'
+      fullPath: '/api/public/suppliers/$id'
+      preLoaderRoute: typeof ApiPublicSuppliersIdRouteImport
+      parentRoute: typeof ApiPublicSuppliersRoute
+    }
     '/v2/quality/assess/$id': {
       id: '/v2/quality/assess/$id'
       path: '/v2/quality/assess/$id'
@@ -3884,6 +4044,17 @@ const ApiPublicSignInCodeRouteChildren: ApiPublicSignInCodeRouteChildren = {
 
 const ApiPublicSignInCodeRouteWithChildren =
   ApiPublicSignInCodeRoute._addFileChildren(ApiPublicSignInCodeRouteChildren)
+
+interface ApiPublicSuppliersRouteChildren {
+  ApiPublicSuppliersIdRoute: typeof ApiPublicSuppliersIdRoute
+}
+
+const ApiPublicSuppliersRouteChildren: ApiPublicSuppliersRouteChildren = {
+  ApiPublicSuppliersIdRoute: ApiPublicSuppliersIdRoute,
+}
+
+const ApiPublicSuppliersRouteWithChildren =
+  ApiPublicSuppliersRoute._addFileChildren(ApiPublicSuppliersRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -4020,6 +4191,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicInventoryBatchRoute: ApiPublicInventoryBatchRoute,
   ApiPublicInventoryStockRoute: ApiPublicInventoryStockRoute,
   ApiPublicLabSamplesRoute: ApiPublicLabSamplesRoute,
+  ApiPublicLeaveRoute: ApiPublicLeaveRoute,
   ApiPublicLoanEvaluationRoute: ApiPublicLoanEvaluationRoute,
   ApiPublicLoanRepaymentRoute: ApiPublicLoanRepaymentRoute,
   ApiPublicLoanRequestRoute: ApiPublicLoanRequestRoute,
@@ -4053,6 +4225,12 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicStoreDeliveryBatchRoute: ApiPublicStoreDeliveryBatchRoute,
   ApiPublicStoreSamplingOrdersRoute: ApiPublicStoreSamplingOrdersRoute,
   ApiPublicStoreSuppliersRoute: ApiPublicStoreSuppliersRoute,
+  ApiPublicSuppliersRoute: ApiPublicSuppliersRouteWithChildren,
+  ApiPublicTradeRoute: ApiPublicTradeRoute,
+  ApiPublicTreasuryRoute: ApiPublicTreasuryRoute,
+  ApiPublicTreasuryFundRoute: ApiPublicTreasuryFundRoute,
+  ApiPublicTreasuryMoveRoute: ApiPublicTreasuryMoveRoute,
+  ApiPublicTreasuryMovementsRoute: ApiPublicTreasuryMovementsRoute,
   ApiPublicVaultRoute: ApiPublicVaultRoute,
   ApiPublicVaultDepositRoute: ApiPublicVaultDepositRoute,
   ApiPublicVaultPinRoute: ApiPublicVaultPinRoute,
