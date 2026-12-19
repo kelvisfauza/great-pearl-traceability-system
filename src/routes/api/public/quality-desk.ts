@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { apiGet, apiHandlers } from "@/lib/api-route";
 import { QualityDeskInput, QualityDeskOutput } from "@/lib/api-schemas/quality";
+import { approvalsWaitingCount } from "@/lib/quality-approval.server";
 import { qualityAssessments, qualityWaiting, requireQualityStaff } from "@/lib/quality-desk.server";
 
 // The phone Quality screen: deliveries waiting for an assessment and the newest finished assessments. Reads run
@@ -15,11 +16,12 @@ export const Route = createFileRoute("/api/public/quality-desk")({
         output: QualityDeskOutput,
         handler: async ({ supabase, userId, input }) => {
           await requireQualityStaff(supabase, userId);
-          const [waiting, finished] = await Promise.all([
+          const [waiting, finished, approvalsWaiting] = await Promise.all([
             qualityWaiting(supabase),
             qualityAssessments(supabase, input.search),
+            approvalsWaitingCount(supabase, userId),
           ]);
-          return { waiting, ...finished };
+          return { waiting, ...finished, approvalsWaiting };
         },
       }),
     ),

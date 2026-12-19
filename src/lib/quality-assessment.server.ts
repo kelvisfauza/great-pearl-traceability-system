@@ -38,7 +38,7 @@ type SaveResult = z.infer<typeof NewAssessmentOutput>;
 const NO_ENTRY = "Your account can view Quality Control but cannot enter assessments.";
 
 /** The caller as Quality staff, with what decides whether they may save and where their assessment goes. */
-async function qualityCaller(supabase: Client, userId: string) {
+export async function qualityCaller(supabase: Client, userId: string) {
   const employee = await requireQualityStaff(supabase, userId);
   const { data, error } = await supabase
     .from("employees")
@@ -49,6 +49,7 @@ async function qualityCaller(supabase: Client, userId: string) {
   const staff = { role: employee.role, position: data?.position ?? null, permissions: data?.permissions ?? [] };
   return {
     name: employee.name || employee.email || "Quality Controller",
+    email: employee.email,
     canEnter: canEnterAssessments(staff),
     head: isQualityHead(staff),
   };

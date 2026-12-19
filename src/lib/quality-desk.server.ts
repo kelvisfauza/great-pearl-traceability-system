@@ -42,7 +42,7 @@ const chunks = <T>(items: T[]): T[][] =>
 const capital = (text: string | null) => (text ? text.charAt(0).toUpperCase() + text.slice(1) : "");
 
 /** Supplier names as saved on the supplier's own record, so an old code in a delivery's name field is not shown. */
-async function supplierNames(supabase: Client, ids: (string | null)[]) {
+export async function supplierNames(supabase: Client, ids: (string | null)[]) {
   const wanted = [...new Set(ids.filter((id): id is string => Boolean(id)))];
   const names = new Map<string, string>();
   const results = await Promise.all(

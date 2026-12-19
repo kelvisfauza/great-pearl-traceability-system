@@ -147,6 +147,22 @@ export default function QualityScreen() {
           </Text>
         </View>
       ) : null}
+      {desk && desk.approvalsWaiting != null ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Approve assessments, ${desk.approvalsWaiting} waiting`}
+          onPress={() => router.push("/quality-approvals")}
+          className="mb-group min-h-[52px] flex-row items-center gap-item rounded-card bg-card px-inset py-stack active:bg-secondary"
+        >
+          <View className="flex-1">
+            <Text className="font-body-medium">Approve assessments</Text>
+            <Text variant="caption">
+              {desk.approvalsWaiting === 0 ? "Nothing waiting for you" : `${desk.approvalsWaiting} waiting for your approval`}
+            </Text>
+          </View>
+          <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={colors.mutedForeground} />
+        </Pressable>
+      ) : null}
       {desk ? (
         <View className="mb-item">
           <Choice
@@ -226,7 +242,7 @@ export default function QualityScreen() {
                   {tab === "assessed" && !words
                     ? "The 50 newest assessments are listed. Search to find an older one. "
                     : ""}
-                  Tap a waiting delivery to assess it. Approvals, price changes and receipt notes are still done on the website.
+                  Tap a waiting delivery to assess it. Discretion prices and receipt notes are still done on the website.
                 </Text>
                 {url ? (
                   <Button

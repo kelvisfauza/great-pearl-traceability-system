@@ -187,6 +187,21 @@ export function createStoreDelivery(input: CreateStoreDeliveryInput): Promise<Cr
   return api.post<CreateStoreDeliveryOutput>(`/api/public/store-deliveries`, input);
 }
 
+export interface DecideAssessmentApprovalInput {
+  assessmentId: string;
+  decision: "approve" | "reject";
+  pricePerKg?: number;
+  seenPricePerKg: number;
+  notes?: string;
+}
+export interface DecideAssessmentApprovalOutput {
+  ok: boolean;
+  message: string;
+}
+export function decideAssessmentApproval(input: DecideAssessmentApprovalInput): Promise<DecideAssessmentApprovalOutput> {
+  return api.post<DecideAssessmentApprovalOutput>(`/api/public/quality-approvals`, input);
+}
+
 export interface DecidePendingApprovalInput {
   ref: string;
   decision: "approve" | "reject";
@@ -250,6 +265,7 @@ export interface GetQualityDeskOutput {
     today: boolean;
   }[];
   assessedToday: number;
+  approvalsWaiting: number | null;
 }
 export function getQualityDesk(input: GetQualityDeskInput = {}): Promise<GetQualityDeskOutput> {
   return api.get<GetQualityDeskOutput>(`/api/public/quality-desk` + "?input=" + encodeURIComponent(JSON.stringify(input)));
@@ -293,6 +309,51 @@ export interface GetStaffMenuOutput {
 }
 export function getStaffMenu(): Promise<GetStaffMenuOutput> {
   return api.get<GetStaffMenuOutput>(`/api/public/staff-menu`);
+}
+
+export interface ListAssessmentApprovalsOutput {
+  canApprove: boolean;
+  waiting: {
+    id: string;
+    batchNumber: string;
+    supplier: string;
+    coffeeType: string;
+    kilograms: number | null;
+    bags: number | null;
+    assessedBy: string;
+    physicallyAssessedBy: string | null;
+    assessedOn: string;
+    moisture: number | null;
+    group1: number | null;
+    group2: number | null;
+    below12: number | null;
+    pods: number | null;
+    husks: number | null;
+    stones: number | null;
+    foreignMatter: number | null;
+    outturn: number | null;
+    submittedPricePerKg: number;
+    formNumber: string | null;
+    samplingOrderNumber: string | null;
+    comments: string | null;
+    note: string | null;
+    rejectedLot: boolean;
+    analysisFileAttached: boolean;
+  }[];
+  reviewed: {
+    id: string;
+    batchNumber: string;
+    action: string;
+    rejected: boolean;
+    reviewer: string;
+    submittedPricePerKg: number | null;
+    approvedPricePerKg: number | null;
+    notes: string | null;
+    at: string;
+  }[];
+}
+export function listAssessmentApprovals(): Promise<ListAssessmentApprovalsOutput> {
+  return api.get<ListAssessmentApprovalsOutput>(`/api/public/quality-approvals`);
 }
 
 export interface ListDeliverySamplingOrdersInput {

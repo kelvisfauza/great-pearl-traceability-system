@@ -49,6 +49,8 @@ export const QualityDeskOutput = z.object({
   assessments: z.array(QualityAssessment),
   // Finished today in Uganda time, whatever the search.
   assessedToday: z.number(),
+  // Assessments waiting for this person's approval; null when they do not approve assessments.
+  approvalsWaiting: z.number().nullable(),
 });
 
 // ---- Entering an assessment ----
@@ -147,4 +149,81 @@ export const NewAssessmentOutput = z.object({
   message: z.string(),
   // The assessment's reference, to write on the paper form.
   reference: z.string().nullable(),
+});
+
+// ---- The Head of Quality's approvals ----
+
+const Reading = z.number().nullable();
+
+export const AssessmentApproval = z.object({
+  id: z.string(),
+  batchNumber: z.string(),
+  supplier: z.string(),
+  coffeeType: z.string(),
+  // Null when the assessment is not linked to a delivery.
+  kilograms: z.number().nullable(),
+  bags: z.number().nullable(),
+  assessedBy: z.string(),
+  physicallyAssessedBy: z.string().nullable(),
+  // The assessment day, YYYY-MM-DD.
+  assessedOn: z.string(),
+  // Readings in percent, as saved.
+  moisture: Reading,
+  group1: Reading,
+  group2: Reading,
+  below12: Reading,
+  pods: Reading,
+  husks: Reading,
+  stones: Reading,
+  foreignMatter: Reading,
+  outturn: Reading,
+  // UGX per kilogram the assessor submitted.
+  submittedPricePerKg: z.number(),
+  formNumber: z.string().nullable(),
+  samplingOrderNumber: z.string().nullable(),
+  comments: z.string().nullable(),
+  note: z.string().nullable(),
+  // The readings were over a rejection limit when it was entered.
+  rejectedLot: z.boolean(),
+  // A stamped analysis form is attached; it is opened on the website.
+  analysisFileAttached: z.boolean(),
+});
+
+export const AssessmentApprovalRecord = z.object({
+  id: z.string(),
+  batchNumber: z.string(),
+  // "Approved", "Approved, price changed" or "Rejected".
+  action: z.string(),
+  rejected: z.boolean(),
+  reviewer: z.string(),
+  submittedPricePerKg: z.number().nullable(),
+  approvedPricePerKg: z.number().nullable(),
+  notes: z.string().nullable(),
+  at: z.iso.datetime({ offset: true }),
+});
+
+export const AssessmentApprovalsOutput = z.object({
+  // False for Quality staff who are not a Head of Quality, manager or administrator; the lists are then empty.
+  canApprove: z.boolean(),
+  // Assessments waiting for approval, newest first.
+  waiting: z.array(AssessmentApproval),
+  // The 30 newest reviews.
+  reviewed: z.array(AssessmentApprovalRecord),
+});
+
+export const ApprovalDecisionInput = z.object({
+  assessmentId: RecordId,
+  decision: z.enum(["approve", "reject"]),
+  // UGX per kilogram to approve at; required to approve.
+  pricePerKg: z.number().positive().max(1_000_000).optional(),
+  // The submitted price the reviewer saw; the review is refused when it has changed since.
+  seenPricePerKg: z.number().min(0),
+  // Required to reject.
+  notes: z.string().trim().max(1000).optional(),
+});
+
+export const ApprovalDecisionOutput = z.object({
+  ok: z.boolean(),
+  // What happened, in plain words; when not ok, why nothing was saved.
+  message: z.string(),
 });
