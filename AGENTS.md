@@ -83,5 +83,3 @@
 - Operational-only staff get "Operational Reports", never general "Reports" (exposes finance data).
 
 - Allocations write only via trade_allocate/trade_reverse_allocation (locked, idempotent); legacy contract_allocations count toward reserved kg, never twice.
-
-- Loan payoff is worked out only in the database (loan_early_payoff); repayment paths close a loan from it, never from a caller-sent flag. Details: supabase/functions/AGENTS.md.
