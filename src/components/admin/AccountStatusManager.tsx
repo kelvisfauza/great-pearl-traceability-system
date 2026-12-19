@@ -12,6 +12,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { Search, UserX, UserCheck, Shield, Send, Loader2 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { enabledText, suspensionText } from '@/lib/itDesk';
 import SalaryPaymentMessageDialog from '@/components/hr/SalaryPaymentMessageDialog';
 
 const AccountStatusManager = () => {
@@ -51,7 +52,7 @@ const AccountStatusManager = () => {
     }
 
     try {
-      const message = `Dear ${employee.name}, your account at Great Agro Coffee has been suspended. Reason: ${reason}. Contact management for details.`;
+      const message = suspensionText(employee.name, reason);
       
       const { error } = await supabase.functions.invoke('send-sms', {
         body: {
@@ -85,7 +86,7 @@ const AccountStatusManager = () => {
     }
 
     try {
-      const message = `Dear ${employee.name}, your account at Great Agro Coffee has been enabled successfully. You can now log in at www.greatagrocoffeesystem.site`;
+      const message = enabledText(employee.name);
       
       const { error } = await supabase.functions.invoke('send-sms', {
         body: {

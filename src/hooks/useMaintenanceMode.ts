@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { recoveryText } from '@/lib/itDesk';
 
 interface MaintenanceStatus {
   is_active: boolean;
@@ -102,7 +103,7 @@ export const useMaintenanceMode = () => {
           .maybeSingle();
 
         if (fauza?.phone) {
-          const smsMessage = `MAINTENANCE MODE ACTIVATED. Recovery Code: ${recoveryCode}. PIN: ${recoveryPin}. Use these at the recovery page to restore the system.`;
+          const smsMessage = recoveryText(recoveryCode, recoveryPin);
 
           const { data: smsResult, error: smsError } = await supabase.functions.invoke('send-sms', {
             body: {

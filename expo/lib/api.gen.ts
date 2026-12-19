@@ -64,6 +64,30 @@ export function applyForLeave(input: ApplyForLeaveInput): Promise<ApplyForLeaveO
   return api.post<ApplyForLeaveOutput>(`/api/public/leave`, input);
 }
 
+export interface ChangeItAccountPermissionsInput {
+  id: string;
+  /**
+   * @maxItems 120
+   */
+  add: string[];
+  /**
+   * @maxItems 120
+   */
+  remove: string[];
+  /**
+   * @maxItems 400
+   */
+  seen: string[];
+}
+export interface ChangeItAccountPermissionsOutput {
+  ok: boolean;
+  message: string;
+}
+export function changeItAccountPermissions(input: ChangeItAccountPermissionsInput): Promise<ChangeItAccountPermissionsOutput> {
+  const { id, ...rest } = input;
+  return api.patch<ChangeItAccountPermissionsOutput>(`/api/public/it-accounts/${encodeURIComponent(String(id))}`, rest);
+}
+
 export interface ChangeMyOverdraftInput {
   action: "activate" | "close";
 }
@@ -560,6 +584,120 @@ export interface GetInventoryStockOutput {
 }
 export function getInventoryStock(input: GetInventoryStockInput = {}): Promise<GetInventoryStockOutput> {
   return api.get<GetInventoryStockOutput>(`/api/public/inventory-stock` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface GetItAccountInput {
+  id: string;
+}
+export interface GetItAccountOutput {
+  id: string;
+  name: string;
+  email: string;
+  department: string | null;
+  position: string | null;
+  role: string;
+  active: boolean;
+  disabled: boolean;
+  canSignIn: boolean;
+  isSelf: boolean;
+  disabledReason: string | null;
+  disabledAt: string | null;
+  permissions: string[];
+  permissionsLocked: string | null;
+  groups: {
+    module: string;
+    wholeDepartment: boolean;
+    actions: {
+      action: string;
+      on: boolean;
+    }[];
+  }[];
+  otherPermissions: string[];
+}
+export function getItAccount(input: GetItAccountInput): Promise<GetItAccountOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetItAccountOutput>(`/api/public/it-accounts/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface GetItDeskOutput {
+  isAdministrator: boolean;
+  canSeeSignIns: boolean;
+  onlineNow: number;
+  openErrors: number;
+  failedTextsThisWeek: number;
+  maintenance: {
+    on: boolean;
+    reason: string | null;
+    backAt: string | null;
+    scheduledOn: boolean;
+    scheduledReason: string | null;
+    scheduledBackAt: string | null;
+  };
+}
+export function getItDesk(): Promise<GetItDeskOutput> {
+  return api.get<GetItDeskOutput>(`/api/public/it-desk`);
+}
+
+export interface GetItPeopleInput {
+  day?: string;
+}
+export interface GetItPeopleOutput {
+  day: string;
+  today: string;
+  people: {
+    id: string;
+    name: string;
+    department: string | null;
+    online: boolean;
+    away: boolean;
+    lastSeenAt: string | null;
+    device: string | null;
+    place: string | null;
+  }[];
+  signIns: {
+    total: number;
+    people: number;
+    stillOpen: number;
+    rows: {
+      id: string;
+      name: string;
+      signedInAt: string;
+      signedOutAt: string | null;
+      minutes: number | null;
+      device: string | null;
+      place: string | null;
+    }[];
+  } | null;
+}
+export function getItPeople(input: GetItPeopleInput = {}): Promise<GetItPeopleOutput> {
+  return api.get<GetItPeopleOutput>(`/api/public/it-people` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface GetItProblemsOutput {
+  openErrors: number;
+  errors: {
+    id: string;
+    title: string;
+    what: string;
+    where: string | null;
+    severity: "low" | "medium" | "high" | "critical" | "__unknown__";
+    status: "open" | "investigating" | "__unknown__";
+    person: string | null;
+    advice: string | null;
+    at: string;
+  }[];
+  failedTextsThisWeek: number;
+  failedTexts: {
+    id: string;
+    name: string | null;
+    phoneEnding: string | null;
+    kind: string | null;
+    reason: string | null;
+    at: string;
+  }[];
+}
+export function getItProblems(): Promise<GetItProblemsOutput> {
+  return api.get<GetItProblemsOutput>(`/api/public/it-problems`).then((data) => _knownEnums(data, {"props":{"errors":{"items":{"props":{"severity":{"enum":["low","medium","high","critical"]},"status":{"enum":["open","investigating"]}}}}}}) as GetItProblemsOutput);
 }
 
 export interface GetLoanRepaymentInput {
@@ -1254,6 +1392,24 @@ export function listDeliverySamplingOrders(input: ListDeliverySamplingOrdersInpu
   return api.get<ListDeliverySamplingOrdersOutput>(`/api/public/store-sampling-orders` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface ListItAccountsOutput {
+  accounts: {
+    id: string;
+    name: string;
+    email: string;
+    department: string | null;
+    position: string | null;
+    role: string;
+    active: boolean;
+    disabled: boolean;
+    canSignIn: boolean;
+    isSelf: boolean;
+  }[];
+}
+export function listItAccounts(): Promise<ListItAccountsOutput> {
+  return api.get<ListItAccountsOutput>(`/api/public/it-accounts`);
+}
+
 export interface ListLabSamplesOutput {
   samples: {
     id: string;
@@ -1682,6 +1838,41 @@ export function sendSupplierReminder(input: SendSupplierReminderInput): Promise<
   return api.post<SendSupplierReminderOutput>(`/api/public/procurement-reminder`, input);
 }
 
+export interface SetItAccountStatusInput {
+  id: string;
+  disable: boolean;
+  reason?: string;
+}
+export interface SetItAccountStatusOutput {
+  ok: boolean;
+  message: string;
+}
+export function setItAccountStatus(input: SetItAccountStatusInput): Promise<SetItAccountStatusOutput> {
+  const { id, ...rest } = input;
+  return api.post<SetItAccountStatusOutput>(`/api/public/it-accounts/${encodeURIComponent(String(id))}`, rest);
+}
+
+export interface SetMaintenanceInput {
+  on: boolean;
+  reason?: string;
+  backAt?: string;
+}
+export interface SetMaintenanceOutput {
+  ok: boolean;
+  message: string;
+  maintenance: {
+    on: boolean;
+    reason: string | null;
+    backAt: string | null;
+    scheduledOn: boolean;
+    scheduledReason: string | null;
+    scheduledBackAt: string | null;
+  };
+}
+export function setMaintenance(input: SetMaintenanceInput): Promise<SetMaintenanceOutput> {
+  return api.post<SetMaintenanceOutput>(`/api/public/maintenance`, input);
+}
+
 export interface SetMyVaultPinInput {
   pin: string;
   currentPin?: string;
@@ -1774,6 +1965,18 @@ export interface SubmitLoanRequestOutput {
 }
 export function submitLoanRequest(input: SubmitLoanRequestInput): Promise<SubmitLoanRequestOutput> {
   return api.post<SubmitLoanRequestOutput>(`/api/public/loan-request`, input);
+}
+
+export interface UpdateItErrorInput {
+  id: string;
+  status: "investigating" | "resolved";
+}
+export interface UpdateItErrorOutput {
+  ok: boolean;
+  message: string;
+}
+export function updateItError(input: UpdateItErrorInput): Promise<UpdateItErrorOutput> {
+  return api.patch<UpdateItErrorOutput>(`/api/public/it-problems`, input);
 }
 
 export interface UpdateSupplierInput {

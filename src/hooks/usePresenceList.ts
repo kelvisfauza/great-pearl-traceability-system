@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
+import { isOnline } from '@/lib/itDesk';
 
 export type PresenceStatus = 'online' | 'away' | 'offline' | 'busy';
 
@@ -28,12 +29,7 @@ export interface PresenceRecord {
   longitude?: number | null;
 }
 
-const isRecentlyOnline = (lastSeen: string | null, dbStatus: string) => {
-  if (!lastSeen) return false;
-  if (dbStatus === 'offline') return false;
-  const diff = Date.now() - new Date(lastSeen).getTime();
-  return diff < 120000;
-};
+const isRecentlyOnline = (lastSeen: string | null, dbStatus: string) => isOnline(lastSeen, dbStatus);
 
 export const usePresenceList = () => {
   const [users, setUsers] = useState<PresenceRecord[]>([]);

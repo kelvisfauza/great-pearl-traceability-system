@@ -144,12 +144,17 @@ import { Route as ApiPublicEudrDeskRouteImport } from './routes/api/public/eudr-
 import { Route as ApiPublicEudrDocumentRouteImport } from './routes/api/public/eudr-document'
 import { Route as ApiPublicInventoryBatchRouteImport } from './routes/api/public/inventory-batch'
 import { Route as ApiPublicInventoryStockRouteImport } from './routes/api/public/inventory-stock'
+import { Route as ApiPublicItAccountsRouteImport } from './routes/api/public/it-accounts'
+import { Route as ApiPublicItDeskRouteImport } from './routes/api/public/it-desk'
+import { Route as ApiPublicItPeopleRouteImport } from './routes/api/public/it-people'
+import { Route as ApiPublicItProblemsRouteImport } from './routes/api/public/it-problems'
 import { Route as ApiPublicLabSamplesRouteImport } from './routes/api/public/lab-samples'
 import { Route as ApiPublicLeaveRouteImport } from './routes/api/public/leave'
 import { Route as ApiPublicLoanEvaluationRouteImport } from './routes/api/public/loan-evaluation'
 import { Route as ApiPublicLoanRepaymentRouteImport } from './routes/api/public/loan-repayment'
 import { Route as ApiPublicLoanRequestRouteImport } from './routes/api/public/loan-request'
 import { Route as ApiPublicLoanTermsRouteImport } from './routes/api/public/loan-terms'
+import { Route as ApiPublicMaintenanceRouteImport } from './routes/api/public/maintenance'
 import { Route as ApiPublicMillingCustomersRouteImport } from './routes/api/public/milling-customers'
 import { Route as ApiPublicMillingDeskRouteImport } from './routes/api/public/milling-desk'
 import { Route as ApiPublicMillingHullingRouteImport } from './routes/api/public/milling-hulling'
@@ -207,6 +212,7 @@ import { Route as V2HrPerDiemRouteImport } from './routes/v2/hr/per-diem'
 import { Route as V2HrSalaryAdvancesRouteImport } from './routes/v2/hr/salary-advances'
 import { Route as V2HrTimeDeductionsRouteImport } from './routes/v2/hr/time-deductions'
 import { Route as V2QualityIndexRouteImport } from './routes/v2/quality/index'
+import { Route as ApiPublicItAccountsIdRouteImport } from './routes/api/public/it-accounts.$id'
 import { Route as ApiPublicSignInCodeVerifyRouteImport } from './routes/api/public/sign-in-code.verify'
 import { Route as ApiPublicSuppliersIdRouteImport } from './routes/api/public/suppliers.$id'
 import { Route as V2QualityAssessIdRouteImport } from './routes/v2/quality/assess/$id'
@@ -888,6 +894,26 @@ const ApiPublicInventoryStockRoute = ApiPublicInventoryStockRouteImport.update({
   path: '/api/public/inventory-stock',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicItAccountsRoute = ApiPublicItAccountsRouteImport.update({
+  id: '/api/public/it-accounts',
+  path: '/api/public/it-accounts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicItDeskRoute = ApiPublicItDeskRouteImport.update({
+  id: '/api/public/it-desk',
+  path: '/api/public/it-desk',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicItPeopleRoute = ApiPublicItPeopleRouteImport.update({
+  id: '/api/public/it-people',
+  path: '/api/public/it-people',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicItProblemsRoute = ApiPublicItProblemsRouteImport.update({
+  id: '/api/public/it-problems',
+  path: '/api/public/it-problems',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicLabSamplesRoute = ApiPublicLabSamplesRouteImport.update({
   id: '/api/public/lab-samples',
   path: '/api/public/lab-samples',
@@ -916,6 +942,11 @@ const ApiPublicLoanRequestRoute = ApiPublicLoanRequestRouteImport.update({
 const ApiPublicLoanTermsRoute = ApiPublicLoanTermsRouteImport.update({
   id: '/api/public/loan-terms',
   path: '/api/public/loan-terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMaintenanceRoute = ApiPublicMaintenanceRouteImport.update({
+  id: '/api/public/maintenance',
+  path: '/api/public/maintenance',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicMillingCustomersRoute =
@@ -1222,6 +1253,11 @@ const V2QualityIndexRoute = V2QualityIndexRouteImport.update({
   path: '/v2/quality/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicItAccountsIdRoute = ApiPublicItAccountsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicItAccountsRoute,
+} as any)
 const ApiPublicSignInCodeVerifyRoute =
   ApiPublicSignInCodeVerifyRouteImport.update({
     id: '/verify',
@@ -1375,12 +1411,17 @@ export interface FileRoutesByFullPath {
   '/api/public/eudr-document': typeof ApiPublicEudrDocumentRoute
   '/api/public/inventory-batch': typeof ApiPublicInventoryBatchRoute
   '/api/public/inventory-stock': typeof ApiPublicInventoryStockRoute
+  '/api/public/it-accounts': typeof ApiPublicItAccountsRouteWithChildren
+  '/api/public/it-desk': typeof ApiPublicItDeskRoute
+  '/api/public/it-people': typeof ApiPublicItPeopleRoute
+  '/api/public/it-problems': typeof ApiPublicItProblemsRoute
   '/api/public/lab-samples': typeof ApiPublicLabSamplesRoute
   '/api/public/leave': typeof ApiPublicLeaveRoute
   '/api/public/loan-evaluation': typeof ApiPublicLoanEvaluationRoute
   '/api/public/loan-repayment': typeof ApiPublicLoanRepaymentRoute
   '/api/public/loan-request': typeof ApiPublicLoanRequestRoute
   '/api/public/loan-terms': typeof ApiPublicLoanTermsRoute
+  '/api/public/maintenance': typeof ApiPublicMaintenanceRoute
   '/api/public/milling-customers': typeof ApiPublicMillingCustomersRoute
   '/api/public/milling-desk': typeof ApiPublicMillingDeskRoute
   '/api/public/milling-hulling': typeof ApiPublicMillingHullingRoute
@@ -1438,6 +1479,7 @@ export interface FileRoutesByFullPath {
   '/v2/hr/time-deductions': typeof V2HrTimeDeductionsRoute
   '/v2/hr/': typeof V2HrIndexRoute
   '/v2/quality/': typeof V2QualityIndexRoute
+  '/api/public/it-accounts/$id': typeof ApiPublicItAccountsIdRoute
   '/api/public/sign-in-code/verify': typeof ApiPublicSignInCodeVerifyRoute
   '/api/public/suppliers/$id': typeof ApiPublicSuppliersIdRoute
   '/v2/quality/assess/$id': typeof V2QualityAssessIdRoute
@@ -1578,12 +1620,17 @@ export interface FileRoutesByTo {
   '/api/public/eudr-document': typeof ApiPublicEudrDocumentRoute
   '/api/public/inventory-batch': typeof ApiPublicInventoryBatchRoute
   '/api/public/inventory-stock': typeof ApiPublicInventoryStockRoute
+  '/api/public/it-accounts': typeof ApiPublicItAccountsRouteWithChildren
+  '/api/public/it-desk': typeof ApiPublicItDeskRoute
+  '/api/public/it-people': typeof ApiPublicItPeopleRoute
+  '/api/public/it-problems': typeof ApiPublicItProblemsRoute
   '/api/public/lab-samples': typeof ApiPublicLabSamplesRoute
   '/api/public/leave': typeof ApiPublicLeaveRoute
   '/api/public/loan-evaluation': typeof ApiPublicLoanEvaluationRoute
   '/api/public/loan-repayment': typeof ApiPublicLoanRepaymentRoute
   '/api/public/loan-request': typeof ApiPublicLoanRequestRoute
   '/api/public/loan-terms': typeof ApiPublicLoanTermsRoute
+  '/api/public/maintenance': typeof ApiPublicMaintenanceRoute
   '/api/public/milling-customers': typeof ApiPublicMillingCustomersRoute
   '/api/public/milling-desk': typeof ApiPublicMillingDeskRoute
   '/api/public/milling-hulling': typeof ApiPublicMillingHullingRoute
@@ -1641,6 +1688,7 @@ export interface FileRoutesByTo {
   '/v2/hr/time-deductions': typeof V2HrTimeDeductionsRoute
   '/v2/hr': typeof V2HrIndexRoute
   '/v2/quality': typeof V2QualityIndexRoute
+  '/api/public/it-accounts/$id': typeof ApiPublicItAccountsIdRoute
   '/api/public/sign-in-code/verify': typeof ApiPublicSignInCodeVerifyRoute
   '/api/public/suppliers/$id': typeof ApiPublicSuppliersIdRoute
   '/v2/quality/assess/$id': typeof V2QualityAssessIdRoute
@@ -1782,12 +1830,17 @@ export interface FileRoutesById {
   '/api/public/eudr-document': typeof ApiPublicEudrDocumentRoute
   '/api/public/inventory-batch': typeof ApiPublicInventoryBatchRoute
   '/api/public/inventory-stock': typeof ApiPublicInventoryStockRoute
+  '/api/public/it-accounts': typeof ApiPublicItAccountsRouteWithChildren
+  '/api/public/it-desk': typeof ApiPublicItDeskRoute
+  '/api/public/it-people': typeof ApiPublicItPeopleRoute
+  '/api/public/it-problems': typeof ApiPublicItProblemsRoute
   '/api/public/lab-samples': typeof ApiPublicLabSamplesRoute
   '/api/public/leave': typeof ApiPublicLeaveRoute
   '/api/public/loan-evaluation': typeof ApiPublicLoanEvaluationRoute
   '/api/public/loan-repayment': typeof ApiPublicLoanRepaymentRoute
   '/api/public/loan-request': typeof ApiPublicLoanRequestRoute
   '/api/public/loan-terms': typeof ApiPublicLoanTermsRoute
+  '/api/public/maintenance': typeof ApiPublicMaintenanceRoute
   '/api/public/milling-customers': typeof ApiPublicMillingCustomersRoute
   '/api/public/milling-desk': typeof ApiPublicMillingDeskRoute
   '/api/public/milling-hulling': typeof ApiPublicMillingHullingRoute
@@ -1845,6 +1898,7 @@ export interface FileRoutesById {
   '/v2/hr/time-deductions': typeof V2HrTimeDeductionsRoute
   '/v2/hr/': typeof V2HrIndexRoute
   '/v2/quality/': typeof V2QualityIndexRoute
+  '/api/public/it-accounts/$id': typeof ApiPublicItAccountsIdRoute
   '/api/public/sign-in-code/verify': typeof ApiPublicSignInCodeVerifyRoute
   '/api/public/suppliers/$id': typeof ApiPublicSuppliersIdRoute
   '/v2/quality/assess/$id': typeof V2QualityAssessIdRoute
@@ -1987,12 +2041,17 @@ export interface FileRouteTypes {
     | '/api/public/eudr-document'
     | '/api/public/inventory-batch'
     | '/api/public/inventory-stock'
+    | '/api/public/it-accounts'
+    | '/api/public/it-desk'
+    | '/api/public/it-people'
+    | '/api/public/it-problems'
     | '/api/public/lab-samples'
     | '/api/public/leave'
     | '/api/public/loan-evaluation'
     | '/api/public/loan-repayment'
     | '/api/public/loan-request'
     | '/api/public/loan-terms'
+    | '/api/public/maintenance'
     | '/api/public/milling-customers'
     | '/api/public/milling-desk'
     | '/api/public/milling-hulling'
@@ -2050,6 +2109,7 @@ export interface FileRouteTypes {
     | '/v2/hr/time-deductions'
     | '/v2/hr/'
     | '/v2/quality/'
+    | '/api/public/it-accounts/$id'
     | '/api/public/sign-in-code/verify'
     | '/api/public/suppliers/$id'
     | '/v2/quality/assess/$id'
@@ -2190,12 +2250,17 @@ export interface FileRouteTypes {
     | '/api/public/eudr-document'
     | '/api/public/inventory-batch'
     | '/api/public/inventory-stock'
+    | '/api/public/it-accounts'
+    | '/api/public/it-desk'
+    | '/api/public/it-people'
+    | '/api/public/it-problems'
     | '/api/public/lab-samples'
     | '/api/public/leave'
     | '/api/public/loan-evaluation'
     | '/api/public/loan-repayment'
     | '/api/public/loan-request'
     | '/api/public/loan-terms'
+    | '/api/public/maintenance'
     | '/api/public/milling-customers'
     | '/api/public/milling-desk'
     | '/api/public/milling-hulling'
@@ -2253,6 +2318,7 @@ export interface FileRouteTypes {
     | '/v2/hr/time-deductions'
     | '/v2/hr'
     | '/v2/quality'
+    | '/api/public/it-accounts/$id'
     | '/api/public/sign-in-code/verify'
     | '/api/public/suppliers/$id'
     | '/v2/quality/assess/$id'
@@ -2393,12 +2459,17 @@ export interface FileRouteTypes {
     | '/api/public/eudr-document'
     | '/api/public/inventory-batch'
     | '/api/public/inventory-stock'
+    | '/api/public/it-accounts'
+    | '/api/public/it-desk'
+    | '/api/public/it-people'
+    | '/api/public/it-problems'
     | '/api/public/lab-samples'
     | '/api/public/leave'
     | '/api/public/loan-evaluation'
     | '/api/public/loan-repayment'
     | '/api/public/loan-request'
     | '/api/public/loan-terms'
+    | '/api/public/maintenance'
     | '/api/public/milling-customers'
     | '/api/public/milling-desk'
     | '/api/public/milling-hulling'
@@ -2456,6 +2527,7 @@ export interface FileRouteTypes {
     | '/v2/hr/time-deductions'
     | '/v2/hr/'
     | '/v2/quality/'
+    | '/api/public/it-accounts/$id'
     | '/api/public/sign-in-code/verify'
     | '/api/public/suppliers/$id'
     | '/v2/quality/assess/$id'
@@ -2597,12 +2669,17 @@ export interface RootRouteChildren {
   ApiPublicEudrDocumentRoute: typeof ApiPublicEudrDocumentRoute
   ApiPublicInventoryBatchRoute: typeof ApiPublicInventoryBatchRoute
   ApiPublicInventoryStockRoute: typeof ApiPublicInventoryStockRoute
+  ApiPublicItAccountsRoute: typeof ApiPublicItAccountsRouteWithChildren
+  ApiPublicItDeskRoute: typeof ApiPublicItDeskRoute
+  ApiPublicItPeopleRoute: typeof ApiPublicItPeopleRoute
+  ApiPublicItProblemsRoute: typeof ApiPublicItProblemsRoute
   ApiPublicLabSamplesRoute: typeof ApiPublicLabSamplesRoute
   ApiPublicLeaveRoute: typeof ApiPublicLeaveRoute
   ApiPublicLoanEvaluationRoute: typeof ApiPublicLoanEvaluationRoute
   ApiPublicLoanRepaymentRoute: typeof ApiPublicLoanRepaymentRoute
   ApiPublicLoanRequestRoute: typeof ApiPublicLoanRequestRoute
   ApiPublicLoanTermsRoute: typeof ApiPublicLoanTermsRoute
+  ApiPublicMaintenanceRoute: typeof ApiPublicMaintenanceRoute
   ApiPublicMillingCustomersRoute: typeof ApiPublicMillingCustomersRoute
   ApiPublicMillingDeskRoute: typeof ApiPublicMillingDeskRoute
   ApiPublicMillingHullingRoute: typeof ApiPublicMillingHullingRoute
@@ -3610,6 +3687,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicInventoryStockRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/it-accounts': {
+      id: '/api/public/it-accounts'
+      path: '/api/public/it-accounts'
+      fullPath: '/api/public/it-accounts'
+      preLoaderRoute: typeof ApiPublicItAccountsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/it-desk': {
+      id: '/api/public/it-desk'
+      path: '/api/public/it-desk'
+      fullPath: '/api/public/it-desk'
+      preLoaderRoute: typeof ApiPublicItDeskRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/it-people': {
+      id: '/api/public/it-people'
+      path: '/api/public/it-people'
+      fullPath: '/api/public/it-people'
+      preLoaderRoute: typeof ApiPublicItPeopleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/it-problems': {
+      id: '/api/public/it-problems'
+      path: '/api/public/it-problems'
+      fullPath: '/api/public/it-problems'
+      preLoaderRoute: typeof ApiPublicItProblemsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/lab-samples': {
       id: '/api/public/lab-samples'
       path: '/api/public/lab-samples'
@@ -3650,6 +3755,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/loan-terms'
       fullPath: '/api/public/loan-terms'
       preLoaderRoute: typeof ApiPublicLoanTermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/maintenance': {
+      id: '/api/public/maintenance'
+      path: '/api/public/maintenance'
+      fullPath: '/api/public/maintenance'
+      preLoaderRoute: typeof ApiPublicMaintenanceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/milling-customers': {
@@ -4051,6 +4163,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof V2QualityIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/it-accounts/$id': {
+      id: '/api/public/it-accounts/$id'
+      path: '/$id'
+      fullPath: '/api/public/it-accounts/$id'
+      preLoaderRoute: typeof ApiPublicItAccountsIdRouteImport
+      parentRoute: typeof ApiPublicItAccountsRoute
+    }
     '/api/public/sign-in-code/verify': {
       id: '/api/public/sign-in-code/verify'
       path: '/verify'
@@ -4074,6 +4193,17 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface ApiPublicItAccountsRouteChildren {
+  ApiPublicItAccountsIdRoute: typeof ApiPublicItAccountsIdRoute
+}
+
+const ApiPublicItAccountsRouteChildren: ApiPublicItAccountsRouteChildren = {
+  ApiPublicItAccountsIdRoute: ApiPublicItAccountsIdRoute,
+}
+
+const ApiPublicItAccountsRouteWithChildren =
+  ApiPublicItAccountsRoute._addFileChildren(ApiPublicItAccountsRouteChildren)
 
 interface ApiPublicSignInCodeRouteChildren {
   ApiPublicSignInCodeVerifyRoute: typeof ApiPublicSignInCodeVerifyRoute
@@ -4233,12 +4363,17 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicEudrDocumentRoute: ApiPublicEudrDocumentRoute,
   ApiPublicInventoryBatchRoute: ApiPublicInventoryBatchRoute,
   ApiPublicInventoryStockRoute: ApiPublicInventoryStockRoute,
+  ApiPublicItAccountsRoute: ApiPublicItAccountsRouteWithChildren,
+  ApiPublicItDeskRoute: ApiPublicItDeskRoute,
+  ApiPublicItPeopleRoute: ApiPublicItPeopleRoute,
+  ApiPublicItProblemsRoute: ApiPublicItProblemsRoute,
   ApiPublicLabSamplesRoute: ApiPublicLabSamplesRoute,
   ApiPublicLeaveRoute: ApiPublicLeaveRoute,
   ApiPublicLoanEvaluationRoute: ApiPublicLoanEvaluationRoute,
   ApiPublicLoanRepaymentRoute: ApiPublicLoanRepaymentRoute,
   ApiPublicLoanRequestRoute: ApiPublicLoanRequestRoute,
   ApiPublicLoanTermsRoute: ApiPublicLoanTermsRoute,
+  ApiPublicMaintenanceRoute: ApiPublicMaintenanceRoute,
   ApiPublicMillingCustomersRoute: ApiPublicMillingCustomersRoute,
   ApiPublicMillingDeskRoute: ApiPublicMillingDeskRoute,
   ApiPublicMillingHullingRoute: ApiPublicMillingHullingRoute,
