@@ -51,6 +51,8 @@ export const QualityDeskOutput = z.object({
   assessedToday: z.number(),
   // Assessments waiting for this person's approval; null when they do not approve assessments.
   approvalsWaiting: z.number().nullable(),
+  // Sampling orders from Store the lab has still to receive.
+  samplesToReceive: z.number(),
 });
 
 // ---- Entering an assessment ----

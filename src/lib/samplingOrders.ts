@@ -68,3 +68,14 @@ export function samplingOrderProblem(
   }
   return null;
 }
+
+/**
+ * Why a sample cannot be received in the lab, or null: the website confirms a sample by its grams and its
+ * moisture reading, and both are required.
+ */
+export function sampleReceiptProblem(grams: number | undefined, moisture: number | undefined): string | null {
+  if (grams === undefined || !(grams > 0)) return "Type the grams received to confirm the sample.";
+  if (moisture === undefined || Number.isNaN(moisture)) return "Type the moisture reading to confirm the sample.";
+  if (moisture < 0 || moisture > 100) return "Moisture must be between 0 and 100%.";
+  return null;
+}

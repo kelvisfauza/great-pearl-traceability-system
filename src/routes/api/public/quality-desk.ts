@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { apiGet, apiHandlers } from "@/lib/api-route";
 import { QualityDeskInput, QualityDeskOutput } from "@/lib/api-schemas/quality";
+import { samplesToReceiveCount } from "@/lib/lab-samples.server";
 import { approvalsWaitingCount } from "@/lib/quality-approval.server";
 import { qualityAssessments, qualityWaiting, requireQualityStaff } from "@/lib/quality-desk.server";
 
@@ -16,12 +17,13 @@ export const Route = createFileRoute("/api/public/quality-desk")({
         output: QualityDeskOutput,
         handler: async ({ supabase, userId, input }) => {
           await requireQualityStaff(supabase, userId);
-          const [waiting, finished, approvalsWaiting] = await Promise.all([
+          const [waiting, finished, approvalsWaiting, samplesToReceive] = await Promise.all([
             qualityWaiting(supabase),
             qualityAssessments(supabase, input.search),
             approvalsWaitingCount(supabase, userId),
+            samplesToReceiveCount(supabase),
           ]);
-          return { waiting, ...finished, approvalsWaiting };
+          return { waiting, ...finished, approvalsWaiting, samplesToReceive };
         },
       }),
     ),

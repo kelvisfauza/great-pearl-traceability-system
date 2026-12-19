@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
-import { parsePrice, parseReading } from "./assessment-form";
+import { parseGrams, parsePrice, parseReading } from "./assessment-form";
 
 describe("assessment form", () => {
   it("reads a price per kilogram however it is typed", () => {
@@ -17,4 +17,11 @@ describe("assessment form", () => {
     expect(parseReading("101")).toBeNull();
     expect(parseReading("abc")).toBeNull();
   });
+});
+
+it("reads grams as typed", () => {
+  expect(parseGrams("500")).toBe(500);
+  expect(parseGrams("1,200 g")).toBe(1200);
+  expect(parseGrams("0")).toBeNull();
+  expect(parseGrams("half")).toBeNull();
 });

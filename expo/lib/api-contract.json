@@ -1138,13 +1138,17 @@
                 "type": "null"
               }
             ]
+          },
+          "samplesToReceive": {
+            "type": "number"
           }
         },
         "required": [
           "waiting",
           "assessments",
           "assessedToday",
-          "approvalsWaiting"
+          "approvalsWaiting",
+          "samplesToReceive"
         ],
         "additionalProperties": false
       }
@@ -1712,6 +1716,151 @@
       }
     },
     {
+      "name": "listLabSamples",
+      "method": "GET",
+      "path": "/api/public/lab-samples",
+      "file": "src/routes/api/public/lab-samples.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "samples": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "orderNumber": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "supplier": {
+                  "type": "string"
+                },
+                "sampleType": {
+                  "type": "string"
+                },
+                "toReceive": {
+                  "type": "boolean"
+                },
+                "toLabAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                },
+                "sampledBy": {
+                  "type": "string"
+                },
+                "createdBy": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "notes": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "moisture": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "receivedGrams": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "receivedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "receivedBy": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observation": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "orderNumber",
+                "supplier",
+                "sampleType",
+                "toReceive",
+                "toLabAt",
+                "sampledBy",
+                "createdBy",
+                "notes",
+                "moisture",
+                "receivedGrams",
+                "receivedAt",
+                "receivedBy",
+                "observation"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "samples"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "listPendingApprovals",
       "method": "GET",
       "path": "/api/public/approvals",
@@ -2190,6 +2339,59 @@
       }
     },
     {
+      "name": "receiveLabSample",
+      "method": "POST",
+      "path": "/api/public/lab-samples",
+      "file": "src/routes/api/public/lab-samples.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F-]{36}$"
+          },
+          "grams": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 100000
+          },
+          "moisture": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "observation": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "orderId",
+          "grams",
+          "moisture"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "reserveStoreDeliveryBatch",
       "method": "POST",
       "path": "/api/public/store-delivery-batch",
@@ -2551,8 +2753,8 @@
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/approvals.ts": "sha256:07ce98936122f7ce0ef2be4d9660f225e7fa92b606e2fd157ddaebb29ea812c9",
-    "src/lib/api-schemas/quality.ts": "sha256:71a0de282379bdba5c02ab7b03cce8facec8ca4d53ac16e8847ce79a0fef6a09",
-    "src/lib/api-schemas/sampling.ts": "sha256:aa58533f90e8dfa0bca655f19eb97f7412d6ad5698ec707a3637d931e750fbea",
+    "src/lib/api-schemas/quality.ts": "sha256:ab2e5567a3a083aaa18537aee3e8edca1c558b7415861400beff4a9356ed3573",
+    "src/lib/api-schemas/sampling.ts": "sha256:4236204a92cf99d98b05cea5d91b94544be97b544a323d37cd2db343b231d705",
     "src/lib/api-schemas/staff-home.ts": "sha256:33b943ad5479c62073babfe03aa390393f3e8c9ef45d28178a762141d75141e9",
     "src/lib/api-schemas/staff-menu.ts": "sha256:7c266959266439f61a62fe88387be00d1d7077ed50970bd9cd5115c8f8316a6b",
     "src/lib/api-schemas/staff-session.ts": "sha256:cbf415585764bb2b8a22b6c238a5bc35bd77743cdbfb279822e7b221542a9c4b",
@@ -2561,6 +2763,7 @@
     "src/lib/assessmentPayload.ts": "sha256:ca98c05a6f9ba311b2bdaf940628b1b43a6bfd12ce45a59fb82a59fb90f56178",
     "src/lib/assessmentPricing.ts": "sha256:7cc35f5784da77a4ab80dd44c05d03c37f151a22585fce69f6143397199c226f",
     "src/lib/coffeeRejectionRules.ts": "sha256:9ccb481a026c99dbf2adf7091fb6fe765bd602dd6b526c4ccbc083e54969c346",
+    "src/lib/lab-samples.server.ts": "sha256:c30e1ec6205c8ed9e03c314736f18332bf8b2185558527c10387a113d57af06e",
     "src/lib/navigationActionCounts.ts": "sha256:d8dc8238339b61d9afc651822f7224f9bb2d5bf982b969d25bce7deb002e6147",
     "src/lib/phone-approvals.server.ts": "sha256:b1610faa92cbdc31638b70574d620b302a072c702187b9bda1ab5145463f5fb8",
     "src/lib/phoneApprovals.ts": "sha256:76eefe8308d9f94f5fb637de8fc57e7474a972c5426e1995f6d94899ec1d4a56",
@@ -2572,7 +2775,7 @@
     "src/lib/qualityDesk.ts": "sha256:89f061111730b8d46c68a1d56a88339b8f73df2dd1fa5c403ba68377104dd606",
     "src/lib/sampling-orders.server.ts": "sha256:17c5f3d146cf773710c60cfaa7d0debe216876c07181d83d5588dbca22ea4dfe",
     "src/lib/samplingDuplicates.ts": "sha256:5f84819758419ff0cb4dfcfab7e9ffefdb7580ccd0b240c688e5b71db36bdda1",
-    "src/lib/samplingOrders.ts": "sha256:1209eb715e91aca2e0e9d7351dcaaf6fbb0808386c43c3954171fafa8c3af22a",
+    "src/lib/samplingOrders.ts": "sha256:d053804e50225ca651abd173f9506f2494ed9ccf0eb935f626ef0cf6f77c90ff",
     "src/lib/staff-home.server.ts": "sha256:28a287cdd8d9ef9d16a3b757dccc4fd4aa9ed52fd68b8313cb85ce1ecb5f2382",
     "src/lib/staff-session.server.ts": "sha256:fda8b8bb29efe057df41ad37b9c35b0f360a700b9139722f8e4f4eab1667ff8b",
     "src/lib/staffAccess.ts": "sha256:781a8b5ecb7f1effaf696d8827875ce79591d9bcaca7ce0b8d836ccc56c83070",
@@ -2585,10 +2788,11 @@
     "src/lib/trainee.ts": "sha256:4039bcf9982f38b422eb8794b753ab5a520d8ff7d193dcf19e604837c7a24917",
     "src/lib/transactionLabel.ts": "sha256:8fe2d46f2919eb91f367a3f31e21243d17edc699797080c67a81fcaf84fc414c",
     "src/routes/api/public/approvals.ts": "sha256:b12872ae9fe93c36591a85243fb0cc8742693cdb51cd7bb5b4a268c817117112",
+    "src/routes/api/public/lab-samples.ts": "sha256:df53945b3cdd5c33e92d787c915532ed88f1bc8c4f98026a6350a6cbcc814b9d",
     "src/routes/api/public/quality-approvals.ts": "sha256:108b129aba18a541a7cde9384ba0fc8d8f1282cd884de651711e10073be51db0",
     "src/routes/api/public/quality-assessment-check.ts": "sha256:7169b7b38b8980cad691a30177def6da5fc67dd09b1cbe2cb624d6d19b8944f1",
     "src/routes/api/public/quality-assessment.ts": "sha256:1e58cc9fb934ddc017568fe5c36703d1f28bd56cad77777245c59169cf667ca3",
-    "src/routes/api/public/quality-desk.ts": "sha256:4f53b349b7ccf949e082962f5e814e82a209a46281c587cdbad0cf643c5a8868",
+    "src/routes/api/public/quality-desk.ts": "sha256:3db9a669656ecc4f9e8d90e51fd11b5830425c3a4ed02aca912eb9a5bdac4fe4",
     "src/routes/api/public/sampling-order-notice.ts": "sha256:79b42a5694562c2443a295b5a6833582372346cb3d4da71751045409cc8f89fc",
     "src/routes/api/public/sampling-orders.ts": "sha256:69abecd56552a488cdc090ac112816d5ae2203a40ecd9b7d21d153caa468e979",
     "src/routes/api/public/sign-in-code.ts": "sha256:3538c91b724f9271f5c8375dab71c9f605562e211282a7aea54d2a406aa67973",

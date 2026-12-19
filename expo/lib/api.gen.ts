@@ -266,6 +266,7 @@ export interface GetQualityDeskOutput {
   }[];
   assessedToday: number;
   approvalsWaiting: number | null;
+  samplesToReceive: number;
 }
 export function getQualityDesk(input: GetQualityDeskInput = {}): Promise<GetQualityDeskOutput> {
   return api.get<GetQualityDeskOutput>(`/api/public/quality-desk` + "?input=" + encodeURIComponent(JSON.stringify(input)));
@@ -371,6 +372,28 @@ export function listDeliverySamplingOrders(input: ListDeliverySamplingOrdersInpu
   return api.get<ListDeliverySamplingOrdersOutput>(`/api/public/store-sampling-orders` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface ListLabSamplesOutput {
+  samples: {
+    id: string;
+    orderNumber: string | null;
+    supplier: string;
+    sampleType: string;
+    toReceive: boolean;
+    toLabAt: string;
+    sampledBy: string;
+    createdBy: string | null;
+    notes: string | null;
+    moisture: number | null;
+    receivedGrams: number | null;
+    receivedAt: string | null;
+    receivedBy: string | null;
+    observation: string | null;
+  }[];
+}
+export function listLabSamples(): Promise<ListLabSamplesOutput> {
+  return api.get<ListLabSamplesOutput>(`/api/public/lab-samples`);
+}
+
 export interface ListPendingApprovalsOutput {
   items: {
     ref: string;
@@ -468,6 +491,20 @@ export interface NotifySamplingOrderOutput {
 }
 export function notifySamplingOrder(input: NotifySamplingOrderInput): Promise<NotifySamplingOrderOutput> {
   return api.post<NotifySamplingOrderOutput>(`/api/public/sampling-order-notice`, input);
+}
+
+export interface ReceiveLabSampleInput {
+  orderId: string;
+  grams: number;
+  moisture: number;
+  observation?: string;
+}
+export interface ReceiveLabSampleOutput {
+  ok: boolean;
+  message: string;
+}
+export function receiveLabSample(input: ReceiveLabSampleInput): Promise<ReceiveLabSampleOutput> {
+  return api.post<ReceiveLabSampleOutput>(`/api/public/lab-samples`, input);
 }
 
 export interface ReserveStoreDeliveryBatchInput {

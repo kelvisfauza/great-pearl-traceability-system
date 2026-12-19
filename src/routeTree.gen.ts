@@ -138,6 +138,7 @@ import { Route as VerifyIndexRouteImport } from './routes/verify/index'
 import { Route as VerifyCodeRouteImport } from './routes/verify/$code'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable/oauth/consent'
 import { Route as ApiPublicApprovalsRouteImport } from './routes/api/public/approvals'
+import { Route as ApiPublicLabSamplesRouteImport } from './routes/api/public/lab-samples'
 import { Route as ApiPublicQualityApprovalsRouteImport } from './routes/api/public/quality-approvals'
 import { Route as ApiPublicQualityAssessmentRouteImport } from './routes/api/public/quality-assessment'
 import { Route as ApiPublicQualityAssessmentCheckRouteImport } from './routes/api/public/quality-assessment-check'
@@ -815,6 +816,11 @@ const ApiPublicApprovalsRoute = ApiPublicApprovalsRouteImport.update({
   path: '/api/public/approvals',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicLabSamplesRoute = ApiPublicLabSamplesRouteImport.update({
+  id: '/api/public/lab-samples',
+  path: '/api/public/lab-samples',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicQualityApprovalsRoute =
   ApiPublicQualityApprovalsRouteImport.update({
     id: '/api/public/quality-approvals',
@@ -1104,6 +1110,7 @@ export interface FileRoutesByFullPath {
   '/verify/': typeof VerifyIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/approvals': typeof ApiPublicApprovalsRoute
+  '/api/public/lab-samples': typeof ApiPublicLabSamplesRoute
   '/api/public/quality-approvals': typeof ApiPublicQualityApprovalsRoute
   '/api/public/quality-assessment': typeof ApiPublicQualityAssessmentRoute
   '/api/public/quality-assessment-check': typeof ApiPublicQualityAssessmentCheckRoute
@@ -1265,6 +1272,7 @@ export interface FileRoutesByTo {
   '/verify': typeof VerifyIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/approvals': typeof ApiPublicApprovalsRoute
+  '/api/public/lab-samples': typeof ApiPublicLabSamplesRoute
   '/api/public/quality-approvals': typeof ApiPublicQualityApprovalsRoute
   '/api/public/quality-assessment': typeof ApiPublicQualityAssessmentRoute
   '/api/public/quality-assessment-check': typeof ApiPublicQualityAssessmentCheckRoute
@@ -1427,6 +1435,7 @@ export interface FileRoutesById {
   '/verify/': typeof VerifyIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/approvals': typeof ApiPublicApprovalsRoute
+  '/api/public/lab-samples': typeof ApiPublicLabSamplesRoute
   '/api/public/quality-approvals': typeof ApiPublicQualityApprovalsRoute
   '/api/public/quality-assessment': typeof ApiPublicQualityAssessmentRoute
   '/api/public/quality-assessment-check': typeof ApiPublicQualityAssessmentCheckRoute
@@ -1590,6 +1599,7 @@ export interface FileRouteTypes {
     | '/verify/'
     | '/.lovable/oauth/consent'
     | '/api/public/approvals'
+    | '/api/public/lab-samples'
     | '/api/public/quality-approvals'
     | '/api/public/quality-assessment'
     | '/api/public/quality-assessment-check'
@@ -1751,6 +1761,7 @@ export interface FileRouteTypes {
     | '/verify'
     | '/.lovable/oauth/consent'
     | '/api/public/approvals'
+    | '/api/public/lab-samples'
     | '/api/public/quality-approvals'
     | '/api/public/quality-assessment'
     | '/api/public/quality-assessment-check'
@@ -1912,6 +1923,7 @@ export interface FileRouteTypes {
     | '/verify/'
     | '/.lovable/oauth/consent'
     | '/api/public/approvals'
+    | '/api/public/lab-samples'
     | '/api/public/quality-approvals'
     | '/api/public/quality-assessment'
     | '/api/public/quality-assessment-check'
@@ -2074,6 +2086,7 @@ export interface RootRouteChildren {
   VerifyIndexRoute: typeof VerifyIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiPublicApprovalsRoute: typeof ApiPublicApprovalsRoute
+  ApiPublicLabSamplesRoute: typeof ApiPublicLabSamplesRoute
   ApiPublicQualityApprovalsRoute: typeof ApiPublicQualityApprovalsRoute
   ApiPublicQualityAssessmentRoute: typeof ApiPublicQualityAssessmentRoute
   ApiPublicQualityAssessmentCheckRoute: typeof ApiPublicQualityAssessmentCheckRoute
@@ -3010,6 +3023,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicApprovalsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/lab-samples': {
+      id: '/api/public/lab-samples'
+      path: '/api/public/lab-samples'
+      fullPath: '/api/public/lab-samples'
+      preLoaderRoute: typeof ApiPublicLabSamplesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/quality-approvals': {
       id: '/api/public/quality-approvals'
       path: '/api/public/quality-approvals'
@@ -3364,6 +3384,7 @@ const rootRouteChildren: RootRouteChildren = {
   VerifyIndexRoute: VerifyIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiPublicApprovalsRoute: ApiPublicApprovalsRoute,
+  ApiPublicLabSamplesRoute: ApiPublicLabSamplesRoute,
   ApiPublicQualityApprovalsRoute: ApiPublicQualityApprovalsRoute,
   ApiPublicQualityAssessmentRoute: ApiPublicQualityAssessmentRoute,
   ApiPublicQualityAssessmentCheckRoute: ApiPublicQualityAssessmentCheckRoute,

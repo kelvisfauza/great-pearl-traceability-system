@@ -52,3 +52,44 @@ export const SamplingNoticeOutput = z.object({
   ok: z.boolean(),
   message: z.string(),
 });
+
+// ---- Receiving samples in the lab ----
+
+export const LabSample = z.object({
+  id: z.string(),
+  orderNumber: z.string().nullable(),
+  supplier: z.string(),
+  // The sample type, already in plain words.
+  sampleType: z.string(),
+  // True while the lab has not yet received it; false once received and waiting to be assessed.
+  toReceive: z.boolean(),
+  toLabAt: z.iso.datetime({ offset: true }),
+  sampledBy: z.string(),
+  createdBy: z.string().nullable(),
+  notes: z.string().nullable(),
+  // Moisture in percent: Store's reading before receipt, the lab's after.
+  moisture: z.number().nullable(),
+  // Filled once received.
+  receivedGrams: z.number().nullable(),
+  receivedAt: z.iso.datetime({ offset: true }).nullable(),
+  receivedBy: z.string().nullable(),
+  observation: z.string().nullable(),
+});
+
+// Every sample the lab has not finished, newest first.
+export const LabSamplesOutput = z.object({
+  samples: z.array(LabSample),
+});
+
+export const ReceiveSampleInput = z.object({
+  orderId: z.string().regex(/^[0-9a-fA-F-]{36}$/),
+  grams: z.number().positive().max(100_000),
+  moisture: z.number().min(0).max(100),
+  observation: z.string().trim().max(1000).optional(),
+});
+
+export const ReceiveSampleOutput = z.object({
+  ok: z.boolean(),
+  // What happened, in plain words; when not ok, why nothing was saved.
+  message: z.string(),
+});

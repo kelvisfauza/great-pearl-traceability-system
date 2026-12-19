@@ -13,3 +13,11 @@ export function parsePrice(text: string): number | null {
 export function parseReading(text: string): number | null | undefined {
   return text.trim() === "" ? undefined : parseMoisture(text.trim());
 }
+
+/** "500", "500 g" or "1,200" as grams above zero; null when it is not such a figure. */
+export function parseGrams(text: string): number | null {
+  const typed = text.replace(/(g|grams?)\.?$/i, "").replace(/\s+/g, "");
+  if (!/^(\d+|\d{1,3}(,\d{3})+)(\.\d+)?$/.test(typed)) return null;
+  const amount = Number(typed.replace(/,/g, ""));
+  return Number.isFinite(amount) && amount > 0 && amount <= 100_000 ? amount : null;
+}

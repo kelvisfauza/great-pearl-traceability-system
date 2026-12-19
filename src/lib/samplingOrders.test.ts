@@ -72,3 +72,15 @@ describe("sampling order words", () => {
     expect(sampleTypeLabel("lab_recheck")).toBe("lab recheck");
   });
 });
+
+describe("receiving a sample in the lab", () => {
+  it("needs the grams received and a moisture reading", async () => {
+    const { sampleReceiptProblem } = await import("./samplingOrders");
+    expect(sampleReceiptProblem(500, 12.5)).toBeNull();
+    expect(sampleReceiptProblem(500, 0)).toBeNull();
+    expect(sampleReceiptProblem(undefined, 12.5)).toBe("Type the grams received to confirm the sample.");
+    expect(sampleReceiptProblem(0, 12.5)).toBe("Type the grams received to confirm the sample.");
+    expect(sampleReceiptProblem(500, undefined)).toBe("Type the moisture reading to confirm the sample.");
+    expect(sampleReceiptProblem(500, 101)).toBe("Moisture must be between 0 and 100%.");
+  });
+});

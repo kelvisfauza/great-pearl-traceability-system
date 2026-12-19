@@ -147,6 +147,22 @@ export default function QualityScreen() {
           </Text>
         </View>
       ) : null}
+      {desk && desk.samplesToReceive != null ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Lab samples, ${desk.samplesToReceive} to receive`}
+          onPress={() => router.push("/quality-samples")}
+          className={`${desk.approvalsWaiting != null ? "mb-stack" : "mb-group"} min-h-[52px] flex-row items-center gap-item rounded-card bg-card px-inset py-stack active:bg-secondary`}
+        >
+          <View className="flex-1">
+            <Text className="font-body-medium">Lab samples</Text>
+            <Text variant="caption">
+              {desk.samplesToReceive === 0 ? "Nothing to receive" : `${desk.samplesToReceive} to receive from Store`}
+            </Text>
+          </View>
+          <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={colors.mutedForeground} />
+        </Pressable>
+      ) : null}
       {desk && desk.approvalsWaiting != null ? (
         <Pressable
           accessibilityRole="button"

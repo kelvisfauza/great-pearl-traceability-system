@@ -140,7 +140,7 @@ export default function SamplingOrdersScreen() {
         ListFooterComponent={
           state.kind === "ready" ? (
             <Text variant="caption" className="mt-group">
-              Printing an order with its QR code, and receiving samples in the lab, are done on the website.
+              Printing an order with its QR code is done on the website. The lab receives samples from Quality Control.
             </Text>
           ) : undefined
         }
