@@ -139,10 +139,10 @@ const Overdraft = () => {
             <div className="space-y-1">
               <p><strong>Auto-used:</strong> When you withdraw, transfer, or pay a loan and your wallet is short, the overdraft fills the gap automatically.</p>
               <p><strong>Monthly limit:</strong> The system sets your limit on the 1st of each month from your wallet activity (50% of avg monthly inflow, capped at 50% of salary and UGX 2,000,000).</p>
-              <p><strong>Interest:</strong> 0.5% per day on the outstanding balance until cleared.</p>
+              <p><strong>Charges:</strong> a 2.75% access fee on each use, then 1.2% per day on the outstanding balance, rising to 10% per day after 5 days, until cleared.</p>
               <p><strong>Auto-recovery:</strong> Any future credit (salary, loyalty, deposits) clears outstanding first; the rest lands in your wallet.</p>
               <p><strong>30-day rule:</strong> If outstanding is not cleared within 30 days, the overdraft is frozen until you repay.</p>
-              <p><strong>No fees</strong> for activation. Opt in below.</p>
+              <p><strong>No fee</strong> to activate. Opt in below.</p>
             </div>
           </CardContent>
         </Card>

@@ -65,6 +65,46 @@
       }
     },
     {
+      "name": "changeMyOverdraft",
+      "method": "POST",
+      "path": "/api/public/overdraft",
+      "file": "src/routes/api/public/overdraft.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "activate",
+              "close"
+            ]
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "checkMyDeposit",
       "method": "GET",
       "path": "/api/public/vault-deposit",
@@ -1893,6 +1933,484 @@
         "required": [
           "canRecord",
           "canRecordPayments"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getMyLoans",
+      "method": "GET",
+      "path": "/api/public/my-loans",
+      "file": "src/routes/api/public/my-loans.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "loans": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "totalRepayable": {
+                  "type": "number"
+                },
+                "paid": {
+                  "type": "number"
+                },
+                "remaining": {
+                  "type": "number"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "stateLabel": {
+                  "type": "string"
+                },
+                "open": {
+                  "type": "boolean"
+                },
+                "requestedAt": {
+                  "type": "string"
+                },
+                "guarantor": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "nextDue": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "due": {
+                          "type": "string"
+                        },
+                        "amount": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "due",
+                        "amount"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "overdue": {
+                  "type": "number"
+                },
+                "installments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "number": {
+                        "type": "number"
+                      },
+                      "due": {
+                        "type": "string"
+                      },
+                      "amountDue": {
+                        "type": "number"
+                      },
+                      "amountPaid": {
+                        "type": "number"
+                      },
+                      "state": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "number",
+                      "due",
+                      "amountDue",
+                      "amountPaid",
+                      "state"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "amount",
+                "totalRepayable",
+                "paid",
+                "remaining",
+                "state",
+                "stateLabel",
+                "open",
+                "requestedAt",
+                "guarantor",
+                "nextDue",
+                "overdue",
+                "installments"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "guaranteeing": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "borrower": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "remaining": {
+                  "type": "number"
+                },
+                "stateLabel": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "borrower",
+                "amount",
+                "remaining",
+                "stateLabel"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "website": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "loans",
+          "guaranteeing",
+          "website"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getMyOverdraft",
+      "method": "GET",
+      "path": "/api/public/overdraft",
+      "file": "src/routes/api/public/overdraft.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "offered": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "period": {
+                    "type": "string"
+                  },
+                  "limit": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "period",
+                  "limit"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "account": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "limit": {
+                    "type": "number"
+                  },
+                  "owed": {
+                    "type": "number"
+                  },
+                  "available": {
+                    "type": "number"
+                  },
+                  "frozen": {
+                    "type": "boolean"
+                  },
+                  "daysOwing": {
+                    "type": "number"
+                  },
+                  "charges": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "limit",
+                  "owed",
+                  "available",
+                  "frozen",
+                  "daysOwing",
+                  "charges"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "activity": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "owedAfter": {
+                  "type": "number"
+                },
+                "at": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "amount",
+                "owedAfter",
+                "at"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "offered",
+          "account",
+          "activity"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getMySalaryAdvance",
+      "method": "GET",
+      "path": "/api/public/salary-advance",
+      "file": "src/routes/api/public/salary-advance.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "active": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "original": {
+                    "type": "number"
+                  },
+                  "owed": {
+                    "type": "number"
+                  },
+                  "since": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "original",
+                  "owed",
+                  "since"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pending": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "type": "number"
+                  },
+                  "requestedAt": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "amount",
+                  "requestedAt"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maximum": {
+            "type": "number"
+          },
+          "feeRate": {
+            "type": "number"
+          },
+          "payable": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "active",
+          "pending",
+          "maximum",
+          "feeRate",
+          "payable"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getMySendDesk",
+      "method": "GET",
+      "path": "/api/public/vault-send",
+      "file": "src/routes/api/public/vault-send.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 100000000
+          }
+        }
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ownMoney": {
+            "type": "number"
+          },
+          "overdraft": {
+            "type": "number"
+          },
+          "minimum": {
+            "type": "number"
+          },
+          "closed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "fromWallet": {
+                    "type": "number"
+                  },
+                  "fromOverdraft": {
+                    "type": "number"
+                  },
+                  "fee": {
+                    "type": "number"
+                  },
+                  "owedAfter": {
+                    "type": "number"
+                  },
+                  "problem": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "fromWallet",
+                  "fromOverdraft",
+                  "fee",
+                  "owedAfter",
+                  "problem"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "ownMoney",
+          "overdraft",
+          "minimum",
+          "closed",
+          "note",
+          "quote"
         ],
         "additionalProperties": false
       }
@@ -4275,6 +4793,47 @@
       }
     },
     {
+      "name": "listSendRecipients",
+      "method": "GET",
+      "path": "/api/public/vault-send-recipients",
+      "file": "src/routes/api/public/vault-send-recipients.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "recipients": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "account": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "account"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "recipients"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "listStoreDeliveries",
       "method": "GET",
       "path": "/api/public/store-deliveries",
@@ -4791,6 +5350,93 @@
       }
     },
     {
+      "name": "repayMySalaryAdvance",
+      "method": "POST",
+      "path": "/api/public/salary-advance-repayment",
+      "file": "src/routes/api/public/salary-advance-repayment.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "advanceId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "amount": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 100000000
+          }
+        },
+        "required": [
+          "advanceId",
+          "amount"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "requestMySalaryAdvance",
+      "method": "POST",
+      "path": "/api/public/salary-advance",
+      "file": "src/routes/api/public/salary-advance.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 100000000
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "amount",
+          "reason"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "requestMyWithdrawal",
       "method": "POST",
       "path": "/api/public/vault-withdrawal",
@@ -5000,6 +5646,116 @@
           "ok",
           "message",
           "emailed"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "sendMyMoney",
+      "method": "POST",
+      "path": "/api/public/vault-send",
+      "file": "src/routes/api/public/vault-send.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "recipientId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "amount": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 100000000
+          },
+          "reference": {
+            "type": "string",
+            "pattern": "^SEND-[0-9]{13}-[A-Z0-9]{4,8}$"
+          },
+          "useOverdraft": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "recipientId",
+          "amount",
+          "reference",
+          "useOverdraft"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "needsOverdraft": {
+            "type": "boolean"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "fromWallet": {
+                    "type": "number"
+                  },
+                  "fromOverdraft": {
+                    "type": "number"
+                  },
+                  "fee": {
+                    "type": "number"
+                  },
+                  "owedAfter": {
+                    "type": "number"
+                  },
+                  "problem": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "fromWallet",
+                  "fromOverdraft",
+                  "fee",
+                  "owedAfter",
+                  "problem"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "ok",
+          "message",
+          "reference",
+          "needsOverdraft",
+          "quote"
         ],
         "additionalProperties": false
       }
@@ -5544,6 +6300,7 @@
     "src/lib/api-schemas/store.ts": "sha256:18f8ead40b0e5bd9abff063ef186380e811a37d46c1cded2f9988bd5553a94c3",
     "src/lib/api-schemas/tracker.ts": "sha256:5a1fa4f1c7a9538fab3a35cc82b6b05b233a707f809e194b5c1ea4180f5a8233",
     "src/lib/api-schemas/vault-money.ts": "sha256:0dda883d9b24c2a91aa5f616ff466f4424265127351802999c3d919874f42f99",
+    "src/lib/api-schemas/vault-services.ts": "sha256:a489c2dd4635867db9dcc23c80c2448d862939c2a62e369817d782d7fbce419c",
     "src/lib/api-schemas/vault.ts": "sha256:1bc742c3f35c7c3aa8021eed9c461ac252bfc798749f6e3ce7d4121fe276d753",
     "src/lib/approvalActionEmails.core.ts": "sha256:5957dcd5890deebcd85e0d23edec55e440ba48a3c12b4bce652ac54c022a4ab8",
     "src/lib/assessmentPayload.ts": "sha256:ca98c05a6f9ba311b2bdaf940628b1b43a6bfd12ce45a59fb82a59fb90f56178",
@@ -5555,6 +6312,7 @@
     "src/lib/inventory-stock.server.ts": "sha256:644078117ce0d60b447d156b1d4b0289d764fc272f51c4b9b3ab71b0ffb3ddf5",
     "src/lib/inventoryStock.ts": "sha256:ae70b2d92debb423556358728459197d1ff8849e5027e8a84cdf986666d0c839",
     "src/lib/lab-samples.server.ts": "sha256:c30e1ec6205c8ed9e03c314736f18332bf8b2185558527c10387a113d57af06e",
+    "src/lib/loanView.ts": "sha256:b0dbca34e1dcdf72c07f1c791a2a8f08f84b72796b58762f925f3afc53fb4963",
     "src/lib/milling-desk.server.ts": "sha256:b4b4c2cdd2b73fca1bbd40cc678342d4f78550f22fe849a1b0d51b3fad3cef77",
     "src/lib/milling-record.server.ts": "sha256:6810c7a6d37f50e382d523ce007ca9267a3db4cc170f602e251c9f43c37e9ee4",
     "src/lib/millingEntry.ts": "sha256:a6913258d0c5bfc6a236a1534ab41040e466af1c6fc65925494c8811379d6a2b",
@@ -5579,9 +6337,11 @@
     "src/lib/qualityApprovalRules.ts": "sha256:ca789b835ff8a2126c2e85d87073359d36ac92e0f51ef905f10b5ef2d477af97",
     "src/lib/qualityAssessmentRules.ts": "sha256:ff528ed9a37ad8d131a57b621b8ab8eb19d34773fd316d054c410e94281298ff",
     "src/lib/qualityDesk.ts": "sha256:89f061111730b8d46c68a1d56a88339b8f73df2dd1fa5c403ba68377104dd606",
+    "src/lib/salaryAdvance.ts": "sha256:823a74a093694a66f63244c8a681963134dace13ff43091bbe1d788abf315360",
     "src/lib/sampling-orders.server.ts": "sha256:17c5f3d146cf773710c60cfaa7d0debe216876c07181d83d5588dbca22ea4dfe",
     "src/lib/samplingDuplicates.ts": "sha256:5f84819758419ff0cb4dfcfab7e9ffefdb7580ccd0b240c688e5b71db36bdda1",
     "src/lib/samplingOrders.ts": "sha256:d053804e50225ca651abd173f9506f2494ed9ccf0eb935f626ef0cf6f77c90ff",
+    "src/lib/sendMoney.ts": "sha256:da44f90090237691a47c76746ca7f3177406ad09e546e6d78dea7b1c9fbfcfdb",
     "src/lib/staff-home.server.ts": "sha256:28a287cdd8d9ef9d16a3b757dccc4fd4aa9ed52fd68b8313cb85ce1ecb5f2382",
     "src/lib/staff-session.server.ts": "sha256:fda8b8bb29efe057df41ad37b9c35b0f360a700b9139722f8e4f4eab1667ff8b",
     "src/lib/staffAccess.ts": "sha256:781a8b5ecb7f1effaf696d8827875ce79591d9bcaca7ce0b8d836ccc56c83070",
@@ -5594,6 +6354,7 @@
     "src/lib/trainee.ts": "sha256:4039bcf9982f38b422eb8794b753ab5a520d8ff7d193dcf19e604837c7a24917",
     "src/lib/transactionLabel.ts": "sha256:8fe2d46f2919eb91f367a3f31e21243d17edc699797080c67a81fcaf84fc414c",
     "src/lib/vault-money.server.ts": "sha256:8d6e0f5bb3f6aa2b108c330a00c11809afe0e0fb08fa0263cccf767983f1ff2e",
+    "src/lib/vault-services.server.ts": "sha256:295c449faa9689b43c982559bc825437187f8ded48db96a1a48a57549e009830",
     "src/lib/vault.server.ts": "sha256:dbeaf942a79a16cf991d8487a105018faaa64a3a2667986d22f6bbb2a8764882",
     "src/lib/vaultPin.ts": "sha256:a07a3ace77d9d445f004ce0ff1a842f0524b4c9916bbe96916392c03f5e98124",
     "src/lib/walletMoney.ts": "sha256:9b2faf8b6d6da90b40aa7fe0b915a789f9a06d13d7f7719b0f4605b0aefb7eb7",
@@ -5610,6 +6371,8 @@
     "src/routes/api/public/milling-desk.ts": "sha256:0a493caea449a0dcdebc71a0a16ce7a2812f0e9951a28b72951dc558c8d4437e",
     "src/routes/api/public/milling-hulling.ts": "sha256:073fbb299b6876f90db83718f7613d7c4329743dc3d9d686c4fa98b9babf5baa",
     "src/routes/api/public/milling-payment.ts": "sha256:692873ffee2841795016ff59656812457f4a5b7cebf30eed743c67a11237fc8d",
+    "src/routes/api/public/my-loans.ts": "sha256:6a398a2660d10cb3323e1381b50e17d1c44ecbda5d6744af2dc267ec54e31314",
+    "src/routes/api/public/overdraft.ts": "sha256:d42c609963aefa279aff5ce129af7a79f817f8977c2ea0c42785a12879385fd4",
     "src/routes/api/public/payment-tracker.ts": "sha256:d3eb83e187ce80e9b3d2abaee262b74251a275d2f29b6a393e09cedaa7abcbc7",
     "src/routes/api/public/procurement-desk.ts": "sha256:4b52022f8d0b9038145849daa1ea9ddc7e21dbbe04192bda965d668d00f532eb",
     "src/routes/api/public/procurement-reminder.ts": "sha256:33c26d3167cecdcade8174372487e194bedb0200cee9419074e3236da4e2c0d2",
@@ -5620,6 +6383,8 @@
     "src/routes/api/public/quality-assessment-check.ts": "sha256:7169b7b38b8980cad691a30177def6da5fc67dd09b1cbe2cb624d6d19b8944f1",
     "src/routes/api/public/quality-assessment.ts": "sha256:1e58cc9fb934ddc017568fe5c36703d1f28bd56cad77777245c59169cf667ca3",
     "src/routes/api/public/quality-desk.ts": "sha256:3db9a669656ecc4f9e8d90e51fd11b5830425c3a4ed02aca912eb9a5bdac4fe4",
+    "src/routes/api/public/salary-advance-repayment.ts": "sha256:b1f07285fa38ba03434f855f7a02e948cdb6f2eed087d60a3f69516f51192f37",
+    "src/routes/api/public/salary-advance.ts": "sha256:4ae0399e7441940617d444bec8cf22617162405708376f6f1d723a64fde55529",
     "src/routes/api/public/sampling-order-notice.ts": "sha256:79b42a5694562c2443a295b5a6833582372346cb3d4da71751045409cc8f89fc",
     "src/routes/api/public/sampling-orders.ts": "sha256:69abecd56552a488cdc090ac112816d5ae2203a40ecd9b7d21d153caa468e979",
     "src/routes/api/public/sign-in-code.ts": "sha256:3538c91b724f9271f5c8375dab71c9f605562e211282a7aea54d2a406aa67973",
@@ -5636,6 +6401,8 @@
     "src/routes/api/public/vault-pin-recovery.ts": "sha256:c95200c46bc6de58782fa483541131bdb42f35da497134228550d5fa51661db3",
     "src/routes/api/public/vault-pin.ts": "sha256:3813ae5b53b11f23f2d13d449ecbdd67d67df0fb880366f3cc3854f2ba44a6a3",
     "src/routes/api/public/vault-reset-code.ts": "sha256:487ee9b668bf577a032cd8eeec789e2f41c150263c1b6e13908d929cd95fc41f",
+    "src/routes/api/public/vault-send-recipients.ts": "sha256:2e054d343c00bbf6da335c2a7c51d765209f66e73434cb045568c795c84dfdbc",
+    "src/routes/api/public/vault-send.ts": "sha256:6a39ada7cdadff3c9a86b5d34e8589882064a32e87e27cf25188ec0f02225c7d",
     "src/routes/api/public/vault-withdrawal-code.ts": "sha256:c67078144114c110c1b1d67cbe9939fdccd66137d58c35ed9851eb57f75985a8",
     "src/routes/api/public/vault-withdrawal.ts": "sha256:8151ba464a8ddacd552544ac25acc5616e04ffdff984278f85365a197b01b2ba",
     "src/routes/api/public/vault.ts": "sha256:daa57826391e465389407a1fa8ff8d161beb271c9213092588e2147a1f598d12",

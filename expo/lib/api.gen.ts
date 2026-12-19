@@ -50,6 +50,17 @@ export function addMillingCustomer(input: AddMillingCustomerInput): Promise<AddM
   return api.post<AddMillingCustomerOutput>(`/api/public/milling-customers`, input);
 }
 
+export interface ChangeMyOverdraftInput {
+  action: "activate" | "close";
+}
+export interface ChangeMyOverdraftOutput {
+  ok: boolean;
+  message: string;
+}
+export function changeMyOverdraft(input: ChangeMyOverdraftInput): Promise<ChangeMyOverdraftOutput> {
+  return api.post<ChangeMyOverdraftOutput>(`/api/public/overdraft`, input);
+}
+
 export interface CheckMyDepositInput {
   reference: string;
 }
@@ -457,6 +468,110 @@ export interface GetMillingRightsOutput {
 }
 export function getMillingRights(): Promise<GetMillingRightsOutput> {
   return api.get<GetMillingRightsOutput>(`/api/public/milling-hulling`);
+}
+
+export interface GetMyLoansOutput {
+  loans: {
+    id: string;
+    kind: string;
+    amount: number;
+    totalRepayable: number;
+    paid: number;
+    remaining: number;
+    state: string;
+    stateLabel: string;
+    open: boolean;
+    requestedAt: string;
+    guarantor: string | null;
+    nextDue: {
+      due: string;
+      amount: number;
+    } | null;
+    overdue: number;
+    installments: {
+      number: number;
+      due: string;
+      amountDue: number;
+      amountPaid: number;
+      state: string;
+    }[];
+  }[];
+  guaranteeing: {
+    id: string;
+    borrower: string;
+    amount: number;
+    remaining: number;
+    stateLabel: string;
+  }[];
+  website: string;
+}
+export function getMyLoans(): Promise<GetMyLoansOutput> {
+  return api.get<GetMyLoansOutput>(`/api/public/my-loans`);
+}
+
+export interface GetMyOverdraftOutput {
+  offered: {
+    period: string;
+    limit: number;
+  } | null;
+  account: {
+    limit: number;
+    owed: number;
+    available: number;
+    frozen: boolean;
+    daysOwing: number;
+    charges: number;
+  } | null;
+  activity: {
+    id: string;
+    kind: string;
+    amount: number;
+    owedAfter: number;
+    at: string;
+  }[];
+}
+export function getMyOverdraft(): Promise<GetMyOverdraftOutput> {
+  return api.get<GetMyOverdraftOutput>(`/api/public/overdraft`);
+}
+
+export interface GetMySalaryAdvanceOutput {
+  active: {
+    id: string;
+    original: number;
+    owed: number;
+    since: string;
+  } | null;
+  pending: {
+    amount: number;
+    requestedAt: string;
+  } | null;
+  maximum: number;
+  feeRate: number;
+  payable: number;
+}
+export function getMySalaryAdvance(): Promise<GetMySalaryAdvanceOutput> {
+  return api.get<GetMySalaryAdvanceOutput>(`/api/public/salary-advance`);
+}
+
+export interface GetMySendDeskInput {
+  amount?: number;
+}
+export interface GetMySendDeskOutput {
+  ownMoney: number;
+  overdraft: number;
+  minimum: number;
+  closed: string | null;
+  note: string | null;
+  quote: {
+    fromWallet: number;
+    fromOverdraft: number;
+    fee: number;
+    owedAfter: number;
+    problem: string | null;
+  } | null;
+}
+export function getMySendDesk(input: GetMySendDeskInput = {}): Promise<GetMySendDeskOutput> {
+  return api.get<GetMySendDeskOutput>(`/api/public/vault-send` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface GetMyVaultOutput {
@@ -895,6 +1010,17 @@ export function listSamplingOrders(): Promise<ListSamplingOrdersOutput> {
   return api.get<ListSamplingOrdersOutput>(`/api/public/sampling-orders`);
 }
 
+export interface ListSendRecipientsOutput {
+  recipients: {
+    id: string;
+    name: string;
+    account: string;
+  }[];
+}
+export function listSendRecipients(): Promise<ListSendRecipientsOutput> {
+  return api.get<ListSendRecipientsOutput>(`/api/public/vault-send-recipients`);
+}
+
 export interface ListStoreDeliveriesInput {
   search?: string;
   before?: string;
@@ -1017,6 +1143,30 @@ export function recoverMyVaultPin(): Promise<RecoverMyVaultPinOutput> {
   return api.post<RecoverMyVaultPinOutput>(`/api/public/vault-pin-recovery`);
 }
 
+export interface RepayMySalaryAdvanceInput {
+  advanceId: string;
+  amount: number;
+}
+export interface RepayMySalaryAdvanceOutput {
+  ok: boolean;
+  message: string;
+}
+export function repayMySalaryAdvance(input: RepayMySalaryAdvanceInput): Promise<RepayMySalaryAdvanceOutput> {
+  return api.post<RepayMySalaryAdvanceOutput>(`/api/public/salary-advance-repayment`, input);
+}
+
+export interface RequestMySalaryAdvanceInput {
+  amount: number;
+  reason: string;
+}
+export interface RequestMySalaryAdvanceOutput {
+  ok: boolean;
+  message: string;
+}
+export function requestMySalaryAdvance(input: RequestMySalaryAdvanceInput): Promise<RequestMySalaryAdvanceOutput> {
+  return api.post<RequestMySalaryAdvanceOutput>(`/api/public/salary-advance`, input);
+}
+
 export interface RequestMyWithdrawalInput {
   amount: number;
   phone: string;
@@ -1071,6 +1221,29 @@ export interface SaveDailyProcurementReportOutput {
 }
 export function saveDailyProcurementReport(input: SaveDailyProcurementReportInput): Promise<SaveDailyProcurementReportOutput> {
   return api.post<SaveDailyProcurementReportOutput>(`/api/public/procurement-report`, input);
+}
+
+export interface SendMyMoneyInput {
+  recipientId: string;
+  amount: number;
+  reference: string;
+  useOverdraft: boolean;
+}
+export interface SendMyMoneyOutput {
+  ok: boolean;
+  message: string;
+  reference: string | null;
+  needsOverdraft: boolean;
+  quote: {
+    fromWallet: number;
+    fromOverdraft: number;
+    fee: number;
+    owedAfter: number;
+    problem: string | null;
+  } | null;
+}
+export function sendMyMoney(input: SendMyMoneyInput): Promise<SendMyMoneyOutput> {
+  return api.post<SendMyMoneyOutput>(`/api/public/vault-send`, input);
 }
 
 export interface SendMyVaultResetCodeOutput {

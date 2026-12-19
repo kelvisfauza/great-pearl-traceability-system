@@ -147,6 +147,8 @@ import { Route as ApiPublicMillingCustomersRouteImport } from './routes/api/publ
 import { Route as ApiPublicMillingDeskRouteImport } from './routes/api/public/milling-desk'
 import { Route as ApiPublicMillingHullingRouteImport } from './routes/api/public/milling-hulling'
 import { Route as ApiPublicMillingPaymentRouteImport } from './routes/api/public/milling-payment'
+import { Route as ApiPublicMyLoansRouteImport } from './routes/api/public/my-loans'
+import { Route as ApiPublicOverdraftRouteImport } from './routes/api/public/overdraft'
 import { Route as ApiPublicPaymentTrackerRouteImport } from './routes/api/public/payment-tracker'
 import { Route as ApiPublicProcurementDeskRouteImport } from './routes/api/public/procurement-desk'
 import { Route as ApiPublicProcurementReminderRouteImport } from './routes/api/public/procurement-reminder'
@@ -157,6 +159,8 @@ import { Route as ApiPublicQualityApprovalsRouteImport } from './routes/api/publ
 import { Route as ApiPublicQualityAssessmentRouteImport } from './routes/api/public/quality-assessment'
 import { Route as ApiPublicQualityAssessmentCheckRouteImport } from './routes/api/public/quality-assessment-check'
 import { Route as ApiPublicQualityDeskRouteImport } from './routes/api/public/quality-desk'
+import { Route as ApiPublicSalaryAdvanceRouteImport } from './routes/api/public/salary-advance'
+import { Route as ApiPublicSalaryAdvanceRepaymentRouteImport } from './routes/api/public/salary-advance-repayment'
 import { Route as ApiPublicSamplingOrderNoticeRouteImport } from './routes/api/public/sampling-order-notice'
 import { Route as ApiPublicSamplingOrdersRouteImport } from './routes/api/public/sampling-orders'
 import { Route as ApiPublicSignInCodeRouteImport } from './routes/api/public/sign-in-code'
@@ -173,6 +177,8 @@ import { Route as ApiPublicVaultDepositRouteImport } from './routes/api/public/v
 import { Route as ApiPublicVaultPinRouteImport } from './routes/api/public/vault-pin'
 import { Route as ApiPublicVaultPinRecoveryRouteImport } from './routes/api/public/vault-pin-recovery'
 import { Route as ApiPublicVaultResetCodeRouteImport } from './routes/api/public/vault-reset-code'
+import { Route as ApiPublicVaultSendRouteImport } from './routes/api/public/vault-send'
+import { Route as ApiPublicVaultSendRecipientsRouteImport } from './routes/api/public/vault-send-recipients'
 import { Route as ApiPublicVaultWithdrawalRouteImport } from './routes/api/public/vault-withdrawal'
 import { Route as ApiPublicVaultWithdrawalCodeRouteImport } from './routes/api/public/vault-withdrawal-code'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
@@ -883,6 +889,16 @@ const ApiPublicMillingPaymentRoute = ApiPublicMillingPaymentRouteImport.update({
   path: '/api/public/milling-payment',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicMyLoansRoute = ApiPublicMyLoansRouteImport.update({
+  id: '/api/public/my-loans',
+  path: '/api/public/my-loans',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicOverdraftRoute = ApiPublicOverdraftRouteImport.update({
+  id: '/api/public/overdraft',
+  path: '/api/public/overdraft',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPaymentTrackerRoute = ApiPublicPaymentTrackerRouteImport.update({
   id: '/api/public/payment-tracker',
   path: '/api/public/payment-tracker',
@@ -941,6 +957,17 @@ const ApiPublicQualityDeskRoute = ApiPublicQualityDeskRouteImport.update({
   path: '/api/public/quality-desk',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSalaryAdvanceRoute = ApiPublicSalaryAdvanceRouteImport.update({
+  id: '/api/public/salary-advance',
+  path: '/api/public/salary-advance',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicSalaryAdvanceRepaymentRoute =
+  ApiPublicSalaryAdvanceRepaymentRouteImport.update({
+    id: '/api/public/salary-advance-repayment',
+    path: '/api/public/salary-advance-repayment',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicSamplingOrderNoticeRoute =
   ApiPublicSamplingOrderNoticeRouteImport.update({
     id: '/api/public/sampling-order-notice',
@@ -1026,6 +1053,17 @@ const ApiPublicVaultResetCodeRoute = ApiPublicVaultResetCodeRouteImport.update({
   path: '/api/public/vault-reset-code',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicVaultSendRoute = ApiPublicVaultSendRouteImport.update({
+  id: '/api/public/vault-send',
+  path: '/api/public/vault-send',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicVaultSendRecipientsRoute =
+  ApiPublicVaultSendRecipientsRouteImport.update({
+    id: '/api/public/vault-send-recipients',
+    path: '/api/public/vault-send-recipients',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicVaultWithdrawalRoute =
   ApiPublicVaultWithdrawalRouteImport.update({
     id: '/api/public/vault-withdrawal',
@@ -1254,6 +1292,8 @@ export interface FileRoutesByFullPath {
   '/api/public/milling-desk': typeof ApiPublicMillingDeskRoute
   '/api/public/milling-hulling': typeof ApiPublicMillingHullingRoute
   '/api/public/milling-payment': typeof ApiPublicMillingPaymentRoute
+  '/api/public/my-loans': typeof ApiPublicMyLoansRoute
+  '/api/public/overdraft': typeof ApiPublicOverdraftRoute
   '/api/public/payment-tracker': typeof ApiPublicPaymentTrackerRoute
   '/api/public/procurement-desk': typeof ApiPublicProcurementDeskRoute
   '/api/public/procurement-reminder': typeof ApiPublicProcurementReminderRoute
@@ -1264,6 +1304,8 @@ export interface FileRoutesByFullPath {
   '/api/public/quality-assessment': typeof ApiPublicQualityAssessmentRoute
   '/api/public/quality-assessment-check': typeof ApiPublicQualityAssessmentCheckRoute
   '/api/public/quality-desk': typeof ApiPublicQualityDeskRoute
+  '/api/public/salary-advance': typeof ApiPublicSalaryAdvanceRoute
+  '/api/public/salary-advance-repayment': typeof ApiPublicSalaryAdvanceRepaymentRoute
   '/api/public/sampling-order-notice': typeof ApiPublicSamplingOrderNoticeRoute
   '/api/public/sampling-orders': typeof ApiPublicSamplingOrdersRoute
   '/api/public/sign-in-code': typeof ApiPublicSignInCodeRouteWithChildren
@@ -1280,6 +1322,8 @@ export interface FileRoutesByFullPath {
   '/api/public/vault-pin': typeof ApiPublicVaultPinRoute
   '/api/public/vault-pin-recovery': typeof ApiPublicVaultPinRecoveryRoute
   '/api/public/vault-reset-code': typeof ApiPublicVaultResetCodeRoute
+  '/api/public/vault-send': typeof ApiPublicVaultSendRoute
+  '/api/public/vault-send-recipients': typeof ApiPublicVaultSendRecipientsRoute
   '/api/public/vault-withdrawal': typeof ApiPublicVaultWithdrawalRoute
   '/api/public/vault-withdrawal-code': typeof ApiPublicVaultWithdrawalCodeRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -1437,6 +1481,8 @@ export interface FileRoutesByTo {
   '/api/public/milling-desk': typeof ApiPublicMillingDeskRoute
   '/api/public/milling-hulling': typeof ApiPublicMillingHullingRoute
   '/api/public/milling-payment': typeof ApiPublicMillingPaymentRoute
+  '/api/public/my-loans': typeof ApiPublicMyLoansRoute
+  '/api/public/overdraft': typeof ApiPublicOverdraftRoute
   '/api/public/payment-tracker': typeof ApiPublicPaymentTrackerRoute
   '/api/public/procurement-desk': typeof ApiPublicProcurementDeskRoute
   '/api/public/procurement-reminder': typeof ApiPublicProcurementReminderRoute
@@ -1447,6 +1493,8 @@ export interface FileRoutesByTo {
   '/api/public/quality-assessment': typeof ApiPublicQualityAssessmentRoute
   '/api/public/quality-assessment-check': typeof ApiPublicQualityAssessmentCheckRoute
   '/api/public/quality-desk': typeof ApiPublicQualityDeskRoute
+  '/api/public/salary-advance': typeof ApiPublicSalaryAdvanceRoute
+  '/api/public/salary-advance-repayment': typeof ApiPublicSalaryAdvanceRepaymentRoute
   '/api/public/sampling-order-notice': typeof ApiPublicSamplingOrderNoticeRoute
   '/api/public/sampling-orders': typeof ApiPublicSamplingOrdersRoute
   '/api/public/sign-in-code': typeof ApiPublicSignInCodeRouteWithChildren
@@ -1463,6 +1511,8 @@ export interface FileRoutesByTo {
   '/api/public/vault-pin': typeof ApiPublicVaultPinRoute
   '/api/public/vault-pin-recovery': typeof ApiPublicVaultPinRecoveryRoute
   '/api/public/vault-reset-code': typeof ApiPublicVaultResetCodeRoute
+  '/api/public/vault-send': typeof ApiPublicVaultSendRoute
+  '/api/public/vault-send-recipients': typeof ApiPublicVaultSendRecipientsRoute
   '/api/public/vault-withdrawal': typeof ApiPublicVaultWithdrawalRoute
   '/api/public/vault-withdrawal-code': typeof ApiPublicVaultWithdrawalCodeRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -1621,6 +1671,8 @@ export interface FileRoutesById {
   '/api/public/milling-desk': typeof ApiPublicMillingDeskRoute
   '/api/public/milling-hulling': typeof ApiPublicMillingHullingRoute
   '/api/public/milling-payment': typeof ApiPublicMillingPaymentRoute
+  '/api/public/my-loans': typeof ApiPublicMyLoansRoute
+  '/api/public/overdraft': typeof ApiPublicOverdraftRoute
   '/api/public/payment-tracker': typeof ApiPublicPaymentTrackerRoute
   '/api/public/procurement-desk': typeof ApiPublicProcurementDeskRoute
   '/api/public/procurement-reminder': typeof ApiPublicProcurementReminderRoute
@@ -1631,6 +1683,8 @@ export interface FileRoutesById {
   '/api/public/quality-assessment': typeof ApiPublicQualityAssessmentRoute
   '/api/public/quality-assessment-check': typeof ApiPublicQualityAssessmentCheckRoute
   '/api/public/quality-desk': typeof ApiPublicQualityDeskRoute
+  '/api/public/salary-advance': typeof ApiPublicSalaryAdvanceRoute
+  '/api/public/salary-advance-repayment': typeof ApiPublicSalaryAdvanceRepaymentRoute
   '/api/public/sampling-order-notice': typeof ApiPublicSamplingOrderNoticeRoute
   '/api/public/sampling-orders': typeof ApiPublicSamplingOrdersRoute
   '/api/public/sign-in-code': typeof ApiPublicSignInCodeRouteWithChildren
@@ -1647,6 +1701,8 @@ export interface FileRoutesById {
   '/api/public/vault-pin': typeof ApiPublicVaultPinRoute
   '/api/public/vault-pin-recovery': typeof ApiPublicVaultPinRecoveryRoute
   '/api/public/vault-reset-code': typeof ApiPublicVaultResetCodeRoute
+  '/api/public/vault-send': typeof ApiPublicVaultSendRoute
+  '/api/public/vault-send-recipients': typeof ApiPublicVaultSendRecipientsRoute
   '/api/public/vault-withdrawal': typeof ApiPublicVaultWithdrawalRoute
   '/api/public/vault-withdrawal-code': typeof ApiPublicVaultWithdrawalCodeRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -1806,6 +1862,8 @@ export interface FileRouteTypes {
     | '/api/public/milling-desk'
     | '/api/public/milling-hulling'
     | '/api/public/milling-payment'
+    | '/api/public/my-loans'
+    | '/api/public/overdraft'
     | '/api/public/payment-tracker'
     | '/api/public/procurement-desk'
     | '/api/public/procurement-reminder'
@@ -1816,6 +1874,8 @@ export interface FileRouteTypes {
     | '/api/public/quality-assessment'
     | '/api/public/quality-assessment-check'
     | '/api/public/quality-desk'
+    | '/api/public/salary-advance'
+    | '/api/public/salary-advance-repayment'
     | '/api/public/sampling-order-notice'
     | '/api/public/sampling-orders'
     | '/api/public/sign-in-code'
@@ -1832,6 +1892,8 @@ export interface FileRouteTypes {
     | '/api/public/vault-pin'
     | '/api/public/vault-pin-recovery'
     | '/api/public/vault-reset-code'
+    | '/api/public/vault-send'
+    | '/api/public/vault-send-recipients'
     | '/api/public/vault-withdrawal'
     | '/api/public/vault-withdrawal-code'
     | '/api/public/version'
@@ -1989,6 +2051,8 @@ export interface FileRouteTypes {
     | '/api/public/milling-desk'
     | '/api/public/milling-hulling'
     | '/api/public/milling-payment'
+    | '/api/public/my-loans'
+    | '/api/public/overdraft'
     | '/api/public/payment-tracker'
     | '/api/public/procurement-desk'
     | '/api/public/procurement-reminder'
@@ -1999,6 +2063,8 @@ export interface FileRouteTypes {
     | '/api/public/quality-assessment'
     | '/api/public/quality-assessment-check'
     | '/api/public/quality-desk'
+    | '/api/public/salary-advance'
+    | '/api/public/salary-advance-repayment'
     | '/api/public/sampling-order-notice'
     | '/api/public/sampling-orders'
     | '/api/public/sign-in-code'
@@ -2015,6 +2081,8 @@ export interface FileRouteTypes {
     | '/api/public/vault-pin'
     | '/api/public/vault-pin-recovery'
     | '/api/public/vault-reset-code'
+    | '/api/public/vault-send'
+    | '/api/public/vault-send-recipients'
     | '/api/public/vault-withdrawal'
     | '/api/public/vault-withdrawal-code'
     | '/api/public/version'
@@ -2172,6 +2240,8 @@ export interface FileRouteTypes {
     | '/api/public/milling-desk'
     | '/api/public/milling-hulling'
     | '/api/public/milling-payment'
+    | '/api/public/my-loans'
+    | '/api/public/overdraft'
     | '/api/public/payment-tracker'
     | '/api/public/procurement-desk'
     | '/api/public/procurement-reminder'
@@ -2182,6 +2252,8 @@ export interface FileRouteTypes {
     | '/api/public/quality-assessment'
     | '/api/public/quality-assessment-check'
     | '/api/public/quality-desk'
+    | '/api/public/salary-advance'
+    | '/api/public/salary-advance-repayment'
     | '/api/public/sampling-order-notice'
     | '/api/public/sampling-orders'
     | '/api/public/sign-in-code'
@@ -2198,6 +2270,8 @@ export interface FileRouteTypes {
     | '/api/public/vault-pin'
     | '/api/public/vault-pin-recovery'
     | '/api/public/vault-reset-code'
+    | '/api/public/vault-send'
+    | '/api/public/vault-send-recipients'
     | '/api/public/vault-withdrawal'
     | '/api/public/vault-withdrawal-code'
     | '/api/public/version'
@@ -2356,6 +2430,8 @@ export interface RootRouteChildren {
   ApiPublicMillingDeskRoute: typeof ApiPublicMillingDeskRoute
   ApiPublicMillingHullingRoute: typeof ApiPublicMillingHullingRoute
   ApiPublicMillingPaymentRoute: typeof ApiPublicMillingPaymentRoute
+  ApiPublicMyLoansRoute: typeof ApiPublicMyLoansRoute
+  ApiPublicOverdraftRoute: typeof ApiPublicOverdraftRoute
   ApiPublicPaymentTrackerRoute: typeof ApiPublicPaymentTrackerRoute
   ApiPublicProcurementDeskRoute: typeof ApiPublicProcurementDeskRoute
   ApiPublicProcurementReminderRoute: typeof ApiPublicProcurementReminderRoute
@@ -2366,6 +2442,8 @@ export interface RootRouteChildren {
   ApiPublicQualityAssessmentRoute: typeof ApiPublicQualityAssessmentRoute
   ApiPublicQualityAssessmentCheckRoute: typeof ApiPublicQualityAssessmentCheckRoute
   ApiPublicQualityDeskRoute: typeof ApiPublicQualityDeskRoute
+  ApiPublicSalaryAdvanceRoute: typeof ApiPublicSalaryAdvanceRoute
+  ApiPublicSalaryAdvanceRepaymentRoute: typeof ApiPublicSalaryAdvanceRepaymentRoute
   ApiPublicSamplingOrderNoticeRoute: typeof ApiPublicSamplingOrderNoticeRoute
   ApiPublicSamplingOrdersRoute: typeof ApiPublicSamplingOrdersRoute
   ApiPublicSignInCodeRoute: typeof ApiPublicSignInCodeRouteWithChildren
@@ -2382,6 +2460,8 @@ export interface RootRouteChildren {
   ApiPublicVaultPinRoute: typeof ApiPublicVaultPinRoute
   ApiPublicVaultPinRecoveryRoute: typeof ApiPublicVaultPinRecoveryRoute
   ApiPublicVaultResetCodeRoute: typeof ApiPublicVaultResetCodeRoute
+  ApiPublicVaultSendRoute: typeof ApiPublicVaultSendRoute
+  ApiPublicVaultSendRecipientsRoute: typeof ApiPublicVaultSendRecipientsRoute
   ApiPublicVaultWithdrawalRoute: typeof ApiPublicVaultWithdrawalRoute
   ApiPublicVaultWithdrawalCodeRoute: typeof ApiPublicVaultWithdrawalCodeRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
@@ -3368,6 +3448,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMillingPaymentRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/my-loans': {
+      id: '/api/public/my-loans'
+      path: '/api/public/my-loans'
+      fullPath: '/api/public/my-loans'
+      preLoaderRoute: typeof ApiPublicMyLoansRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/overdraft': {
+      id: '/api/public/overdraft'
+      path: '/api/public/overdraft'
+      fullPath: '/api/public/overdraft'
+      preLoaderRoute: typeof ApiPublicOverdraftRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/payment-tracker': {
       id: '/api/public/payment-tracker'
       path: '/api/public/payment-tracker'
@@ -3436,6 +3530,20 @@ declare module '@tanstack/react-router' {
       path: '/api/public/quality-desk'
       fullPath: '/api/public/quality-desk'
       preLoaderRoute: typeof ApiPublicQualityDeskRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/salary-advance': {
+      id: '/api/public/salary-advance'
+      path: '/api/public/salary-advance'
+      fullPath: '/api/public/salary-advance'
+      preLoaderRoute: typeof ApiPublicSalaryAdvanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/salary-advance-repayment': {
+      id: '/api/public/salary-advance-repayment'
+      path: '/api/public/salary-advance-repayment'
+      fullPath: '/api/public/salary-advance-repayment'
+      preLoaderRoute: typeof ApiPublicSalaryAdvanceRepaymentRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/sampling-order-notice': {
@@ -3548,6 +3656,20 @@ declare module '@tanstack/react-router' {
       path: '/api/public/vault-reset-code'
       fullPath: '/api/public/vault-reset-code'
       preLoaderRoute: typeof ApiPublicVaultResetCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/vault-send': {
+      id: '/api/public/vault-send'
+      path: '/api/public/vault-send'
+      fullPath: '/api/public/vault-send'
+      preLoaderRoute: typeof ApiPublicVaultSendRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/vault-send-recipients': {
+      id: '/api/public/vault-send-recipients'
+      path: '/api/public/vault-send-recipients'
+      fullPath: '/api/public/vault-send-recipients'
+      preLoaderRoute: typeof ApiPublicVaultSendRecipientsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/vault-withdrawal': {
@@ -3822,6 +3944,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMillingDeskRoute: ApiPublicMillingDeskRoute,
   ApiPublicMillingHullingRoute: ApiPublicMillingHullingRoute,
   ApiPublicMillingPaymentRoute: ApiPublicMillingPaymentRoute,
+  ApiPublicMyLoansRoute: ApiPublicMyLoansRoute,
+  ApiPublicOverdraftRoute: ApiPublicOverdraftRoute,
   ApiPublicPaymentTrackerRoute: ApiPublicPaymentTrackerRoute,
   ApiPublicProcurementDeskRoute: ApiPublicProcurementDeskRoute,
   ApiPublicProcurementReminderRoute: ApiPublicProcurementReminderRoute,
@@ -3832,6 +3956,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicQualityAssessmentRoute: ApiPublicQualityAssessmentRoute,
   ApiPublicQualityAssessmentCheckRoute: ApiPublicQualityAssessmentCheckRoute,
   ApiPublicQualityDeskRoute: ApiPublicQualityDeskRoute,
+  ApiPublicSalaryAdvanceRoute: ApiPublicSalaryAdvanceRoute,
+  ApiPublicSalaryAdvanceRepaymentRoute: ApiPublicSalaryAdvanceRepaymentRoute,
   ApiPublicSamplingOrderNoticeRoute: ApiPublicSamplingOrderNoticeRoute,
   ApiPublicSamplingOrdersRoute: ApiPublicSamplingOrdersRoute,
   ApiPublicSignInCodeRoute: ApiPublicSignInCodeRouteWithChildren,
@@ -3848,6 +3974,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicVaultPinRoute: ApiPublicVaultPinRoute,
   ApiPublicVaultPinRecoveryRoute: ApiPublicVaultPinRecoveryRoute,
   ApiPublicVaultResetCodeRoute: ApiPublicVaultResetCodeRoute,
+  ApiPublicVaultSendRoute: ApiPublicVaultSendRoute,
+  ApiPublicVaultSendRecipientsRoute: ApiPublicVaultSendRecipientsRoute,
   ApiPublicVaultWithdrawalRoute: ApiPublicVaultWithdrawalRoute,
   ApiPublicVaultWithdrawalCodeRoute: ApiPublicVaultWithdrawalCodeRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,

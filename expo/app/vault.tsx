@@ -512,9 +512,9 @@ export default function VaultScreen() {
 
   const shortcuts = info
     ? [
-        { label: "Loans", detail: "Request, track and repay your loans", link: info.links.loans },
-        { label: "Salary advances", detail: "Request an advance and see recoveries", link: info.links.loans },
-        { label: "Overdraft", detail: "Apply for or draw on your overdraft", link: info.links.overdraft },
+        { label: "Loans", detail: "See what you owe and your installments", href: "/vault-loans" as const },
+        { label: "Salary advance", detail: "Request an advance or repay it", href: "/vault-advance" as const },
+        { label: "Overdraft", detail: "Turn it on and see what you owe", href: "/vault-overdraft" as const },
       ]
     : [];
 
@@ -605,6 +605,9 @@ export default function VaultScreen() {
         <Button variant="tinted" className="min-h-[48px] flex-1" onPress={() => router.push("/vault-deposit")}>
           Deposit
         </Button>
+        <Button variant="tinted" className="min-h-[48px] flex-1" onPress={() => router.push("/vault-send")}>
+          Send
+        </Button>
         <Button className="min-h-[48px] flex-1" onPress={() => router.push("/vault-withdraw")}>
           Withdraw
         </Button>
@@ -649,8 +652,8 @@ export default function VaultScreen() {
           <Pressable
             key={shortcut.label}
             accessibilityRole="button"
-            accessibilityLabel={`${shortcut.label}, opens the website`}
-            onPress={() => openSite(shortcut.link)}
+            accessibilityLabel={shortcut.label}
+            onPress={() => router.push(shortcut.href)}
             className={`min-h-[64px] flex-row items-center gap-item bg-card px-inset py-item active:bg-secondary ${index === 0 ? "rounded-t-card" : "border-t-hairline border-border"} ${index === shortcuts.length - 1 ? "rounded-b-card" : ""}`}
           >
             <View className="flex-1">
@@ -665,8 +668,7 @@ export default function VaultScreen() {
       </View>
 
       <Text variant="caption" className="mt-group">
-        Loans, advances and overdraft open on the website, which asks for your vault PIN again. Cash and bank
-        withdrawals, sending money, statements and savings are on the website too.
+        Asking for a loan or repaying one, cash and bank withdrawals, statements and savings are on the website.
       </Text>
       {url ? (
         <Button variant="tinted" className="mt-item min-h-[48px]" onPress={() => openSite(url)}>
