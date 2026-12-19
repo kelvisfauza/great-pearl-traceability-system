@@ -559,7 +559,7 @@ const QuickLoans = ({ approvalDesk = false }: { approvalDesk?: boolean }) => {
         guarantor_name: needsGuarantor ? guarantor.name : null,
         guarantor_phone: needsGuarantor ? (guarantor.phone || '') : null,
         guarantor_approval_code: approvalCode,
-        guarantor_approved: needsGuarantor ? false : true,
+        guarantor_approved: false,
         guarantor2_id: guarantor2 ? guarantor2.id : null,
         guarantor2_email: guarantor2 ? guarantor2.email : null,
         guarantor2_name: guarantor2 ? guarantor2.name : null,

@@ -1091,6 +1091,121 @@
       }
     },
     {
+      "name": "evaluateMyLoan",
+      "method": "POST",
+      "path": "/api/public/loan-evaluation",
+      "file": "src/routes/api/public/loan-evaluation.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "quick",
+              "long_term",
+              "pure_salary"
+            ]
+          },
+          "amount": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 100000000
+          },
+          "months": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          }
+        },
+        "required": [
+          "kind",
+          "amount",
+          "months"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "evaluation": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "decision": {
+                    "type": "string"
+                  },
+                  "verdict": {
+                    "type": "string"
+                  },
+                  "maxLimit": {
+                    "type": "number"
+                  },
+                  "recommended": {
+                    "type": "number"
+                  },
+                  "riskScore": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "riskCoverPercent": {
+                    "type": "number"
+                  },
+                  "factors": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "validUntil": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "decision",
+                  "verdict",
+                  "maxLimit",
+                  "recommended",
+                  "riskScore",
+                  "riskCoverPercent",
+                  "factors",
+                  "validUntil"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "ok",
+          "message",
+          "evaluation"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getDailyProcurementReport",
       "method": "GET",
       "path": "/api/public/procurement-report",
@@ -1767,6 +1882,317 @@
           "summary",
           "active",
           "soldOut"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getLoanRequestDesk",
+      "method": "GET",
+      "path": "/api/public/loan-request",
+      "file": "src/routes/api/public/loan-request.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "closed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "borrowerName": {
+            "type": "string"
+          },
+          "evaluationFee": {
+            "type": "number"
+          },
+          "salaryLoanMonthly": {
+            "type": "number"
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "quick",
+                    "long_term",
+                    "pure_salary"
+                  ]
+                },
+                "label": {
+                  "type": "string"
+                },
+                "monthlyRate": {
+                  "type": "number"
+                },
+                "maxRate": {
+                  "type": "number"
+                },
+                "maxMonths": {
+                  "type": "number"
+                },
+                "frequencies": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "string",
+                        "enum": [
+                          "weekly",
+                          "monthly",
+                          "bullet"
+                        ]
+                      },
+                      "label": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "label"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "needsGuarantor": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "kind",
+                "label",
+                "monthlyRate",
+                "maxRate",
+                "maxMonths",
+                "frequencies",
+                "needsGuarantor"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "guarantors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "closed",
+          "borrowerName",
+          "evaluationFee",
+          "salaryLoanMonthly",
+          "products",
+          "guarantors"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getLoanTerms",
+      "method": "POST",
+      "path": "/api/public/loan-terms",
+      "file": "src/routes/api/public/loan-terms.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "quick",
+              "long_term",
+              "pure_salary"
+            ]
+          },
+          "amount": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 100000000
+          },
+          "months": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "weekly",
+              "monthly",
+              "bullet"
+            ]
+          },
+          "guarantorId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "evaluationId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          }
+        },
+        "required": [
+          "kind",
+          "amount",
+          "months",
+          "frequency",
+          "evaluationId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "terms": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "product": {
+                    "type": "string"
+                  },
+                  "requested": {
+                    "type": "number"
+                  },
+                  "evaluationFee": {
+                    "type": "number"
+                  },
+                  "riskCoverFee": {
+                    "type": "number"
+                  },
+                  "payout": {
+                    "type": "number"
+                  },
+                  "principal": {
+                    "type": "number"
+                  },
+                  "monthlyRate": {
+                    "type": "number"
+                  },
+                  "interest": {
+                    "type": "number"
+                  },
+                  "totalRepayable": {
+                    "type": "number"
+                  },
+                  "installments": {
+                    "type": "number"
+                  },
+                  "installment": {
+                    "type": "number"
+                  },
+                  "repayment": {
+                    "type": "string"
+                  },
+                  "firstDue": {
+                    "type": "string"
+                  },
+                  "guarantor": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "borrowerName": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "string"
+                  },
+                  "sections": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "string"
+                        },
+                        "body": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "title",
+                        "body"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "agreements": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "product",
+                  "requested",
+                  "evaluationFee",
+                  "riskCoverFee",
+                  "payout",
+                  "principal",
+                  "monthlyRate",
+                  "interest",
+                  "totalRepayable",
+                  "installments",
+                  "installment",
+                  "repayment",
+                  "firstDue",
+                  "guarantor",
+                  "borrowerName",
+                  "version",
+                  "sections",
+                  "agreements"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "ok",
+          "message",
+          "terms"
         ],
         "additionalProperties": false
       }
@@ -6238,6 +6664,92 @@
       }
     },
     {
+      "name": "submitLoanRequest",
+      "method": "POST",
+      "path": "/api/public/loan-request",
+      "file": "src/routes/api/public/loan-request.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "quick",
+              "long_term",
+              "pure_salary"
+            ]
+          },
+          "amount": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 100000000
+          },
+          "months": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "weekly",
+              "monthly",
+              "bullet"
+            ]
+          },
+          "guarantorId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "evaluationId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "signature": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "seenTotal": {
+            "type": "number"
+          },
+          "agreed": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "kind",
+          "amount",
+          "months",
+          "frequency",
+          "evaluationId",
+          "signature",
+          "seenTotal",
+          "agreed"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "verifySignInCode",
       "method": "POST",
       "path": "/api/public/sign-in-code/verify",
@@ -6289,6 +6801,7 @@
     "src/lib/api-schemas/approvals.ts": "sha256:07ce98936122f7ce0ef2be4d9660f225e7fa92b606e2fd157ddaebb29ea812c9",
     "src/lib/api-schemas/eudr.ts": "sha256:5a0fbb665cf210316328df13b751e3c40b904b13f037b2f29d0e1a6525a71e34",
     "src/lib/api-schemas/inventory.ts": "sha256:3855275105df58fde3a0b047b6c237bcb62e6c746a79c4c561745584bfd9b518",
+    "src/lib/api-schemas/loan-request.ts": "sha256:5c414e4035ebfc9bf73dbcd9d4b16d1fe2b588e3082628d9581361ffd94f37ff",
     "src/lib/api-schemas/milling.ts": "sha256:ef1fd8224c3cc25b3be0de52333a39736b67bfcaeffb90c65684a8395807e546",
     "src/lib/api-schemas/procurement.ts": "sha256:10ce854569a052cb46bfea60eee0298cde4fddb52c18bcd383a406c81d7bbcfd",
     "src/lib/api-schemas/quality.ts": "sha256:dbdf2ebae4ba210e328e08a23b4e8eeb7e2bfc2fa37c837c193b709ff920e177",
@@ -6312,6 +6825,11 @@
     "src/lib/inventory-stock.server.ts": "sha256:644078117ce0d60b447d156b1d4b0289d764fc272f51c4b9b3ab71b0ffb3ddf5",
     "src/lib/inventoryStock.ts": "sha256:ae70b2d92debb423556358728459197d1ff8849e5027e8a84cdf986666d0c839",
     "src/lib/lab-samples.server.ts": "sha256:c30e1ec6205c8ed9e03c314736f18332bf8b2185558527c10387a113d57af06e",
+    "src/lib/loan-request.server.ts": "sha256:1939095356ec29b49e3d8203e4d537d22c5e78698c774b22b94344aaf90a156b",
+    "src/lib/loanMath.ts": "sha256:c2beec1fe7296612f170928e99b0e246e8cdba7d60a907bf47034e6dfdedfa96",
+    "src/lib/loanRequest.ts": "sha256:4c3f9a34af6ec62048d092230204ffcf0804a9b421d6b469ca94b889e2ef72c3",
+    "src/lib/loanRiskCover.ts": "sha256:e311e0c129687cc298ec54a50f2e04abf9dbb28c8dbe5c39b2b793ce89c39750",
+    "src/lib/loanTerms.ts": "sha256:bde7c65e74dcb08e7dcd935f93a821a888b351b10da402df54476d4eb3a9c2d4",
     "src/lib/loanView.ts": "sha256:b0dbca34e1dcdf72c07f1c791a2a8f08f84b72796b58762f925f3afc53fb4963",
     "src/lib/milling-desk.server.ts": "sha256:b4b4c2cdd2b73fca1bbd40cc678342d4f78550f22fe849a1b0d51b3fad3cef77",
     "src/lib/milling-record.server.ts": "sha256:6810c7a6d37f50e382d523ce007ca9267a3db4cc170f602e251c9f43c37e9ee4",
@@ -6367,6 +6885,9 @@
     "src/routes/api/public/inventory-batch.ts": "sha256:e8bd2049492dbe860f26117556776a6605e1e9a73f6d4e2528c7c0c7287e4113",
     "src/routes/api/public/inventory-stock.ts": "sha256:c6536a75afe3f8bb07e6b0e31c01b26e94d2aa90e2f247aa0cbcd69f3e00a358",
     "src/routes/api/public/lab-samples.ts": "sha256:df53945b3cdd5c33e92d787c915532ed88f1bc8c4f98026a6350a6cbcc814b9d",
+    "src/routes/api/public/loan-evaluation.ts": "sha256:1fd878f751c772b9adcd8c04eabfa7ba719ed473576ef64d1744d2aaab3b3af1",
+    "src/routes/api/public/loan-request.ts": "sha256:ba3e03a73208aa5fc20c22253d7117f1f0dd448eff430988834251ede7ee2c69",
+    "src/routes/api/public/loan-terms.ts": "sha256:65452751728ab4247acd77d1c49860f6a113bca96b259eae1961c2e89418b6a5",
     "src/routes/api/public/milling-customers.ts": "sha256:c17d1a96aa27d40c858273adb0cc3e9a9a09952b518b3bab48a6528adb6c8da8",
     "src/routes/api/public/milling-desk.ts": "sha256:0a493caea449a0dcdebc71a0a16ce7a2812f0e9951a28b72951dc558c8d4437e",
     "src/routes/api/public/milling-hulling.ts": "sha256:073fbb299b6876f90db83718f7613d7c4329743dc3d9d686c4fa98b9babf5baa",

@@ -266,6 +266,30 @@ export function decideProcurementReview(input: DecideProcurementReviewInput): Pr
   return api.post<DecideProcurementReviewOutput>(`/api/public/procurement-review`, input);
 }
 
+export interface EvaluateMyLoanInput {
+  kind: "quick" | "long_term" | "pure_salary";
+  amount: number;
+  months: number;
+}
+export interface EvaluateMyLoanOutput {
+  ok: boolean;
+  message: string;
+  evaluation: {
+    id: string;
+    decision: string;
+    verdict: string;
+    maxLimit: number;
+    recommended: number;
+    riskScore: number | null;
+    riskCoverPercent: number;
+    factors: string[];
+    validUntil: string;
+  } | null;
+}
+export function evaluateMyLoan(input: EvaluateMyLoanInput): Promise<EvaluateMyLoanOutput> {
+  return api.post<EvaluateMyLoanOutput>(`/api/public/loan-evaluation`, input);
+}
+
 export interface GetDailyProcurementReportOutput {
   date: string;
   filingAs: string;
@@ -428,6 +452,71 @@ export interface GetInventoryStockOutput {
 }
 export function getInventoryStock(input: GetInventoryStockInput = {}): Promise<GetInventoryStockOutput> {
   return api.get<GetInventoryStockOutput>(`/api/public/inventory-stock` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface GetLoanRequestDeskOutput {
+  closed: string | null;
+  borrowerName: string;
+  evaluationFee: number;
+  salaryLoanMonthly: number;
+  products: {
+    kind: "quick" | "long_term" | "pure_salary" | "__unknown__";
+    label: string;
+    monthlyRate: number;
+    maxRate: number;
+    maxMonths: number;
+    frequencies: {
+      value: "weekly" | "monthly" | "bullet" | "__unknown__";
+      label: string;
+    }[];
+    needsGuarantor: boolean;
+  }[];
+  guarantors: {
+    id: string;
+    name: string;
+  }[];
+}
+export function getLoanRequestDesk(): Promise<GetLoanRequestDeskOutput> {
+  return api.get<GetLoanRequestDeskOutput>(`/api/public/loan-request`).then((data) => _knownEnums(data, {"props":{"products":{"items":{"props":{"kind":{"enum":["quick","long_term","pure_salary"]},"frequencies":{"items":{"props":{"value":{"enum":["weekly","monthly","bullet"]}}}}}}}}}) as GetLoanRequestDeskOutput);
+}
+
+export interface GetLoanTermsInput {
+  kind: "quick" | "long_term" | "pure_salary";
+  amount: number;
+  months: number;
+  frequency: "weekly" | "monthly" | "bullet";
+  guarantorId?: string;
+  evaluationId: string;
+}
+export interface GetLoanTermsOutput {
+  ok: boolean;
+  message: string;
+  terms: {
+    product: string;
+    requested: number;
+    evaluationFee: number;
+    riskCoverFee: number;
+    payout: number;
+    principal: number;
+    monthlyRate: number;
+    interest: number;
+    totalRepayable: number;
+    installments: number;
+    installment: number;
+    repayment: string;
+    firstDue: string;
+    guarantor: string | null;
+    borrowerName: string;
+    version: string;
+    sections: {
+      title: string;
+      body: string;
+    }[];
+    agreements: string[];
+  } | null;
+}
+export function getLoanTerms(input: GetLoanTermsInput): Promise<GetLoanTermsOutput> {
+  return api.post<GetLoanTermsOutput>(`/api/public/loan-terms`, input);
 }
 
 export interface GetMillingDeskOutput {
@@ -1362,6 +1451,25 @@ export interface StartQualityAssessmentOutput {
 }
 export function startQualityAssessment(input: StartQualityAssessmentInput): Promise<StartQualityAssessmentOutput> {
   return api.get<StartQualityAssessmentOutput>(`/api/public/quality-assessment` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"route":{"enum":["finance","approval"]}}}) as StartQualityAssessmentOutput);
+}
+
+export interface SubmitLoanRequestInput {
+  kind: "quick" | "long_term" | "pure_salary";
+  amount: number;
+  months: number;
+  frequency: "weekly" | "monthly" | "bullet";
+  guarantorId?: string;
+  evaluationId: string;
+  signature: string;
+  seenTotal: number;
+  agreed: true;
+}
+export interface SubmitLoanRequestOutput {
+  ok: boolean;
+  message: string;
+}
+export function submitLoanRequest(input: SubmitLoanRequestInput): Promise<SubmitLoanRequestOutput> {
+  return api.post<SubmitLoanRequestOutput>(`/api/public/loan-request`, input);
 }
 
 export interface VerifySignInCodeInput {

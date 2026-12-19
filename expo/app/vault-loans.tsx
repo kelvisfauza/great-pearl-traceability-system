@@ -1,6 +1,6 @@
-import { Redirect, Stack } from "expo-router";
+import { Redirect, Stack, useFocusEffect } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { FlatList, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -18,7 +18,7 @@ type Loan = Desk["loans"][number];
 type State = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; desk: Desk };
 
 export default function VaultLoansScreen() {
-  const { ready, open, touch, failure } = useVaultScreen();
+  const { ready, open, touch, failure, router } = useVaultScreen();
   const insets = useSafeAreaInsets();
   const [state, setState] = useState<State>({ kind: "loading" });
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -32,9 +32,12 @@ export default function VaultLoansScreen() {
     }
   }, [failure]);
 
-  useEffect(() => {
-    if (ready) void load();
-  }, [load, ready]);
+  // Refetched each time the screen comes back, so a loan just asked for shows at once.
+  useFocusEffect(
+    useCallback(() => {
+      if (ready) void load();
+    }, [load, ready]),
+  );
 
   if (!ready) return <Redirect href="/" />;
   if (!open) return <Redirect href="/vault" />;
@@ -73,11 +76,14 @@ export default function VaultLoansScreen() {
           <Text accessibilityLabel={`You owe on your loans ${ugx(owed)}`} className="mt-inline font-display text-foreground" style={{ fontSize: 36, lineHeight: 44 }}>
             {ugx(owed)}
           </Text>
-          <Button variant="tinted" className="mt-item min-h-[48px]" accessibilityLabel="Request or repay a loan, opens the website" onPress={openSite}>
-            Request or repay on the website
+          <Button className="mt-item min-h-[48px]" onPress={() => router.push("/vault-loan-request")}>
+            Ask for a loan
+          </Button>
+          <Button variant="tinted" className="mt-stack min-h-[48px]" accessibilityLabel="Repay a loan, opens the website" onPress={openSite}>
+            Repay on the website
           </Button>
           <Text variant="caption" className="mt-inline">
-            Asking for a loan, repaying one, top-ups and guarantor replies are done on the website, which asks for your vault PIN again.
+            Repaying a loan, top-ups, the Employee Business Loan and guarantor replies are done on the website, which asks for your vault PIN again.
           </Text>
           {desk.guaranteeing.length > 0 ? (
             <View className="mt-group">
@@ -165,7 +171,7 @@ export default function VaultLoansScreen() {
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={[readable, { paddingTop: space.margin, paddingBottom: insets.bottom + space.group, paddingLeft: insets.left + space.margin, paddingRight: insets.right + space.margin }]}
         ListHeaderComponent={header}
-        ListEmptyComponent={desk ? <Text variant="caption">You have not taken a loan yet. A loan you ask for on the website shows here.</Text> : undefined}
+        ListEmptyComponent={desk ? <Text variant="caption">You have not taken a loan yet. A loan you ask for shows here.</Text> : undefined}
         renderItem={({ item }) => card(item)}
       />
     </View>

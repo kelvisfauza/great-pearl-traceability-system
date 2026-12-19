@@ -143,6 +143,9 @@ import { Route as ApiPublicEudrDocumentRouteImport } from './routes/api/public/e
 import { Route as ApiPublicInventoryBatchRouteImport } from './routes/api/public/inventory-batch'
 import { Route as ApiPublicInventoryStockRouteImport } from './routes/api/public/inventory-stock'
 import { Route as ApiPublicLabSamplesRouteImport } from './routes/api/public/lab-samples'
+import { Route as ApiPublicLoanEvaluationRouteImport } from './routes/api/public/loan-evaluation'
+import { Route as ApiPublicLoanRequestRouteImport } from './routes/api/public/loan-request'
+import { Route as ApiPublicLoanTermsRouteImport } from './routes/api/public/loan-terms'
 import { Route as ApiPublicMillingCustomersRouteImport } from './routes/api/public/milling-customers'
 import { Route as ApiPublicMillingDeskRouteImport } from './routes/api/public/milling-desk'
 import { Route as ApiPublicMillingHullingRouteImport } from './routes/api/public/milling-hulling'
@@ -868,6 +871,21 @@ const ApiPublicLabSamplesRoute = ApiPublicLabSamplesRouteImport.update({
   path: '/api/public/lab-samples',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicLoanEvaluationRoute = ApiPublicLoanEvaluationRouteImport.update({
+  id: '/api/public/loan-evaluation',
+  path: '/api/public/loan-evaluation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicLoanRequestRoute = ApiPublicLoanRequestRouteImport.update({
+  id: '/api/public/loan-request',
+  path: '/api/public/loan-request',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicLoanTermsRoute = ApiPublicLoanTermsRouteImport.update({
+  id: '/api/public/loan-terms',
+  path: '/api/public/loan-terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicMillingCustomersRoute =
   ApiPublicMillingCustomersRouteImport.update({
     id: '/api/public/milling-customers',
@@ -1288,6 +1306,9 @@ export interface FileRoutesByFullPath {
   '/api/public/inventory-batch': typeof ApiPublicInventoryBatchRoute
   '/api/public/inventory-stock': typeof ApiPublicInventoryStockRoute
   '/api/public/lab-samples': typeof ApiPublicLabSamplesRoute
+  '/api/public/loan-evaluation': typeof ApiPublicLoanEvaluationRoute
+  '/api/public/loan-request': typeof ApiPublicLoanRequestRoute
+  '/api/public/loan-terms': typeof ApiPublicLoanTermsRoute
   '/api/public/milling-customers': typeof ApiPublicMillingCustomersRoute
   '/api/public/milling-desk': typeof ApiPublicMillingDeskRoute
   '/api/public/milling-hulling': typeof ApiPublicMillingHullingRoute
@@ -1477,6 +1498,9 @@ export interface FileRoutesByTo {
   '/api/public/inventory-batch': typeof ApiPublicInventoryBatchRoute
   '/api/public/inventory-stock': typeof ApiPublicInventoryStockRoute
   '/api/public/lab-samples': typeof ApiPublicLabSamplesRoute
+  '/api/public/loan-evaluation': typeof ApiPublicLoanEvaluationRoute
+  '/api/public/loan-request': typeof ApiPublicLoanRequestRoute
+  '/api/public/loan-terms': typeof ApiPublicLoanTermsRoute
   '/api/public/milling-customers': typeof ApiPublicMillingCustomersRoute
   '/api/public/milling-desk': typeof ApiPublicMillingDeskRoute
   '/api/public/milling-hulling': typeof ApiPublicMillingHullingRoute
@@ -1667,6 +1691,9 @@ export interface FileRoutesById {
   '/api/public/inventory-batch': typeof ApiPublicInventoryBatchRoute
   '/api/public/inventory-stock': typeof ApiPublicInventoryStockRoute
   '/api/public/lab-samples': typeof ApiPublicLabSamplesRoute
+  '/api/public/loan-evaluation': typeof ApiPublicLoanEvaluationRoute
+  '/api/public/loan-request': typeof ApiPublicLoanRequestRoute
+  '/api/public/loan-terms': typeof ApiPublicLoanTermsRoute
   '/api/public/milling-customers': typeof ApiPublicMillingCustomersRoute
   '/api/public/milling-desk': typeof ApiPublicMillingDeskRoute
   '/api/public/milling-hulling': typeof ApiPublicMillingHullingRoute
@@ -1858,6 +1885,9 @@ export interface FileRouteTypes {
     | '/api/public/inventory-batch'
     | '/api/public/inventory-stock'
     | '/api/public/lab-samples'
+    | '/api/public/loan-evaluation'
+    | '/api/public/loan-request'
+    | '/api/public/loan-terms'
     | '/api/public/milling-customers'
     | '/api/public/milling-desk'
     | '/api/public/milling-hulling'
@@ -2047,6 +2077,9 @@ export interface FileRouteTypes {
     | '/api/public/inventory-batch'
     | '/api/public/inventory-stock'
     | '/api/public/lab-samples'
+    | '/api/public/loan-evaluation'
+    | '/api/public/loan-request'
+    | '/api/public/loan-terms'
     | '/api/public/milling-customers'
     | '/api/public/milling-desk'
     | '/api/public/milling-hulling'
@@ -2236,6 +2269,9 @@ export interface FileRouteTypes {
     | '/api/public/inventory-batch'
     | '/api/public/inventory-stock'
     | '/api/public/lab-samples'
+    | '/api/public/loan-evaluation'
+    | '/api/public/loan-request'
+    | '/api/public/loan-terms'
     | '/api/public/milling-customers'
     | '/api/public/milling-desk'
     | '/api/public/milling-hulling'
@@ -2426,6 +2462,9 @@ export interface RootRouteChildren {
   ApiPublicInventoryBatchRoute: typeof ApiPublicInventoryBatchRoute
   ApiPublicInventoryStockRoute: typeof ApiPublicInventoryStockRoute
   ApiPublicLabSamplesRoute: typeof ApiPublicLabSamplesRoute
+  ApiPublicLoanEvaluationRoute: typeof ApiPublicLoanEvaluationRoute
+  ApiPublicLoanRequestRoute: typeof ApiPublicLoanRequestRoute
+  ApiPublicLoanTermsRoute: typeof ApiPublicLoanTermsRoute
   ApiPublicMillingCustomersRoute: typeof ApiPublicMillingCustomersRoute
   ApiPublicMillingDeskRoute: typeof ApiPublicMillingDeskRoute
   ApiPublicMillingHullingRoute: typeof ApiPublicMillingHullingRoute
@@ -3420,6 +3459,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicLabSamplesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/loan-evaluation': {
+      id: '/api/public/loan-evaluation'
+      path: '/api/public/loan-evaluation'
+      fullPath: '/api/public/loan-evaluation'
+      preLoaderRoute: typeof ApiPublicLoanEvaluationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/loan-request': {
+      id: '/api/public/loan-request'
+      path: '/api/public/loan-request'
+      fullPath: '/api/public/loan-request'
+      preLoaderRoute: typeof ApiPublicLoanRequestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/loan-terms': {
+      id: '/api/public/loan-terms'
+      path: '/api/public/loan-terms'
+      fullPath: '/api/public/loan-terms'
+      preLoaderRoute: typeof ApiPublicLoanTermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/milling-customers': {
       id: '/api/public/milling-customers'
       path: '/api/public/milling-customers'
@@ -3940,6 +4000,9 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicInventoryBatchRoute: ApiPublicInventoryBatchRoute,
   ApiPublicInventoryStockRoute: ApiPublicInventoryStockRoute,
   ApiPublicLabSamplesRoute: ApiPublicLabSamplesRoute,
+  ApiPublicLoanEvaluationRoute: ApiPublicLoanEvaluationRoute,
+  ApiPublicLoanRequestRoute: ApiPublicLoanRequestRoute,
+  ApiPublicLoanTermsRoute: ApiPublicLoanTermsRoute,
   ApiPublicMillingCustomersRoute: ApiPublicMillingCustomersRoute,
   ApiPublicMillingDeskRoute: ApiPublicMillingDeskRoute,
   ApiPublicMillingHullingRoute: ApiPublicMillingHullingRoute,
