@@ -1466,10 +1466,14 @@ const QuickLoans = ({ approvalDesk = false }: { approvalDesk?: boolean }) => {
     const monthlyRate = LOAN_TYPE_CONFIG[(loan.loan_type || 'quick') as LoanType]?.monthlyRate
       ?? Number(loan.interest_rate)
       ?? 15;
-    const dailyRate = monthlyRate / 30 / 100;
-    const interestForDaysHeld = Math.ceil(loan.loan_amount * dailyRate * daysHeld);
+    // One division at the end, as the server does, so both reach the same whole shilling.
+    const interestForDaysHeld = Math.ceil((loan.loan_amount * monthlyRate * daysHeld) / 3000);
     const principalOwed = loan.loan_amount - (loan.paid_amount || 0);
-    return Math.max(0, Math.ceil(principalOwed + interestForDaysHeld));
+    // Penalties already charged are owed too, and the payoff is never more than the scheduled balance.
+    // The server works this out again (loan_early_payoff) and decides whether a payment closes the loan.
+    const early = Math.max(0, Math.ceil(principalOwed + interestForDaysHeld + (Number(loan.penalty_amount) || 0)));
+    const scheduled = Math.ceil(Number(loan.remaining_balance) || 0);
+    return scheduled > 0 ? Math.min(early, scheduled) : early;
   };
 
   // Wallet-based Loan Repayment

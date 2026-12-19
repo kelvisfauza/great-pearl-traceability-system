@@ -21425,6 +21425,25 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      loan_early_payoff: {
+        Args: {
+          p_loan: Omit<
+            Database["public"]["Tables"]["loans"]["Row"],
+            Database["public"]["Tables"]["loans"]["ComputedFields"]
+          >
+          p_today?: string
+        }
+        Returns: number
+      }
+      loan_early_payoff_by_id: { Args: { p_loan_id: string }; Returns: number }
+      loan_repay_wallet_available: {
+        Args: { p_email: string }
+        Returns: number
+      }
+      loan_wallet_repayment_quote: {
+        Args: { p_loan_id: string }
+        Returns: Json
+      }
       log_audit_action: {
         Args: {
           p_action: string
@@ -21707,6 +21726,15 @@ export type Database = {
       }
       remote_work_daily_summary: { Args: { p_date: string }; Returns: Json }
       remote_work_daily_timeline: { Args: { p_date: string }; Returns: Json }
+      repay_loan_from_wallet: {
+        Args: {
+          p_amount: number
+          p_loan_id: string
+          p_reference: string
+          p_seen_payoff: number
+        }
+        Returns: Json
+      }
       repay_salary_advance_from_wallet: {
         Args: {
           p_advance_id: string

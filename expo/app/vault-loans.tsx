@@ -79,11 +79,11 @@ export default function VaultLoansScreen() {
           <Button className="mt-item min-h-[48px]" onPress={() => router.push("/vault-loan-request")}>
             Ask for a loan
           </Button>
-          <Button variant="tinted" className="mt-stack min-h-[48px]" accessibilityLabel="Repay a loan, opens the website" onPress={openSite}>
-            Repay on the website
+          <Button variant="tinted" className="mt-stack min-h-[48px]" accessibilityLabel="More loan services, opens the website" onPress={openSite}>
+            More on the website
           </Button>
           <Text variant="caption" className="mt-inline">
-            Repaying a loan, top-ups, the Employee Business Loan and guarantor replies are done on the website, which asks for your vault PIN again.
+            Repaying by mobile money or with overdraft, top-ups, the Employee Business Loan and guarantor replies are done on the website, which asks for your vault PIN again.
           </Text>
           {desk.guaranteeing.length > 0 ? (
             <View className="mt-group">
@@ -135,6 +135,9 @@ export default function VaultLoansScreen() {
               </Text>
             ) : null}
             {loan.guarantor ? <Text variant="caption">Guarantor: {loan.guarantor}</Text> : null}
+            <Button className="mt-stack min-h-[48px]" accessibilityLabel={`Repay ${loan.kind} from wallet`} onPress={() => router.push({ pathname: "/vault-loan-repay", params: { id: loan.id } })}>
+              Repay from wallet
+            </Button>
             {loan.installments.length > 0 ? (
               <Button variant="ghost" className="mt-stack min-h-[44px]" accessibilityState={{ expanded: isOpen }} onPress={() => setExpanded(isOpen ? null : loan.id)}>
                 {isOpen ? "Hide installments" : `Show ${loan.installments.length} installments`}

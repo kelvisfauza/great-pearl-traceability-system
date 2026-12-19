@@ -28,7 +28,7 @@ Deno.serve(async (req) => {
 
   try {
     const body = await req.json();
-    const { loan_id, amount, method, notes, uses_overdraft, overdraft_portion, upfront_od_interest, close_loan } = body || {};
+    const { loan_id, amount, method, notes, uses_overdraft, overdraft_portion, upfront_od_interest } = body || {};
 
     if (!loan_id || !amount || amount <= 0 || !method) {
       return new Response(JSON.stringify({ ok: false, error: "loan_id, amount, method required" }), {
@@ -79,6 +79,24 @@ Deno.serve(async (req) => {
       });
     }
 
+    // 1b) What closes this loan today is worked out in the database, never taken from the caller:
+    //     principal still owed + daily interest for the days held + penalties, capped at the scheduled
+    //     balance. A payment above it is refused, and only a payment that reaches it closes the loan.
+    const { data: payoffRaw, error: payoffErr } = await supabase.rpc("loan_early_payoff_by_id", { p_loan_id: loan_id });
+    const payoff = Number(payoffRaw);
+    if (payoffErr || payoffRaw === null || !Number.isFinite(payoff)) throw new Error("Could not work out what is owed on this loan");
+    if (payoff <= 0) {
+      return new Response(JSON.stringify({ ok: false, error: "Nothing is owed on this loan." }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200,
+      });
+    }
+    if (Number(amount) > payoff) {
+      return new Response(JSON.stringify({ ok: false, error: `The most that can be paid on this loan now is UGX ${payoff.toLocaleString()}.`, payoff }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200,
+      });
+    }
+    const closeLoan = Number(amount) >= payoff;
+
     // 2) Resolve borrower user id
     const { data: emp } = await supabase
       .from("employees")
@@ -107,7 +125,8 @@ Deno.serve(async (req) => {
         method,
         source: "loan_repayment_out",
         paid_before: Number(loan.paid_amount) || 0,
-        close_loan: close_loan === true,
+        close_loan: closeLoan,
+        payoff_at_payment: payoff,
         notes: notes || null,
         uses_overdraft: uses_overdraft || false,
         overdraft_portion: overdraft_portion || 0,
@@ -135,12 +154,11 @@ Deno.serve(async (req) => {
       });
     }
 
-    // 4) Compute loan totals. `close_loan` = client signalled this is an
-    //    early payoff (interest was discounted to daily pro-rata), so we
-    //    close the loan even though scheduled remaining_balance > 0.
+    // 4) Compute loan totals. A payment that reaches today's payoff closes the
+    //    loan even though the scheduled remaining_balance is higher.
     const newPaidAmount = (Number(loan.paid_amount) || 0) + Number(amount);
     const rawRemaining = Math.max(0, (Number(loan.remaining_balance) || Number(loan.total_repayable) || 0) - Number(amount));
-    const isFullyPaid = close_loan === true || rawRemaining <= 0;
+    const isFullyPaid = closeLoan || rawRemaining <= 0;
     const newRemaining = isFullyPaid ? 0 : rawRemaining;
 
     const { error: updErr } = await supabase.from("loans").update({

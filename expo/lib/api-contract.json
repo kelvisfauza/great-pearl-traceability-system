@@ -1887,6 +1887,59 @@
       }
     },
     {
+      "name": "getLoanRepayment",
+      "method": "GET",
+      "path": "/api/public/loan-repayment",
+      "file": "src/routes/api/public/loan-repayment.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "loanId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          }
+        },
+        "required": [
+          "loanId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "payoff": {
+            "type": "number"
+          },
+          "remaining": {
+            "type": "number"
+          },
+          "walletAvailable": {
+            "type": "number"
+          },
+          "minimum": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "ok",
+          "message",
+          "payoff",
+          "remaining",
+          "walletAvailable",
+          "minimum"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getLoanRequestDesk",
       "method": "GET",
       "path": "/api/public/loan-request",
@@ -5776,6 +5829,75 @@
       }
     },
     {
+      "name": "repayMyLoan",
+      "method": "POST",
+      "path": "/api/public/loan-repayment",
+      "file": "src/routes/api/public/loan-repayment.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "loanId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "amount": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 100000000
+          },
+          "reference": {
+            "type": "string",
+            "pattern": "^LOANREPAY-WALLET-[0-9a-f]{8}-[0-9]{13}-[0-9A-Za-z]{4,8}$"
+          },
+          "seenPayoff": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "loanId",
+          "amount",
+          "reference",
+          "seenPayoff"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "closed": {
+            "type": "boolean"
+          },
+          "payoff": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "ok",
+          "message",
+          "closed",
+          "payoff"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "repayMySalaryAdvance",
       "method": "POST",
       "path": "/api/public/salary-advance-repayment",
@@ -6801,7 +6923,7 @@
     "src/lib/api-schemas/approvals.ts": "sha256:07ce98936122f7ce0ef2be4d9660f225e7fa92b606e2fd157ddaebb29ea812c9",
     "src/lib/api-schemas/eudr.ts": "sha256:5a0fbb665cf210316328df13b751e3c40b904b13f037b2f29d0e1a6525a71e34",
     "src/lib/api-schemas/inventory.ts": "sha256:3855275105df58fde3a0b047b6c237bcb62e6c746a79c4c561745584bfd9b518",
-    "src/lib/api-schemas/loan-request.ts": "sha256:5c414e4035ebfc9bf73dbcd9d4b16d1fe2b588e3082628d9581361ffd94f37ff",
+    "src/lib/api-schemas/loan-request.ts": "sha256:585cc1cdbe9a94ec45b11ca6d6c795c8ebc88f339762220ab593455b618d960d",
     "src/lib/api-schemas/milling.ts": "sha256:ef1fd8224c3cc25b3be0de52333a39736b67bfcaeffb90c65684a8395807e546",
     "src/lib/api-schemas/procurement.ts": "sha256:10ce854569a052cb46bfea60eee0298cde4fddb52c18bcd383a406c81d7bbcfd",
     "src/lib/api-schemas/quality.ts": "sha256:dbdf2ebae4ba210e328e08a23b4e8eeb7e2bfc2fa37c837c193b709ff920e177",
@@ -6825,6 +6947,7 @@
     "src/lib/inventory-stock.server.ts": "sha256:644078117ce0d60b447d156b1d4b0289d764fc272f51c4b9b3ab71b0ffb3ddf5",
     "src/lib/inventoryStock.ts": "sha256:ae70b2d92debb423556358728459197d1ff8849e5027e8a84cdf986666d0c839",
     "src/lib/lab-samples.server.ts": "sha256:c30e1ec6205c8ed9e03c314736f18332bf8b2185558527c10387a113d57af06e",
+    "src/lib/loan-repay.server.ts": "sha256:447748d92ba9f1d36e9d58d7a6be3a664a8a27c0c2904c36defd627cb76bd7ce",
     "src/lib/loan-request.server.ts": "sha256:1939095356ec29b49e3d8203e4d537d22c5e78698c774b22b94344aaf90a156b",
     "src/lib/loanMath.ts": "sha256:c2beec1fe7296612f170928e99b0e246e8cdba7d60a907bf47034e6dfdedfa96",
     "src/lib/loanRequest.ts": "sha256:4c3f9a34af6ec62048d092230204ffcf0804a9b421d6b469ca94b889e2ef72c3",
@@ -6886,6 +7009,7 @@
     "src/routes/api/public/inventory-stock.ts": "sha256:c6536a75afe3f8bb07e6b0e31c01b26e94d2aa90e2f247aa0cbcd69f3e00a358",
     "src/routes/api/public/lab-samples.ts": "sha256:df53945b3cdd5c33e92d787c915532ed88f1bc8c4f98026a6350a6cbcc814b9d",
     "src/routes/api/public/loan-evaluation.ts": "sha256:1fd878f751c772b9adcd8c04eabfa7ba719ed473576ef64d1744d2aaab3b3af1",
+    "src/routes/api/public/loan-repayment.ts": "sha256:37ccbbacc87ac9376252733ab88bb1bb99a51fbd050dd88c18eabd295d31218f",
     "src/routes/api/public/loan-request.ts": "sha256:ba3e03a73208aa5fc20c22253d7117f1f0dd448eff430988834251ede7ee2c69",
     "src/routes/api/public/loan-terms.ts": "sha256:65452751728ab4247acd77d1c49860f6a113bca96b259eae1961c2e89418b6a5",
     "src/routes/api/public/milling-customers.ts": "sha256:c17d1a96aa27d40c858273adb0cc3e9a9a09952b518b3bab48a6528adb6c8da8",

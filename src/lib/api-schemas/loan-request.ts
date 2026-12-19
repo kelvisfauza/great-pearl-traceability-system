@@ -95,3 +95,38 @@ export const LoanSubmitInput = z.object({
 });
 
 export const LoanSubmitOutput = z.object({ ok: z.boolean(), message: z.string() });
+
+// ---- Repaying a loan from the wallet ----
+
+export const LoanRepaymentDeskInput = z.object({ loanId: Uuid });
+
+export const LoanRepaymentDeskOutput = z.object({
+  ok: z.boolean(),
+  // Why this loan cannot be repaid here, when ok is false.
+  message: z.string(),
+  // What closes the loan today, worked out by the server.
+  payoff: z.number(),
+  // What the schedule still shows as owed.
+  remaining: z.number(),
+  // Own wallet money free for this payment; overdraft, locked money and money promised to a waiting withdrawal are left out.
+  walletAvailable: z.number(),
+  minimum: z.number(),
+});
+
+export const LoanRepaymentInput = z.object({
+  loanId: Uuid,
+  amount: Amount,
+  // One per filled-in form, so a payment repeated by a retry is recognised instead of taken twice.
+  reference: z.string().regex(/^LOANREPAY-WALLET-[0-9a-f]{8}-[0-9]{13}-[0-9A-Za-z]{4,8}$/),
+  // The payoff the borrower was shown; a different figure now means nothing is taken.
+  seenPayoff: z.number().int().nonnegative(),
+});
+
+export const LoanRepaymentOutput = z.object({
+  ok: z.boolean(),
+  message: z.string(),
+  // True when this payment closed the loan.
+  closed: z.boolean(),
+  // The payoff as it stands now, when the payment was refused because the figure changed; otherwise null.
+  payoff: z.number().nullable(),
+});

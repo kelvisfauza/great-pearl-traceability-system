@@ -144,6 +144,7 @@ import { Route as ApiPublicInventoryBatchRouteImport } from './routes/api/public
 import { Route as ApiPublicInventoryStockRouteImport } from './routes/api/public/inventory-stock'
 import { Route as ApiPublicLabSamplesRouteImport } from './routes/api/public/lab-samples'
 import { Route as ApiPublicLoanEvaluationRouteImport } from './routes/api/public/loan-evaluation'
+import { Route as ApiPublicLoanRepaymentRouteImport } from './routes/api/public/loan-repayment'
 import { Route as ApiPublicLoanRequestRouteImport } from './routes/api/public/loan-request'
 import { Route as ApiPublicLoanTermsRouteImport } from './routes/api/public/loan-terms'
 import { Route as ApiPublicMillingCustomersRouteImport } from './routes/api/public/milling-customers'
@@ -876,6 +877,11 @@ const ApiPublicLoanEvaluationRoute = ApiPublicLoanEvaluationRouteImport.update({
   path: '/api/public/loan-evaluation',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicLoanRepaymentRoute = ApiPublicLoanRepaymentRouteImport.update({
+  id: '/api/public/loan-repayment',
+  path: '/api/public/loan-repayment',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicLoanRequestRoute = ApiPublicLoanRequestRouteImport.update({
   id: '/api/public/loan-request',
   path: '/api/public/loan-request',
@@ -1307,6 +1313,7 @@ export interface FileRoutesByFullPath {
   '/api/public/inventory-stock': typeof ApiPublicInventoryStockRoute
   '/api/public/lab-samples': typeof ApiPublicLabSamplesRoute
   '/api/public/loan-evaluation': typeof ApiPublicLoanEvaluationRoute
+  '/api/public/loan-repayment': typeof ApiPublicLoanRepaymentRoute
   '/api/public/loan-request': typeof ApiPublicLoanRequestRoute
   '/api/public/loan-terms': typeof ApiPublicLoanTermsRoute
   '/api/public/milling-customers': typeof ApiPublicMillingCustomersRoute
@@ -1499,6 +1506,7 @@ export interface FileRoutesByTo {
   '/api/public/inventory-stock': typeof ApiPublicInventoryStockRoute
   '/api/public/lab-samples': typeof ApiPublicLabSamplesRoute
   '/api/public/loan-evaluation': typeof ApiPublicLoanEvaluationRoute
+  '/api/public/loan-repayment': typeof ApiPublicLoanRepaymentRoute
   '/api/public/loan-request': typeof ApiPublicLoanRequestRoute
   '/api/public/loan-terms': typeof ApiPublicLoanTermsRoute
   '/api/public/milling-customers': typeof ApiPublicMillingCustomersRoute
@@ -1692,6 +1700,7 @@ export interface FileRoutesById {
   '/api/public/inventory-stock': typeof ApiPublicInventoryStockRoute
   '/api/public/lab-samples': typeof ApiPublicLabSamplesRoute
   '/api/public/loan-evaluation': typeof ApiPublicLoanEvaluationRoute
+  '/api/public/loan-repayment': typeof ApiPublicLoanRepaymentRoute
   '/api/public/loan-request': typeof ApiPublicLoanRequestRoute
   '/api/public/loan-terms': typeof ApiPublicLoanTermsRoute
   '/api/public/milling-customers': typeof ApiPublicMillingCustomersRoute
@@ -1886,6 +1895,7 @@ export interface FileRouteTypes {
     | '/api/public/inventory-stock'
     | '/api/public/lab-samples'
     | '/api/public/loan-evaluation'
+    | '/api/public/loan-repayment'
     | '/api/public/loan-request'
     | '/api/public/loan-terms'
     | '/api/public/milling-customers'
@@ -2078,6 +2088,7 @@ export interface FileRouteTypes {
     | '/api/public/inventory-stock'
     | '/api/public/lab-samples'
     | '/api/public/loan-evaluation'
+    | '/api/public/loan-repayment'
     | '/api/public/loan-request'
     | '/api/public/loan-terms'
     | '/api/public/milling-customers'
@@ -2270,6 +2281,7 @@ export interface FileRouteTypes {
     | '/api/public/inventory-stock'
     | '/api/public/lab-samples'
     | '/api/public/loan-evaluation'
+    | '/api/public/loan-repayment'
     | '/api/public/loan-request'
     | '/api/public/loan-terms'
     | '/api/public/milling-customers'
@@ -2463,6 +2475,7 @@ export interface RootRouteChildren {
   ApiPublicInventoryStockRoute: typeof ApiPublicInventoryStockRoute
   ApiPublicLabSamplesRoute: typeof ApiPublicLabSamplesRoute
   ApiPublicLoanEvaluationRoute: typeof ApiPublicLoanEvaluationRoute
+  ApiPublicLoanRepaymentRoute: typeof ApiPublicLoanRepaymentRoute
   ApiPublicLoanRequestRoute: typeof ApiPublicLoanRequestRoute
   ApiPublicLoanTermsRoute: typeof ApiPublicLoanTermsRoute
   ApiPublicMillingCustomersRoute: typeof ApiPublicMillingCustomersRoute
@@ -3466,6 +3479,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicLoanEvaluationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/loan-repayment': {
+      id: '/api/public/loan-repayment'
+      path: '/api/public/loan-repayment'
+      fullPath: '/api/public/loan-repayment'
+      preLoaderRoute: typeof ApiPublicLoanRepaymentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/loan-request': {
       id: '/api/public/loan-request'
       path: '/api/public/loan-request'
@@ -4001,6 +4021,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicInventoryStockRoute: ApiPublicInventoryStockRoute,
   ApiPublicLabSamplesRoute: ApiPublicLabSamplesRoute,
   ApiPublicLoanEvaluationRoute: ApiPublicLoanEvaluationRoute,
+  ApiPublicLoanRepaymentRoute: ApiPublicLoanRepaymentRoute,
   ApiPublicLoanRequestRoute: ApiPublicLoanRequestRoute,
   ApiPublicLoanTermsRoute: ApiPublicLoanTermsRoute,
   ApiPublicMillingCustomersRoute: ApiPublicMillingCustomersRoute,

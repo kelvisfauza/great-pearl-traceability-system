@@ -454,6 +454,21 @@ export function getInventoryStock(input: GetInventoryStockInput = {}): Promise<G
   return api.get<GetInventoryStockOutput>(`/api/public/inventory-stock` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface GetLoanRepaymentInput {
+  loanId: string;
+}
+export interface GetLoanRepaymentOutput {
+  ok: boolean;
+  message: string;
+  payoff: number;
+  remaining: number;
+  walletAvailable: number;
+  minimum: number;
+}
+export function getLoanRepayment(input: GetLoanRepaymentInput): Promise<GetLoanRepaymentOutput> {
+  return api.get<GetLoanRepaymentOutput>(`/api/public/loan-repayment` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface GetLoanRequestDeskOutput {
   closed: string | null;
   borrowerName: string;
@@ -1230,6 +1245,22 @@ export interface RecoverMyVaultPinOutput {
 }
 export function recoverMyVaultPin(): Promise<RecoverMyVaultPinOutput> {
   return api.post<RecoverMyVaultPinOutput>(`/api/public/vault-pin-recovery`);
+}
+
+export interface RepayMyLoanInput {
+  loanId: string;
+  amount: number;
+  reference: string;
+  seenPayoff: number;
+}
+export interface RepayMyLoanOutput {
+  ok: boolean;
+  message: string;
+  closed: boolean;
+  payoff: number | null;
+}
+export function repayMyLoan(input: RepayMyLoanInput): Promise<RepayMyLoanOutput> {
+  return api.post<RepayMyLoanOutput>(`/api/public/loan-repayment`, input);
 }
 
 export interface RepayMySalaryAdvanceInput {
