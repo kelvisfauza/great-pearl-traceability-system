@@ -227,6 +227,10 @@ export function StaffHome({ staff, deviceApproved }: { staff: Staff; deviceAppro
         )}
       </View>
 
+      <Button variant="tinted" className="mt-item min-h-[48px]" onPress={() => router.push("/departments")}>
+        Departments
+      </Button>
+
       {home.kind === "loading" ? (
         <View className="mt-group">
           <Skeleton rows={3} />

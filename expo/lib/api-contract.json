@@ -357,6 +357,63 @@
       }
     },
     {
+      "name": "getStaffMenu",
+      "method": "GET",
+      "path": "/api/public/staff-menu",
+      "file": "src/routes/api/public/staff-menu.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "url": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "name",
+                      "url"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "title",
+                "items"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "sections"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "listPendingApprovals",
       "method": "GET",
       "path": "/api/public/approvals",
@@ -678,6 +735,7 @@
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/approvals.ts": "sha256:07ce98936122f7ce0ef2be4d9660f225e7fa92b606e2fd157ddaebb29ea812c9",
     "src/lib/api-schemas/staff-home.ts": "sha256:33b943ad5479c62073babfe03aa390393f3e8c9ef45d28178a762141d75141e9",
+    "src/lib/api-schemas/staff-menu.ts": "sha256:7c266959266439f61a62fe88387be00d1d7077ed50970bd9cd5115c8f8316a6b",
     "src/lib/api-schemas/staff-session.ts": "sha256:cbf415585764bb2b8a22b6c238a5bc35bd77743cdbfb279822e7b221542a9c4b",
     "src/lib/approvalActionEmails.core.ts": "sha256:5957dcd5890deebcd85e0d23edec55e440ba48a3c12b4bce652ac54c022a4ab8",
     "src/lib/navigationActionCounts.ts": "sha256:d8dc8238339b61d9afc651822f7224f9bb2d5bf982b969d25bce7deb002e6147",
@@ -687,13 +745,16 @@
     "src/lib/staff-session.server.ts": "sha256:fda8b8bb29efe057df41ad37b9c35b0f360a700b9139722f8e4f4eab1667ff8b",
     "src/lib/staffAccess.ts": "sha256:781a8b5ecb7f1effaf696d8827875ce79591d9bcaca7ce0b8d836ccc56c83070",
     "src/lib/staffHome.ts": "sha256:90d96570cfc08b9f269e60d325b6cd8c1645e6463174b4da4d9e168c326224e9",
+    "src/lib/staffMenu.ts": "sha256:34f1500d2bdb5c79e5ea4e3dec141ab9ffeab46a8e7f241755a7821db883d100",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
+    "src/lib/trainee.ts": "sha256:4039bcf9982f38b422eb8794b753ab5a520d8ff7d193dcf19e604837c7a24917",
     "src/lib/transactionLabel.ts": "sha256:8fe2d46f2919eb91f367a3f31e21243d17edc699797080c67a81fcaf84fc414c",
     "src/routes/api/public/approvals.ts": "sha256:b12872ae9fe93c36591a85243fb0cc8742693cdb51cd7bb5b4a268c817117112",
     "src/routes/api/public/sign-in-code.ts": "sha256:3538c91b724f9271f5c8375dab71c9f605562e211282a7aea54d2a406aa67973",
     "src/routes/api/public/sign-in-code.verify.ts": "sha256:9dd689f07440882c82d0b69431e6ec516e5ebbde6994b25904c5859c2cba1bc4",
     "src/routes/api/public/sign-in-email.ts": "sha256:34df886a98c49d28330dd0c6a22f02d59a070d55afde877e845912af97121fa8",
     "src/routes/api/public/staff-home.ts": "sha256:012f250a53e28e492ba725c9ed082387ae29976e352f3f32ec647301239976d8",
+    "src/routes/api/public/staff-menu.ts": "sha256:deb3784b7b1f764b21a04ae99b292849c04cad15653d00fe74dee19a02f20deb",
     "src/routes/api/public/staff-session.ts": "sha256:322bda1da8ba84bc155e4e28471abf10fa0271c9a798454081d87eaac0f98a7d",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
     "src/routes/api/public/wallet.ts": "sha256:398482122180e391c05259b4379db5666016d91c46ca7bad773f86557ea6374e"

@@ -141,6 +141,7 @@ import { Route as ApiPublicApprovalsRouteImport } from './routes/api/public/appr
 import { Route as ApiPublicSignInCodeRouteImport } from './routes/api/public/sign-in-code'
 import { Route as ApiPublicSignInEmailRouteImport } from './routes/api/public/sign-in-email'
 import { Route as ApiPublicStaffHomeRouteImport } from './routes/api/public/staff-home'
+import { Route as ApiPublicStaffMenuRouteImport } from './routes/api/public/staff-menu'
 import { Route as ApiPublicStaffSessionRouteImport } from './routes/api/public/staff-session'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicWalletRouteImport } from './routes/api/public/wallet'
@@ -819,6 +820,11 @@ const ApiPublicStaffHomeRoute = ApiPublicStaffHomeRouteImport.update({
   path: '/api/public/staff-home',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicStaffMenuRoute = ApiPublicStaffMenuRouteImport.update({
+  id: '/api/public/staff-menu',
+  path: '/api/public/staff-menu',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicStaffSessionRoute = ApiPublicStaffSessionRouteImport.update({
   id: '/api/public/staff-session',
   path: '/api/public/staff-session',
@@ -1034,6 +1040,7 @@ export interface FileRoutesByFullPath {
   '/api/public/sign-in-code': typeof ApiPublicSignInCodeRouteWithChildren
   '/api/public/sign-in-email': typeof ApiPublicSignInEmailRoute
   '/api/public/staff-home': typeof ApiPublicStaffHomeRoute
+  '/api/public/staff-menu': typeof ApiPublicStaffMenuRoute
   '/api/public/staff-session': typeof ApiPublicStaffSessionRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/wallet': typeof ApiPublicWalletRoute
@@ -1184,6 +1191,7 @@ export interface FileRoutesByTo {
   '/api/public/sign-in-code': typeof ApiPublicSignInCodeRouteWithChildren
   '/api/public/sign-in-email': typeof ApiPublicSignInEmailRoute
   '/api/public/staff-home': typeof ApiPublicStaffHomeRoute
+  '/api/public/staff-menu': typeof ApiPublicStaffMenuRoute
   '/api/public/staff-session': typeof ApiPublicStaffSessionRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/wallet': typeof ApiPublicWalletRoute
@@ -1335,6 +1343,7 @@ export interface FileRoutesById {
   '/api/public/sign-in-code': typeof ApiPublicSignInCodeRouteWithChildren
   '/api/public/sign-in-email': typeof ApiPublicSignInEmailRoute
   '/api/public/staff-home': typeof ApiPublicStaffHomeRoute
+  '/api/public/staff-menu': typeof ApiPublicStaffMenuRoute
   '/api/public/staff-session': typeof ApiPublicStaffSessionRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/wallet': typeof ApiPublicWalletRoute
@@ -1487,6 +1496,7 @@ export interface FileRouteTypes {
     | '/api/public/sign-in-code'
     | '/api/public/sign-in-email'
     | '/api/public/staff-home'
+    | '/api/public/staff-menu'
     | '/api/public/staff-session'
     | '/api/public/version'
     | '/api/public/wallet'
@@ -1637,6 +1647,7 @@ export interface FileRouteTypes {
     | '/api/public/sign-in-code'
     | '/api/public/sign-in-email'
     | '/api/public/staff-home'
+    | '/api/public/staff-menu'
     | '/api/public/staff-session'
     | '/api/public/version'
     | '/api/public/wallet'
@@ -1787,6 +1798,7 @@ export interface FileRouteTypes {
     | '/api/public/sign-in-code'
     | '/api/public/sign-in-email'
     | '/api/public/staff-home'
+    | '/api/public/staff-menu'
     | '/api/public/staff-session'
     | '/api/public/version'
     | '/api/public/wallet'
@@ -1938,6 +1950,7 @@ export interface RootRouteChildren {
   ApiPublicSignInCodeRoute: typeof ApiPublicSignInCodeRouteWithChildren
   ApiPublicSignInEmailRoute: typeof ApiPublicSignInEmailRoute
   ApiPublicStaffHomeRoute: typeof ApiPublicStaffHomeRoute
+  ApiPublicStaffMenuRoute: typeof ApiPublicStaffMenuRoute
   ApiPublicStaffSessionRoute: typeof ApiPublicStaffSessionRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ApiPublicWalletRoute: typeof ApiPublicWalletRoute
@@ -2881,6 +2894,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicStaffHomeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/staff-menu': {
+      id: '/api/public/staff-menu'
+      path: '/api/public/staff-menu'
+      fullPath: '/api/public/staff-menu'
+      preLoaderRoute: typeof ApiPublicStaffMenuRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/staff-session': {
       id: '/api/public/staff-session'
       path: '/api/public/staff-session'
@@ -3140,6 +3160,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicSignInCodeRoute: ApiPublicSignInCodeRouteWithChildren,
   ApiPublicSignInEmailRoute: ApiPublicSignInEmailRoute,
   ApiPublicStaffHomeRoute: ApiPublicStaffHomeRoute,
+  ApiPublicStaffMenuRoute: ApiPublicStaffMenuRoute,
   ApiPublicStaffSessionRoute: ApiPublicStaffSessionRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   ApiPublicWalletRoute: ApiPublicWalletRoute,

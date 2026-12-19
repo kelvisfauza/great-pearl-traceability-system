@@ -110,6 +110,20 @@ export function getStaffHome(): Promise<GetStaffHomeOutput> {
   return api.get<GetStaffHomeOutput>(`/api/public/staff-home`);
 }
 
+export interface GetStaffMenuOutput {
+  sections: {
+    title: string;
+    items: {
+      key: string;
+      name: string;
+      url: string;
+    }[];
+  }[];
+}
+export function getStaffMenu(): Promise<GetStaffMenuOutput> {
+  return api.get<GetStaffMenuOutput>(`/api/public/staff-menu`);
+}
+
 export interface ListPendingApprovalsOutput {
   items: {
     ref: string;

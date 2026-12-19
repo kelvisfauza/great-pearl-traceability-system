@@ -234,3 +234,6 @@
 - [ ] Signed-in Finance verification with live records — blocked: external Supabase cannot mint a preview session; no live approval or payment was attempted.
 
 - [x] Missed overdraft charges collected 19 Dec 2026 on Fauza's say: access fees UGX 4,698 (OD-FEE-WD-*), daily charges UGX 211,843 at 1.2% then 10% (OD-CATCHUP-*). Older below-zero routes without an access fee (send money to Jun, instant withdrawals to Oct, one admin cashout, one bank withdrawal) not charged — awaiting her say.
+
+- [x] Phone app: Departments menu (permission-filtered, opens website screens inside the app).
+- [ ] Phone app: rebuild the busiest departments as phone-made screens — waits on Fauza choosing which first.
