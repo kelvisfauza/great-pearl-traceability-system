@@ -304,6 +304,38 @@ export function getInventoryStock(input: GetInventoryStockInput = {}): Promise<G
   return api.get<GetInventoryStockOutput>(`/api/public/inventory-stock` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface GetMillingDeskOutput {
+  monthStart: string;
+  month: {
+    jobs: number;
+    kilograms: number;
+    charged: number;
+    cashReceived: number;
+    unpaid: number;
+    expenses: number | null;
+    net: number | null;
+  };
+  customers: {
+    total: number;
+    active: number;
+    owing: number;
+    owed: number;
+  };
+  recent: {
+    id: string;
+    customer: string;
+    date: string;
+    kilograms: number;
+    ratePerKg: number;
+    total: number;
+    paid: number;
+    balance: number;
+  }[];
+}
+export function getMillingDesk(): Promise<GetMillingDeskOutput> {
+  return api.get<GetMillingDeskOutput>(`/api/public/milling-desk`);
+}
+
 export interface GetMyWalletOutput {
   balance: number;
   pendingWithdrawals: number;
@@ -318,6 +350,43 @@ export interface GetMyWalletOutput {
 }
 export function getMyWallet(): Promise<GetMyWalletOutput> {
   return api.get<GetMyWalletOutput>(`/api/public/wallet`);
+}
+
+export interface GetPaymentTrackerInput {
+  show?: "open" | "paid" | "all";
+  search?: string;
+}
+export interface GetPaymentTrackerOutput {
+  outstanding: number;
+  openCount: number;
+  paidCount: number;
+  payments: {
+    id: string;
+    payee: string;
+    title: string;
+    kind: string;
+    state: string;
+    fullyPaid: boolean;
+    balanceOwed: boolean;
+    total: number;
+    paid: number;
+    balance: number;
+    paidPercent: number;
+    approvedBy: string | null;
+    stages: {
+      id: string;
+      label: string;
+      amount: number;
+      method: string;
+      reference: string | null;
+      paidBy: string | null;
+      at: string;
+      balanceAfter: number;
+    }[];
+  }[];
+}
+export function getPaymentTracker(input: GetPaymentTrackerInput = {}): Promise<GetPaymentTrackerOutput> {
+  return api.get<GetPaymentTrackerOutput>(`/api/public/payment-tracker` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface GetProcurementDeskOutput {
@@ -369,6 +438,57 @@ export interface GetProcurementDeskOutput {
 }
 export function getProcurementDesk(): Promise<GetProcurementDeskOutput> {
   return api.get<GetProcurementDeskOutput>(`/api/public/procurement-desk`);
+}
+
+export interface GetProcurementReviewOutput {
+  waiting: number;
+  queue: {
+    key: string;
+    title: string;
+    kind: string;
+    description: string | null;
+    amount: number | null;
+    requestedBy: string;
+    department: string | null;
+    filedAt: string;
+    stage: string;
+    state: string;
+    needsAction: boolean;
+    sentBack: {
+      by: string | null;
+      at: string | null;
+      reason: string | null;
+      times: number;
+    } | null;
+    review: {
+      reviewedBy: string | null;
+      reviewedAt: string | null;
+      sentTo: string | null;
+      notes: string | null;
+      originalAmount: number | null;
+      correctedAmount: number | null;
+    } | null;
+  }[];
+  history: {
+    key: string;
+    title: string;
+    requestedBy: string | null;
+    amount: number | null;
+    state: string;
+    cleared: boolean;
+    stage: string;
+    review: {
+      reviewedBy: string | null;
+      reviewedAt: string | null;
+      sentTo: string | null;
+      notes: string | null;
+      originalAmount: number | null;
+      correctedAmount: number | null;
+    };
+  }[];
+}
+export function getProcurementReview(): Promise<GetProcurementReviewOutput> {
+  return api.get<GetProcurementReviewOutput>(`/api/public/procurement-review`);
 }
 
 export interface GetQualityDeskInput {
@@ -531,6 +651,22 @@ export interface ListLabSamplesOutput {
 }
 export function listLabSamples(): Promise<ListLabSamplesOutput> {
   return api.get<ListLabSamplesOutput>(`/api/public/lab-samples`);
+}
+
+export interface ListMillingCustomersInput {
+  search?: string;
+}
+export interface ListMillingCustomersOutput {
+  customers: {
+    id: string;
+    name: string;
+    phone: string | null;
+    balance: number;
+    active: boolean;
+  }[];
+}
+export function listMillingCustomers(input: ListMillingCustomersInput = {}): Promise<ListMillingCustomersOutput> {
+  return api.get<ListMillingCustomersOutput>(`/api/public/milling-customers` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface ListPendingApprovalsOutput {

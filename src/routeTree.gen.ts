@@ -141,9 +141,13 @@ import { Route as ApiPublicApprovalsRouteImport } from './routes/api/public/appr
 import { Route as ApiPublicInventoryBatchRouteImport } from './routes/api/public/inventory-batch'
 import { Route as ApiPublicInventoryStockRouteImport } from './routes/api/public/inventory-stock'
 import { Route as ApiPublicLabSamplesRouteImport } from './routes/api/public/lab-samples'
+import { Route as ApiPublicMillingCustomersRouteImport } from './routes/api/public/milling-customers'
+import { Route as ApiPublicMillingDeskRouteImport } from './routes/api/public/milling-desk'
+import { Route as ApiPublicPaymentTrackerRouteImport } from './routes/api/public/payment-tracker'
 import { Route as ApiPublicProcurementDeskRouteImport } from './routes/api/public/procurement-desk'
 import { Route as ApiPublicProcurementReminderRouteImport } from './routes/api/public/procurement-reminder'
 import { Route as ApiPublicProcurementReportRouteImport } from './routes/api/public/procurement-report'
+import { Route as ApiPublicProcurementReviewRouteImport } from './routes/api/public/procurement-review'
 import { Route as ApiPublicProcurementSuppliersRouteImport } from './routes/api/public/procurement-suppliers'
 import { Route as ApiPublicQualityApprovalsRouteImport } from './routes/api/public/quality-approvals'
 import { Route as ApiPublicQualityAssessmentRouteImport } from './routes/api/public/quality-assessment'
@@ -837,6 +841,22 @@ const ApiPublicLabSamplesRoute = ApiPublicLabSamplesRouteImport.update({
   path: '/api/public/lab-samples',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicMillingCustomersRoute =
+  ApiPublicMillingCustomersRouteImport.update({
+    id: '/api/public/milling-customers',
+    path: '/api/public/milling-customers',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicMillingDeskRoute = ApiPublicMillingDeskRouteImport.update({
+  id: '/api/public/milling-desk',
+  path: '/api/public/milling-desk',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicPaymentTrackerRoute = ApiPublicPaymentTrackerRouteImport.update({
+  id: '/api/public/payment-tracker',
+  path: '/api/public/payment-tracker',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicProcurementDeskRoute =
   ApiPublicProcurementDeskRouteImport.update({
     id: '/api/public/procurement-desk',
@@ -853,6 +873,12 @@ const ApiPublicProcurementReportRoute =
   ApiPublicProcurementReportRouteImport.update({
     id: '/api/public/procurement-report',
     path: '/api/public/procurement-report',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicProcurementReviewRoute =
+  ApiPublicProcurementReviewRouteImport.update({
+    id: '/api/public/procurement-review',
+    path: '/api/public/procurement-review',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicProcurementSuppliersRoute =
@@ -1153,9 +1179,13 @@ export interface FileRoutesByFullPath {
   '/api/public/inventory-batch': typeof ApiPublicInventoryBatchRoute
   '/api/public/inventory-stock': typeof ApiPublicInventoryStockRoute
   '/api/public/lab-samples': typeof ApiPublicLabSamplesRoute
+  '/api/public/milling-customers': typeof ApiPublicMillingCustomersRoute
+  '/api/public/milling-desk': typeof ApiPublicMillingDeskRoute
+  '/api/public/payment-tracker': typeof ApiPublicPaymentTrackerRoute
   '/api/public/procurement-desk': typeof ApiPublicProcurementDeskRoute
   '/api/public/procurement-reminder': typeof ApiPublicProcurementReminderRoute
   '/api/public/procurement-report': typeof ApiPublicProcurementReportRoute
+  '/api/public/procurement-review': typeof ApiPublicProcurementReviewRoute
   '/api/public/procurement-suppliers': typeof ApiPublicProcurementSuppliersRoute
   '/api/public/quality-approvals': typeof ApiPublicQualityApprovalsRoute
   '/api/public/quality-assessment': typeof ApiPublicQualityAssessmentRoute
@@ -1321,9 +1351,13 @@ export interface FileRoutesByTo {
   '/api/public/inventory-batch': typeof ApiPublicInventoryBatchRoute
   '/api/public/inventory-stock': typeof ApiPublicInventoryStockRoute
   '/api/public/lab-samples': typeof ApiPublicLabSamplesRoute
+  '/api/public/milling-customers': typeof ApiPublicMillingCustomersRoute
+  '/api/public/milling-desk': typeof ApiPublicMillingDeskRoute
+  '/api/public/payment-tracker': typeof ApiPublicPaymentTrackerRoute
   '/api/public/procurement-desk': typeof ApiPublicProcurementDeskRoute
   '/api/public/procurement-reminder': typeof ApiPublicProcurementReminderRoute
   '/api/public/procurement-report': typeof ApiPublicProcurementReportRoute
+  '/api/public/procurement-review': typeof ApiPublicProcurementReviewRoute
   '/api/public/procurement-suppliers': typeof ApiPublicProcurementSuppliersRoute
   '/api/public/quality-approvals': typeof ApiPublicQualityApprovalsRoute
   '/api/public/quality-assessment': typeof ApiPublicQualityAssessmentRoute
@@ -1490,9 +1524,13 @@ export interface FileRoutesById {
   '/api/public/inventory-batch': typeof ApiPublicInventoryBatchRoute
   '/api/public/inventory-stock': typeof ApiPublicInventoryStockRoute
   '/api/public/lab-samples': typeof ApiPublicLabSamplesRoute
+  '/api/public/milling-customers': typeof ApiPublicMillingCustomersRoute
+  '/api/public/milling-desk': typeof ApiPublicMillingDeskRoute
+  '/api/public/payment-tracker': typeof ApiPublicPaymentTrackerRoute
   '/api/public/procurement-desk': typeof ApiPublicProcurementDeskRoute
   '/api/public/procurement-reminder': typeof ApiPublicProcurementReminderRoute
   '/api/public/procurement-report': typeof ApiPublicProcurementReportRoute
+  '/api/public/procurement-review': typeof ApiPublicProcurementReviewRoute
   '/api/public/procurement-suppliers': typeof ApiPublicProcurementSuppliersRoute
   '/api/public/quality-approvals': typeof ApiPublicQualityApprovalsRoute
   '/api/public/quality-assessment': typeof ApiPublicQualityAssessmentRoute
@@ -1660,9 +1698,13 @@ export interface FileRouteTypes {
     | '/api/public/inventory-batch'
     | '/api/public/inventory-stock'
     | '/api/public/lab-samples'
+    | '/api/public/milling-customers'
+    | '/api/public/milling-desk'
+    | '/api/public/payment-tracker'
     | '/api/public/procurement-desk'
     | '/api/public/procurement-reminder'
     | '/api/public/procurement-report'
+    | '/api/public/procurement-review'
     | '/api/public/procurement-suppliers'
     | '/api/public/quality-approvals'
     | '/api/public/quality-assessment'
@@ -1828,9 +1870,13 @@ export interface FileRouteTypes {
     | '/api/public/inventory-batch'
     | '/api/public/inventory-stock'
     | '/api/public/lab-samples'
+    | '/api/public/milling-customers'
+    | '/api/public/milling-desk'
+    | '/api/public/payment-tracker'
     | '/api/public/procurement-desk'
     | '/api/public/procurement-reminder'
     | '/api/public/procurement-report'
+    | '/api/public/procurement-review'
     | '/api/public/procurement-suppliers'
     | '/api/public/quality-approvals'
     | '/api/public/quality-assessment'
@@ -1996,9 +2042,13 @@ export interface FileRouteTypes {
     | '/api/public/inventory-batch'
     | '/api/public/inventory-stock'
     | '/api/public/lab-samples'
+    | '/api/public/milling-customers'
+    | '/api/public/milling-desk'
+    | '/api/public/payment-tracker'
     | '/api/public/procurement-desk'
     | '/api/public/procurement-reminder'
     | '/api/public/procurement-report'
+    | '/api/public/procurement-review'
     | '/api/public/procurement-suppliers'
     | '/api/public/quality-approvals'
     | '/api/public/quality-assessment'
@@ -2165,9 +2215,13 @@ export interface RootRouteChildren {
   ApiPublicInventoryBatchRoute: typeof ApiPublicInventoryBatchRoute
   ApiPublicInventoryStockRoute: typeof ApiPublicInventoryStockRoute
   ApiPublicLabSamplesRoute: typeof ApiPublicLabSamplesRoute
+  ApiPublicMillingCustomersRoute: typeof ApiPublicMillingCustomersRoute
+  ApiPublicMillingDeskRoute: typeof ApiPublicMillingDeskRoute
+  ApiPublicPaymentTrackerRoute: typeof ApiPublicPaymentTrackerRoute
   ApiPublicProcurementDeskRoute: typeof ApiPublicProcurementDeskRoute
   ApiPublicProcurementReminderRoute: typeof ApiPublicProcurementReminderRoute
   ApiPublicProcurementReportRoute: typeof ApiPublicProcurementReportRoute
+  ApiPublicProcurementReviewRoute: typeof ApiPublicProcurementReviewRoute
   ApiPublicProcurementSuppliersRoute: typeof ApiPublicProcurementSuppliersRoute
   ApiPublicQualityApprovalsRoute: typeof ApiPublicQualityApprovalsRoute
   ApiPublicQualityAssessmentRoute: typeof ApiPublicQualityAssessmentRoute
@@ -3126,6 +3180,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicLabSamplesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/milling-customers': {
+      id: '/api/public/milling-customers'
+      path: '/api/public/milling-customers'
+      fullPath: '/api/public/milling-customers'
+      preLoaderRoute: typeof ApiPublicMillingCustomersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/milling-desk': {
+      id: '/api/public/milling-desk'
+      path: '/api/public/milling-desk'
+      fullPath: '/api/public/milling-desk'
+      preLoaderRoute: typeof ApiPublicMillingDeskRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/payment-tracker': {
+      id: '/api/public/payment-tracker'
+      path: '/api/public/payment-tracker'
+      fullPath: '/api/public/payment-tracker'
+      preLoaderRoute: typeof ApiPublicPaymentTrackerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/procurement-desk': {
       id: '/api/public/procurement-desk'
       path: '/api/public/procurement-desk'
@@ -3145,6 +3220,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/procurement-report'
       fullPath: '/api/public/procurement-report'
       preLoaderRoute: typeof ApiPublicProcurementReportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/procurement-review': {
+      id: '/api/public/procurement-review'
+      path: '/api/public/procurement-review'
+      fullPath: '/api/public/procurement-review'
+      preLoaderRoute: typeof ApiPublicProcurementReviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/procurement-suppliers': {
@@ -3511,9 +3593,13 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicInventoryBatchRoute: ApiPublicInventoryBatchRoute,
   ApiPublicInventoryStockRoute: ApiPublicInventoryStockRoute,
   ApiPublicLabSamplesRoute: ApiPublicLabSamplesRoute,
+  ApiPublicMillingCustomersRoute: ApiPublicMillingCustomersRoute,
+  ApiPublicMillingDeskRoute: ApiPublicMillingDeskRoute,
+  ApiPublicPaymentTrackerRoute: ApiPublicPaymentTrackerRoute,
   ApiPublicProcurementDeskRoute: ApiPublicProcurementDeskRoute,
   ApiPublicProcurementReminderRoute: ApiPublicProcurementReminderRoute,
   ApiPublicProcurementReportRoute: ApiPublicProcurementReportRoute,
+  ApiPublicProcurementReviewRoute: ApiPublicProcurementReviewRoute,
   ApiPublicProcurementSuppliersRoute: ApiPublicProcurementSuppliersRoute,
   ApiPublicQualityApprovalsRoute: ApiPublicQualityApprovalsRoute,
   ApiPublicQualityAssessmentRoute: ApiPublicQualityAssessmentRoute,

@@ -36,3 +36,25 @@ export function shortDay(day: string): string {
   if (!month || !date) return day;
   return `${date} ${MONTHS[month - 1] ?? ""}`;
 }
+
+const FULL_MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+/** "December 2026" from a saved YYYY-MM-DD day. */
+export function monthLabel(day: string): string {
+  const [year, month] = day.split("-").map(Number);
+  if (!year || !month) return day;
+  return `${FULL_MONTHS[month - 1] ?? ""} ${year}`;
+}

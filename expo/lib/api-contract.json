@@ -14,7 +14,7 @@
         "properties": {
           "deliveryId": {
             "type": "string",
-            "pattern": "^[0-9a-fA-F-]{36}$"
+            "pattern": "^[0-9A-Za-z_-]{1,64}$"
           },
           "referencePrice": {
             "type": "number",
@@ -269,7 +269,7 @@
         "properties": {
           "deliveryId": {
             "type": "string",
-            "pattern": "^[0-9a-fA-F-]{36}$"
+            "pattern": "^[0-9A-Za-z_-]{1,64}$"
           },
           "referencePrice": {
             "type": "number",
@@ -1252,6 +1252,147 @@
       }
     },
     {
+      "name": "getMillingDesk",
+      "method": "GET",
+      "path": "/api/public/milling-desk",
+      "file": "src/routes/api/public/milling-desk.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "monthStart": {
+            "type": "string"
+          },
+          "month": {
+            "type": "object",
+            "properties": {
+              "jobs": {
+                "type": "number"
+              },
+              "kilograms": {
+                "type": "number"
+              },
+              "charged": {
+                "type": "number"
+              },
+              "cashReceived": {
+                "type": "number"
+              },
+              "unpaid": {
+                "type": "number"
+              },
+              "expenses": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "net": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "jobs",
+              "kilograms",
+              "charged",
+              "cashReceived",
+              "unpaid",
+              "expenses",
+              "net"
+            ],
+            "additionalProperties": false
+          },
+          "customers": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "number"
+              },
+              "active": {
+                "type": "number"
+              },
+              "owing": {
+                "type": "number"
+              },
+              "owed": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "total",
+              "active",
+              "owing",
+              "owed"
+            ],
+            "additionalProperties": false
+          },
+          "recent": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "customer": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "kilograms": {
+                  "type": "number"
+                },
+                "ratePerKg": {
+                  "type": "number"
+                },
+                "total": {
+                  "type": "number"
+                },
+                "paid": {
+                  "type": "number"
+                },
+                "balance": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "customer",
+                "date",
+                "kilograms",
+                "ratePerKg",
+                "total",
+                "paid",
+                "balance"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "monthStart",
+          "month",
+          "customers",
+          "recent"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getMyWallet",
       "method": "GET",
       "path": "/api/public/wallet",
@@ -1310,6 +1451,179 @@
           "available",
           "feeCharged",
           "transactions"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getPaymentTracker",
+      "method": "GET",
+      "path": "/api/public/payment-tracker",
+      "file": "src/routes/api/public/payment-tracker.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "show": {
+            "type": "string",
+            "enum": [
+              "open",
+              "paid",
+              "all"
+            ]
+          },
+          "search": {
+            "type": "string",
+            "maxLength": 100
+          }
+        }
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "outstanding": {
+            "type": "number"
+          },
+          "openCount": {
+            "type": "number"
+          },
+          "paidCount": {
+            "type": "number"
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "payee": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "fullyPaid": {
+                  "type": "boolean"
+                },
+                "balanceOwed": {
+                  "type": "boolean"
+                },
+                "total": {
+                  "type": "number"
+                },
+                "paid": {
+                  "type": "number"
+                },
+                "balance": {
+                  "type": "number"
+                },
+                "paidPercent": {
+                  "type": "number"
+                },
+                "approvedBy": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "stages": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "amount": {
+                        "type": "number"
+                      },
+                      "method": {
+                        "type": "string"
+                      },
+                      "reference": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "paidBy": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                      },
+                      "balanceAfter": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "label",
+                      "amount",
+                      "method",
+                      "reference",
+                      "paidBy",
+                      "at",
+                      "balanceAfter"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "payee",
+                "title",
+                "kind",
+                "state",
+                "fullyPaid",
+                "balanceOwed",
+                "total",
+                "paid",
+                "balance",
+                "paidPercent",
+                "approvedBy",
+                "stages"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "outstanding",
+          "openCount",
+          "paidCount",
+          "payments"
         ],
         "additionalProperties": false
       }
@@ -1570,6 +1884,376 @@
           "referencePricesUpdatedAt",
           "suppliers",
           "followUps"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getProcurementReview",
+      "method": "GET",
+      "path": "/api/public/procurement-review",
+      "file": "src/routes/api/public/procurement-review.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "waiting": {
+            "type": "number"
+          },
+          "queue": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "description": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "amount": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "requestedBy": {
+                  "type": "string"
+                },
+                "department": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "filedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                },
+                "stage": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "needsAction": {
+                  "type": "boolean"
+                },
+                "sentBack": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "by": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "at": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "reason": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "times": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "by",
+                        "at",
+                        "reason",
+                        "times"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "review": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "reviewedBy": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "reviewedAt": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "sentTo": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "notes": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "originalAmount": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "correctedAmount": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "reviewedBy",
+                        "reviewedAt",
+                        "sentTo",
+                        "notes",
+                        "originalAmount",
+                        "correctedAmount"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "key",
+                "title",
+                "kind",
+                "description",
+                "amount",
+                "requestedBy",
+                "department",
+                "filedAt",
+                "stage",
+                "state",
+                "needsAction",
+                "sentBack",
+                "review"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "requestedBy": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "amount": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "state": {
+                  "type": "string"
+                },
+                "cleared": {
+                  "type": "boolean"
+                },
+                "stage": {
+                  "type": "string"
+                },
+                "review": {
+                  "type": "object",
+                  "properties": {
+                    "reviewedBy": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "reviewedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "sentTo": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "notes": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "originalAmount": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "correctedAmount": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "reviewedBy",
+                    "reviewedAt",
+                    "sentTo",
+                    "notes",
+                    "originalAmount",
+                    "correctedAmount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "key",
+                "title",
+                "requestedBy",
+                "amount",
+                "state",
+                "cleared",
+                "stage",
+                "review"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "waiting",
+          "queue",
+          "history"
         ],
         "additionalProperties": false
       }
@@ -2477,6 +3161,71 @@
         },
         "required": [
           "samples"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listMillingCustomers",
+      "method": "GET",
+      "path": "/api/public/milling-customers",
+      "file": "src/routes/api/public/milling-customers.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "search": {
+            "type": "string",
+            "maxLength": 100
+          }
+        }
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "customers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "phone": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "balance": {
+                  "type": "number"
+                },
+                "active": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "phone",
+                "balance",
+                "active"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "customers"
         ],
         "additionalProperties": false
       }
@@ -3399,7 +4148,7 @@
         "properties": {
           "deliveryId": {
             "type": "string",
-            "pattern": "^[0-9a-fA-F-]{36}$"
+            "pattern": "^[0-9A-Za-z_-]{1,64}$"
           }
         },
         "required": [
@@ -3591,13 +4340,16 @@
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/approvals.ts": "sha256:07ce98936122f7ce0ef2be4d9660f225e7fa92b606e2fd157ddaebb29ea812c9",
     "src/lib/api-schemas/inventory.ts": "sha256:3855275105df58fde3a0b047b6c237bcb62e6c746a79c4c561745584bfd9b518",
+    "src/lib/api-schemas/milling.ts": "sha256:c8aa1c44b3cf20977168a261b65a35bd2ca17ec29df3880edada8896a7651474",
     "src/lib/api-schemas/procurement.ts": "sha256:10ce854569a052cb46bfea60eee0298cde4fddb52c18bcd383a406c81d7bbcfd",
-    "src/lib/api-schemas/quality.ts": "sha256:ab2e5567a3a083aaa18537aee3e8edca1c558b7415861400beff4a9356ed3573",
+    "src/lib/api-schemas/quality.ts": "sha256:dbdf2ebae4ba210e328e08a23b4e8eeb7e2bfc2fa37c837c193b709ff920e177",
+    "src/lib/api-schemas/review.ts": "sha256:3c06283086e59efec6a4113ef7a0b00f8fb8927b979ba7dbd47b748a0dd75965",
     "src/lib/api-schemas/sampling.ts": "sha256:4236204a92cf99d98b05cea5d91b94544be97b544a323d37cd2db343b231d705",
     "src/lib/api-schemas/staff-home.ts": "sha256:33b943ad5479c62073babfe03aa390393f3e8c9ef45d28178a762141d75141e9",
     "src/lib/api-schemas/staff-menu.ts": "sha256:7c266959266439f61a62fe88387be00d1d7077ed50970bd9cd5115c8f8316a6b",
     "src/lib/api-schemas/staff-session.ts": "sha256:cbf415585764bb2b8a22b6c238a5bc35bd77743cdbfb279822e7b221542a9c4b",
     "src/lib/api-schemas/store.ts": "sha256:18f8ead40b0e5bd9abff063ef186380e811a37d46c1cded2f9988bd5553a94c3",
+    "src/lib/api-schemas/tracker.ts": "sha256:5a1fa4f1c7a9538fab3a35cc82b6b05b233a707f809e194b5c1ea4180f5a8233",
     "src/lib/approvalActionEmails.core.ts": "sha256:5957dcd5890deebcd85e0d23edec55e440ba48a3c12b4bce652ac54c022a4ab8",
     "src/lib/assessmentPayload.ts": "sha256:ca98c05a6f9ba311b2bdaf940628b1b43a6bfd12ce45a59fb82a59fb90f56178",
     "src/lib/assessmentPricing.ts": "sha256:7cc35f5784da77a4ab80dd44c05d03c37f151a22585fce69f6143397199c226f",
@@ -3606,16 +4358,22 @@
     "src/lib/inventory-stock.server.ts": "sha256:644078117ce0d60b447d156b1d4b0289d764fc272f51c4b9b3ab71b0ffb3ddf5",
     "src/lib/inventoryStock.ts": "sha256:ae70b2d92debb423556358728459197d1ff8849e5027e8a84cdf986666d0c839",
     "src/lib/lab-samples.server.ts": "sha256:c30e1ec6205c8ed9e03c314736f18332bf8b2185558527c10387a113d57af06e",
+    "src/lib/milling-desk.server.ts": "sha256:6cc627c7bfaa9aa40334e965d3cb4b76eb2cd8c27d2851ddb3032791cf574ec7",
+    "src/lib/millingSummary.ts": "sha256:8dcd19c0a44ac01db7f4d73609ad4b7a940075bafca614af21056f0ea7dc7367",
     "src/lib/navigationActionCounts.ts": "sha256:d8dc8238339b61d9afc651822f7224f9bb2d5bf982b969d25bce7deb002e6147",
+    "src/lib/payment-tracker.server.ts": "sha256:611d9dbdb8bf65acbaf6888903cc0042876c5e46117b2f971a2f668f67a01d51",
+    "src/lib/paymentTracker.ts": "sha256:c1d2f4c03a3ffb5b05d0a032fb562c6f757f03aa8682338b1647e451dc8522a3",
     "src/lib/phone-approvals.server.ts": "sha256:b1610faa92cbdc31638b70574d620b302a072c702187b9bda1ab5145463f5fb8",
     "src/lib/phoneApprovals.ts": "sha256:76eefe8308d9f94f5fb637de8fc57e7474a972c5426e1995f6d94899ec1d4a56",
     "src/lib/procurement-desk.server.ts": "sha256:66c39615ce480e578c2bd6802964894362df2c3cd6c15e203a231b56872e9479",
     "src/lib/procurement-reminder.server.ts": "sha256:905dc9e81ff73e3008826008db1748cf98a4f3ae2c3b7d513ef0cc04987cf9d8",
     "src/lib/procurement-report.server.ts": "sha256:73530f435daf844d70685ace78c20450fdf3e6a9c3d65dbba261b585377f210c",
+    "src/lib/procurement-review.server.ts": "sha256:408b15e7ea0ecc82f2f13812bb940e9ddd7d65943910374b285b097034b4a10b",
     "src/lib/procurementActions.ts": "sha256:5628d5df61f4b067949b5b91861998478e4d15916b9b2309d171e8545d7b54a3",
     "src/lib/procurementAnalytics.ts": "sha256:e49c565c6c6a8fc575cb20f93759f881784d0fb555056a09cbd6a097aff657b5",
     "src/lib/procurementReminder.ts": "sha256:eb26c9eb8145b11a94dea2c47d33e7dfda46b04a1bdaaf8c21112794c53e9fb6",
     "src/lib/procurementReport.ts": "sha256:2221a89a597995cf941d23024ae9431dbbe7d8c0270669e0ec611e8b2bca855e",
+    "src/lib/procurementReviewQueue.ts": "sha256:5d2221d4fe302c2979dd60a3a51b200944014c29529d96e1143d5c772d6e7cfa",
     "src/lib/quality-approval.server.ts": "sha256:9ef58ea9cbdf5e0686e3e6ed2eb0a4a1f461e5d24dc4d5683278a05a7c8366e2",
     "src/lib/quality-assessment.server.ts": "sha256:5894b902daced9529732c183f71b08f813e526c3ed08cdcad11cfbb8db733f23",
     "src/lib/quality-desk.server.ts": "sha256:e15f58ad369d2ef236415b99f43524a84e86990de350132266d3fa6ef154dd25",
@@ -3640,9 +4398,13 @@
     "src/routes/api/public/inventory-batch.ts": "sha256:e8bd2049492dbe860f26117556776a6605e1e9a73f6d4e2528c7c0c7287e4113",
     "src/routes/api/public/inventory-stock.ts": "sha256:c6536a75afe3f8bb07e6b0e31c01b26e94d2aa90e2f247aa0cbcd69f3e00a358",
     "src/routes/api/public/lab-samples.ts": "sha256:df53945b3cdd5c33e92d787c915532ed88f1bc8c4f98026a6350a6cbcc814b9d",
+    "src/routes/api/public/milling-customers.ts": "sha256:e5b4f384f4ed3cb65848d1c84c15570b4ecab334d4e8f089a3bf7ad97939bb0b",
+    "src/routes/api/public/milling-desk.ts": "sha256:0a493caea449a0dcdebc71a0a16ce7a2812f0e9951a28b72951dc558c8d4437e",
+    "src/routes/api/public/payment-tracker.ts": "sha256:d3eb83e187ce80e9b3d2abaee262b74251a275d2f29b6a393e09cedaa7abcbc7",
     "src/routes/api/public/procurement-desk.ts": "sha256:4b52022f8d0b9038145849daa1ea9ddc7e21dbbe04192bda965d668d00f532eb",
     "src/routes/api/public/procurement-reminder.ts": "sha256:33c26d3167cecdcade8174372487e194bedb0200cee9419074e3236da4e2c0d2",
     "src/routes/api/public/procurement-report.ts": "sha256:cd760932fc1a8ec2521f4188964ef1166d05c1ef87d82e449e673ffad264bc2c",
+    "src/routes/api/public/procurement-review.ts": "sha256:22e992adced3e9ee0583bb728caaa8b8fd9ba6d2ea38f878fddc4523e8502f88",
     "src/routes/api/public/procurement-suppliers.ts": "sha256:c10d7c7e707d0c8b7a453884742aadc654314e3e93cc5da66ce7da98f507af42",
     "src/routes/api/public/quality-approvals.ts": "sha256:108b129aba18a541a7cde9384ba0fc8d8f1282cd884de651711e10073be51db0",
     "src/routes/api/public/quality-assessment-check.ts": "sha256:7169b7b38b8980cad691a30177def6da5fc67dd09b1cbe2cb624d6d19b8944f1",

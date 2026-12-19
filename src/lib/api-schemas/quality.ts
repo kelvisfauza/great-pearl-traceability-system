@@ -59,9 +59,15 @@ export const QualityDeskOutput = z.object({
 
 // Record ids as saved; older records are not all standard UUIDs.
 const RecordId = z.string().regex(/^[0-9a-fA-F-]{36}$/);
+// A Store delivery's own number. Most are the day's batch number (20261214009), a few are long mixed codes, so
+// only the characters are checked, never the length.
+export const DeliveryId = z
+  .string()
+  .trim()
+  .regex(/^[0-9A-Za-z_-]{1,64}$/);
 const Percent = z.number().min(0).max(100);
 
-export const AssessmentStartInput = z.object({ deliveryId: RecordId });
+export const AssessmentStartInput = z.object({ deliveryId: DeliveryId });
 
 export const AssessmentStartOutput = z.object({
   delivery: z.object({
@@ -96,7 +102,7 @@ export const AssessmentStartOutput = z.object({
 });
 
 const AssessmentReadings = {
-  deliveryId: RecordId,
+  deliveryId: DeliveryId,
   // UGX per kilogram.
   referencePrice: z.number().positive().max(1_000_000),
   // Readings in percent. A reading left out counts as zero, as on the website.
