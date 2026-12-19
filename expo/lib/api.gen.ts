@@ -250,6 +250,82 @@ export function getDailyProcurementReport(): Promise<GetDailyProcurementReportOu
   return api.get<GetDailyProcurementReportOutput>(`/api/public/procurement-report`);
 }
 
+export interface GetEudrDeskInput {
+  search?: string;
+}
+export interface GetEudrDeskOutput {
+  summary: {
+    documents: number;
+    documentedKg: number;
+    availableKg: number;
+    soldKg: number | null;
+    batchesWithCoffee: number;
+  };
+  documents: {
+    id: string;
+    batchNumber: string;
+    coffeeType: string;
+    date: string;
+    totalKg: number;
+    availableKg: number;
+    bulkedKg: number;
+    receipts: number;
+    status: string;
+  }[];
+  sales:
+    | {
+        id: string;
+        date: string;
+        buyer: string;
+        batch: string;
+        coffeeType: string;
+        kilograms: number;
+      }[]
+    | null;
+}
+export function getEudrDesk(input: GetEudrDeskInput = {}): Promise<GetEudrDeskOutput> {
+  return api.get<GetEudrDeskOutput>(`/api/public/eudr-desk` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface GetEudrDocumentInput {
+  documentId: string;
+}
+export interface GetEudrDocumentOutput {
+  document: {
+    id: string;
+    batchNumber: string;
+    coffeeType: string;
+    date: string;
+    totalKg: number;
+    availableKg: number;
+    bulkedKg: number;
+    receipts: number;
+    status: string;
+  };
+  notes: string | null;
+  batches: {
+    id: string;
+    name: string;
+    kilograms: number;
+    availableKg: number;
+    status: string;
+    receipts: string[];
+  }[];
+  sales:
+    | {
+        id: string;
+        date: string;
+        buyer: string;
+        batch: string;
+        coffeeType: string;
+        kilograms: number;
+      }[]
+    | null;
+}
+export function getEudrDocument(input: GetEudrDocumentInput): Promise<GetEudrDocumentOutput> {
+  return api.get<GetEudrDocumentOutput>(`/api/public/eudr-document` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface GetInventoryBatchInput {
   batchId: string;
 }
@@ -348,6 +424,23 @@ export interface GetMillingDeskOutput {
 }
 export function getMillingDesk(): Promise<GetMillingDeskOutput> {
   return api.get<GetMillingDeskOutput>(`/api/public/milling-desk`);
+}
+
+export interface GetMyVaultOutput {
+  hasPin: boolean;
+  lockedUntil: string | null;
+  serverUnlocked: boolean;
+  balanceCheck: {
+    nextFee: number;
+    shownToday: boolean;
+  };
+  links: {
+    loans: string;
+    overdraft: string;
+  };
+}
+export function getMyVault(): Promise<GetMyVaultOutput> {
+  return api.get<GetMyVaultOutput>(`/api/public/vault`);
 }
 
 export interface GetMyWalletOutput {
@@ -803,6 +896,18 @@ export function notifySamplingOrder(input: NotifySamplingOrderInput): Promise<No
   return api.post<NotifySamplingOrderOutput>(`/api/public/sampling-order-notice`, input);
 }
 
+export interface OpenMyVaultInput {
+  pin: string;
+}
+export interface OpenMyVaultOutput {
+  ok: boolean;
+  message: string;
+  lockedUntil: string | null;
+}
+export function openMyVault(input: OpenMyVaultInput): Promise<OpenMyVaultOutput> {
+  return api.post<OpenMyVaultOutput>(`/api/public/vault`, input);
+}
+
 export interface ReceiveLabSampleInput {
   orderId: string;
   grams: number;
@@ -815,6 +920,17 @@ export interface ReceiveLabSampleOutput {
 }
 export function receiveLabSample(input: ReceiveLabSampleInput): Promise<ReceiveLabSampleOutput> {
   return api.post<ReceiveLabSampleOutput>(`/api/public/lab-samples`, input);
+}
+
+export interface RecoverMyVaultPinOutput {
+  ok: boolean;
+  message: string;
+  pin: string | null;
+  fee: number;
+  overdraft: boolean;
+}
+export function recoverMyVaultPin(): Promise<RecoverMyVaultPinOutput> {
+  return api.post<RecoverMyVaultPinOutput>(`/api/public/vault-pin-recovery`);
 }
 
 export interface ReserveStoreDeliveryBatchInput {
@@ -858,6 +974,14 @@ export function saveDailyProcurementReport(input: SaveDailyProcurementReportInpu
   return api.post<SaveDailyProcurementReportOutput>(`/api/public/procurement-report`, input);
 }
 
+export interface SendMyVaultResetCodeOutput {
+  ok: boolean;
+  message: string;
+}
+export function sendMyVaultResetCode(): Promise<SendMyVaultResetCodeOutput> {
+  return api.post<SendMyVaultResetCodeOutput>(`/api/public/vault-reset-code`);
+}
+
 export interface SendSignInCodeOutput {
   sent: boolean;
   sentToPhone: boolean;
@@ -876,6 +1000,20 @@ export interface SendSupplierReminderOutput {
 }
 export function sendSupplierReminder(input: SendSupplierReminderInput): Promise<SendSupplierReminderOutput> {
   return api.post<SendSupplierReminderOutput>(`/api/public/procurement-reminder`, input);
+}
+
+export interface SetMyVaultPinInput {
+  pin: string;
+  currentPin?: string;
+  resetCode?: string;
+}
+export interface SetMyVaultPinOutput {
+  ok: boolean;
+  message: string;
+  lockedUntil: string | null;
+}
+export function setMyVaultPin(input: SetMyVaultPinInput): Promise<SetMyVaultPinOutput> {
+  return api.post<SetMyVaultPinOutput>(`/api/public/vault-pin`, input);
 }
 
 export interface ShowMyWalletOutput {

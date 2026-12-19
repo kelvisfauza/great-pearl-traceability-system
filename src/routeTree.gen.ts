@@ -138,6 +138,8 @@ import { Route as VerifyIndexRouteImport } from './routes/verify/index'
 import { Route as VerifyCodeRouteImport } from './routes/verify/$code'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable/oauth/consent'
 import { Route as ApiPublicApprovalsRouteImport } from './routes/api/public/approvals'
+import { Route as ApiPublicEudrDeskRouteImport } from './routes/api/public/eudr-desk'
+import { Route as ApiPublicEudrDocumentRouteImport } from './routes/api/public/eudr-document'
 import { Route as ApiPublicInventoryBatchRouteImport } from './routes/api/public/inventory-batch'
 import { Route as ApiPublicInventoryStockRouteImport } from './routes/api/public/inventory-stock'
 import { Route as ApiPublicLabSamplesRouteImport } from './routes/api/public/lab-samples'
@@ -164,6 +166,10 @@ import { Route as ApiPublicStoreDeliveriesRouteImport } from './routes/api/publi
 import { Route as ApiPublicStoreDeliveryBatchRouteImport } from './routes/api/public/store-delivery-batch'
 import { Route as ApiPublicStoreSamplingOrdersRouteImport } from './routes/api/public/store-sampling-orders'
 import { Route as ApiPublicStoreSuppliersRouteImport } from './routes/api/public/store-suppliers'
+import { Route as ApiPublicVaultRouteImport } from './routes/api/public/vault'
+import { Route as ApiPublicVaultPinRouteImport } from './routes/api/public/vault-pin'
+import { Route as ApiPublicVaultPinRecoveryRouteImport } from './routes/api/public/vault-pin-recovery'
+import { Route as ApiPublicVaultResetCodeRouteImport } from './routes/api/public/vault-reset-code'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicWalletRouteImport } from './routes/api/public/wallet'
 import { Route as V2HrIndexRouteImport } from './routes/v2/hr/index'
@@ -826,6 +832,16 @@ const ApiPublicApprovalsRoute = ApiPublicApprovalsRouteImport.update({
   path: '/api/public/approvals',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicEudrDeskRoute = ApiPublicEudrDeskRouteImport.update({
+  id: '/api/public/eudr-desk',
+  path: '/api/public/eudr-desk',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicEudrDocumentRoute = ApiPublicEudrDocumentRouteImport.update({
+  id: '/api/public/eudr-document',
+  path: '/api/public/eudr-document',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicInventoryBatchRoute = ApiPublicInventoryBatchRouteImport.update({
   id: '/api/public/inventory-batch',
   path: '/api/public/inventory-batch',
@@ -967,6 +983,27 @@ const ApiPublicStoreSamplingOrdersRoute =
 const ApiPublicStoreSuppliersRoute = ApiPublicStoreSuppliersRouteImport.update({
   id: '/api/public/store-suppliers',
   path: '/api/public/store-suppliers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicVaultRoute = ApiPublicVaultRouteImport.update({
+  id: '/api/public/vault',
+  path: '/api/public/vault',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicVaultPinRoute = ApiPublicVaultPinRouteImport.update({
+  id: '/api/public/vault-pin',
+  path: '/api/public/vault-pin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicVaultPinRecoveryRoute =
+  ApiPublicVaultPinRecoveryRouteImport.update({
+    id: '/api/public/vault-pin-recovery',
+    path: '/api/public/vault-pin-recovery',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicVaultResetCodeRoute = ApiPublicVaultResetCodeRouteImport.update({
+  id: '/api/public/vault-reset-code',
+  path: '/api/public/vault-reset-code',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
@@ -1176,6 +1213,8 @@ export interface FileRoutesByFullPath {
   '/verify/': typeof VerifyIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/approvals': typeof ApiPublicApprovalsRoute
+  '/api/public/eudr-desk': typeof ApiPublicEudrDeskRoute
+  '/api/public/eudr-document': typeof ApiPublicEudrDocumentRoute
   '/api/public/inventory-batch': typeof ApiPublicInventoryBatchRoute
   '/api/public/inventory-stock': typeof ApiPublicInventoryStockRoute
   '/api/public/lab-samples': typeof ApiPublicLabSamplesRoute
@@ -1202,6 +1241,10 @@ export interface FileRoutesByFullPath {
   '/api/public/store-delivery-batch': typeof ApiPublicStoreDeliveryBatchRoute
   '/api/public/store-sampling-orders': typeof ApiPublicStoreSamplingOrdersRoute
   '/api/public/store-suppliers': typeof ApiPublicStoreSuppliersRoute
+  '/api/public/vault': typeof ApiPublicVaultRoute
+  '/api/public/vault-pin': typeof ApiPublicVaultPinRoute
+  '/api/public/vault-pin-recovery': typeof ApiPublicVaultPinRecoveryRoute
+  '/api/public/vault-reset-code': typeof ApiPublicVaultResetCodeRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/wallet': typeof ApiPublicWalletRoute
   '/v2/hr/absence-appeals': typeof V2HrAbsenceAppealsRoute
@@ -1348,6 +1391,8 @@ export interface FileRoutesByTo {
   '/verify': typeof VerifyIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/approvals': typeof ApiPublicApprovalsRoute
+  '/api/public/eudr-desk': typeof ApiPublicEudrDeskRoute
+  '/api/public/eudr-document': typeof ApiPublicEudrDocumentRoute
   '/api/public/inventory-batch': typeof ApiPublicInventoryBatchRoute
   '/api/public/inventory-stock': typeof ApiPublicInventoryStockRoute
   '/api/public/lab-samples': typeof ApiPublicLabSamplesRoute
@@ -1374,6 +1419,10 @@ export interface FileRoutesByTo {
   '/api/public/store-delivery-batch': typeof ApiPublicStoreDeliveryBatchRoute
   '/api/public/store-sampling-orders': typeof ApiPublicStoreSamplingOrdersRoute
   '/api/public/store-suppliers': typeof ApiPublicStoreSuppliersRoute
+  '/api/public/vault': typeof ApiPublicVaultRoute
+  '/api/public/vault-pin': typeof ApiPublicVaultPinRoute
+  '/api/public/vault-pin-recovery': typeof ApiPublicVaultPinRecoveryRoute
+  '/api/public/vault-reset-code': typeof ApiPublicVaultResetCodeRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/wallet': typeof ApiPublicWalletRoute
   '/v2/hr/absence-appeals': typeof V2HrAbsenceAppealsRoute
@@ -1521,6 +1570,8 @@ export interface FileRoutesById {
   '/verify/': typeof VerifyIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/approvals': typeof ApiPublicApprovalsRoute
+  '/api/public/eudr-desk': typeof ApiPublicEudrDeskRoute
+  '/api/public/eudr-document': typeof ApiPublicEudrDocumentRoute
   '/api/public/inventory-batch': typeof ApiPublicInventoryBatchRoute
   '/api/public/inventory-stock': typeof ApiPublicInventoryStockRoute
   '/api/public/lab-samples': typeof ApiPublicLabSamplesRoute
@@ -1547,6 +1598,10 @@ export interface FileRoutesById {
   '/api/public/store-delivery-batch': typeof ApiPublicStoreDeliveryBatchRoute
   '/api/public/store-sampling-orders': typeof ApiPublicStoreSamplingOrdersRoute
   '/api/public/store-suppliers': typeof ApiPublicStoreSuppliersRoute
+  '/api/public/vault': typeof ApiPublicVaultRoute
+  '/api/public/vault-pin': typeof ApiPublicVaultPinRoute
+  '/api/public/vault-pin-recovery': typeof ApiPublicVaultPinRecoveryRoute
+  '/api/public/vault-reset-code': typeof ApiPublicVaultResetCodeRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/wallet': typeof ApiPublicWalletRoute
   '/v2/hr/absence-appeals': typeof V2HrAbsenceAppealsRoute
@@ -1695,6 +1750,8 @@ export interface FileRouteTypes {
     | '/verify/'
     | '/.lovable/oauth/consent'
     | '/api/public/approvals'
+    | '/api/public/eudr-desk'
+    | '/api/public/eudr-document'
     | '/api/public/inventory-batch'
     | '/api/public/inventory-stock'
     | '/api/public/lab-samples'
@@ -1721,6 +1778,10 @@ export interface FileRouteTypes {
     | '/api/public/store-delivery-batch'
     | '/api/public/store-sampling-orders'
     | '/api/public/store-suppliers'
+    | '/api/public/vault'
+    | '/api/public/vault-pin'
+    | '/api/public/vault-pin-recovery'
+    | '/api/public/vault-reset-code'
     | '/api/public/version'
     | '/api/public/wallet'
     | '/v2/hr/absence-appeals'
@@ -1867,6 +1928,8 @@ export interface FileRouteTypes {
     | '/verify'
     | '/.lovable/oauth/consent'
     | '/api/public/approvals'
+    | '/api/public/eudr-desk'
+    | '/api/public/eudr-document'
     | '/api/public/inventory-batch'
     | '/api/public/inventory-stock'
     | '/api/public/lab-samples'
@@ -1893,6 +1956,10 @@ export interface FileRouteTypes {
     | '/api/public/store-delivery-batch'
     | '/api/public/store-sampling-orders'
     | '/api/public/store-suppliers'
+    | '/api/public/vault'
+    | '/api/public/vault-pin'
+    | '/api/public/vault-pin-recovery'
+    | '/api/public/vault-reset-code'
     | '/api/public/version'
     | '/api/public/wallet'
     | '/v2/hr/absence-appeals'
@@ -2039,6 +2106,8 @@ export interface FileRouteTypes {
     | '/verify/'
     | '/.lovable/oauth/consent'
     | '/api/public/approvals'
+    | '/api/public/eudr-desk'
+    | '/api/public/eudr-document'
     | '/api/public/inventory-batch'
     | '/api/public/inventory-stock'
     | '/api/public/lab-samples'
@@ -2065,6 +2134,10 @@ export interface FileRouteTypes {
     | '/api/public/store-delivery-batch'
     | '/api/public/store-sampling-orders'
     | '/api/public/store-suppliers'
+    | '/api/public/vault'
+    | '/api/public/vault-pin'
+    | '/api/public/vault-pin-recovery'
+    | '/api/public/vault-reset-code'
     | '/api/public/version'
     | '/api/public/wallet'
     | '/v2/hr/absence-appeals'
@@ -2212,6 +2285,8 @@ export interface RootRouteChildren {
   VerifyIndexRoute: typeof VerifyIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiPublicApprovalsRoute: typeof ApiPublicApprovalsRoute
+  ApiPublicEudrDeskRoute: typeof ApiPublicEudrDeskRoute
+  ApiPublicEudrDocumentRoute: typeof ApiPublicEudrDocumentRoute
   ApiPublicInventoryBatchRoute: typeof ApiPublicInventoryBatchRoute
   ApiPublicInventoryStockRoute: typeof ApiPublicInventoryStockRoute
   ApiPublicLabSamplesRoute: typeof ApiPublicLabSamplesRoute
@@ -2238,6 +2313,10 @@ export interface RootRouteChildren {
   ApiPublicStoreDeliveryBatchRoute: typeof ApiPublicStoreDeliveryBatchRoute
   ApiPublicStoreSamplingOrdersRoute: typeof ApiPublicStoreSamplingOrdersRoute
   ApiPublicStoreSuppliersRoute: typeof ApiPublicStoreSuppliersRoute
+  ApiPublicVaultRoute: typeof ApiPublicVaultRoute
+  ApiPublicVaultPinRoute: typeof ApiPublicVaultPinRoute
+  ApiPublicVaultPinRecoveryRoute: typeof ApiPublicVaultPinRecoveryRoute
+  ApiPublicVaultResetCodeRoute: typeof ApiPublicVaultResetCodeRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ApiPublicWalletRoute: typeof ApiPublicWalletRoute
   V2HrAbsenceAppealsRoute: typeof V2HrAbsenceAppealsRoute
@@ -3159,6 +3238,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicApprovalsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/eudr-desk': {
+      id: '/api/public/eudr-desk'
+      path: '/api/public/eudr-desk'
+      fullPath: '/api/public/eudr-desk'
+      preLoaderRoute: typeof ApiPublicEudrDeskRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/eudr-document': {
+      id: '/api/public/eudr-document'
+      path: '/api/public/eudr-document'
+      fullPath: '/api/public/eudr-document'
+      preLoaderRoute: typeof ApiPublicEudrDocumentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/inventory-batch': {
       id: '/api/public/inventory-batch'
       path: '/api/public/inventory-batch'
@@ -3339,6 +3432,34 @@ declare module '@tanstack/react-router' {
       path: '/api/public/store-suppliers'
       fullPath: '/api/public/store-suppliers'
       preLoaderRoute: typeof ApiPublicStoreSuppliersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/vault': {
+      id: '/api/public/vault'
+      path: '/api/public/vault'
+      fullPath: '/api/public/vault'
+      preLoaderRoute: typeof ApiPublicVaultRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/vault-pin': {
+      id: '/api/public/vault-pin'
+      path: '/api/public/vault-pin'
+      fullPath: '/api/public/vault-pin'
+      preLoaderRoute: typeof ApiPublicVaultPinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/vault-pin-recovery': {
+      id: '/api/public/vault-pin-recovery'
+      path: '/api/public/vault-pin-recovery'
+      fullPath: '/api/public/vault-pin-recovery'
+      preLoaderRoute: typeof ApiPublicVaultPinRecoveryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/vault-reset-code': {
+      id: '/api/public/vault-reset-code'
+      path: '/api/public/vault-reset-code'
+      fullPath: '/api/public/vault-reset-code'
+      preLoaderRoute: typeof ApiPublicVaultResetCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/version': {
@@ -3590,6 +3711,8 @@ const rootRouteChildren: RootRouteChildren = {
   VerifyIndexRoute: VerifyIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiPublicApprovalsRoute: ApiPublicApprovalsRoute,
+  ApiPublicEudrDeskRoute: ApiPublicEudrDeskRoute,
+  ApiPublicEudrDocumentRoute: ApiPublicEudrDocumentRoute,
   ApiPublicInventoryBatchRoute: ApiPublicInventoryBatchRoute,
   ApiPublicInventoryStockRoute: ApiPublicInventoryStockRoute,
   ApiPublicLabSamplesRoute: ApiPublicLabSamplesRoute,
@@ -3616,6 +3739,10 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicStoreDeliveryBatchRoute: ApiPublicStoreDeliveryBatchRoute,
   ApiPublicStoreSamplingOrdersRoute: ApiPublicStoreSamplingOrdersRoute,
   ApiPublicStoreSuppliersRoute: ApiPublicStoreSuppliersRoute,
+  ApiPublicVaultRoute: ApiPublicVaultRoute,
+  ApiPublicVaultPinRoute: ApiPublicVaultPinRoute,
+  ApiPublicVaultPinRecoveryRoute: ApiPublicVaultPinRecoveryRoute,
+  ApiPublicVaultResetCodeRoute: ApiPublicVaultResetCodeRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   ApiPublicWalletRoute: ApiPublicWalletRoute,
   V2HrAbsenceAppealsRoute: V2HrAbsenceAppealsRoute,

@@ -1032,6 +1032,326 @@
       }
     },
     {
+      "name": "getEudrDesk",
+      "method": "GET",
+      "path": "/api/public/eudr-desk",
+      "file": "src/routes/api/public/eudr-desk.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "search": {
+            "type": "string",
+            "maxLength": 100
+          }
+        }
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "object",
+            "properties": {
+              "documents": {
+                "type": "number"
+              },
+              "documentedKg": {
+                "type": "number"
+              },
+              "availableKg": {
+                "type": "number"
+              },
+              "soldKg": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "batchesWithCoffee": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "documents",
+              "documentedKg",
+              "availableKg",
+              "soldKg",
+              "batchesWithCoffee"
+            ],
+            "additionalProperties": false
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "batchNumber": {
+                  "type": "string"
+                },
+                "coffeeType": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "totalKg": {
+                  "type": "number"
+                },
+                "availableKg": {
+                  "type": "number"
+                },
+                "bulkedKg": {
+                  "type": "number"
+                },
+                "receipts": {
+                  "type": "number"
+                },
+                "status": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "batchNumber",
+                "coffeeType",
+                "date",
+                "totalKg",
+                "availableKg",
+                "bulkedKg",
+                "receipts",
+                "status"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "sales": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "date": {
+                      "type": "string"
+                    },
+                    "buyer": {
+                      "type": "string"
+                    },
+                    "batch": {
+                      "type": "string"
+                    },
+                    "coffeeType": {
+                      "type": "string"
+                    },
+                    "kilograms": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "date",
+                    "buyer",
+                    "batch",
+                    "coffeeType",
+                    "kilograms"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "summary",
+          "documents",
+          "sales"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getEudrDocument",
+      "method": "GET",
+      "path": "/api/public/eudr-document",
+      "file": "src/routes/api/public/eudr-document.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "documentId": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F-]{36}$"
+          }
+        },
+        "required": [
+          "documentId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "document": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "batchNumber": {
+                "type": "string"
+              },
+              "coffeeType": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string"
+              },
+              "totalKg": {
+                "type": "number"
+              },
+              "availableKg": {
+                "type": "number"
+              },
+              "bulkedKg": {
+                "type": "number"
+              },
+              "receipts": {
+                "type": "number"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "batchNumber",
+              "coffeeType",
+              "date",
+              "totalKg",
+              "availableKg",
+              "bulkedKg",
+              "receipts",
+              "status"
+            ],
+            "additionalProperties": false
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "batches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "kilograms": {
+                  "type": "number"
+                },
+                "availableKg": {
+                  "type": "number"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "receipts": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "kilograms",
+                "availableKg",
+                "status",
+                "receipts"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "sales": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "date": {
+                      "type": "string"
+                    },
+                    "buyer": {
+                      "type": "string"
+                    },
+                    "batch": {
+                      "type": "string"
+                    },
+                    "coffeeType": {
+                      "type": "string"
+                    },
+                    "kilograms": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "date",
+                    "buyer",
+                    "batch",
+                    "coffeeType",
+                    "kilograms"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "document",
+          "notes",
+          "batches",
+          "sales"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getInventoryBatch",
       "method": "GET",
       "path": "/api/public/inventory-batch",
@@ -1448,6 +1768,78 @@
           "month",
           "customers",
           "recent"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getMyVault",
+      "method": "GET",
+      "path": "/api/public/vault",
+      "file": "src/routes/api/public/vault.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "hasPin": {
+            "type": "boolean"
+          },
+          "lockedUntil": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "serverUnlocked": {
+            "type": "boolean"
+          },
+          "balanceCheck": {
+            "type": "object",
+            "properties": {
+              "nextFee": {
+                "type": "number"
+              },
+              "shownToday": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "nextFee",
+              "shownToday"
+            ],
+            "additionalProperties": false
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "loans": {
+                "type": "string"
+              },
+              "overdraft": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "loans",
+              "overdraft"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "hasPin",
+          "lockedUntil",
+          "serverUnlocked",
+          "balanceCheck",
+          "links"
         ],
         "additionalProperties": false
       }
@@ -3882,6 +4274,56 @@
       }
     },
     {
+      "name": "openMyVault",
+      "method": "POST",
+      "path": "/api/public/vault",
+      "file": "src/routes/api/public/vault.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "pin": {
+            "type": "string",
+            "pattern": "^[0-9]{6}$"
+          }
+        },
+        "required": [
+          "pin"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "lockedUntil": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "ok",
+          "message",
+          "lockedUntil"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "receiveLabSample",
       "method": "POST",
       "path": "/api/public/lab-samples",
@@ -3930,6 +4372,50 @@
         "required": [
           "ok",
           "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "recoverMyVaultPin",
+      "method": "POST",
+      "path": "/api/public/vault-pin-recovery",
+      "file": "src/routes/api/public/vault-pin-recovery.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "pin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fee": {
+            "type": "number"
+          },
+          "overdraft": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "message",
+          "pin",
+          "fee",
+          "overdraft"
         ],
         "additionalProperties": false
       }
@@ -4085,6 +4571,31 @@
       }
     },
     {
+      "name": "sendMyVaultResetCode",
+      "method": "POST",
+      "path": "/api/public/vault-reset-code",
+      "file": "src/routes/api/public/vault-reset-code.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "sendSignInCode",
       "method": "POST",
       "path": "/api/public/sign-in-code",
@@ -4148,6 +4659,64 @@
         "required": [
           "ok",
           "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "setMyVaultPin",
+      "method": "POST",
+      "path": "/api/public/vault-pin",
+      "file": "src/routes/api/public/vault-pin.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "pin": {
+            "type": "string",
+            "pattern": "^[0-9]{6}$"
+          },
+          "currentPin": {
+            "type": "string",
+            "pattern": "^[0-9]{6}$"
+          },
+          "resetCode": {
+            "type": "string",
+            "pattern": "^[0-9]{6}$"
+          }
+        },
+        "required": [
+          "pin"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "lockedUntil": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "ok",
+          "message",
+          "lockedUntil"
         ],
         "additionalProperties": false
       }
@@ -4418,6 +4987,7 @@
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/approvals.ts": "sha256:07ce98936122f7ce0ef2be4d9660f225e7fa92b606e2fd157ddaebb29ea812c9",
+    "src/lib/api-schemas/eudr.ts": "sha256:5a0fbb665cf210316328df13b751e3c40b904b13f037b2f29d0e1a6525a71e34",
     "src/lib/api-schemas/inventory.ts": "sha256:3855275105df58fde3a0b047b6c237bcb62e6c746a79c4c561745584bfd9b518",
     "src/lib/api-schemas/milling.ts": "sha256:c8aa1c44b3cf20977168a261b65a35bd2ca17ec29df3880edada8896a7651474",
     "src/lib/api-schemas/procurement.ts": "sha256:10ce854569a052cb46bfea60eee0298cde4fddb52c18bcd383a406c81d7bbcfd",
@@ -4429,11 +4999,14 @@
     "src/lib/api-schemas/staff-session.ts": "sha256:cbf415585764bb2b8a22b6c238a5bc35bd77743cdbfb279822e7b221542a9c4b",
     "src/lib/api-schemas/store.ts": "sha256:18f8ead40b0e5bd9abff063ef186380e811a37d46c1cded2f9988bd5553a94c3",
     "src/lib/api-schemas/tracker.ts": "sha256:5a1fa4f1c7a9538fab3a35cc82b6b05b233a707f809e194b5c1ea4180f5a8233",
+    "src/lib/api-schemas/vault.ts": "sha256:1bc742c3f35c7c3aa8021eed9c461ac252bfc798749f6e3ce7d4121fe276d753",
     "src/lib/approvalActionEmails.core.ts": "sha256:5957dcd5890deebcd85e0d23edec55e440ba48a3c12b4bce652ac54c022a4ab8",
     "src/lib/assessmentPayload.ts": "sha256:ca98c05a6f9ba311b2bdaf940628b1b43a6bfd12ce45a59fb82a59fb90f56178",
     "src/lib/assessmentPricing.ts": "sha256:7cc35f5784da77a4ab80dd44c05d03c37f151a22585fce69f6143397199c226f",
     "src/lib/coffeeRejectionRules.ts": "sha256:9ccb481a026c99dbf2adf7091fb6fe765bd602dd6b526c4ccbc083e54969c346",
     "src/lib/deliveryQuality.ts": "sha256:b51d75e3bb623069124e2ec7ad6a7d2ff1e5c0c87d140403e1999968d241d69a",
+    "src/lib/eudr-desk.server.ts": "sha256:1b11ccea97bb1f45f99a6f78537e64ea336b7856b23157374463964f64ffebfb",
+    "src/lib/eudrSummary.ts": "sha256:a08a1c1354c9bcfed026ff8962f18e2cec744e8bcab29f088b303286708bce54",
     "src/lib/inventory-stock.server.ts": "sha256:644078117ce0d60b447d156b1d4b0289d764fc272f51c4b9b3ab71b0ffb3ddf5",
     "src/lib/inventoryStock.ts": "sha256:ae70b2d92debb423556358728459197d1ff8849e5027e8a84cdf986666d0c839",
     "src/lib/lab-samples.server.ts": "sha256:c30e1ec6205c8ed9e03c314736f18332bf8b2185558527c10387a113d57af06e",
@@ -4473,7 +5046,11 @@
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/lib/trainee.ts": "sha256:4039bcf9982f38b422eb8794b753ab5a520d8ff7d193dcf19e604837c7a24917",
     "src/lib/transactionLabel.ts": "sha256:8fe2d46f2919eb91f367a3f31e21243d17edc699797080c67a81fcaf84fc414c",
+    "src/lib/vault.server.ts": "sha256:dbeaf942a79a16cf991d8487a105018faaa64a3a2667986d22f6bbb2a8764882",
+    "src/lib/vaultPin.ts": "sha256:a07a3ace77d9d445f004ce0ff1a842f0524b4c9916bbe96916392c03f5e98124",
     "src/routes/api/public/approvals.ts": "sha256:b12872ae9fe93c36591a85243fb0cc8742693cdb51cd7bb5b4a268c817117112",
+    "src/routes/api/public/eudr-desk.ts": "sha256:21586f5eb34c9c3748cd55fb30ee65acb0770035e11e3b355ad715c378937011",
+    "src/routes/api/public/eudr-document.ts": "sha256:eb4f89c8c1ae26763d2a8defd3536de9682988b0345678e86715a31cf40af709",
     "src/routes/api/public/inventory-batch.ts": "sha256:e8bd2049492dbe860f26117556776a6605e1e9a73f6d4e2528c7c0c7287e4113",
     "src/routes/api/public/inventory-stock.ts": "sha256:c6536a75afe3f8bb07e6b0e31c01b26e94d2aa90e2f247aa0cbcd69f3e00a358",
     "src/routes/api/public/lab-samples.ts": "sha256:df53945b3cdd5c33e92d787c915532ed88f1bc8c4f98026a6350a6cbcc814b9d",
@@ -4501,6 +5078,10 @@
     "src/routes/api/public/store-delivery-batch.ts": "sha256:d35d476f19a75aa414ecaab0f5b8563bb913f5ff29947a5afa2fc41a9f80d40f",
     "src/routes/api/public/store-sampling-orders.ts": "sha256:ddc6663a566ea9169735399b4367ce8e347d0b925d1d32c14844b9c23e7e70fd",
     "src/routes/api/public/store-suppliers.ts": "sha256:63b024ae51cd58c9b2e1af41a6544e50d7aee61e89cef6b9061eb369f38dbc8c",
+    "src/routes/api/public/vault-pin-recovery.ts": "sha256:c95200c46bc6de58782fa483541131bdb42f35da497134228550d5fa51661db3",
+    "src/routes/api/public/vault-pin.ts": "sha256:3813ae5b53b11f23f2d13d449ecbdd67d67df0fb880366f3cc3854f2ba44a6a3",
+    "src/routes/api/public/vault-reset-code.ts": "sha256:487ee9b668bf577a032cd8eeec789e2f41c150263c1b6e13908d929cd95fc41f",
+    "src/routes/api/public/vault.ts": "sha256:daa57826391e465389407a1fa8ff8d161beb271c9213092588e2147a1f598d12",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
     "src/routes/api/public/wallet.ts": "sha256:398482122180e391c05259b4379db5666016d91c46ca7bad773f86557ea6374e"
   }

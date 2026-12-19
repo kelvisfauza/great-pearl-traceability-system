@@ -74,7 +74,11 @@ export default function DepartmentsScreen() {
                   ? "/payment-tracker"
                   : item.key === "/milling"
                     ? "/milling"
-                    : null;
+                    : item.key === "/eudr-documentation"
+                      ? "/eudr"
+                      : item.key === "/vault"
+                        ? "/vault"
+                        : null;
     if (screen) {
       router.push({ pathname: screen, params: { url: item.url } });
       return;
@@ -131,7 +135,7 @@ export default function DepartmentsScreen() {
         ListFooterComponent={
           menu.kind === "ready" ? (
             <Text variant="caption" className="mt-group">
-              Store opens here in the app. The other departments open their website screen; the first time, sign in there once.
+              Departments without a screen in the app yet open their website screen; the first time, sign in there once.
             </Text>
           ) : undefined
         }
