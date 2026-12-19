@@ -1,6 +1,8 @@
 // Records a loan repayment atomically (service role):
-//   1. Inserts the LOAN_REPAYMENT ledger debit (wallet takes the hit;
-//      overdraft absorbs any shortfall).
+//   1. Inserts the LOAN_REPAYMENT ledger debit. A wallet repayment bigger than
+//      the wallet uses overdraft only when the borrower agreed, has an active
+//      unfrozen overdraft with room, and pays the 2.75% access fee; the shortfall
+//      and fee are worked out in the database, never taken from the caller.
 //   2. Updates the loan: paid_amount, remaining_balance, status.
 //   3. Marks unpaid installments as paid (earliest first).
 //
@@ -28,7 +30,7 @@ Deno.serve(async (req) => {
 
   try {
     const body = await req.json();
-    const { loan_id, amount, method, notes, uses_overdraft, overdraft_portion, upfront_od_interest } = body || {};
+    const { loan_id, amount, method, notes, uses_overdraft } = body || {};
 
     if (!loan_id || !amount || amount <= 0 || !method) {
       return new Response(JSON.stringify({ ok: false, error: "loan_id, amount, method required" }), {
@@ -108,6 +110,28 @@ Deno.serve(async (req) => {
     const userId = (unifiedId as string | null) || emp?.auth_user_id;
     if (!userId) throw new Error("Could not resolve borrower account");
 
+    // 2b) A wallet repayment bigger than the wallet: the shortfall and its 2.75% access fee come from
+    //     overdraft_repayment_position (the balance staff see), and overdraft must be on, unfrozen and have room.
+    let overdraftPortion = 0;
+    let overdraftFee = 0;
+    if (method === "wallet") {
+      const { data: pos, error: posErr } = await supabase.rpc("overdraft_repayment_position", { p_user_id: userId, p_amount: Number(amount) });
+      if (posErr || !pos) throw new Error("Could not check the wallet for this repayment");
+      overdraftPortion = Number(pos.overdraft_portion) || 0;
+      overdraftFee = Number(pos.overdraft_fee) || 0;
+      const refuse = (error: string, extra: Record<string, unknown> = {}) =>
+        new Response(JSON.stringify({ ok: false, error, wallet: Number(pos.wallet) || 0, overdraft_portion: overdraftPortion, overdraft_fee: overdraftFee, ...extra }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200,
+        });
+      if (pos.ok !== true) return refuse(String(pos.error || "This payment cannot be taken from the wallet."));
+      if (overdraftPortion > 0 && uses_overdraft !== true) {
+        return refuse(
+          `Your wallet does not fully cover this. UGX ${overdraftPortion.toLocaleString()} would come from your overdraft, with a 2.75% access fee of UGX ${overdraftFee.toLocaleString()}. Confirm to continue.`,
+          { needs_overdraft: true },
+        );
+      }
+    }
+
     const ts = Date.now();
     const loanShort = String(loan_id).slice(0, 8);
     const txRef = `LOANREPAY-${method.toUpperCase()}-${loanShort}-${ts}`;
@@ -128,30 +152,30 @@ Deno.serve(async (req) => {
         close_loan: closeLoan,
         payoff_at_payment: payoff,
         notes: notes || null,
-        uses_overdraft: uses_overdraft || false,
-        overdraft_portion: overdraft_portion || 0,
+        uses_overdraft: overdraftPortion > 0,
+        overdraft_portion: overdraftPortion,
         bypass_treasury_check: true,
       },
     });
     if (ledgerErr) throw new Error(`Ledger insert failed: ${ledgerErr.message}`);
 
-    // 3b) Optional upfront OD access fee (only relevant for wallet + overdraft)
-    if (method === "wallet" && upfront_od_interest && upfront_od_interest > 0) {
-      await supabase.from("ledger_entries").insert({
-        user_id: userId,
-        entry_type: "WITHDRAWAL",
-        amount: -Math.abs(upfront_od_interest),
-        reference: `${txRef}-ODFEE`,
-        source_category: "OVERDRAFT_INTEREST",
-        metadata: {
-          loan_id,
-          type: "overdraft_draw",
-          parent_reference: txRef,
-          overdraft_portion: overdraft_portion || 0,
-          description: `Overdraft access fee 0.5% on UGX ${(overdraft_portion || 0).toLocaleString()}`,
-          bypass_treasury_check: true,
-        },
+    // 3b) The 2.75% overdraft access fee, posted once per repayment reference. A failure here is retried
+    //     once and then reported; it never undoes a repayment that has already left the wallet.
+    let overdraftFeeError: string | null = null;
+    if (overdraftPortion > 0) {
+      const postFee = () => supabase.rpc("overdraft_post_repayment_fee", {
+        p_user_id: userId, p_parent_reference: txRef, p_portion: overdraftPortion,
+        p_context: { loan_id, purpose: "a loan repayment" },
       });
+      let fee = await postFee();
+      if (fee.error) fee = await postFee();
+      if (fee.error) {
+        overdraftFeeError = fee.error.message;
+        overdraftFee = 0;
+        console.error("[record-loan-repayment] overdraft access fee not posted", txRef, fee.error.message);
+      } else {
+        overdraftFee = Number(fee.data?.overdraft_fee) || 0;
+      }
     }
 
     // 4) Compute loan totals. A payment that reaches today's payoff closes the
@@ -204,6 +228,9 @@ Deno.serve(async (req) => {
       new_remaining_balance: newRemaining,
       is_fully_paid: isFullyPaid,
       reference: txRef,
+      overdraft_portion: overdraftPortion,
+      overdraft_fee: overdraftFee,
+      ...(overdraftFeeError ? { overdraft_fee_error: overdraftFeeError } : {}),
     }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
       status: 200,

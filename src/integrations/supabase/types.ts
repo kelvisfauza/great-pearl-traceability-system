@@ -21533,6 +21533,19 @@ export type Database = {
         Returns: Json
       }
       overdraft_deactivate: { Args: { p_email: string }; Returns: Json }
+      overdraft_post_repayment_fee: {
+        Args: {
+          p_context?: Json
+          p_parent_reference: string
+          p_portion: number
+          p_user_id: string
+        }
+        Returns: Json
+      }
+      overdraft_repayment_position: {
+        Args: { p_amount: number; p_user_id: string }
+        Returns: Json
+      }
       overdraft_sync_active_limits: {
         Args: Record<PropertyKey, never>
         Returns: Json

@@ -1497,8 +1497,6 @@ const QuickLoans = ({ approvalDesk = false }: { approvalDesk?: boolean }) => {
       setShowOdConfirm(true);
       return;
     }
-    const upfrontOdInterest = odPortion > 0 ? Math.ceil(odPortion * 0.005) : 0;
-
     setWalletRepayLoading(true);
     try {
       // Delegate to service-role edge function so the ledger debit and
@@ -1510,14 +1508,20 @@ const QuickLoans = ({ approvalDesk = false }: { approvalDesk?: boolean }) => {
           loan_id: walletRepayLoan.id,
           amount,
           method: 'wallet',
+          // The server works out the shortfall and its 2.75% access fee; this only records the borrower's agreement.
           uses_overdraft: odPortion > 0,
-          overdraft_portion: odPortion,
-          upfront_od_interest: upfrontOdInterest,
-          close_loan: amount >= earlyPayoff,
         },
       });
       if (repayErr) throw new Error(repayErr.message || 'Failed to record repayment');
-      if (!repayResult?.ok) throw new Error(repayResult?.error || 'Repayment failed');
+      if (!repayResult?.ok) {
+        // The server's balance is the one that counts: show it, so the next try asks about overdraft properly.
+        if (repayResult?.needs_overdraft && Number.isFinite(Number(repayResult.wallet))) {
+          setMyWalletBalance(Number(repayResult.wallet));
+          setOdConfirmed(false);
+        }
+        throw new Error(repayResult?.error || 'Repayment failed');
+      }
+      const overdraftFeeCharged = Number(repayResult.overdraft_fee || 0);
       const isFullyPaid = repayResult.is_fully_paid;
       const newRemainingBalance = repayResult.new_remaining_balance;
 
@@ -1546,7 +1550,7 @@ const QuickLoans = ({ approvalDesk = false }: { approvalDesk?: boolean }) => {
 
       toast({
         title: isFullyPaid ? "Loan Fully Paid Off! 🎉" : "Wallet Payment Successful! ✅",
-        description: `UGX ${amount.toLocaleString()} deducted from your wallet.${isFullyPaid ? '' : ` Remaining: UGX ${newRemainingBalance.toLocaleString()}`}`,
+        description: `UGX ${amount.toLocaleString()} deducted from your wallet.${overdraftFeeCharged > 0 ? ` Overdraft access fee (2.75%): UGX ${overdraftFeeCharged.toLocaleString()}.` : ''}${isFullyPaid ? '' : ` Remaining: UGX ${newRemainingBalance.toLocaleString()}`}`,
         duration: 8000,
       });
 
@@ -1556,7 +1560,7 @@ const QuickLoans = ({ approvalDesk = false }: { approvalDesk?: boolean }) => {
       setOdConfirmed(false);
       fetchLoans();
       // Update wallet balance
-      setMyWalletBalance(prev => prev - amount - upfrontOdInterest);
+      setMyWalletBalance(prev => prev - amount - overdraftFeeCharged);
     } catch (err: any) {
       toast({ title: "Payment Failed ❌", description: err.message, variant: "destructive" });
     } finally {
@@ -1583,8 +1587,6 @@ const QuickLoans = ({ approvalDesk = false }: { approvalDesk?: boolean }) => {
       setShowAdvanceOdConfirm(true);
       return;
     }
-    const upfrontOdInterest = odPortion > 0 ? Math.ceil(odPortion * 0.005) : 0;
-
     setAdvanceRepayLoading(true);
     try {
       const { data, error } = await supabase.rpc('repay_salary_advance_from_wallet', {
@@ -1600,7 +1602,7 @@ const QuickLoans = ({ approvalDesk = false }: { approvalDesk?: boolean }) => {
 
       toast({
         title: isCleared ? 'Advance Fully Repaid 🎉' : 'Advance Payment Successful ✅',
-        description: `UGX ${amount.toLocaleString()} deducted from your wallet.${isCleared ? '' : ` Remaining: UGX ${newRemaining.toLocaleString()}`}`,
+        description: `UGX ${amount.toLocaleString()} deducted from your wallet.${upfrontFee > 0 ? ` Overdraft access fee (2.75%): UGX ${upfrontFee.toLocaleString()}.` : ''}${isCleared ? '' : ` Remaining: UGX ${newRemaining.toLocaleString()}`}`,
         duration: 8000,
       });
 
@@ -2795,7 +2797,7 @@ const QuickLoans = ({ approvalDesk = false }: { approvalDesk?: boolean }) => {
                     <div className="space-y-2 text-sm">
                       <p>Your wallet has <strong>UGX {Math.max(0, myWalletBalance).toLocaleString()}</strong>, but you're paying <strong>UGX {(parseFloat(walletRepayAmount) || 0).toLocaleString()}</strong>.</p>
                       <p>The shortfall of <strong>UGX {Math.max(0, (parseFloat(walletRepayAmount) || 0) - Math.max(0, myWalletBalance)).toLocaleString()}</strong> will be drawn from your <strong>overdraft</strong> and added to your outstanding balance.</p>
-                      <p className="text-amber-700">Interest: <strong>0.5% per day</strong> on the overdraft portion until cleared. An upfront access fee of UGX {Math.ceil(Math.max(0, (parseFloat(walletRepayAmount) || 0) - Math.max(0, myWalletBalance)) * 0.005).toLocaleString()} (0.5%) will be charged now.</p>
+                      <p className="text-amber-700">An overdraft access fee of about <strong>UGX {Math.round(Math.max(0, (parseFloat(walletRepayAmount) || 0) - Math.max(0, myWalletBalance)) * 0.0275).toLocaleString()} (2.75%)</strong> will be charged now. What you owe on overdraft is then charged 1.2% per day, rising to 10% per day after 5 days, until cleared.</p>
                     </div>
                   </AlertDialogDescription>
                 </AlertDialogHeader>
@@ -3422,7 +3424,7 @@ const QuickLoans = ({ approvalDesk = false }: { approvalDesk?: boolean }) => {
                   <div className="space-y-2 text-sm">
                     <p>Your wallet has <strong>UGX {Math.max(0, myWalletBalance).toLocaleString()}</strong>, but you're paying <strong>UGX {(parseFloat(advanceRepayAmount) || 0).toLocaleString()}</strong> toward your salary advance.</p>
                     <p>The shortfall of <strong>UGX {Math.max(0, (parseFloat(advanceRepayAmount) || 0) - Math.max(0, myWalletBalance)).toLocaleString()}</strong> will be drawn from your <strong>overdraft</strong> and added to your outstanding balance.</p>
-                    <p className="text-amber-700">An upfront overdraft access fee of UGX {Math.ceil(Math.max(0, (parseFloat(advanceRepayAmount) || 0) - Math.max(0, myWalletBalance)) * 0.005).toLocaleString()} (0.5%) will be charged now. Interest of 0.5%/day applies until cleared.</p>
+                    <p className="text-amber-700">An overdraft access fee of about <strong>UGX {Math.round(Math.max(0, (parseFloat(advanceRepayAmount) || 0) - Math.max(0, myWalletBalance)) * 0.0275).toLocaleString()} (2.75%)</strong> will be charged now. What you owe on overdraft is then charged 1.2% per day, rising to 10% per day after 5 days, until cleared.</p>
                   </div>
                 </AlertDialogDescription>
               </AlertDialogHeader>
