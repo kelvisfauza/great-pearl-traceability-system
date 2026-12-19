@@ -3,9 +3,12 @@ import { describe, expect, it } from "vitest";
 import {
   comesToProcurement,
   needsReview,
+  phoneDecisions,
   providerDescription,
   providerInQueue,
   providerTitle,
+  reviewDecisionProblem,
+  reviewNoticeMessage,
   reviewState,
   reviewStateLabel,
 } from "./procurementReviewQueue";
@@ -49,5 +52,29 @@ describe("what Procurement Review lists", () => {
     expect(providerDescription({ ...row, paper_document_number: null, requested_payment_method: "cash", description: null })).toBe(
       "Payment: Cash",
     );
+  });
+
+  it("offers on the phone only the decisions that need no website step", () => {
+    const base = { needsAction: true, correction: false, source: "approval_requests", requestType: null, vendorId: null };
+    expect(phoneDecisions(base)).toEqual({ canClear: true, canReject: true, onWebsite: null });
+    expect(phoneDecisions({ ...base, needsAction: false })).toEqual({ canClear: false, canReject: false, onWebsite: null });
+    const meal = { ...base, source: "provider_submission_requests", requestType: "meal_plan" };
+    expect(phoneDecisions(meal)).toMatchObject({ canClear: false, canReject: true });
+    expect(phoneDecisions({ ...meal, vendorId: "v1" })).toMatchObject({ canClear: true, canReject: true, onWebsite: null });
+    expect(phoneDecisions({ ...meal, requestType: "support_staff_per_diem" })).toMatchObject({ canClear: true });
+    expect(phoneDecisions({ ...meal, vendorId: "v1", correction: true })).toMatchObject({ canClear: false, canReject: false });
+  });
+
+  it("needs a reason to reject, and none to clear", () => {
+    expect(reviewDecisionProblem("reject", "  ")).toBe("Write the reason for rejecting this request.");
+    expect(reviewDecisionProblem("reject", "Already in store")).toBeNull();
+    expect(reviewDecisionProblem("clear", undefined)).toBeNull();
+    expect(reviewDecisionProblem("clear", "x".repeat(1001))).not.toBeNull();
+  });
+
+  it("says plainly when the administrators' notice could not be confirmed", () => {
+    expect(reviewNoticeMessage("clear", { ok: true })).toBe("Cleared for admin approval. The administrators have been told by email and text.");
+    expect(reviewNoticeMessage("reject", null)).toContain("could not confirm");
+    expect(reviewNoticeMessage("clear", { ok: false })).toContain("The decision is saved");
   });
 });

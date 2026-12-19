@@ -1,7 +1,8 @@
-import { Redirect, Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { Redirect, Stack, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { SymbolView } from "expo-symbols";
 import * as WebBrowser from "expo-web-browser";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FlatList, RefreshControl, View } from "react-native";
+import { FlatList, Pressable, RefreshControl, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/ui/Button";
@@ -12,6 +13,7 @@ import { ugandaTime, ugx } from "@/lib/format";
 import { readable } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
 import { useStaffSession } from "@/lib/staff-session";
+import { symbolProps } from "@/lib/symbols";
 import { brand, space, useThemeColors } from "@/lib/theme";
 
 type Request = GetProcurementReviewOutput["queue"][number];
@@ -163,7 +165,8 @@ export default function ProcurementReviewScreen() {
             <View className="mt-group">
               <Text variant="caption">
                 {tab === "history" ? "The 50 newest decisions are listed. " : ""}
-                Clearing, rejecting and correcting a request, vendor accounts and quotations are on the website.
+                Tap a request that is waiting to clear or reject it. Correcting an amount, vendor accounts, meal-plan
+                corrections and quotations are on the website.
               </Text>
               {url ? (
                 <Button
@@ -219,12 +222,11 @@ function ReviewLines({ review }: { review: NonNullable<Request["review"]> }) {
 }
 
 function RequestCard({ request }: { request: Request }) {
-  return (
-    <View
-      accessible
-      accessibilityLabel={`${request.title}, ${money(request.amount)}, ${request.state}`}
-      className="rounded-card bg-card p-inset"
-    >
+  const router = useRouter();
+  const colors = useThemeColors();
+  const decidable = request.canClear || request.canReject;
+  const body = (
+    <>
       <View className="flex-row items-start gap-item">
         <View className="flex-1">
           <Text className="font-body-semibold">{request.title}</Text>
@@ -260,7 +262,40 @@ function RequestCard({ request }: { request: Request }) {
           Now: {request.stage}
         </Text>
       ) : null}
-    </View>
+      {request.onWebsite ? (
+        <Text variant="caption" className="mt-item">
+          {request.onWebsite}
+        </Text>
+      ) : null}
+      {decidable ? (
+        <View className="mt-item flex-row items-center gap-stack">
+          <Text className="flex-1 font-body-medium text-primary">
+            {request.canClear ? "Clear or reject" : "Reject"}
+          </Text>
+          <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={colors.mutedForeground} />
+        </View>
+      ) : null}
+    </>
+  );
+  if (!decidable)
+    return (
+      <View
+        accessible
+        accessibilityLabel={`${request.title}, ${money(request.amount)}, ${request.state}`}
+        className="rounded-card bg-card p-inset"
+      >
+        {body}
+      </View>
+    );
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`Decide ${request.title}, ${money(request.amount)}, ${request.state}`}
+      onPress={() => router.push({ pathname: "/procurement-review-decide", params: { item: JSON.stringify(request) } })}
+      className="rounded-card bg-card p-inset active:bg-secondary"
+    >
+      {body}
+    </Pressable>
   );
 }
 

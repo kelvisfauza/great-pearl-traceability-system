@@ -69,3 +69,46 @@ export function providerDescription(row: {
   ].filter(Boolean);
   return lines.length ? lines.join("\n") : null;
 }
+
+/**
+ * What Procurement may decide from the phone. Corrections to an approved meal plan and requests that still need a
+ * vendor account chosen are handled on the website, where those steps live; a rejection needs no vendor account.
+ */
+export function phoneDecisions(request: {
+  needsAction: boolean;
+  correction: boolean;
+  source: string;
+  requestType: string | null;
+  vendorId: string | null;
+}): { canClear: boolean; canReject: boolean; onWebsite: string | null } {
+  if (!request.needsAction) return { canClear: false, canReject: false, onWebsite: null };
+  if (request.correction)
+    return { canClear: false, canReject: false, onWebsite: "Correct this approved meal plan on the website." };
+  const needsVendor =
+    request.source === "provider_submission_requests" &&
+    ["meal_plan", "service_provider"].includes(String(request.requestType)) &&
+    !request.vendorId;
+  return {
+    canClear: !needsVendor,
+    canReject: true,
+    onWebsite: needsVendor ? "Choose a vendor account on the website before clearing this request." : null,
+  };
+}
+
+/** Why a decision cannot be saved as typed, or null. A rejection needs its reason. */
+export function reviewDecisionProblem(decision: "clear" | "reject", notes: string | undefined): string | null {
+  const text = (notes ?? "").trim();
+  if (decision === "reject" && !text) return "Write the reason for rejecting this request.";
+  if (text.length > 1000) return "Keep the observations under 1,000 characters.";
+  return null;
+}
+
+/** What to tell the reviewer once the decision is saved, from the administrators' notice service's answer. */
+export function reviewNoticeMessage(
+  decision: "clear" | "reject",
+  answer: { ok?: boolean; already_notified?: boolean } | null,
+): string {
+  const saved = decision === "clear" ? "Cleared for admin approval." : "Rejected at Procurement.";
+  if (answer?.ok === true) return `${saved} The administrators have been told by email and text.`;
+  return `${saved} The decision is saved, but we could not confirm that the administrators were told. Let them know.`;
+}

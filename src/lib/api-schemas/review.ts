@@ -38,6 +38,26 @@ export const ReviewRequest = z.object({
     })
     .nullable(),
   review: Review.nullable(),
+  // What may be decided from the phone, and what has to be done on the website first, when something does.
+  canClear: z.boolean(),
+  canReject: z.boolean(),
+  onWebsite: z.string().nullable(),
+});
+
+export const ReviewDecisionInput = z.object({
+  // The request's key from the list.
+  key: z.string().regex(/^(approval_requests|provider_submission_requests):[0-9a-fA-F-]{36}$/),
+  decision: z.enum(["clear", "reject"]),
+  // Observations for the administrator; the reason when rejecting.
+  notes: z.string().max(2000).optional(),
+  // The amount the reviewer was shown, so a request changed meanwhile is looked at again before deciding.
+  seenAmount: z.number().nullable(),
+});
+
+export const ReviewDecisionOutput = z.object({
+  // False when nothing was saved; `message` then says why.
+  ok: z.boolean(),
+  message: z.string(),
 });
 
 export const ReviewedRequest = z.object({

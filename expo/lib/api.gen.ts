@@ -216,6 +216,20 @@ export function decidePendingApproval(input: DecidePendingApprovalInput): Promis
   return api.post<DecidePendingApprovalOutput>(`/api/public/approvals`, input);
 }
 
+export interface DecideProcurementReviewInput {
+  key: string;
+  decision: "clear" | "reject";
+  notes?: string;
+  seenAmount: number | null;
+}
+export interface DecideProcurementReviewOutput {
+  ok: boolean;
+  message: string;
+}
+export function decideProcurementReview(input: DecideProcurementReviewInput): Promise<DecideProcurementReviewOutput> {
+  return api.post<DecideProcurementReviewOutput>(`/api/public/procurement-review`, input);
+}
+
 export interface GetDailyProcurementReportOutput {
   date: string;
   filingAs: string;
@@ -468,6 +482,9 @@ export interface GetProcurementReviewOutput {
       originalAmount: number | null;
       correctedAmount: number | null;
     } | null;
+    canClear: boolean;
+    canReject: boolean;
+    onWebsite: string | null;
   }[];
   history: {
     key: string;

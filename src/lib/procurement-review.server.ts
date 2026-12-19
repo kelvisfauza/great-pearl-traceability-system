@@ -1,21 +1,24 @@
-// Server-only read behind the phone Procurement Review screen. It runs as the signed-in caller and is view-only:
-// clearing, rejecting and correcting a request stay on the website, where vendor accounts and meal-plan corrections
-// are handled.
+// Server-only work behind the phone Procurement Review screen, run as the signed-in caller. Simple requests are
+// cleared or rejected here; correcting an amount, vendor accounts and meal-plan corrections stay on the website,
+// where those steps are handled.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { z } from "zod/v4";
 
 import type { Database } from "@/integrations/supabase/types";
 
 import { apiError } from "./api-route";
-import type { ProcurementReviewOutput } from "./api-schemas/review";
+import type { ProcurementReviewOutput, ReviewDecisionInput, ReviewDecisionOutput } from "./api-schemas/review";
 import {
   REVIEW_PENDING_STATUSES,
   comesToProcurement,
   needsReview,
+  phoneDecisions,
   providerDescription,
   providerInQueue,
   providerLabel,
   providerTitle,
+  reviewDecisionProblem,
+  reviewNoticeMessage,
   reviewState,
   reviewStateLabel,
 } from "./procurementReviewQueue";
@@ -84,7 +87,7 @@ export async function procurementReview(supabase: Client): Promise<Output> {
     supabase
       .from("provider_submission_requests")
       .select(
-        "id, request_type, provider_name, phone, amount, description, status, created_at, invoice_number, paper_document_number, requested_payment_method, meal_correction_pending",
+        "id, request_type, provider_name, phone, amount, description, status, created_at, invoice_number, paper_document_number, requested_payment_method, meal_correction_pending, service_provider_id",
       )
       .in("status", ["pending", "awaiting_finance"])
       .order("created_at", { ascending: false })
@@ -118,6 +121,8 @@ export async function procurementReview(supabase: Client): Promise<Output> {
       status: string;
       created_at: string;
       correction: boolean;
+      requestType: string | null;
+      vendorId: string | null;
     },
   ): Queue => {
     const key = `${source}:${row.id}`;
@@ -145,6 +150,13 @@ export async function procurementReview(supabase: Client): Promise<Output> {
             }
           : null,
       review: review && !needsReview(review.decision) ? reviewOf(review) : null,
+      ...phoneDecisions({
+        needsAction: needsReview(review?.decision),
+        correction: row.correction,
+        source,
+        requestType: row.requestType,
+        vendorId: row.vendorId,
+      }),
     };
   };
 
@@ -161,6 +173,8 @@ export async function procurementReview(supabase: Client): Promise<Output> {
         status: row.status,
         created_at: row.created_at,
         correction: row.meal_correction_pending === true,
+        requestType: row.request_type,
+        vendorId: row.service_provider_id,
       }),
     ),
     ...(approvals.data ?? []).filter(comesToProcurement).map((row) =>
@@ -175,6 +189,8 @@ export async function procurementReview(supabase: Client): Promise<Output> {
         status: row.status,
         created_at: row.created_at,
         correction: false,
+        requestType: null,
+        vendorId: null,
       }),
     ),
   ].sort((a, b) => b.filedAt.localeCompare(a.filedAt));
@@ -235,4 +251,99 @@ export async function procurementReview(supabase: Client): Promise<Output> {
       };
     }),
   };
+}
+
+type DecisionInput = z.infer<typeof ReviewDecisionInput>;
+type DecisionOutput = z.infer<typeof ReviewDecisionOutput>;
+
+/** The request as it is saved now, with what the review record should call it; null when it is gone. */
+async function savedRequest(supabase: Client, source: string, id: string) {
+  if (source === "approval_requests") {
+    const { data, error } = await supabase
+      .from("approval_requests")
+      .select("id, title, type, amount, requestedby, requestedby_name, status")
+      .eq("id", id)
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) return null;
+    return {
+      title: data.title || "Request",
+      requestedBy: data.requestedby_name || data.requestedby,
+      amount: amount(data.amount),
+      inQueue: (REVIEW_PENDING_STATUSES as readonly string[]).includes(data.status) && comesToProcurement(data),
+      correction: false,
+      requestType: null as string | null,
+      vendorId: null as string | null,
+    };
+  }
+  const { data, error } = await supabase
+    .from("provider_submission_requests")
+    .select("id, request_type, provider_name, phone, amount, status, meal_correction_pending, service_provider_id")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  return {
+    title: providerTitle(data),
+    requestedBy: data.provider_name || data.phone,
+    amount: amount(data.amount),
+    inQueue: providerInQueue(data),
+    correction: data.meal_correction_pending === true,
+    requestType: data.request_type as string | null,
+    vendorId: data.service_provider_id as string | null,
+  };
+}
+
+/**
+ * Clears or rejects one request as the caller, through the same submit_procurement_review routine as the website,
+ * then asks the existing notice service to tell the administrators. What the review record says about the request
+ * is read here from the saved request, never taken from the phone. No amount or description is changed.
+ */
+export async function decideProcurementReview(supabase: Client, input: DecisionInput): Promise<DecisionOutput> {
+  const problem = reviewDecisionProblem(input.decision, input.notes);
+  if (problem) return { ok: false, message: problem };
+  const [source = "", id = ""] = input.key.split(":");
+
+  const [request, existing] = await Promise.all([
+    savedRequest(supabase, source, id),
+    supabase.from("procurement_reviews").select("decision").eq("source_table", source).eq("record_id", id).maybeSingle(),
+  ]);
+  if (existing.error) throw existing.error;
+  if (!request) throw apiError(404, "That request was not found.");
+  if (!request.inQueue) return { ok: false, message: "This request is no longer waiting for Procurement. Refresh the list." };
+  const allowed = phoneDecisions({
+    needsAction: needsReview(existing.data?.decision),
+    correction: request.correction,
+    source,
+    requestType: request.requestType,
+    vendorId: request.vendorId,
+  });
+  if (!needsReview(existing.data?.decision))
+    return { ok: false, message: "This request has already been reviewed and the decision cannot be changed." };
+  if (input.decision === "clear" ? !allowed.canClear : !allowed.canReject)
+    return { ok: false, message: allowed.onWebsite ?? "This request has to be decided on the website." };
+  if ((request.amount ?? null) !== (input.seenAmount ?? null))
+    return { ok: false, message: "The amount on this request has changed. Go back, refresh the list and look at it again." };
+
+  const decision = input.decision === "clear" ? "approved" : "rejected";
+  const notes = (input.notes ?? "").trim();
+  const { data, error } = await supabase.rpc("submit_procurement_review", {
+    _source_table: source,
+    _record_id: id,
+    _decision: decision,
+    ...(notes ? { _notes: notes } : {}),
+    _request_title: request.title,
+    ...(request.requestedBy ? { _requested_by: request.requestedBy } : {}),
+    _amount: request.amount ?? 0,
+  });
+  if (error) throw error;
+  const answer = data as { ok?: boolean; error?: string } | null;
+  if (answer?.ok !== true) return { ok: false, message: answer?.error || "The review could not be saved. Try again." };
+
+  const notice = await supabase.functions.invoke("procurement-review-notify", {
+    body: { mode: "reviewed", source_table: source, record_id: id },
+  });
+  const told = notice.error ? null : ((notice.data ?? null) as { ok?: boolean; error?: string } | null);
+  if (told?.ok !== true) console.error("Procurement review notice not confirmed:", notice.error?.message ?? told?.error);
+  return { ok: true, message: reviewNoticeMessage(input.decision, told) };
 }
