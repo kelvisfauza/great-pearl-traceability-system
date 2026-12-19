@@ -60,7 +60,7 @@ export default function DepartmentsScreen() {
     setOpenFailed(null);
     // Departments with a phone-made screen open it; the rest open their website screen.
     const screen =
-      item.key === "/store" ? "/store" : item.key === "/quality-control" ? "/quality" : item.key === "/inventory" ? "/inventory" : null;
+      item.key === "/store" ? "/store" : item.key === "/quality-control" ? "/quality" : item.key === "/inventory" ? "/inventory" : item.key === "/procurement" ? "/procurement" : null;
     if (screen) {
       router.push({ pathname: screen, params: { url: item.url } });
       return;

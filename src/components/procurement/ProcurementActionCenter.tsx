@@ -13,30 +13,14 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 
 import { useToast } from "@/hooks/use-toast";
 import {
+  actionCounts, groupActions, lastDeliveries, procurementActions, severityLabel,
+  type ActionItem, type Severity,
+} from "@/lib/procurementActions";
+import {
   AlertTriangle, CalendarClock, PackageX, Handshake, UserX, Wallet,
   RefreshCw, Printer, CheckCircle2, ListChecks, Truck,
   Phone, MessageSquare, ExternalLink, Loader2,
 } from "lucide-react";
-
-type Severity = "critical" | "warning" | "info";
-
-type ActionItem = {
-  id: string;
-  group: string;
-  title: string;
-  detail: string;
-  severity: Severity;
-  due?: string;
-  supplierId?: string;
-  supplierName?: string;
-  phone?: string | null;
-  smsMessage?: string;
-};
-
-const DAY = 86400000;
-const days = (d?: string | null) => (d ? Math.floor((Date.now() - new Date(d).getTime()) / DAY) : null);
-const until = (d?: string | null) => (d ? Math.ceil((new Date(d).getTime() - Date.now()) / DAY) : null);
-const fmt = (n: number) => new Intl.NumberFormat("en-UG").format(Math.round(n || 0));
 
 const sevStyles: Record<Severity, string> = {
   critical: "border-destructive/40 bg-destructive/5",
@@ -61,6 +45,22 @@ const WEEKLY_TASKS = [
   "Verify all supplier contracts are approved and filed with signed copies",
   "Submit the weekly procurement summary to management",
 ];
+
+// Every saved delivery, a page at a time: a supplier's last delivery can be older than the newest few thousand,
+// and missing it would list that supplier as never having delivered.
+const allDeliveries = async () => {
+  const rows: { supplier_id: string | null; supplier_name: string; date: string; kilograms: number }[] = [];
+  for (let offset = 0; ; offset += 1000) {
+    const { data, error } = await supabase
+      .from("coffee_records").select("supplier_id,supplier_name,date,kilograms")
+      .order("date", { ascending: false }).order("id")
+      .range(offset, offset + 999);
+    if (error) throw error;
+    rows.push(...(data ?? []));
+    if (!data || data.length < 1000) break;
+  }
+  return rows;
+};
 
 const ProcurementActionCenter = () => {
   const [done, setDone] = useState<Record<string, boolean>>({});
@@ -118,7 +118,7 @@ const ProcurementActionCenter = () => {
     queryFn: async () => {
       const [suppliers, records, bookings, supContracts, buyContracts, advances] = await Promise.all([
         supabase.from("suppliers").select("id,name,phone,origin,bank_name,account_number,date_registered").limit(2000),
-        supabase.from("coffee_records").select("id,supplier_id,supplier_name,date,kilograms,coffee_type").order("date", { ascending: false }).limit(3000),
+        allDeliveries(),
         supabase.from("coffee_bookings").select("id,supplier_name,coffee_type,booked_quantity_kg,delivered_quantity_kg,remaining_quantity_kg,expected_delivery_date,expiry_date,status").limit(1000),
         supabase.from("supplier_contracts").select("id,supplier_name,kilograms_expected,status,approval_status,date,advance_given").limit(1000),
         supabase.from("buyer_contracts").select("id,contract_ref,buyer_name,total_quantity,allocated_quantity,delivery_period_end,status").limit(1000),
@@ -126,7 +126,7 @@ const ProcurementActionCenter = () => {
       ]);
       return {
         suppliers: suppliers.data || [],
-        records: records.data || [],
+        records,
         bookings: bookings.data || [],
         supContracts: supContracts.data || [],
         buyContracts: buyContracts.data || [],
@@ -138,154 +138,18 @@ const ProcurementActionCenter = () => {
 
   const items = useMemo<ActionItem[]>(() => {
     if (!data) return [];
-    const out: ActionItem[] = [];
-
-    // Last delivery per supplier
-    const last = new Map<string, string>();
-    for (const r of data.records as any[]) {
-      const key = r.supplier_id || r.supplier_name;
-      if (!key) continue;
-      if (!last.has(key)) last.set(key, r.date);
-    }
-
-    for (const s of data.suppliers as any[]) {
-      const d = days(last.get(s.id) || last.get(s.name) || null);
-      if (d === null) {
-        const reg = days(s.date_registered);
-        if (reg !== null && reg > 14) {
-          out.push({
-            id: `nodel-${s.id}`, group: "Never delivered — investigate", severity: "critical",
-            title: s.name, detail: `Registered ${reg} days ago with no delivery recorded yet — call and confirm intent.`,
-            supplierId: s.id, supplierName: s.name, phone: s.phone,
-            smsMessage: `Dear ${s.name}, you registered with Great Agro Coffee but we have not yet received any delivery from you. Please contact procurement on 0393101103 to confirm your supply plan.`,
-          });
-        }
-      } else if (d >= 21) {
-        out.push({
-          id: `inactive-${s.id}`, group: "Dormant suppliers",
-          severity: d >= 45 ? "critical" : "warning",
-          title: s.name, detail: `No delivery for ${d} days — last supply ${new Date(last.get(s.id) || last.get(s.name)!).toLocaleDateString()}.`,
-          supplierId: s.id, supplierName: s.name, phone: s.phone,
-          smsMessage: `Dear ${s.name}, we have not received coffee from you in ${d} days. Great Agro Coffee is buying today. Please call procurement on 0393101103 for the current price.`,
-        });
-      }
-      const missing = [
-        !s.phone && "phone",
-        !s.origin && "origin",
-        !s.bank_name && "bank name",
-        !s.account_number && "account number",
-      ].filter(Boolean);
-      if (missing.length) {
-        out.push({
-          id: `profile-${s.id}`, group: "Incomplete supplier profiles", severity: "info",
-          title: s.name, detail: `Missing ${missing.join(", ")} — complete before the next payment run.`,
-          supplierId: s.id, supplierName: s.name, phone: s.phone,
-          smsMessage: `Dear ${s.name}, please share your ${missing.join(", ")} with Great Agro Coffee procurement on 0393101103 so we can process your payments without delay.`,
-        });
-      }
-    }
-
-    const byName = new Map((data.suppliers as any[]).map(s => [String(s.name || "").trim().toLowerCase(), s]));
-    const findSupplier = (name?: string) => byName.get(String(name || "").trim().toLowerCase());
-
-    for (const b of data.bookings as any[]) {
-      const remaining = Number(b.remaining_quantity_kg ?? (Number(b.booked_quantity_kg || 0) - Number(b.delivered_quantity_kg || 0)));
-      if (remaining <= 0 || String(b.status).toLowerCase() === "cancelled") continue;
-      const dueIn = until(b.expected_delivery_date);
-      const expIn = until(b.expiry_date);
-      const sup = findSupplier(b.supplier_name);
-      if (dueIn !== null && dueIn < 0) {
-        out.push({
-          id: `bk-late-${b.id}`, group: "Overdue bookings", severity: "critical",
-          title: `${b.supplier_name} — ${b.coffee_type}`,
-          detail: `${fmt(remaining)} kg undelivered, ${Math.abs(dueIn)} day(s) past the expected delivery date.`,
-          due: b.expected_delivery_date,
-          supplierId: sup?.id, supplierName: b.supplier_name, phone: sup?.phone,
-          smsMessage: `Dear ${b.supplier_name}, your booking of ${fmt(remaining)} kg ${b.coffee_type} is ${Math.abs(dueIn)} day(s) overdue. Please deliver or contact Great Agro Coffee procurement on 0393101103.`,
-        });
-      } else if (expIn !== null && expIn <= 7) {
-        out.push({
-          id: `bk-exp-${b.id}`, group: "Bookings expiring soon", severity: expIn <= 2 ? "critical" : "warning",
-          title: `${b.supplier_name} — ${b.coffee_type}`,
-          detail: `${fmt(remaining)} kg outstanding, booking expires in ${Math.max(expIn, 0)} day(s).`,
-          due: b.expiry_date,
-          supplierId: sup?.id, supplierName: b.supplier_name, phone: sup?.phone,
-          smsMessage: `Dear ${b.supplier_name}, your booking of ${fmt(remaining)} kg ${b.coffee_type} expires in ${Math.max(expIn, 0)} day(s). Please deliver in time or call Great Agro Coffee on 0393101103.`,
-        });
-      }
-    }
-
-    for (const c of data.buyContracts as any[]) {
-      const total = Number(c.total_quantity || 0);
-      if (!total || String(c.status).toLowerCase() === "completed") continue;
-      const pct = (Number(c.allocated_quantity || 0) / total) * 100;
-      const endIn = until(c.delivery_period_end);
-      if (pct < 50 && endIn !== null && endIn <= 21) {
-        out.push({
-          id: `bc-${c.id}`, group: "Buyer contracts at risk", severity: endIn <= 7 ? "critical" : "warning",
-          title: `${c.contract_ref || "Contract"} — ${c.buyer_name}`,
-          detail: `Only ${pct.toFixed(0)}% allocated (${fmt(Number(c.allocated_quantity || 0))} / ${fmt(total)} kg) with ${endIn} day(s) of the delivery window left.`,
-          due: c.delivery_period_end,
-        });
-      }
-    }
-
-    for (const c of data.supContracts as any[]) {
-      if (String(c.approval_status || "").toLowerCase() === "pending") {
-        const sup = findSupplier(c.supplier_name);
-        out.push({
-          id: `sc-${c.id}`, group: "Supplier contracts pending approval", severity: "warning",
-          title: c.supplier_name,
-          detail: `${fmt(Number(c.kilograms_expected || 0))} kg contract awaiting approval since ${c.date ? new Date(c.date).toLocaleDateString() : "—"}.`,
-          supplierId: sup?.id, supplierName: c.supplier_name, phone: sup?.phone,
-          smsMessage: `Dear ${c.supplier_name}, your supply contract with Great Agro Coffee is being processed. Our procurement team will contact you shortly on 0393101103.`,
-        });
-      }
-    }
-
-    const supplierById = new Map((data.suppliers as any[]).map(s => [s.id, s]));
-    for (const a of data.advances as any[]) {
-      const outstanding = Number(a.outstanding_ugx ?? a.amount_ugx ?? 0);
-      const age = days(a.issued_at);
-      if (!a.is_closed && outstanding > 0 && age !== null && age >= 30) {
-        const sup: any = supplierById.get(a.supplier_id);
-        out.push({
-          id: `adv-${a.id}`, group: "Advances due for recovery",
-          severity: age >= 60 ? "critical" : "warning",
-          title: sup?.name || "Supplier",
-          detail: `UGX ${fmt(outstanding)} outstanding for ${age} days — recover through deliveries or enforce the signed undertaking.`,
-          supplierId: a.supplier_id, supplierName: sup?.name, phone: sup?.phone,
-          smsMessage: `Dear ${sup?.name || "Supplier"}, your advance balance of UGX ${fmt(outstanding)} with Great Agro Coffee has been outstanding for ${age} days. Please deliver coffee or settle it. Procurement: 0393101103.`,
-        });
-      }
-    }
-
-    const todayKg = (data.records as any[])
+    const todayKg = data.records
       .filter(r => new Date(r.date).toDateString() === new Date().toDateString())
       .reduce((s, r) => s + Number(r.kilograms || 0), 0);
-    if (todayKg === 0) {
-      out.push({
-        id: "no-purchase-today", group: "Daily intake", severity: "info",
-        title: "No purchases recorded today",
-        detail: "Confirm with the stores and field teams before close of business.",
-      });
-    }
-
-    const order: Record<Severity, number> = { critical: 0, warning: 1, info: 2 };
-    return out.sort((a, b) => order[a.severity] - order[b.severity]);
+    return procurementActions(
+      { ...data, lastDelivery: lastDeliveries(data.records), todayKg },
+      { now: Date.now(), formatDay: d => new Date(d).toLocaleDateString() },
+    );
   }, [data]);
 
-  const grouped = useMemo(() => {
-    const m = new Map<string, ActionItem[]>();
-    for (const i of items) m.set(i.group, [...(m.get(i.group) || []), i]);
-    return Array.from(m.entries());
-  }, [items]);
+  const grouped = useMemo(() => groupActions(items), [items]);
 
-  const counts = useMemo(() => ({
-    critical: items.filter(i => i.severity === "critical").length,
-    warning: items.filter(i => i.severity === "warning").length,
-    info: items.filter(i => i.severity === "info").length,
-  }), [items]);
+  const counts = useMemo(() => actionCounts(items), [items]);
 
   const groupIcon = (g: string) => {
     if (g.includes("Never delivered") || g.includes("Dormant")) return UserX;
@@ -389,7 +253,7 @@ const ProcurementActionCenter = () => {
                                   <p className="text-xs text-muted-foreground mt-0.5">{i.detail}</p>
                                 </div>
                                 <Badge variant={i.severity === "critical" ? "destructive" : "outline"} className="shrink-0 capitalize">
-                                  {i.severity === "critical" ? "Urgent" : i.severity === "warning" ? "Follow up" : "Info"}
+                                  {severityLabel(i.severity)}
                                 </Badge>
                               </div>
                               {(i.phone || i.supplierId) && (

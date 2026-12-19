@@ -300,6 +300,53 @@ export function getMyWallet(): Promise<GetMyWalletOutput> {
   return api.get<GetMyWalletOutput>(`/api/public/wallet`);
 }
 
+export interface GetProcurementDeskOutput {
+  week: {
+    start: string;
+    lastDay: string;
+    deliveries: number;
+    bags: number;
+    kilograms: number;
+    types: {
+      coffeeType: string;
+      deliveries: number;
+      bags: number;
+      kilograms: number;
+      pricedKg: number;
+      averagePrice: number | null;
+      previousAveragePrice: number | null;
+      changePercent: number | null;
+    }[];
+  };
+  referencePrices: {
+    grade: string;
+    pricePerKg: number;
+  }[];
+  referencePricesUpdatedAt: string | null;
+  suppliers: number;
+  followUps: {
+    urgent: number;
+    followUp: number;
+    info: number;
+    total: number;
+    groups: {
+      name: string;
+      count: number;
+      items: {
+        id: string;
+        title: string;
+        detail: string;
+        urgent: boolean;
+        label: string;
+        phone: string | null;
+      }[];
+    }[];
+  };
+}
+export function getProcurementDesk(): Promise<GetProcurementDeskOutput> {
+  return api.get<GetProcurementDeskOutput>(`/api/public/procurement-desk`);
+}
+
 export interface GetQualityDeskInput {
   search?: string;
 }
@@ -486,6 +533,24 @@ export interface ListPendingApprovalsOutput {
 }
 export function listPendingApprovals(): Promise<ListPendingApprovalsOutput> {
   return api.get<ListPendingApprovalsOutput>(`/api/public/approvals`);
+}
+
+export interface ListProcurementSuppliersInput {
+  search?: string;
+}
+export interface ListProcurementSuppliersOutput {
+  total: number;
+  suppliers: {
+    id: string;
+    name: string;
+    code: string | null;
+    origin: string | null;
+    phone: string | null;
+    registered: string | null;
+  }[];
+}
+export function listProcurementSuppliers(input: ListProcurementSuppliersInput = {}): Promise<ListProcurementSuppliersOutput> {
+  return api.get<ListProcurementSuppliersOutput>(`/api/public/procurement-suppliers` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface ListSamplingOrdersOutput {
