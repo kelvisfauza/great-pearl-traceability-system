@@ -60,6 +60,8 @@ const ApprovalCodeDialog: React.FC<Props> = ({ target, onClose }) => {
       });
       if (error) throw error;
       if (!(data as any)?.ok) throw new Error((data as any)?.error || 'Failed to send code');
+      // The service answers ok even when the text was not accepted, so say so instead of "Code sent".
+      if ((data as any).sms_sent === false) throw new Error('The text message with your code could not be sent. Please send the code again.');
       setSentTo((data as any).phone || null);
       toast({ title: 'Code sent', description: `Approval code sent by SMS to ${(data as any).phone || 'your phone'}` });
     } catch (e: any) {

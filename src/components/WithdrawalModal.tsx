@@ -101,6 +101,8 @@ export const WithdrawalModal: React.FC<WithdrawalModalProps> = ({
   const [step, setStep] = useState<Step>('amount');
   const [verificationCode, setVerificationCode] = useState('');
   const [codeDelivery, setCodeDelivery] = useState<'sms' | 'email' | null>(null);
+  // The code service's own words when the code went somewhere other than a plain text or email (WhatsApp, or both).
+  const [codeSentNote, setCodeSentNote] = useState<string | null>(null);
   const [sendingCode, setSendingCode] = useState(false);
   const [completedRef, setCompletedRef] = useState('');
   const [completedAmount, setCompletedAmount] = useState(0);
@@ -461,6 +463,7 @@ export const WithdrawalModal: React.FC<WithdrawalModalProps> = ({
       if (error) throw error;
       if (!data?.success) throw new Error(data?.error || 'Could not send the withdrawal code.');
       setCodeDelivery(data.delivery === 'email' ? 'email' : 'sms');
+      setCodeSentNote(data.delivery === 'sms' || data.delivery === 'email' ? null : data.message || null);
 
       toast({
         title: 'Verification Code Sent',
@@ -982,7 +985,9 @@ export const WithdrawalModal: React.FC<WithdrawalModalProps> = ({
               <Alert>
                 <ShieldCheck className="h-4 w-4" />
                 <AlertDescription>
-                  {codeDelivery === 'email'
+                  {codeSentNote
+                    ? codeSentNote
+                    : codeDelivery === 'email'
                     ? `A 5-digit verification code has been sent to your email (${employee?.email || user?.email}).`
                     : `A 5-digit verification code has been sent to your phone${employee?.phone ? ` (****${employee.phone.slice(-4)})` : ''}.`}
                   <br />
