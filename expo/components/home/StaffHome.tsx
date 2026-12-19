@@ -15,6 +15,7 @@ import {
 } from "@/lib/api.gen";
 import { clearApprovals } from "@/lib/approvals-store";
 import { ugandaTime, ugx } from "@/lib/format";
+import { giftWorkText } from "@/lib/gift-form";
 import { readable } from "@/lib/layout";
 import { useNotificationPermission } from "@/lib/os/notifications";
 import { BackendUnavailableError } from "@/lib/lovable-api";
@@ -230,6 +231,18 @@ export function StaffHome({ staff, deviceApproved }: { staff: Staff; deviceAppro
       <Button variant="tinted" className="mt-item min-h-[48px]" onPress={() => router.push("/departments")}>
         Departments
       </Button>
+
+      {data?.christmasGifts ? (
+        <View className="mt-item rounded-card bg-card p-inset">
+          <Text className="font-body-semibold">Christmas gifts and vouchers</Text>
+          <Text variant="caption" className="mt-inline">
+            {giftWorkText(data.christmasGifts)}
+          </Text>
+          <Button className="mt-item min-h-[48px]" onPress={() => router.push("/christmas-gifts")}>
+            Open Christmas Gifts
+          </Button>
+        </View>
+      ) : null}
 
       {home.kind === "loading" ? (
         <View className="mt-group">

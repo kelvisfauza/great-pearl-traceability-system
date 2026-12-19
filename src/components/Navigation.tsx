@@ -22,8 +22,7 @@ import {
   ArrowRight,
   FileCheck,
   CalendarDays,
-  ClipboardList
-} from "lucide-react";
+  ClipboardList, Gift } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useEffect, useState } from "react";
 import { collection, query, where, getDocs, updateDoc, doc } from 'firebase/firestore';
@@ -107,6 +106,7 @@ const Navigation = () => {
       items: [
         { name: "My Daily Reports", icon: FileCheck, path: "/user-daily-reports", permission: null },
         { name: "Work Tasks", icon: FileCheck, path: "/work-tasks", permission: null },
+        { name: "Christmas Gifts", icon: Gift, path: "/christmas-gifts", permission: null },
         { name: "Reports", icon: FileText, path: "/reports", permission: "Reports" },
         { name: "Operational Reports", icon: FileText, path: "/operational-reports", permission: "Operational Reports" },
         { name: "Settings", icon: Settings, path: "/settings", permission: "Reports" },

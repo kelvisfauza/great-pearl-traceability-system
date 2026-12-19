@@ -15,6 +15,7 @@ import AdminWalletOperations from '@/components/admin/AdminWalletOperations';
 import BankDepositApprovals from '@/components/admin/BankDepositApprovals';
 import QuotationApprovals from '@/components/quotations/QuotationApprovals';
 import DeviceLoginApprovals from '@/components/admin/DeviceLoginApprovals';
+import ChristmasGiftsNotice from '@/components/admin/ChristmasGiftsNotice';
 import { useAuth } from '@/contexts/AuthContext';
 import { Navigate } from '@/lib/router-compat';
 import { useUnifiedApprovalRequests } from '@/hooks/useUnifiedApprovalRequests';
@@ -81,6 +82,8 @@ const Approvals = () => {
             ))}
           </dl>
         </div>
+
+        <ChristmasGiftsNotice />
 
         <Tabs defaultValue="requests" className="space-y-5">
           <TabsList className="h-auto w-full justify-start gap-1.5 overflow-x-auto rounded-xl border bg-card p-1.5">

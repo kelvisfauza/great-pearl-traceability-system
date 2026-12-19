@@ -16,6 +16,7 @@ import { Route as ApproveActionRouteImport } from './routes/approve-action'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BudgetWalletRouteImport } from './routes/budget-wallet'
 import { Route as CareersRouteImport } from './routes/careers'
+import { Route as ChristmasGiftsRouteImport } from './routes/christmas-gifts'
 import { Route as CoffeeBookingsRouteImport } from './routes/coffee-bookings'
 import { Route as CommunicationsRouteImport } from './routes/communications'
 import { Route as DashboardRouteImport } from './routes/dashboard'
@@ -138,6 +139,8 @@ import { Route as VerifyIndexRouteImport } from './routes/verify/index'
 import { Route as VerifyCodeRouteImport } from './routes/verify/$code'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable/oauth/consent'
 import { Route as ApiPublicApprovalsRouteImport } from './routes/api/public/approvals'
+import { Route as ApiPublicChristmasGiftDecisionRouteImport } from './routes/api/public/christmas-gift-decision'
+import { Route as ApiPublicChristmasGiftsRouteImport } from './routes/api/public/christmas-gifts'
 import { Route as ApiPublicClearanceConfirmationRouteImport } from './routes/api/public/clearance-confirmation'
 import { Route as ApiPublicDispatchRouteImport } from './routes/api/public/dispatch'
 import { Route as ApiPublicEudrDeskRouteImport } from './routes/api/public/eudr-desk'
@@ -251,6 +254,11 @@ const BudgetWalletRoute = BudgetWalletRouteImport.update({
 const CareersRoute = CareersRouteImport.update({
   id: '/careers',
   path: '/careers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChristmasGiftsRoute = ChristmasGiftsRouteImport.update({
+  id: '/christmas-gifts',
+  path: '/christmas-gifts',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CoffeeBookingsRoute = CoffeeBookingsRouteImport.update({
@@ -864,6 +872,17 @@ const ApiPublicApprovalsRoute = ApiPublicApprovalsRouteImport.update({
   path: '/api/public/approvals',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicChristmasGiftDecisionRoute =
+  ApiPublicChristmasGiftDecisionRouteImport.update({
+    id: '/api/public/christmas-gift-decision',
+    path: '/api/public/christmas-gift-decision',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicChristmasGiftsRoute = ApiPublicChristmasGiftsRouteImport.update({
+  id: '/api/public/christmas-gifts',
+  path: '/api/public/christmas-gifts',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicClearanceConfirmationRoute =
   ApiPublicClearanceConfirmationRouteImport.update({
     id: '/api/public/clearance-confirmation',
@@ -1289,6 +1308,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/budget-wallet': typeof BudgetWalletRoute
   '/careers': typeof CareersRoute
+  '/christmas-gifts': typeof ChristmasGiftsRoute
   '/coffee-bookings': typeof CoffeeBookingsRoute
   '/communications': typeof CommunicationsRoute
   '/dashboard': typeof DashboardRoute
@@ -1411,6 +1431,8 @@ export interface FileRoutesByFullPath {
   '/verify/': typeof VerifyIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/approvals': typeof ApiPublicApprovalsRoute
+  '/api/public/christmas-gift-decision': typeof ApiPublicChristmasGiftDecisionRoute
+  '/api/public/christmas-gifts': typeof ApiPublicChristmasGiftsRoute
   '/api/public/clearance-confirmation': typeof ApiPublicClearanceConfirmationRoute
   '/api/public/dispatch': typeof ApiPublicDispatchRoute
   '/api/public/eudr-desk': typeof ApiPublicEudrDeskRoute
@@ -1499,6 +1521,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/budget-wallet': typeof BudgetWalletRoute
   '/careers': typeof CareersRoute
+  '/christmas-gifts': typeof ChristmasGiftsRoute
   '/coffee-bookings': typeof CoffeeBookingsRoute
   '/communications': typeof CommunicationsRoute
   '/dashboard': typeof DashboardRoute
@@ -1621,6 +1644,8 @@ export interface FileRoutesByTo {
   '/verify': typeof VerifyIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/approvals': typeof ApiPublicApprovalsRoute
+  '/api/public/christmas-gift-decision': typeof ApiPublicChristmasGiftDecisionRoute
+  '/api/public/christmas-gifts': typeof ApiPublicChristmasGiftsRoute
   '/api/public/clearance-confirmation': typeof ApiPublicClearanceConfirmationRoute
   '/api/public/dispatch': typeof ApiPublicDispatchRoute
   '/api/public/eudr-desk': typeof ApiPublicEudrDeskRoute
@@ -1710,6 +1735,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/budget-wallet': typeof BudgetWalletRoute
   '/careers': typeof CareersRoute
+  '/christmas-gifts': typeof ChristmasGiftsRoute
   '/coffee-bookings': typeof CoffeeBookingsRoute
   '/communications': typeof CommunicationsRoute
   '/dashboard': typeof DashboardRoute
@@ -1832,6 +1858,8 @@ export interface FileRoutesById {
   '/verify/': typeof VerifyIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/approvals': typeof ApiPublicApprovalsRoute
+  '/api/public/christmas-gift-decision': typeof ApiPublicChristmasGiftDecisionRoute
+  '/api/public/christmas-gifts': typeof ApiPublicChristmasGiftsRoute
   '/api/public/clearance-confirmation': typeof ApiPublicClearanceConfirmationRoute
   '/api/public/dispatch': typeof ApiPublicDispatchRoute
   '/api/public/eudr-desk': typeof ApiPublicEudrDeskRoute
@@ -1922,6 +1950,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/budget-wallet'
     | '/careers'
+    | '/christmas-gifts'
     | '/coffee-bookings'
     | '/communications'
     | '/dashboard'
@@ -2044,6 +2073,8 @@ export interface FileRouteTypes {
     | '/verify/'
     | '/.lovable/oauth/consent'
     | '/api/public/approvals'
+    | '/api/public/christmas-gift-decision'
+    | '/api/public/christmas-gifts'
     | '/api/public/clearance-confirmation'
     | '/api/public/dispatch'
     | '/api/public/eudr-desk'
@@ -2132,6 +2163,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/budget-wallet'
     | '/careers'
+    | '/christmas-gifts'
     | '/coffee-bookings'
     | '/communications'
     | '/dashboard'
@@ -2254,6 +2286,8 @@ export interface FileRouteTypes {
     | '/verify'
     | '/.lovable/oauth/consent'
     | '/api/public/approvals'
+    | '/api/public/christmas-gift-decision'
+    | '/api/public/christmas-gifts'
     | '/api/public/clearance-confirmation'
     | '/api/public/dispatch'
     | '/api/public/eudr-desk'
@@ -2342,6 +2376,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/budget-wallet'
     | '/careers'
+    | '/christmas-gifts'
     | '/coffee-bookings'
     | '/communications'
     | '/dashboard'
@@ -2464,6 +2499,8 @@ export interface FileRouteTypes {
     | '/verify/'
     | '/.lovable/oauth/consent'
     | '/api/public/approvals'
+    | '/api/public/christmas-gift-decision'
+    | '/api/public/christmas-gifts'
     | '/api/public/clearance-confirmation'
     | '/api/public/dispatch'
     | '/api/public/eudr-desk'
@@ -2553,6 +2590,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BudgetWalletRoute: typeof BudgetWalletRoute
   CareersRoute: typeof CareersRoute
+  ChristmasGiftsRoute: typeof ChristmasGiftsRoute
   CoffeeBookingsRoute: typeof CoffeeBookingsRoute
   CommunicationsRoute: typeof CommunicationsRoute
   DashboardRoute: typeof DashboardRoute
@@ -2675,6 +2713,8 @@ export interface RootRouteChildren {
   VerifyIndexRoute: typeof VerifyIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiPublicApprovalsRoute: typeof ApiPublicApprovalsRoute
+  ApiPublicChristmasGiftDecisionRoute: typeof ApiPublicChristmasGiftDecisionRoute
+  ApiPublicChristmasGiftsRoute: typeof ApiPublicChristmasGiftsRoute
   ApiPublicClearanceConfirmationRoute: typeof ApiPublicClearanceConfirmationRoute
   ApiPublicDispatchRoute: typeof ApiPublicDispatchRoute
   ApiPublicEudrDeskRoute: typeof ApiPublicEudrDeskRoute
@@ -2802,6 +2842,13 @@ declare module '@tanstack/react-router' {
       path: '/careers'
       fullPath: '/careers'
       preLoaderRoute: typeof CareersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/christmas-gifts': {
+      id: '/christmas-gifts'
+      path: '/christmas-gifts'
+      fullPath: '/christmas-gifts'
+      preLoaderRoute: typeof ChristmasGiftsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/coffee-bookings': {
@@ -3658,6 +3705,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicApprovalsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/christmas-gift-decision': {
+      id: '/api/public/christmas-gift-decision'
+      path: '/api/public/christmas-gift-decision'
+      fullPath: '/api/public/christmas-gift-decision'
+      preLoaderRoute: typeof ApiPublicChristmasGiftDecisionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/christmas-gifts': {
+      id: '/api/public/christmas-gifts'
+      path: '/api/public/christmas-gifts'
+      fullPath: '/api/public/christmas-gifts'
+      preLoaderRoute: typeof ApiPublicChristmasGiftsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/clearance-confirmation': {
       id: '/api/public/clearance-confirmation'
       path: '/api/public/clearance-confirmation'
@@ -4255,6 +4316,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BudgetWalletRoute: BudgetWalletRoute,
   CareersRoute: CareersRoute,
+  ChristmasGiftsRoute: ChristmasGiftsRoute,
   CoffeeBookingsRoute: CoffeeBookingsRoute,
   CommunicationsRoute: CommunicationsRoute,
   DashboardRoute: DashboardRoute,
@@ -4377,6 +4439,8 @@ const rootRouteChildren: RootRouteChildren = {
   VerifyIndexRoute: VerifyIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiPublicApprovalsRoute: ApiPublicApprovalsRoute,
+  ApiPublicChristmasGiftDecisionRoute: ApiPublicChristmasGiftDecisionRoute,
+  ApiPublicChristmasGiftsRoute: ApiPublicChristmasGiftsRoute,
   ApiPublicClearanceConfirmationRoute: ApiPublicClearanceConfirmationRoute,
   ApiPublicDispatchRoute: ApiPublicDispatchRoute,
   ApiPublicEudrDeskRoute: ApiPublicEudrDeskRoute,

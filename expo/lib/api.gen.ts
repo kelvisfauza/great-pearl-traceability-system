@@ -64,6 +64,20 @@ export function applyForLeave(input: ApplyForLeaveInput): Promise<ApplyForLeaveO
   return api.post<ApplyForLeaveOutput>(`/api/public/leave`, input);
 }
 
+export interface AssessChristmasGiftInput {
+  employeeId: string;
+  score: number;
+  evidence: string;
+  seenAmount: number;
+}
+export interface AssessChristmasGiftOutput {
+  ok: boolean;
+  message: string;
+}
+export function assessChristmasGift(input: AssessChristmasGiftInput): Promise<AssessChristmasGiftOutput> {
+  return api.post<AssessChristmasGiftOutput>(`/api/public/christmas-gifts`, input);
+}
+
 export interface ChangeItAccountPermissionsInput {
   id: string;
   /**
@@ -289,6 +303,19 @@ export function decideAssessmentApproval(input: DecideAssessmentApprovalInput): 
   return api.post<DecideAssessmentApprovalOutput>(`/api/public/quality-approvals`, input);
 }
 
+export interface DecideChristmasGiftInput {
+  awardId: string;
+  decision: "approve" | "reject";
+  seenAmount: number;
+}
+export interface DecideChristmasGiftOutput {
+  ok: boolean;
+  message: string;
+}
+export function decideChristmasGift(input: DecideChristmasGiftInput): Promise<DecideChristmasGiftOutput> {
+  return api.post<DecideChristmasGiftOutput>(`/api/public/christmas-gift-decision`, input);
+}
+
 export interface DecidePendingApprovalInput {
   ref: string;
   decision: "approve" | "reject";
@@ -353,6 +380,47 @@ export interface FundTreasuryAccountOutput {
 }
 export function fundTreasuryAccount(input: FundTreasuryAccountInput): Promise<FundTreasuryAccountOutput> {
   return api.post<FundTreasuryAccountOutput>(`/api/public/treasury-fund`, input);
+}
+
+export interface GetChristmasGiftsOutput {
+  canAssess: boolean;
+  canDecide: boolean;
+  myGift: {
+    state: string;
+    amount: number | null;
+  } | null;
+  awards: {
+    id: string;
+    employee: string;
+    score: number;
+    amount: number;
+    evidence: string;
+    assessedBy: string;
+    state: string;
+    waiting: boolean;
+    canDecide: boolean;
+    whyNot: string | null;
+    reference: string | null;
+  }[];
+  vouchers:
+    | {
+        id: string;
+        employeeId: string;
+        employee: string;
+        rank: number;
+        score: number;
+        amount: number;
+        assessed: boolean;
+        canAssess: boolean;
+      }[]
+    | null;
+  staff: {
+    id: string;
+    name: string;
+  }[];
+}
+export function getChristmasGifts(): Promise<GetChristmasGiftsOutput> {
+  return api.get<GetChristmasGiftsOutput>(`/api/public/christmas-gifts`);
 }
 
 export interface GetClearanceContractsInput {
@@ -1227,6 +1295,10 @@ export interface GetStaffHomeOutput {
     stage: string;
     createdAt: string;
   }[];
+  christmasGifts?: {
+    waiting: number;
+    toAssess: number;
+  } | null;
 }
 export function getStaffHome(): Promise<GetStaffHomeOutput> {
   return api.get<GetStaffHomeOutput>(`/api/public/staff-home`);

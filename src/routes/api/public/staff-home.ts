@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { apiGet, apiHandlers } from "@/lib/api-route";
 import { StaffHomeOutput } from "@/lib/api-schemas/staff-home";
 import type { ActionRow } from "@/lib/navigationActionCounts";
+import { giftCounts } from "@/lib/christmas-gifts.server";
 import { balanceCheckStatus, requireActiveStaff } from "@/lib/staff-home.server";
 import { approvalQueues, requestStage } from "@/lib/staffHome";
 
@@ -20,10 +21,11 @@ export const Route = createFileRoute("/api/public/staff-home")({
         handler: async ({ supabase, userId }) => {
           const employee = await requireActiveStaff(supabase, userId);
 
-          const [admin, finance, balanceCheck, mine] = await Promise.all([
+          const [admin, finance, balanceCheck, christmasGifts, mine] = await Promise.all([
             supabase.rpc("is_current_user_admin"),
             supabase.rpc("can_approve_finance"),
             balanceCheckStatus(supabase),
+            giftCounts(supabase, userId),
             supabase
               .from("approval_requests")
               .select("id, type, title, amount, status, created_at")
@@ -102,6 +104,7 @@ export const Route = createFileRoute("/api/public/staff-home")({
             staff: { name: employee.name || employee.email, department: employee.department ?? null },
             balanceCheck,
             approvalQueues: queues,
+            christmasGifts,
             myRequests: (mine.data ?? []).flatMap((row) => {
               const stage = requestStage(row.status);
               if (!stage) return [];

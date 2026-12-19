@@ -117,6 +117,62 @@
       }
     },
     {
+      "name": "assessChristmasGift",
+      "method": "POST",
+      "path": "/api/public/christmas-gifts",
+      "file": "src/routes/api/public/christmas-gifts.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "employeeId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "evidence": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000
+          },
+          "seenAmount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "employeeId",
+          "score",
+          "evidence",
+          "seenAmount"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "changeItAccountPermissions",
       "method": "PATCH",
       "path": "/api/public/it-accounts/$id",
@@ -1140,6 +1196,58 @@
       }
     },
     {
+      "name": "decideChristmasGift",
+      "method": "POST",
+      "path": "/api/public/christmas-gift-decision",
+      "file": "src/routes/api/public/christmas-gift-decision.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "awardId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "reject"
+            ]
+          },
+          "seenAmount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "awardId",
+          "decision",
+          "seenAmount"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "decidePendingApproval",
       "method": "POST",
       "path": "/api/public/approvals",
@@ -1429,6 +1537,207 @@
         "required": [
           "ok",
           "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getChristmasGifts",
+      "method": "GET",
+      "path": "/api/public/christmas-gifts",
+      "file": "src/routes/api/public/christmas-gifts.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "canAssess": {
+            "type": "boolean"
+          },
+          "canDecide": {
+            "type": "boolean"
+          },
+          "myGift": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "state": {
+                    "type": "string"
+                  },
+                  "amount": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "state",
+                  "amount"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "awards": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "employee": {
+                  "type": "string"
+                },
+                "score": {
+                  "type": "number"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "evidence": {
+                  "type": "string"
+                },
+                "assessedBy": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "waiting": {
+                  "type": "boolean"
+                },
+                "canDecide": {
+                  "type": "boolean"
+                },
+                "whyNot": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reference": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "employee",
+                "score",
+                "amount",
+                "evidence",
+                "assessedBy",
+                "state",
+                "waiting",
+                "canDecide",
+                "whyNot",
+                "reference"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "vouchers": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "employeeId": {
+                      "type": "string"
+                    },
+                    "employee": {
+                      "type": "string"
+                    },
+                    "rank": {
+                      "type": "number"
+                    },
+                    "score": {
+                      "type": "number"
+                    },
+                    "amount": {
+                      "type": "number"
+                    },
+                    "assessed": {
+                      "type": "boolean"
+                    },
+                    "canAssess": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "employeeId",
+                    "employee",
+                    "rank",
+                    "score",
+                    "amount",
+                    "assessed",
+                    "canAssess"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "staff": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "canAssess",
+          "canDecide",
+          "myGift",
+          "awards",
+          "vouchers",
+          "staff"
         ],
         "additionalProperties": false
       }
@@ -5768,6 +6077,29 @@
               ],
               "additionalProperties": false
             }
+          },
+          "christmasGifts": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "waiting": {
+                    "type": "number"
+                  },
+                  "toAssess": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "waiting",
+                  "toAssess"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -9715,6 +10047,7 @@
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/approvals.ts": "sha256:07ce98936122f7ce0ef2be4d9660f225e7fa92b606e2fd157ddaebb29ea812c9",
+    "src/lib/api-schemas/christmas-gifts.ts": "sha256:ea5a2b57676523153ec7e49417554ea55f7d1cc4aefaac66af1b857b84a3d950",
     "src/lib/api-schemas/dispatch.ts": "sha256:93b64f784df958914faf3ada9be1ffee50a561a2660402223b2f35267e056855",
     "src/lib/api-schemas/eudr.ts": "sha256:5a0fbb665cf210316328df13b751e3c40b904b13f037b2f29d0e1a6525a71e34",
     "src/lib/api-schemas/inventory.ts": "sha256:3855275105df58fde3a0b047b6c237bcb62e6c746a79c4c561745584bfd9b518",
@@ -9727,7 +10060,7 @@
     "src/lib/api-schemas/review.ts": "sha256:475a4eb84fc6d58904738c64d78f0090237f706624dea33c21756230fc037c4c",
     "src/lib/api-schemas/sampling.ts": "sha256:4236204a92cf99d98b05cea5d91b94544be97b544a323d37cd2db343b231d705",
     "src/lib/api-schemas/settings.ts": "sha256:eeb99d285d721ea9002462f7f69f2c9c72cc6f1ab044d03c2284d2cf95238219",
-    "src/lib/api-schemas/staff-home.ts": "sha256:33b943ad5479c62073babfe03aa390393f3e8c9ef45d28178a762141d75141e9",
+    "src/lib/api-schemas/staff-home.ts": "sha256:cdfd7457e83d666aba0dcadc58ed081083ac0c1b4e91fdd86d4aff91afca56f8",
     "src/lib/api-schemas/staff-menu.ts": "sha256:7c266959266439f61a62fe88387be00d1d7077ed50970bd9cd5115c8f8316a6b",
     "src/lib/api-schemas/staff-session.ts": "sha256:cbf415585764bb2b8a22b6c238a5bc35bd77743cdbfb279822e7b221542a9c4b",
     "src/lib/api-schemas/store.ts": "sha256:18f8ead40b0e5bd9abff063ef186380e811a37d46c1cded2f9988bd5553a94c3",
@@ -9741,6 +10074,8 @@
     "src/lib/approvalActionEmails.core.ts": "sha256:5957dcd5890deebcd85e0d23edec55e440ba48a3c12b4bce652ac54c022a4ab8",
     "src/lib/assessmentPayload.ts": "sha256:ca98c05a6f9ba311b2bdaf940628b1b43a6bfd12ce45a59fb82a59fb90f56178",
     "src/lib/assessmentPricing.ts": "sha256:7cc35f5784da77a4ab80dd44c05d03c37f151a22585fce69f6143397199c226f",
+    "src/lib/christmas-gifts.server.ts": "sha256:ff0507b010eb2f3e884cbe40a0448cd2c05411ac6d785539767d8b0332b4e6ab",
+    "src/lib/christmasGiftDesk.ts": "sha256:b9eb6ac81e44eb5bc76fff1c42299127645ee0bc1218cf0af8e9a71a0e420485",
     "src/lib/clearanceWorkflowRules.ts": "sha256:41cdc495562f6b3cd1d432dfc6bb397ba6eb64550f93ff67f849e607355cfba3",
     "src/lib/coffeeRejectionRules.ts": "sha256:9ccb481a026c99dbf2adf7091fb6fe765bd602dd6b526c4ccbc083e54969c346",
     "src/lib/deliveryQuality.ts": "sha256:b51d75e3bb623069124e2ec7ad6a7d2ff1e5c0c87d140403e1999968d241d69a",
@@ -9797,7 +10132,7 @@
     "src/lib/staff-session.server.ts": "sha256:fda8b8bb29efe057df41ad37b9c35b0f360a700b9139722f8e4f4eab1667ff8b",
     "src/lib/staffAccess.ts": "sha256:781a8b5ecb7f1effaf696d8827875ce79591d9bcaca7ce0b8d836ccc56c83070",
     "src/lib/staffHome.ts": "sha256:90d96570cfc08b9f269e60d325b6cd8c1645e6463174b4da4d9e168c326224e9",
-    "src/lib/staffMenu.ts": "sha256:34f1500d2bdb5c79e5ea4e3dec141ab9ffeab46a8e7f241755a7821db883d100",
+    "src/lib/staffMenu.ts": "sha256:3afa1807eeb8f31e227dde14da62e27fce600244e87914345959a1f7761a1df6",
     "src/lib/store-delivery.server.ts": "sha256:c68fb197932d699722922f7b77a357e1b83c69edf7f9710b8d716594bcd61452",
     "src/lib/storeDeliveries.ts": "sha256:863e946f4abb304b45cd92ce34b9f08ba40101f10dc3678f7f878883b4a9ed3a",
     "src/lib/storeDeliveryRules.ts": "sha256:cce688d767058d3aa1c0fbcb6028c6878d3bb016a267432f75347b37fac33450",
@@ -9817,6 +10152,8 @@
     "src/lib/withdrawalApprovalRules.ts": "sha256:8f042170ce1fb4468894e8ed9c7801756e5786a673f065acc1e7a554f16db5d7",
     "src/lib/withdrawalServiceCharge.ts": "sha256:8afeafc9fc66cf7731506891f466cf97815b558a22cf142b1a807883d415160f",
     "src/routes/api/public/approvals.ts": "sha256:b12872ae9fe93c36591a85243fb0cc8742693cdb51cd7bb5b4a268c817117112",
+    "src/routes/api/public/christmas-gift-decision.ts": "sha256:66c70571e2fddad4ef6f60164696d1806fbe95e76c8979f536c4edd1770ba8a5",
+    "src/routes/api/public/christmas-gifts.ts": "sha256:630c71c4d5b51671277fb6229e6d66804dcb7039c59801545a7dd07dfbe74a05",
     "src/routes/api/public/clearance-confirmation.ts": "sha256:50f42db67a499894efde76679a860ef9c8e6cfcd55f9a3c6c73b09e2fe5cc079",
     "src/routes/api/public/dispatch.ts": "sha256:6cae3b9963d16f3415c32b0e9281beecdfb6e3ee2583b3a967654b1e016845e8",
     "src/routes/api/public/eudr-desk.ts": "sha256:21586f5eb34c9c3748cd55fb30ee65acb0770035e11e3b355ad715c378937011",
@@ -9859,7 +10196,7 @@
     "src/routes/api/public/sign-in-code.ts": "sha256:3538c91b724f9271f5c8375dab71c9f605562e211282a7aea54d2a406aa67973",
     "src/routes/api/public/sign-in-code.verify.ts": "sha256:9dd689f07440882c82d0b69431e6ec516e5ebbde6994b25904c5859c2cba1bc4",
     "src/routes/api/public/sign-in-email.ts": "sha256:34df886a98c49d28330dd0c6a22f02d59a070d55afde877e845912af97121fa8",
-    "src/routes/api/public/staff-home.ts": "sha256:012f250a53e28e492ba725c9ed082387ae29976e352f3f32ec647301239976d8",
+    "src/routes/api/public/staff-home.ts": "sha256:1e36b70c0e94946735f31919dffe90eaab9df06a2f56fbc20c7418833fdb5408",
     "src/routes/api/public/staff-menu.ts": "sha256:deb3784b7b1f764b21a04ae99b292849c04cad15653d00fe74dee19a02f20deb",
     "src/routes/api/public/staff-session.ts": "sha256:322bda1da8ba84bc155e4e28471abf10fa0271c9a798454081d87eaac0f98a7d",
     "src/routes/api/public/store-deliveries.ts": "sha256:64956e426bb65a9a6242b5783707e4a62c67c3073b1cb465dc4c62b1b430cdb0",

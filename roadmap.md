@@ -61,6 +61,8 @@
 
 # Saved 2026 Christmas vouchers on the management screen
 - [x] Admins see the 12 saved 2026 vouchers under Work Tasks → Christmas Gifts as review-only records with an Assess shortcut that selects the employee; no pay, claim or transfer control. Browser check passed with practice records and made no writes.
+- [x] Approvers find the gifts and saved vouchers without hunting: a Christmas Gifts menu entry and page on the website, a pointer with counts at the top of the approval desk, and on the phone a home card plus Christmas Gifts screens to assess and to approve or reject. Phone preview check passed with practice answers; no real gift touched.
+- [ ] Website Christmas Gifts page and approval-desk pointer seen with a real administrator sign-in — owner to confirm after publishing.
 - [ ] Management to enter and approve full-year 2026 assessments so gifts can open — waits on Admin/Finance decisions.
 
 # Finance V1 approved withdrawal visibility

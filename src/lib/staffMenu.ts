@@ -66,6 +66,7 @@ const MENU: { title: string; items: MenuEntry[] }[] = [
     items: [
       { name: "My Daily Reports", path: "/user-daily-reports" },
       { name: "Work Tasks", path: "/work-tasks" },
+      { name: "Christmas Gifts", path: "/christmas-gifts" },
       {
         name: "Reports",
         path: "/reports",

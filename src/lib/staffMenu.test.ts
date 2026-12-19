@@ -45,5 +45,11 @@ describe("staffMenu", () => {
     expect(menu).not.toContain("Procurement Review");
     expect(menu).not.toContain("Human Resources");
     expect(menu).not.toContain("Work Tasks");
+    expect(menu).not.toContain("Christmas Gifts");
+  });
+
+  it("lists Christmas Gifts for staff, where approvers find the gifts and saved vouchers", () => {
+    expect(names("User", ["General Access"])).toContain("Christmas Gifts");
+    expect(names("Administrator", ["*"])).toContain("Christmas Gifts");
   });
 });

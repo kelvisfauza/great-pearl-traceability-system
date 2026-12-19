@@ -15,7 +15,7 @@ import { symbolProps } from "@/lib/symbols";
 import { brand, space, useThemeColors } from "@/lib/theme";
 
 // Departments with a phone-made screen, by their menu key; the rest open their website screen.
-const PHONE_SCREENS: Record<string, "/store" | "/quality" | "/inventory" | "/procurement" | "/procurement-review" | "/payment-tracker" | "/milling" | "/eudr" | "/vault" | "/suppliers" | "/leave" | "/treasury" | "/trade" | "/it" | "/settings"> = {
+const PHONE_SCREENS: Record<string, "/store" | "/quality" | "/inventory" | "/procurement" | "/procurement-review" | "/payment-tracker" | "/milling" | "/eudr" | "/vault" | "/suppliers" | "/leave" | "/treasury" | "/trade" | "/it" | "/settings" | "/christmas-gifts"> = {
   "/store": "/store",
   "/quality-control": "/quality",
   "/inventory": "/inventory",
@@ -31,6 +31,7 @@ const PHONE_SCREENS: Record<string, "/store" | "/quality" | "/inventory" | "/pro
   "/data-analyst": "/trade",
   "/it-department": "/it",
   "/settings": "/settings",
+  "/christmas-gifts": "/christmas-gifts",
 };
 
 type Section = GetStaffMenuOutput["sections"][number];

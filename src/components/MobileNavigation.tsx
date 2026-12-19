@@ -4,8 +4,7 @@ import {
   Truck, BarChart3, DollarSign, ClipboardCheck, MapPin, LineChart,
   Receipt, UserCheck, Home, X, ArrowRight, CheckSquare, BookMarked,
   Banknote, FileCheck, CalendarDays, FileSpreadsheet, Wallet, ChevronDown,
-  ClipboardList
-} from "lucide-react";
+  ClipboardList, Gift } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { isTraineeRole, isTraineeRouteAllowed } from "@/lib/trainee";
 import { Button } from "@/components/ui/button";
@@ -71,6 +70,7 @@ const MobileNavigation = ({ isOpen, onClose }: MobileNavigationProps) => {
       items: [
         { name: "My Daily Reports", icon: FileCheck, path: "/user-daily-reports", permission: null },
         { name: "Work Tasks", icon: FileCheck, path: "/work-tasks", permission: null },
+        { name: "Christmas Gifts", icon: Gift, path: "/christmas-gifts", permission: null },
         { name: "Reports", icon: FileText, path: "/reports", permission: "Reports", children: [
           { name: "Excel Reports", icon: FileSpreadsheet, path: "/admin/excel-reports", requiresAdmin: true },
         ] },

@@ -18,6 +18,8 @@ export const StaffHomeOutput = z.object({
       createdAt: timestamp,
     }),
   ),
+  // Christmas gifts this person may decide and saved vouchers they may still assess; null for staff who manage neither.
+  christmasGifts: z.object({ waiting: z.number(), toAssess: z.number() }).nullable().optional(),
 });
 
 export const WalletOutput = z.object({
