@@ -345,6 +345,7 @@ export interface GetProcurementDeskOutput {
   referencePricesUpdatedAt: string | null;
   suppliers: number;
   reportFiledToday?: boolean;
+  canSendReminders?: boolean;
   followUps: {
     urgent: number;
     followUp: number;
@@ -360,6 +361,8 @@ export interface GetProcurementDeskOutput {
         urgent: boolean;
         label: string;
         phone: string | null;
+        supplierId?: string | null;
+        reminder?: string | null;
       }[];
     }[];
   };
@@ -708,6 +711,18 @@ export interface SendSignInCodeOutput {
 }
 export function sendSignInCode(): Promise<SendSignInCodeOutput> {
   return api.post<SendSignInCodeOutput>(`/api/public/sign-in-code`);
+}
+
+export interface SendSupplierReminderInput {
+  supplierId: string;
+  message: string;
+}
+export interface SendSupplierReminderOutput {
+  ok: boolean;
+  message: string;
+}
+export function sendSupplierReminder(input: SendSupplierReminderInput): Promise<SendSupplierReminderOutput> {
+  return api.post<SendSupplierReminderOutput>(`/api/public/procurement-reminder`, input);
 }
 
 export interface ShowMyWalletOutput {

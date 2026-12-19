@@ -20,6 +20,7 @@ import {
 import { dayLabel, kg, shortDay, ugx } from "@/lib/format";
 import { readable } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
+import { reminderWasSent } from "@/lib/reminders-sent";
 import { useStaffSession } from "@/lib/staff-session";
 import { symbolProps } from "@/lib/symbols";
 import { brand, space, useThemeColors } from "@/lib/theme";
@@ -161,6 +162,7 @@ export default function ProcurementScreen() {
     );
   }
 
+  const canText = desk?.canSendReminders === true;
   const week = desk?.week;
   const header = (
     <View>
@@ -333,8 +335,10 @@ export default function ProcurementScreen() {
                 <Text variant="caption">
                   {tab === "suppliers"
                     ? "The first 50 suppliers by name are listed. Search to find another. Tap a supplier to call them. "
-                    : "Tap a follow-up with a phone number to call the supplier. "}
-                  Reminder texts, meal plans, clearance confirmations, contracts and the other reports are on the website.
+                    : canText
+                      ? "Call a supplier or send them a reminder text from a follow-up. "
+                      : "Call a supplier from a follow-up. Reminder texts are sent by administrators, HR and Finance. "}
+                  Meal plans, clearance confirmations, contracts and the other reports are on the website.
                 </Text>
                 {url ? (
                   <Button
@@ -378,35 +382,51 @@ export default function ProcurementScreen() {
               );
             if (row.kind === "followUp") {
               const { item } = row;
-              const shape = `min-h-[76px] flex-row items-center gap-item bg-card px-inset py-item ${row.first ? "rounded-t-card" : "border-t-hairline border-border"} ${row.last ? "rounded-b-card" : ""}`;
-              const body = (
-                <>
-                  <View className="flex-1">
-                    <Text numberOfLines={2} className="font-body-medium">
-                      {item.title}
-                    </Text>
-                    <Text variant="caption" className="mt-inline">
-                      {item.detail}
-                    </Text>
-                    <Text variant="caption" className={item.urgent ? "text-destructive" : undefined}>
-                      {item.label}
-                      {item.phone ? `, call ${item.phone}` : ""}
-                    </Text>
-                  </View>
-                  {item.phone ? <SymbolView {...symbolProps("phone.fill")} size={18} tintColor={colors.primary} /> : null}
-                </>
-              );
-              return item.phone ? (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`Call ${item.title}. ${item.detail}`}
-                  onPress={() => call(item.title, item.phone ?? "")}
-                  className={`${shape} active:bg-secondary`}
+              const { phone, supplierId, reminder } = item;
+              const texted = reminderWasSent(item.id);
+              return (
+                <View
+                  className={`bg-card px-inset py-item ${row.first ? "rounded-t-card" : "border-t-hairline border-border"} ${row.last ? "rounded-b-card" : ""}`}
                 >
-                  {body}
-                </Pressable>
-              ) : (
-                <View className={shape}>{body}</View>
+                  <Text numberOfLines={2} className="font-body-medium">
+                    {item.title}
+                  </Text>
+                  <Text variant="caption" className="mt-inline">
+                    {item.detail}
+                  </Text>
+                  <Text variant="caption" className={item.urgent ? "text-destructive" : undefined}>
+                    {item.label}
+                    {phone ? `, ${phone}` : ""}
+                  </Text>
+                  {phone ? (
+                    <View className="mt-stack flex-row gap-stack">
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={`Call ${item.title}`}
+                        onPress={() => call(item.title, phone)}
+                        className="min-h-[44px] flex-1 flex-row items-center justify-center gap-inline rounded-control bg-input px-4 active:bg-secondary"
+                      >
+                        <SymbolView {...symbolProps("phone.fill")} size={16} tintColor={colors.primary} />
+                        <Text className="font-body-medium">Call</Text>
+                      </Pressable>
+                      {canText && supplierId && reminder ? (
+                        <Pressable
+                          accessibilityRole="button"
+                          accessibilityLabel={`${texted ? "Reminder sent to" : "Send reminder to"} ${item.title}`}
+                          onPress={() =>
+                            router.push({
+                              pathname: "/procurement-reminder",
+                              params: { followUpId: item.id, supplierId, name: item.title, phone, message: reminder },
+                            })
+                          }
+                          className="min-h-[44px] flex-1 items-center justify-center rounded-control bg-input px-4 active:bg-secondary"
+                        >
+                          <Text className="font-body-medium">{texted ? "Reminder sent" : "Send reminder"}</Text>
+                        </Pressable>
+                      ) : null}
+                    </View>
+                  ) : null}
+                </View>
               );
             }
             const { supplier } = row;

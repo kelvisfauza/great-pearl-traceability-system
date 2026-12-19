@@ -142,6 +142,7 @@ import { Route as ApiPublicInventoryBatchRouteImport } from './routes/api/public
 import { Route as ApiPublicInventoryStockRouteImport } from './routes/api/public/inventory-stock'
 import { Route as ApiPublicLabSamplesRouteImport } from './routes/api/public/lab-samples'
 import { Route as ApiPublicProcurementDeskRouteImport } from './routes/api/public/procurement-desk'
+import { Route as ApiPublicProcurementReminderRouteImport } from './routes/api/public/procurement-reminder'
 import { Route as ApiPublicProcurementReportRouteImport } from './routes/api/public/procurement-report'
 import { Route as ApiPublicProcurementSuppliersRouteImport } from './routes/api/public/procurement-suppliers'
 import { Route as ApiPublicQualityApprovalsRouteImport } from './routes/api/public/quality-approvals'
@@ -842,6 +843,12 @@ const ApiPublicProcurementDeskRoute =
     path: '/api/public/procurement-desk',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicProcurementReminderRoute =
+  ApiPublicProcurementReminderRouteImport.update({
+    id: '/api/public/procurement-reminder',
+    path: '/api/public/procurement-reminder',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicProcurementReportRoute =
   ApiPublicProcurementReportRouteImport.update({
     id: '/api/public/procurement-report',
@@ -1147,6 +1154,7 @@ export interface FileRoutesByFullPath {
   '/api/public/inventory-stock': typeof ApiPublicInventoryStockRoute
   '/api/public/lab-samples': typeof ApiPublicLabSamplesRoute
   '/api/public/procurement-desk': typeof ApiPublicProcurementDeskRoute
+  '/api/public/procurement-reminder': typeof ApiPublicProcurementReminderRoute
   '/api/public/procurement-report': typeof ApiPublicProcurementReportRoute
   '/api/public/procurement-suppliers': typeof ApiPublicProcurementSuppliersRoute
   '/api/public/quality-approvals': typeof ApiPublicQualityApprovalsRoute
@@ -1314,6 +1322,7 @@ export interface FileRoutesByTo {
   '/api/public/inventory-stock': typeof ApiPublicInventoryStockRoute
   '/api/public/lab-samples': typeof ApiPublicLabSamplesRoute
   '/api/public/procurement-desk': typeof ApiPublicProcurementDeskRoute
+  '/api/public/procurement-reminder': typeof ApiPublicProcurementReminderRoute
   '/api/public/procurement-report': typeof ApiPublicProcurementReportRoute
   '/api/public/procurement-suppliers': typeof ApiPublicProcurementSuppliersRoute
   '/api/public/quality-approvals': typeof ApiPublicQualityApprovalsRoute
@@ -1482,6 +1491,7 @@ export interface FileRoutesById {
   '/api/public/inventory-stock': typeof ApiPublicInventoryStockRoute
   '/api/public/lab-samples': typeof ApiPublicLabSamplesRoute
   '/api/public/procurement-desk': typeof ApiPublicProcurementDeskRoute
+  '/api/public/procurement-reminder': typeof ApiPublicProcurementReminderRoute
   '/api/public/procurement-report': typeof ApiPublicProcurementReportRoute
   '/api/public/procurement-suppliers': typeof ApiPublicProcurementSuppliersRoute
   '/api/public/quality-approvals': typeof ApiPublicQualityApprovalsRoute
@@ -1651,6 +1661,7 @@ export interface FileRouteTypes {
     | '/api/public/inventory-stock'
     | '/api/public/lab-samples'
     | '/api/public/procurement-desk'
+    | '/api/public/procurement-reminder'
     | '/api/public/procurement-report'
     | '/api/public/procurement-suppliers'
     | '/api/public/quality-approvals'
@@ -1818,6 +1829,7 @@ export interface FileRouteTypes {
     | '/api/public/inventory-stock'
     | '/api/public/lab-samples'
     | '/api/public/procurement-desk'
+    | '/api/public/procurement-reminder'
     | '/api/public/procurement-report'
     | '/api/public/procurement-suppliers'
     | '/api/public/quality-approvals'
@@ -1985,6 +1997,7 @@ export interface FileRouteTypes {
     | '/api/public/inventory-stock'
     | '/api/public/lab-samples'
     | '/api/public/procurement-desk'
+    | '/api/public/procurement-reminder'
     | '/api/public/procurement-report'
     | '/api/public/procurement-suppliers'
     | '/api/public/quality-approvals'
@@ -2153,6 +2166,7 @@ export interface RootRouteChildren {
   ApiPublicInventoryStockRoute: typeof ApiPublicInventoryStockRoute
   ApiPublicLabSamplesRoute: typeof ApiPublicLabSamplesRoute
   ApiPublicProcurementDeskRoute: typeof ApiPublicProcurementDeskRoute
+  ApiPublicProcurementReminderRoute: typeof ApiPublicProcurementReminderRoute
   ApiPublicProcurementReportRoute: typeof ApiPublicProcurementReportRoute
   ApiPublicProcurementSuppliersRoute: typeof ApiPublicProcurementSuppliersRoute
   ApiPublicQualityApprovalsRoute: typeof ApiPublicQualityApprovalsRoute
@@ -3119,6 +3133,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicProcurementDeskRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/procurement-reminder': {
+      id: '/api/public/procurement-reminder'
+      path: '/api/public/procurement-reminder'
+      fullPath: '/api/public/procurement-reminder'
+      preLoaderRoute: typeof ApiPublicProcurementReminderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/procurement-report': {
       id: '/api/public/procurement-report'
       path: '/api/public/procurement-report'
@@ -3491,6 +3512,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicInventoryStockRoute: ApiPublicInventoryStockRoute,
   ApiPublicLabSamplesRoute: ApiPublicLabSamplesRoute,
   ApiPublicProcurementDeskRoute: ApiPublicProcurementDeskRoute,
+  ApiPublicProcurementReminderRoute: ApiPublicProcurementReminderRoute,
   ApiPublicProcurementReportRoute: ApiPublicProcurementReportRoute,
   ApiPublicProcurementSuppliersRoute: ApiPublicProcurementSuppliersRoute,
   ApiPublicQualityApprovalsRoute: ApiPublicQualityApprovalsRoute,

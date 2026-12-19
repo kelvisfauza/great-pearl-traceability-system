@@ -22,6 +22,9 @@ const FollowUp = z.object({
   label: z.string(),
   // The supplier's phone number on file, when the follow-up is about a supplier who has one.
   phone: z.string().nullable(),
+  // The supplier the follow-up is about, and the reminder text suggested for them, when there is one.
+  supplierId: z.string().nullable().optional(),
+  reminder: z.string().nullable().optional(),
 });
 
 export const ProcurementDeskOutput = z.object({
@@ -40,6 +43,8 @@ export const ProcurementDeskOutput = z.object({
   suppliers: z.number(),
   // Whether the caller has filed today's daily procurement report.
   reportFiledToday: z.boolean().optional(),
+  // Whether the caller is allowed to send reminder texts to suppliers.
+  canSendReminders: z.boolean().optional(),
   followUps: z.object({
     urgent: z.number(),
     followUp: z.number(),
@@ -115,3 +120,12 @@ export const SaveDailyReportOutput = z.object({
   message: z.string(),
   emailed: z.boolean(),
 });
+
+// ---- Reminder texts to suppliers ----
+
+export const SupplierReminderInput = z.object({
+  supplierId: z.string().regex(/^[0-9a-fA-F-]{36}$/),
+  message: z.string().min(1).max(2000),
+});
+
+export const SupplierReminderOutput = z.object({ ok: z.boolean(), message: z.string() });
