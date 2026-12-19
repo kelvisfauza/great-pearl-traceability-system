@@ -144,6 +144,9 @@ import { Route as ApiPublicStaffHomeRouteImport } from './routes/api/public/staf
 import { Route as ApiPublicStaffMenuRouteImport } from './routes/api/public/staff-menu'
 import { Route as ApiPublicStaffSessionRouteImport } from './routes/api/public/staff-session'
 import { Route as ApiPublicStoreDeliveriesRouteImport } from './routes/api/public/store-deliveries'
+import { Route as ApiPublicStoreDeliveryBatchRouteImport } from './routes/api/public/store-delivery-batch'
+import { Route as ApiPublicStoreSamplingOrdersRouteImport } from './routes/api/public/store-sampling-orders'
+import { Route as ApiPublicStoreSuppliersRouteImport } from './routes/api/public/store-suppliers'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicWalletRouteImport } from './routes/api/public/wallet'
 import { Route as V2HrIndexRouteImport } from './routes/v2/hr/index'
@@ -837,6 +840,23 @@ const ApiPublicStoreDeliveriesRoute =
     path: '/api/public/store-deliveries',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicStoreDeliveryBatchRoute =
+  ApiPublicStoreDeliveryBatchRouteImport.update({
+    id: '/api/public/store-delivery-batch',
+    path: '/api/public/store-delivery-batch',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicStoreSamplingOrdersRoute =
+  ApiPublicStoreSamplingOrdersRouteImport.update({
+    id: '/api/public/store-sampling-orders',
+    path: '/api/public/store-sampling-orders',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicStoreSuppliersRoute = ApiPublicStoreSuppliersRouteImport.update({
+  id: '/api/public/store-suppliers',
+  path: '/api/public/store-suppliers',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
   id: '/api/public/version',
   path: '/api/public/version',
@@ -1050,6 +1070,9 @@ export interface FileRoutesByFullPath {
   '/api/public/staff-menu': typeof ApiPublicStaffMenuRoute
   '/api/public/staff-session': typeof ApiPublicStaffSessionRoute
   '/api/public/store-deliveries': typeof ApiPublicStoreDeliveriesRoute
+  '/api/public/store-delivery-batch': typeof ApiPublicStoreDeliveryBatchRoute
+  '/api/public/store-sampling-orders': typeof ApiPublicStoreSamplingOrdersRoute
+  '/api/public/store-suppliers': typeof ApiPublicStoreSuppliersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/wallet': typeof ApiPublicWalletRoute
   '/v2/hr/absence-appeals': typeof V2HrAbsenceAppealsRoute
@@ -1202,6 +1225,9 @@ export interface FileRoutesByTo {
   '/api/public/staff-menu': typeof ApiPublicStaffMenuRoute
   '/api/public/staff-session': typeof ApiPublicStaffSessionRoute
   '/api/public/store-deliveries': typeof ApiPublicStoreDeliveriesRoute
+  '/api/public/store-delivery-batch': typeof ApiPublicStoreDeliveryBatchRoute
+  '/api/public/store-sampling-orders': typeof ApiPublicStoreSamplingOrdersRoute
+  '/api/public/store-suppliers': typeof ApiPublicStoreSuppliersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/wallet': typeof ApiPublicWalletRoute
   '/v2/hr/absence-appeals': typeof V2HrAbsenceAppealsRoute
@@ -1355,6 +1381,9 @@ export interface FileRoutesById {
   '/api/public/staff-menu': typeof ApiPublicStaffMenuRoute
   '/api/public/staff-session': typeof ApiPublicStaffSessionRoute
   '/api/public/store-deliveries': typeof ApiPublicStoreDeliveriesRoute
+  '/api/public/store-delivery-batch': typeof ApiPublicStoreDeliveryBatchRoute
+  '/api/public/store-sampling-orders': typeof ApiPublicStoreSamplingOrdersRoute
+  '/api/public/store-suppliers': typeof ApiPublicStoreSuppliersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/wallet': typeof ApiPublicWalletRoute
   '/v2/hr/absence-appeals': typeof V2HrAbsenceAppealsRoute
@@ -1509,6 +1538,9 @@ export interface FileRouteTypes {
     | '/api/public/staff-menu'
     | '/api/public/staff-session'
     | '/api/public/store-deliveries'
+    | '/api/public/store-delivery-batch'
+    | '/api/public/store-sampling-orders'
+    | '/api/public/store-suppliers'
     | '/api/public/version'
     | '/api/public/wallet'
     | '/v2/hr/absence-appeals'
@@ -1661,6 +1693,9 @@ export interface FileRouteTypes {
     | '/api/public/staff-menu'
     | '/api/public/staff-session'
     | '/api/public/store-deliveries'
+    | '/api/public/store-delivery-batch'
+    | '/api/public/store-sampling-orders'
+    | '/api/public/store-suppliers'
     | '/api/public/version'
     | '/api/public/wallet'
     | '/v2/hr/absence-appeals'
@@ -1813,6 +1848,9 @@ export interface FileRouteTypes {
     | '/api/public/staff-menu'
     | '/api/public/staff-session'
     | '/api/public/store-deliveries'
+    | '/api/public/store-delivery-batch'
+    | '/api/public/store-sampling-orders'
+    | '/api/public/store-suppliers'
     | '/api/public/version'
     | '/api/public/wallet'
     | '/v2/hr/absence-appeals'
@@ -1966,6 +2004,9 @@ export interface RootRouteChildren {
   ApiPublicStaffMenuRoute: typeof ApiPublicStaffMenuRoute
   ApiPublicStaffSessionRoute: typeof ApiPublicStaffSessionRoute
   ApiPublicStoreDeliveriesRoute: typeof ApiPublicStoreDeliveriesRoute
+  ApiPublicStoreDeliveryBatchRoute: typeof ApiPublicStoreDeliveryBatchRoute
+  ApiPublicStoreSamplingOrdersRoute: typeof ApiPublicStoreSamplingOrdersRoute
+  ApiPublicStoreSuppliersRoute: typeof ApiPublicStoreSuppliersRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ApiPublicWalletRoute: typeof ApiPublicWalletRoute
   V2HrAbsenceAppealsRoute: typeof V2HrAbsenceAppealsRoute
@@ -2929,6 +2970,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicStoreDeliveriesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/store-delivery-batch': {
+      id: '/api/public/store-delivery-batch'
+      path: '/api/public/store-delivery-batch'
+      fullPath: '/api/public/store-delivery-batch'
+      preLoaderRoute: typeof ApiPublicStoreDeliveryBatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/store-sampling-orders': {
+      id: '/api/public/store-sampling-orders'
+      path: '/api/public/store-sampling-orders'
+      fullPath: '/api/public/store-sampling-orders'
+      preLoaderRoute: typeof ApiPublicStoreSamplingOrdersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/store-suppliers': {
+      id: '/api/public/store-suppliers'
+      path: '/api/public/store-suppliers'
+      fullPath: '/api/public/store-suppliers'
+      preLoaderRoute: typeof ApiPublicStoreSuppliersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/version': {
       id: '/api/public/version'
       path: '/api/public/version'
@@ -3184,6 +3246,9 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicStaffMenuRoute: ApiPublicStaffMenuRoute,
   ApiPublicStaffSessionRoute: ApiPublicStaffSessionRoute,
   ApiPublicStoreDeliveriesRoute: ApiPublicStoreDeliveriesRoute,
+  ApiPublicStoreDeliveryBatchRoute: ApiPublicStoreDeliveryBatchRoute,
+  ApiPublicStoreSamplingOrdersRoute: ApiPublicStoreSamplingOrdersRoute,
+  ApiPublicStoreSuppliersRoute: ApiPublicStoreSuppliersRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   ApiPublicWalletRoute: ApiPublicWalletRoute,
   V2HrAbsenceAppealsRoute: V2HrAbsenceAppealsRoute,

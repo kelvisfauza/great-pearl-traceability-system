@@ -29,3 +29,10 @@ export function dayLabel(day: string): string {
   if (!year || !month || !date) return day;
   return `${date} ${MONTHS[month - 1] ?? ""} ${year}`;
 }
+
+/** "18 Dec" from a saved YYYY-MM-DD day, for places where the year is plain. */
+export function shortDay(day: string): string {
+  const [, month, date] = day.split("-").map(Number);
+  if (!month || !date) return day;
+  return `${date} ${MONTHS[month - 1] ?? ""}`;
+}

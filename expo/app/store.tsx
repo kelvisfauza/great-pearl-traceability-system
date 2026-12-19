@@ -1,4 +1,4 @@
-import { Redirect, Stack, useLocalSearchParams } from "expo-router";
+import { Redirect, Stack, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, RefreshControl, View } from "react-native";
@@ -24,6 +24,7 @@ type StoreState =
 export default function StoreScreen() {
   const { phase, retry: recheckSession } = useStaffSession();
   const { url } = useLocalSearchParams<{ url?: string }>();
+  const router = useRouter();
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
   const [store, setStore] = useState<StoreState>({ kind: "loading" });
@@ -72,6 +73,18 @@ export default function StoreScreen() {
     const timer = setTimeout(() => void load(search, true), 350);
     return () => clearTimeout(timer);
   }, [load, ready, search]);
+
+  // Read again on returning to the screen, so a delivery just recorded is in the list and the total.
+  const visited = useRef(false);
+  useFocusEffect(
+    useCallback(() => {
+      if (!ready) return;
+      if (visited.current) void load(search, true);
+      visited.current = true;
+      // Only returning to the screen reads again; typing is handled above.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [load, ready]),
+  );
 
   const loadMore = useCallback(async () => {
     if (store.kind !== "ready" || !store.nextBefore || loadingMore) return;
@@ -188,7 +201,7 @@ export default function StoreScreen() {
               <View className="mt-group">
                 {loadingMore ? <ActivityIndicator color={colors.primary} /> : null}
                 <Text variant="caption" className="mt-item">
-                  New deliveries, sampling orders and clearance forms are still recorded on the website.
+                  Sampling orders and clearance forms are still recorded on the website.
                 </Text>
                 {url ? (
                   <Button
@@ -210,7 +223,7 @@ export default function StoreScreen() {
             readable,
             {
               paddingTop: space.margin,
-              paddingBottom: insets.bottom + space.group,
+              paddingBottom: store.kind === "ready" ? space.group : insets.bottom + space.group,
               paddingLeft: insets.left + space.margin,
               paddingRight: insets.right + space.margin,
             },
@@ -242,6 +255,23 @@ export default function StoreScreen() {
             );
           }}
         />
+        {store.kind === "ready" ? (
+          <View
+            className="border-t-hairline border-border bg-background"
+            style={{
+              paddingTop: space.item,
+              paddingBottom: insets.bottom + space.item,
+              paddingLeft: insets.left + space.margin,
+              paddingRight: insets.right + space.margin,
+            }}
+          >
+            <View style={readable}>
+              <Button className="min-h-[52px]" onPress={() => router.push("/store-new")}>
+                Record a delivery
+              </Button>
+            </View>
+          </View>
+        ) : null}
       </View>
     </KeyboardAvoidingView>
   );

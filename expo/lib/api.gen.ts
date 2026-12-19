@@ -54,6 +54,38 @@ export function checkStaffSession(input: CheckStaffSessionInput): Promise<CheckS
   return api.post<CheckStaffSessionOutput>(`/api/public/staff-session`, input).then((data) => _knownEnums(data, {"props":{"access":{"enum":["granted","code_required","disabled","no_staff_record","device_blocked"]}}}) as CheckStaffSessionOutput);
 }
 
+export interface CreateStoreDeliveryInput {
+  opId: string;
+  supplierId: string;
+  coffeeType: "arabica" | "robusta";
+  date: string;
+  kilograms: number;
+  bags: number;
+  batchNumber: string;
+  sampleTaken: boolean;
+  samplingOrderId?: string;
+}
+export interface CreateStoreDeliveryOutput {
+  ok: boolean;
+  message: string;
+  newBatchNeeded: boolean;
+  delivery: {
+    id: string;
+    date: string;
+    supplier: string;
+    coffeeType: string;
+    kilograms: number;
+    bags: number;
+    batchNumber: string | null;
+    stage: string;
+    sampleTaken: boolean | null;
+    recordedAt: string;
+  } | null;
+}
+export function createStoreDelivery(input: CreateStoreDeliveryInput): Promise<CreateStoreDeliveryOutput> {
+  return api.post<CreateStoreDeliveryOutput>(`/api/public/store-deliveries`, input);
+}
+
 export interface DecidePendingApprovalInput {
   ref: string;
   decision: "approve" | "reject";
@@ -124,6 +156,21 @@ export function getStaffMenu(): Promise<GetStaffMenuOutput> {
   return api.get<GetStaffMenuOutput>(`/api/public/staff-menu`);
 }
 
+export interface ListDeliverySamplingOrdersInput {
+  supplierId: string;
+}
+export interface ListDeliverySamplingOrdersOutput {
+  orders: {
+    id: string;
+    orderNumber: string | null;
+    deliveryTime: string;
+    sampleType: string;
+  }[];
+}
+export function listDeliverySamplingOrders(input: ListDeliverySamplingOrdersInput): Promise<ListDeliverySamplingOrdersOutput> {
+  return api.get<ListDeliverySamplingOrdersOutput>(`/api/public/store-sampling-orders` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface ListPendingApprovalsOutput {
   items: {
     ref: string;
@@ -176,6 +223,31 @@ export interface ListStoreDeliveriesOutput {
 }
 export function listStoreDeliveries(input: ListStoreDeliveriesInput = {}): Promise<ListStoreDeliveriesOutput> {
   return api.get<ListStoreDeliveriesOutput>(`/api/public/store-deliveries` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface ListStoreSuppliersInput {
+  search?: string;
+}
+export interface ListStoreSuppliersOutput {
+  suppliers: {
+    id: string;
+    name: string;
+    phone: string | null;
+  }[];
+}
+export function listStoreSuppliers(input: ListStoreSuppliersInput = {}): Promise<ListStoreSuppliersOutput> {
+  return api.get<ListStoreSuppliersOutput>(`/api/public/store-suppliers` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface ReserveStoreDeliveryBatchInput {
+  date: string;
+}
+export interface ReserveStoreDeliveryBatchOutput {
+  date: string;
+  batchNumber: string;
+}
+export function reserveStoreDeliveryBatch(input: ReserveStoreDeliveryBatchInput): Promise<ReserveStoreDeliveryBatchOutput> {
+  return api.post<ReserveStoreDeliveryBatchOutput>(`/api/public/store-delivery-batch`, input);
 }
 
 export interface ResolveSignInEmailInput {
