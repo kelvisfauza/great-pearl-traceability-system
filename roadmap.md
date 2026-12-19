@@ -239,5 +239,7 @@
 - [x] Phone app: Store screen (today's total, saved deliveries, search) — view only.
 - [x] Phone app Store: record a new delivery (coffee type, supplier, today or yesterday, kilograms, bags, sample question with the supplier's sampling order, batch number shown during entry); same checks as the website. Rule tests pass; tried in the phone preview with practice records only.
 - [ ] Phone app Store: a real delivery recorded with a real Store sign-in — owner or Store staff to try; not possible from here.
-- [ ] Phone app Store: sampling orders from the phone — see and create (Fauza chose this next, 19 Dec).
+- [x] Phone app Store: sampling orders — list (waiting, today, last 7 days) and create (type, supplier, sampled by, optional moisture and notes) with the website's similar-order warning; the lab is told through the existing notification service. Rule tests pass; tried in the phone preview with practice records only.
+- [ ] Phone app sampling orders with a real Store sign-in (real order number, real lab email and pickup text) — owner or Store staff to try; not possible from here.
+- [ ] Phone app sampling orders: printing the order with its QR code and choosing a different time to the lab — still on the website; owner to say if the phone needs them.
 - [ ] Phone app Store: clearance forms from the phone; then the next department.

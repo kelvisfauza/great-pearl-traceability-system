@@ -110,6 +110,246 @@
       }
     },
     {
+      "name": "createSamplingOrder",
+      "method": "POST",
+      "path": "/api/public/sampling-orders",
+      "file": "src/routes/api/public/sampling-orders.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "supplierName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "sampleType": {
+            "type": "string",
+            "enum": [
+              "delivery",
+              "offer_sample",
+              "presample",
+              "dispatch"
+            ]
+          },
+          "sampledBy": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "moisture": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "allowSimilar": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "supplierName",
+          "sampleType",
+          "sampledBy"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "similar": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "orderNumber": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "supplier": {
+                  "type": "string"
+                },
+                "sampleType": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "waiting": {
+                  "type": "boolean"
+                },
+                "today": {
+                  "type": "boolean"
+                },
+                "toLabAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                },
+                "sampledBy": {
+                  "type": "string"
+                },
+                "createdBy": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "batchNumber": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "orderNumber",
+                "supplier",
+                "sampleType",
+                "status",
+                "waiting",
+                "today",
+                "toLabAt",
+                "createdAt",
+                "sampledBy",
+                "createdBy",
+                "batchNumber"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "order": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "orderNumber": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "supplier": {
+                    "type": "string"
+                  },
+                  "sampleType": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "waiting": {
+                    "type": "boolean"
+                  },
+                  "today": {
+                    "type": "boolean"
+                  },
+                  "toLabAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                  },
+                  "sampledBy": {
+                    "type": "string"
+                  },
+                  "createdBy": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "batchNumber": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "orderNumber",
+                  "supplier",
+                  "sampleType",
+                  "status",
+                  "waiting",
+                  "today",
+                  "toLabAt",
+                  "createdAt",
+                  "sampledBy",
+                  "createdBy",
+                  "batchNumber"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "ok",
+          "message",
+          "similar",
+          "order"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "createStoreDelivery",
       "method": "POST",
       "path": "/api/public/store-deliveries",
@@ -786,6 +1026,108 @@
       }
     },
     {
+      "name": "listSamplingOrders",
+      "method": "GET",
+      "path": "/api/public/sampling-orders",
+      "file": "src/routes/api/public/sampling-orders.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "orders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "orderNumber": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "supplier": {
+                  "type": "string"
+                },
+                "sampleType": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "waiting": {
+                  "type": "boolean"
+                },
+                "today": {
+                  "type": "boolean"
+                },
+                "toLabAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                },
+                "sampledBy": {
+                  "type": "string"
+                },
+                "createdBy": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "batchNumber": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "orderNumber",
+                "supplier",
+                "sampleType",
+                "status",
+                "waiting",
+                "today",
+                "toLabAt",
+                "createdAt",
+                "sampledBy",
+                "createdBy",
+                "batchNumber"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "orders"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "listStoreDeliveries",
       "method": "GET",
       "path": "/api/public/store-deliveries",
@@ -971,6 +1313,43 @@
         },
         "required": [
           "suppliers"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "notifySamplingOrder",
+      "method": "POST",
+      "path": "/api/public/sampling-order-notice",
+      "file": "src/routes/api/public/sampling-order-notice.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F-]{36}$"
+          }
+        },
+        "required": [
+          "orderId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "message"
         ],
         "additionalProperties": false
       }
@@ -1184,6 +1563,7 @@
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/approvals.ts": "sha256:07ce98936122f7ce0ef2be4d9660f225e7fa92b606e2fd157ddaebb29ea812c9",
+    "src/lib/api-schemas/sampling.ts": "sha256:aa58533f90e8dfa0bca655f19eb97f7412d6ad5698ec707a3637d931e750fbea",
     "src/lib/api-schemas/staff-home.ts": "sha256:33b943ad5479c62073babfe03aa390393f3e8c9ef45d28178a762141d75141e9",
     "src/lib/api-schemas/staff-menu.ts": "sha256:7c266959266439f61a62fe88387be00d1d7077ed50970bd9cd5115c8f8316a6b",
     "src/lib/api-schemas/staff-session.ts": "sha256:cbf415585764bb2b8a22b6c238a5bc35bd77743cdbfb279822e7b221542a9c4b",
@@ -1192,6 +1572,9 @@
     "src/lib/navigationActionCounts.ts": "sha256:d8dc8238339b61d9afc651822f7224f9bb2d5bf982b969d25bce7deb002e6147",
     "src/lib/phone-approvals.server.ts": "sha256:b1610faa92cbdc31638b70574d620b302a072c702187b9bda1ab5145463f5fb8",
     "src/lib/phoneApprovals.ts": "sha256:76eefe8308d9f94f5fb637de8fc57e7474a972c5426e1995f6d94899ec1d4a56",
+    "src/lib/sampling-orders.server.ts": "sha256:17c5f3d146cf773710c60cfaa7d0debe216876c07181d83d5588dbca22ea4dfe",
+    "src/lib/samplingDuplicates.ts": "sha256:5f84819758419ff0cb4dfcfab7e9ffefdb7580ccd0b240c688e5b71db36bdda1",
+    "src/lib/samplingOrders.ts": "sha256:1209eb715e91aca2e0e9d7351dcaaf6fbb0808386c43c3954171fafa8c3af22a",
     "src/lib/staff-home.server.ts": "sha256:28a287cdd8d9ef9d16a3b757dccc4fd4aa9ed52fd68b8313cb85ce1ecb5f2382",
     "src/lib/staff-session.server.ts": "sha256:fda8b8bb29efe057df41ad37b9c35b0f360a700b9139722f8e4f4eab1667ff8b",
     "src/lib/staffAccess.ts": "sha256:781a8b5ecb7f1effaf696d8827875ce79591d9bcaca7ce0b8d836ccc56c83070",
@@ -1204,6 +1587,8 @@
     "src/lib/trainee.ts": "sha256:4039bcf9982f38b422eb8794b753ab5a520d8ff7d193dcf19e604837c7a24917",
     "src/lib/transactionLabel.ts": "sha256:8fe2d46f2919eb91f367a3f31e21243d17edc699797080c67a81fcaf84fc414c",
     "src/routes/api/public/approvals.ts": "sha256:b12872ae9fe93c36591a85243fb0cc8742693cdb51cd7bb5b4a268c817117112",
+    "src/routes/api/public/sampling-order-notice.ts": "sha256:79b42a5694562c2443a295b5a6833582372346cb3d4da71751045409cc8f89fc",
+    "src/routes/api/public/sampling-orders.ts": "sha256:69abecd56552a488cdc090ac112816d5ae2203a40ecd9b7d21d153caa468e979",
     "src/routes/api/public/sign-in-code.ts": "sha256:3538c91b724f9271f5c8375dab71c9f605562e211282a7aea54d2a406aa67973",
     "src/routes/api/public/sign-in-code.verify.ts": "sha256:9dd689f07440882c82d0b69431e6ec516e5ebbde6994b25904c5859c2cba1bc4",
     "src/routes/api/public/sign-in-email.ts": "sha256:34df886a98c49d28330dd0c6a22f02d59a070d55afde877e845912af97121fa8",

@@ -54,6 +54,50 @@ export function checkStaffSession(input: CheckStaffSessionInput): Promise<CheckS
   return api.post<CheckStaffSessionOutput>(`/api/public/staff-session`, input).then((data) => _knownEnums(data, {"props":{"access":{"enum":["granted","code_required","disabled","no_staff_record","device_blocked"]}}}) as CheckStaffSessionOutput);
 }
 
+export interface CreateSamplingOrderInput {
+  supplierName: string;
+  sampleType: "delivery" | "offer_sample" | "presample" | "dispatch";
+  sampledBy: string;
+  moisture?: number;
+  notes?: string;
+  allowSimilar?: boolean;
+}
+export interface CreateSamplingOrderOutput {
+  ok: boolean;
+  message: string;
+  similar: {
+    id: string;
+    orderNumber: string | null;
+    supplier: string;
+    sampleType: string;
+    status: string;
+    waiting: boolean;
+    today: boolean;
+    toLabAt: string;
+    createdAt: string;
+    sampledBy: string;
+    createdBy: string | null;
+    batchNumber: string | null;
+  }[];
+  order: {
+    id: string;
+    orderNumber: string | null;
+    supplier: string;
+    sampleType: string;
+    status: string;
+    waiting: boolean;
+    today: boolean;
+    toLabAt: string;
+    createdAt: string;
+    sampledBy: string;
+    createdBy: string | null;
+    batchNumber: string | null;
+  } | null;
+}
+export function createSamplingOrder(input: CreateSamplingOrderInput): Promise<CreateSamplingOrderOutput> {
+  return api.post<CreateSamplingOrderOutput>(`/api/public/sampling-orders`, input);
+}
+
 export interface CreateStoreDeliveryInput {
   opId: string;
   supplierId: string;
@@ -197,6 +241,26 @@ export function listPendingApprovals(): Promise<ListPendingApprovalsOutput> {
   return api.get<ListPendingApprovalsOutput>(`/api/public/approvals`);
 }
 
+export interface ListSamplingOrdersOutput {
+  orders: {
+    id: string;
+    orderNumber: string | null;
+    supplier: string;
+    sampleType: string;
+    status: string;
+    waiting: boolean;
+    today: boolean;
+    toLabAt: string;
+    createdAt: string;
+    sampledBy: string;
+    createdBy: string | null;
+    batchNumber: string | null;
+  }[];
+}
+export function listSamplingOrders(): Promise<ListSamplingOrdersOutput> {
+  return api.get<ListSamplingOrdersOutput>(`/api/public/sampling-orders`);
+}
+
 export interface ListStoreDeliveriesInput {
   search?: string;
   before?: string;
@@ -237,6 +301,17 @@ export interface ListStoreSuppliersOutput {
 }
 export function listStoreSuppliers(input: ListStoreSuppliersInput = {}): Promise<ListStoreSuppliersOutput> {
   return api.get<ListStoreSuppliersOutput>(`/api/public/store-suppliers` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface NotifySamplingOrderInput {
+  orderId: string;
+}
+export interface NotifySamplingOrderOutput {
+  ok: boolean;
+  message: string;
+}
+export function notifySamplingOrder(input: NotifySamplingOrderInput): Promise<NotifySamplingOrderOutput> {
+  return api.post<NotifySamplingOrderOutput>(`/api/public/sampling-order-notice`, input);
 }
 
 export interface ReserveStoreDeliveryBatchInput {

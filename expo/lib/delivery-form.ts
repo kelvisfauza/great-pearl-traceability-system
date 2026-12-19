@@ -20,3 +20,11 @@ export function parseBags(text: string): number | null {
 export function ugandaDay(daysAgo = 0, now: Date = new Date()): string {
   return new Date(now.getTime() + 3 * 60 * 60 * 1000 - daysAgo * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
+
+/** A moisture reading between 0 and 100, with or without a % sign; null for anything else. */
+export function parseMoisture(text: string): number | null {
+  const typed = text.replace(/%$/, "").replace(/\s+/g, "");
+  if (!/^\d+(\.\d+)?$/.test(typed)) return null;
+  const reading = Number(typed);
+  return reading >= 0 && reading <= 100 ? reading : null;
+}

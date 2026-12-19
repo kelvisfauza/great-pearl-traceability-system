@@ -1,17 +1,20 @@
 import { Redirect, Stack, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, RefreshControl, View } from "react-native";
+import { SymbolView } from "expo-symbols";
+import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, RefreshControl, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
+import { useToastClearance } from "@/components/ui/Toast";
 import { ApiError, listStoreDeliveries, type ListStoreDeliveriesOutput } from "@/lib/api.gen";
 import { dayLabel, kg } from "@/lib/format";
 import { readable } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
 import { useStaffSession } from "@/lib/staff-session";
+import { symbolProps } from "@/lib/symbols";
 import { brand, space, useThemeColors } from "@/lib/theme";
 
 type Delivery = ListStoreDeliveriesOutput["deliveries"][number];
@@ -26,6 +29,8 @@ export default function StoreScreen() {
   const { url } = useLocalSearchParams<{ url?: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  // The bar pinned to the bottom: alerts and confirmations rise above it instead of covering its button.
+  useToastClearance(space.item + 52 + space.item);
   const colors = useThemeColors();
   const [store, setStore] = useState<StoreState>({ kind: "loading" });
   const [search, setSearch] = useState("");
@@ -134,6 +139,17 @@ export default function StoreScreen() {
           </Text>
         </View>
       ) : null}
+      {store.kind === "ready" ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Sampling orders"
+          onPress={() => router.push("/sampling-orders")}
+          className="mb-group min-h-[52px] flex-row items-center gap-item rounded-card bg-card px-inset active:bg-secondary"
+        >
+          <Text className="flex-1 font-body-medium">Sampling orders</Text>
+          <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={colors.mutedForeground} />
+        </Pressable>
+      ) : null}
       <Input
         accessibilityLabel="Search deliveries"
         placeholder="Search supplier or batch"
@@ -201,7 +217,7 @@ export default function StoreScreen() {
               <View className="mt-group">
                 {loadingMore ? <ActivityIndicator color={colors.primary} /> : null}
                 <Text variant="caption" className="mt-item">
-                  Sampling orders and clearance forms are still recorded on the website.
+                  Clearance forms are still recorded on the website.
                 </Text>
                 {url ? (
                   <Button

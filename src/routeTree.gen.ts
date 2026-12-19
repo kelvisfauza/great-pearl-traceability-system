@@ -138,6 +138,8 @@ import { Route as VerifyIndexRouteImport } from './routes/verify/index'
 import { Route as VerifyCodeRouteImport } from './routes/verify/$code'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable/oauth/consent'
 import { Route as ApiPublicApprovalsRouteImport } from './routes/api/public/approvals'
+import { Route as ApiPublicSamplingOrderNoticeRouteImport } from './routes/api/public/sampling-order-notice'
+import { Route as ApiPublicSamplingOrdersRouteImport } from './routes/api/public/sampling-orders'
 import { Route as ApiPublicSignInCodeRouteImport } from './routes/api/public/sign-in-code'
 import { Route as ApiPublicSignInEmailRouteImport } from './routes/api/public/sign-in-email'
 import { Route as ApiPublicStaffHomeRouteImport } from './routes/api/public/staff-home'
@@ -809,6 +811,17 @@ const ApiPublicApprovalsRoute = ApiPublicApprovalsRouteImport.update({
   path: '/api/public/approvals',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSamplingOrderNoticeRoute =
+  ApiPublicSamplingOrderNoticeRouteImport.update({
+    id: '/api/public/sampling-order-notice',
+    path: '/api/public/sampling-order-notice',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicSamplingOrdersRoute = ApiPublicSamplingOrdersRouteImport.update({
+  id: '/api/public/sampling-orders',
+  path: '/api/public/sampling-orders',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicSignInCodeRoute = ApiPublicSignInCodeRouteImport.update({
   id: '/api/public/sign-in-code',
   path: '/api/public/sign-in-code',
@@ -1064,6 +1077,8 @@ export interface FileRoutesByFullPath {
   '/verify/': typeof VerifyIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/approvals': typeof ApiPublicApprovalsRoute
+  '/api/public/sampling-order-notice': typeof ApiPublicSamplingOrderNoticeRoute
+  '/api/public/sampling-orders': typeof ApiPublicSamplingOrdersRoute
   '/api/public/sign-in-code': typeof ApiPublicSignInCodeRouteWithChildren
   '/api/public/sign-in-email': typeof ApiPublicSignInEmailRoute
   '/api/public/staff-home': typeof ApiPublicStaffHomeRoute
@@ -1219,6 +1234,8 @@ export interface FileRoutesByTo {
   '/verify': typeof VerifyIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/approvals': typeof ApiPublicApprovalsRoute
+  '/api/public/sampling-order-notice': typeof ApiPublicSamplingOrderNoticeRoute
+  '/api/public/sampling-orders': typeof ApiPublicSamplingOrdersRoute
   '/api/public/sign-in-code': typeof ApiPublicSignInCodeRouteWithChildren
   '/api/public/sign-in-email': typeof ApiPublicSignInEmailRoute
   '/api/public/staff-home': typeof ApiPublicStaffHomeRoute
@@ -1375,6 +1392,8 @@ export interface FileRoutesById {
   '/verify/': typeof VerifyIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/approvals': typeof ApiPublicApprovalsRoute
+  '/api/public/sampling-order-notice': typeof ApiPublicSamplingOrderNoticeRoute
+  '/api/public/sampling-orders': typeof ApiPublicSamplingOrdersRoute
   '/api/public/sign-in-code': typeof ApiPublicSignInCodeRouteWithChildren
   '/api/public/sign-in-email': typeof ApiPublicSignInEmailRoute
   '/api/public/staff-home': typeof ApiPublicStaffHomeRoute
@@ -1532,6 +1551,8 @@ export interface FileRouteTypes {
     | '/verify/'
     | '/.lovable/oauth/consent'
     | '/api/public/approvals'
+    | '/api/public/sampling-order-notice'
+    | '/api/public/sampling-orders'
     | '/api/public/sign-in-code'
     | '/api/public/sign-in-email'
     | '/api/public/staff-home'
@@ -1687,6 +1708,8 @@ export interface FileRouteTypes {
     | '/verify'
     | '/.lovable/oauth/consent'
     | '/api/public/approvals'
+    | '/api/public/sampling-order-notice'
+    | '/api/public/sampling-orders'
     | '/api/public/sign-in-code'
     | '/api/public/sign-in-email'
     | '/api/public/staff-home'
@@ -1842,6 +1865,8 @@ export interface FileRouteTypes {
     | '/verify/'
     | '/.lovable/oauth/consent'
     | '/api/public/approvals'
+    | '/api/public/sampling-order-notice'
+    | '/api/public/sampling-orders'
     | '/api/public/sign-in-code'
     | '/api/public/sign-in-email'
     | '/api/public/staff-home'
@@ -1998,6 +2023,8 @@ export interface RootRouteChildren {
   VerifyIndexRoute: typeof VerifyIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiPublicApprovalsRoute: typeof ApiPublicApprovalsRoute
+  ApiPublicSamplingOrderNoticeRoute: typeof ApiPublicSamplingOrderNoticeRoute
+  ApiPublicSamplingOrdersRoute: typeof ApiPublicSamplingOrdersRoute
   ApiPublicSignInCodeRoute: typeof ApiPublicSignInCodeRouteWithChildren
   ApiPublicSignInEmailRoute: typeof ApiPublicSignInEmailRoute
   ApiPublicStaffHomeRoute: typeof ApiPublicStaffHomeRoute
@@ -2928,6 +2955,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicApprovalsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/sampling-order-notice': {
+      id: '/api/public/sampling-order-notice'
+      path: '/api/public/sampling-order-notice'
+      fullPath: '/api/public/sampling-order-notice'
+      preLoaderRoute: typeof ApiPublicSamplingOrderNoticeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/sampling-orders': {
+      id: '/api/public/sampling-orders'
+      path: '/api/public/sampling-orders'
+      fullPath: '/api/public/sampling-orders'
+      preLoaderRoute: typeof ApiPublicSamplingOrdersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/sign-in-code': {
       id: '/api/public/sign-in-code'
       path: '/api/public/sign-in-code'
@@ -3240,6 +3281,8 @@ const rootRouteChildren: RootRouteChildren = {
   VerifyIndexRoute: VerifyIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiPublicApprovalsRoute: ApiPublicApprovalsRoute,
+  ApiPublicSamplingOrderNoticeRoute: ApiPublicSamplingOrderNoticeRoute,
+  ApiPublicSamplingOrdersRoute: ApiPublicSamplingOrdersRoute,
   ApiPublicSignInCodeRoute: ApiPublicSignInCodeRouteWithChildren,
   ApiPublicSignInEmailRoute: ApiPublicSignInEmailRoute,
   ApiPublicStaffHomeRoute: ApiPublicStaffHomeRoute,

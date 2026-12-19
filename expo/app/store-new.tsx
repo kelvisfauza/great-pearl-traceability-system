@@ -5,18 +5,18 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { SupplierPicker, type Supplier } from "@/components/store/SupplierPicker";
 import { Button } from "@/components/ui/Button";
+import { Choice } from "@/components/ui/Choice";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
-import { useToast } from "@/components/ui/Toast";
+import { useToast, useToastClearance } from "@/components/ui/Toast";
 import {
   ApiError,
   createStoreDelivery,
   listDeliverySamplingOrders,
-  listStoreSuppliers,
   reserveStoreDeliveryBatch,
   type ListDeliverySamplingOrdersOutput,
-  type ListStoreSuppliersOutput,
 } from "@/lib/api.gen";
 import { parseBags, parseKilograms, ugandaDay } from "@/lib/delivery-form";
 import { shortDay, ugandaTime } from "@/lib/format";
@@ -26,47 +26,9 @@ import { useStaffSession } from "@/lib/staff-session";
 import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
 
-type Supplier = ListStoreSuppliersOutput["suppliers"][number];
 type Order = ListDeliverySamplingOrdersOutput["orders"][number];
 type CoffeeType = "arabica" | "robusta";
 type Loaded<T> = { kind: "loading" } | { kind: "error" } | { kind: "ready"; items: T[] };
-
-function Choice<T extends string>({
-  label,
-  options,
-  value,
-  onChange,
-}: {
-  label: string;
-  options: { value: T; label: string }[];
-  value: T | null;
-  onChange: (value: T) => void;
-}) {
-  return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={label} className="flex-row gap-stack">
-      {options.map((option) => {
-        const chosen = option.value === value;
-        return (
-          <Pressable
-            key={option.value}
-            accessibilityRole="radio"
-            accessibilityLabel={option.label}
-            accessibilityState={{ checked: chosen }}
-            onPress={() => {
-              if (!chosen) tick();
-              onChange(option.value);
-            }}
-            className={`min-h-[48px] flex-1 items-center justify-center rounded-control px-4 ${chosen ? "bg-primary" : "bg-input active:bg-secondary"}`}
-          >
-            <Text className={chosen ? "font-body-semibold text-primary-foreground" : "font-body-medium"}>
-              {option.label}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
 
 function Label({ children }: { children: string }) {
   return <Text className="mb-stack mt-group font-body-medium">{children}</Text>;
@@ -76,15 +38,14 @@ export default function NewDeliveryScreen() {
   const { phase, retry: recheckSession } = useStaffSession();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  // The bar pinned to the bottom: alerts and confirmations rise above it instead of covering its button.
+  useToastClearance(space.item + 52 + space.item);
   const colors = useThemeColors();
   const toast = useToast();
   const ready = phase.kind === "ready";
 
   const [coffeeType, setCoffeeType] = useState<CoffeeType | null>(null);
   const [supplier, setSupplier] = useState<Supplier | null>(null);
-  const [supplierText, setSupplierText] = useState("");
-  const [suppliers, setSuppliers] = useState<Loaded<Supplier>>({ kind: "loading" });
-  const [supplierRound, setSupplierRound] = useState(0);
   const [day, setDay] = useState(() => ugandaDay(0));
   const [kilograms, setKilograms] = useState("");
   const [bags, setBags] = useState("");
@@ -129,29 +90,6 @@ export default function NewDeliveryScreen() {
       current = false;
     };
   }, [batchRound, day, ready, signedOut]);
-
-  // Suppliers: the most recent ones at first, then by name as it is typed.
-  useEffect(() => {
-    if (!ready || supplier) return;
-    let current = true;
-    const text = supplierText.trim();
-    const timer = setTimeout(
-      () => {
-        listStoreSuppliers(text ? { search: text } : {})
-          .then((found) => {
-            if (current) setSuppliers({ kind: "ready", items: found.suppliers });
-          })
-          .catch((error: unknown) => {
-            if (current && !signedOut(error)) setSuppliers({ kind: "error" });
-          });
-      },
-      text ? 300 : 0,
-    );
-    return () => {
-      current = false;
-      clearTimeout(timer);
-    };
-  }, [ready, signedOut, supplier, supplierRound, supplierText]);
 
   // The supplier's sampling orders, once a sample is said to have been taken.
   const supplierId = supplier?.id;
@@ -267,89 +205,15 @@ export default function NewDeliveryScreen() {
         />
 
         <Label>Supplier</Label>
-        {supplier ? (
-          <View className="min-h-[56px] flex-row items-center gap-item rounded-card bg-card px-inset py-stack">
-            <View className="flex-1">
-              <Text className="font-body-semibold">{supplier.name}</Text>
-              {supplier.phone ? <Text variant="caption">{supplier.phone}</Text> : null}
-            </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Change supplier"
-              onPress={() => {
-                setSupplier(null);
-                setSuppliers({ kind: "loading" });
-                setOrderId(null);
-                clear();
-              }}
-              className="min-h-[44px] min-w-[44px] items-center justify-center rounded-control px-3 active:bg-secondary"
-            >
-              <Text className="text-primary">Change</Text>
-            </Pressable>
-          </View>
-        ) : (
-          <>
-            <Input
-              accessibilityLabel="Search supplier"
-              placeholder="Type the supplier's name"
-              value={supplierText}
-              onChangeText={(value) => {
-                setSupplierText(value);
-                setSuppliers({ kind: "loading" });
-              }}
-              autoCorrect={false}
-              returnKeyType="search"
-            />
-            {suppliers.kind === "loading" ? (
-              <View accessibilityLabel="Loading suppliers" className="mt-stack gap-stack">
-                {[0, 1, 2].map((i) => (
-                  <View key={i} className="min-h-[52px] rounded-card bg-muted" />
-                ))}
-              </View>
-            ) : suppliers.kind === "error" ? (
-              <View className="mt-stack rounded-card bg-card p-inset">
-                <Text>We could not load the suppliers.</Text>
-                <Button
-                  variant="tinted"
-                  className="mt-item"
-                  onPress={() => {
-                    setSuppliers({ kind: "loading" });
-                    setSupplierRound((round) => round + 1);
-                  }}
-                >
-                  Try again
-                </Button>
-              </View>
-            ) : suppliers.items.length === 0 ? (
-              <Text variant="caption" className="mt-stack">
-                {supplierText.trim()
-                  ? "No supplier has that name. New suppliers are added on the website."
-                  : "Type the supplier's name to find them."}
-              </Text>
-            ) : (
-              <View className="mt-stack rounded-card bg-card">
-                {suppliers.items.map((item, index) => (
-                  <Pressable
-                    key={item.id}
-                    accessibilityRole="button"
-                    accessibilityLabel={item.name}
-                    onPress={() => {
-                      tick();
-                      setSupplier(item);
-                      setSupplierText("");
-                      setOrderId(null);
-                      clear();
-                    }}
-                    className={`min-h-[52px] justify-center px-inset py-stack active:bg-secondary ${index > 0 ? "border-t-hairline border-border" : ""}`}
-                  >
-                    <Text className="font-body-medium">{item.name}</Text>
-                    {item.phone ? <Text variant="caption">{item.phone}</Text> : null}
-                  </Pressable>
-                ))}
-              </View>
-            )}
-          </>
-        )}
+        <SupplierPicker
+          supplier={supplier}
+          onSignedOut={signedOut}
+          onChange={(picked) => {
+            setSupplier(picked);
+            setOrderId(null);
+            clear();
+          }}
+        />
 
         <Label>Delivery day</Label>
         <Choice
@@ -436,7 +300,7 @@ export default function NewDeliveryScreen() {
                     key={order.id}
                     accessibilityRole="radio"
                     accessibilityLabel={name}
-                    accessibilityState={{ checked: chosen }}
+                    aria-checked={chosen}
                     onPress={() => {
                       if (!chosen) tick();
                       setOrderId(order.id);
