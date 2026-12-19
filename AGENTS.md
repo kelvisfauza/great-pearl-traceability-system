@@ -84,4 +84,4 @@
 
 - Allocations write only via trade_allocate/trade_reverse_allocation (locked, idempotent); legacy contract_allocations count toward reserved kg, never twice.
 
-- Work out a loan's payoff only in the database (loan_early_payoff): record-loan-repayment and repay_loan_from_wallet decide closure and refuse over-payment from it, never from a caller-sent flag, so a small payment cannot close a loan. Borrower wallet repayment is one row-locked, reference-idempotent routine; practice checks live in supabase/tests/loan_wallet_repayment.sql and run only on a practice database.
+- Loan payoff is worked out only in the database (loan_early_payoff); repayment paths close a loan from it, never from a caller-sent flag. Details: supabase/functions/AGENTS.md.
