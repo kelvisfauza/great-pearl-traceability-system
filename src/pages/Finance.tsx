@@ -15,7 +15,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
   DollarSign, Wallet, Receipt, Users, Coffee, HandCoins, Loader2, Zap, History,
-  BookOpen, BarChart3, ChevronRight, Landmark, CalendarDays, LayoutDashboard,
+  BookOpen, BarChart3, ChevronRight, Landmark, CalendarDays, LayoutDashboard, Gift,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useIsGrnInputOnly } from '@/hooks/useGrnInputRole';
@@ -23,6 +23,8 @@ import { FinanceCompletedToday } from '@/components/finance/FinanceStats';
 import { FinanceWorkQueue } from '@/components/finance/FinanceWorkQueue';
 import { FinanceDashboard } from '@/components/finance/FinanceDashboard';
 import { PendingCashDeposits } from '@/components/finance/PendingCashDeposits';
+import ChristmasGiftAwards from '@/components/ChristmasGiftAwards';
+import ChristmasGiftsNotice from '@/components/admin/ChristmasGiftsNotice';
 import { AwaitingDisbursementPanel } from '@/components/approval/AwaitingDisbursementPanel';
 import { cn } from '@/lib/utils';
 import heroImg from '@/assets/finance-hero.jpg';
@@ -62,6 +64,7 @@ const SECTIONS: Section[] = [
   { value: 'dashboard', label: 'Dashboard', hint: 'Choose a Finance workspace from live count cards', icon: LayoutDashboard, tone: 'bg-primary/10 text-primary' },
   { value: 'action', label: 'Action needed', hint: 'Your queue and payouts waiting for Finance', icon: Zap, tone: 'bg-warning/15 text-warning' },
   { value: 'approvals', label: 'Approvals', hint: 'Requests waiting for Finance approval', icon: Zap, tone: 'bg-warning/15 text-warning' },
+  { value: 'gifts', label: 'Christmas gifts', hint: 'Assessed staff gifts waiting for Finance approval', icon: Gift, tone: 'bg-accent/15 text-accent-foreground' },
   { value: 'coffee', label: 'Coffee payments', hint: 'Supplier lots ready to pay', icon: Coffee, tone: 'bg-primary/10 text-primary' },
   { value: 'receipts', label: 'Payment receipts', hint: 'Find, verify and print receipts', icon: Receipt, tone: 'bg-primary/10 text-primary' },
   { value: 'withdrawals', label: 'Withdrawals', hint: 'Staff wallet requests and payouts', icon: Wallet, tone: 'bg-accent/15 text-accent-foreground' },
@@ -151,7 +154,9 @@ const Finance = () => {
   const renderSection = () => {
     switch (current.value) {
       case 'dashboard':
-        return <FinanceWorkQueue onNavigate={selectSection} onOpenAdvance={() => setShowAdvanceModal(true)} />;
+        return <div className="space-y-6"><ChristmasGiftsNotice onOpen={() => selectSection('gifts')} /><FinanceWorkQueue onNavigate={selectSection} onOpenAdvance={() => setShowAdvanceModal(true)} /></div>;
+      case 'gifts':
+        return <ChristmasGiftAwards />;
       case 'approvals':
         return <div className="space-y-6"><AwaitingDisbursementPanel /><PendingApprovalRequests /></div>;
       case 'cash-deposits':
@@ -159,6 +164,7 @@ const Finance = () => {
       case 'action':
         return (
           <div className="space-y-6">
+            <ChristmasGiftsNotice onOpen={() => selectSection('gifts')} />
             <FinanceWorkQueue onNavigate={selectSection} onOpenAdvance={() => setShowAdvanceModal(true)} />
             <section aria-label="Finance per diem awards" className="space-y-3"><h3 className="font-semibold">Per diem — awaiting Finance award</h3><AwardPerDiemDialog financeAward /></section>
             <LunchAllowances financeOnly />

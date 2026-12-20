@@ -66,14 +66,18 @@ export async function giftDesk(supabase: Client, userId: string): Promise<z.infe
   const [awards, vouchers, people] = await Promise.all([
     readAwards(supabase),
     me.administrator ? readVouchers(supabase) : Promise.resolve(null),
-    manages
+    me.canAssess
       ? supabase.from("employees").select("id, name").ilike("status", "active").or("disabled.is.null,disabled.eq.false").order("name").range(0, 999)
       : Promise.resolve({ data: [], error: null }),
   ]);
   if (people.error) throw people.error;
+  // Only administrators may read staff records, so a Finance approver's names come from the staff directory.
+  // A failed name read leaves the gifts listed without names rather than hiding them.
+  const directory = manages && !me.canAssess ? await supabase.rpc("get_employee_directory") : null;
   const names = new Map<string, string>();
   for (const voucher of vouchers ?? []) names.set(String(voucher.employee_id), voucher.employee_name);
   for (const person of people.data ?? []) names.set(person.id, person.name);
+  if (directory && !directory.error && Array.isArray(directory.data)) for (const person of directory.data) names.set(person.id, person.name);
   const assessed = new Set(awards.map((award) => award.employee_id));
   const mine = awards.find((award) => award.employee_id === me.employeeId) ?? null;
 

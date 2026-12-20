@@ -36,9 +36,13 @@ export default function ChristmasGiftAwards() {
     if (!processor) return;
     const { data, error: readError } = await supabase.from('christmas_gift_awards').select('*').eq('year', 2026).order('created_at', { ascending: false }).range(0, 999);
     if (readError) { setError(readError.message); return; }
-    const { data: people, error: peopleError } = await supabase.from('employees').select('id,name').ilike('status', 'active').or('disabled.is.null,disabled.eq.false').order('name').range(0, 999);
-    if (peopleError) { setError(peopleError.message); return; }
-    setAwards(data as ChristmasGiftAward[]); setStaff(people || []); setError(null);
+    // Only administrators may read staff records, so Finance approvers get the names from the staff directory.
+    // A failed name read never hides the gifts themselves.
+    const { data: people, error: peopleError } = admin
+      ? await supabase.from('employees').select('id,name').ilike('status', 'active').or('disabled.is.null,disabled.eq.false').order('name').range(0, 999)
+      : await supabase.rpc('get_employee_directory');
+    if (peopleError && admin) { setError(peopleError.message); return; }
+    setAwards(data as ChristmasGiftAward[]); setStaff((people || []).map(p => ({ id: p.id, name: p.name }))); setError(null);
     if (!admin) return;
     // Saved vouchers are shown for review only; nothing here pays or claims them.
     const { data: saved, error: savedError } = await supabase.from('christmas_vouchers').select('id,employee_id,employee_name,voucher_amount,performance_rank,performance_score,status').eq('year', 2026).order('performance_rank').range(0, 999);

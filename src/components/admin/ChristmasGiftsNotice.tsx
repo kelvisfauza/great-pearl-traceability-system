@@ -6,8 +6,8 @@ import { Link } from '@/lib/router-compat';
 import { Button } from '@/components/ui/button';
 import { giftWork } from '@/lib/christmasGiftDesk';
 
-/** Points approvers on the approval desk to the Christmas gifts and saved vouchers, with what waits for them. */
-export default function ChristmasGiftsNotice() {
+/** Points approvers to the Christmas gifts and saved vouchers, with what waits for them. Finance passes onOpen to stay on its own page. */
+export default function ChristmasGiftsNotice({ onOpen }: { onOpen?: () => void }) {
   const { user, employee, isAdmin, hasPermission } = useAuth();
   const [work, setWork] = useState<{ waiting: number; toAssess: number } | null>(null);
   const [failed, setFailed] = useState(false);
@@ -48,7 +48,9 @@ export default function ChristmasGiftsNotice() {
         <h3 className="flex items-center gap-2 font-semibold"><Gift className="h-4 w-4 shrink-0 text-primary" />Christmas gifts and vouchers</h3>
         <p className="text-sm text-muted-foreground">{summary}</p>
       </div>
-      <Button asChild className="shrink-0"><Link to="/christmas-gifts">Open</Link></Button>
+      {onOpen
+        ? <Button className="shrink-0" onClick={onOpen}>Open</Button>
+        : <Button asChild className="shrink-0"><Link to="/christmas-gifts">Open</Link></Button>}
     </section>
   );
 }

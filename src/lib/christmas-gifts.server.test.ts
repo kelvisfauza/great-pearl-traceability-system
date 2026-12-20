@@ -11,7 +11,7 @@ const AWARD = "77777777-7777-4777-8777-777777777777";
 
 // A stand-in for the database: reads are answered from the test and every routine call is recorded,
 // so no real gift, voucher or wallet is touched.
-function fake(options: { admin?: boolean; finance?: boolean; administrator?: boolean; awards?: Record<string, unknown>[]; routine?: unknown }) {
+function fake(options: { admin?: boolean; finance?: boolean; administrator?: boolean; awards?: Record<string, unknown>[]; routine?: unknown; directory?: unknown }) {
   const rpcs: { name: string; args: Record<string, unknown> }[] = [];
   const awards = options.awards ?? [];
   const from = (table: string) => {
@@ -46,6 +46,7 @@ function fake(options: { admin?: boolean; finance?: boolean; administrator?: boo
       name === "is_current_user_admin" ? (options.admin ?? false)
       : name === "can_process_finance" ? (options.finance ?? false)
       : name === "is_current_user_administrator" ? (options.administrator ?? false)
+      : name === "get_employee_directory" ? (options.directory ?? [])
       : (options.routine ?? { ok: true });
     return Promise.resolve({ data, error: null });
   };
@@ -112,5 +113,14 @@ describe("phone Christmas gifts", () => {
     const db = fake({ finance: true, awards: [waitingAward({ status: "ready", finance_by: ME })] });
     expect(await decideGift(db.client, ME, { awardId: AWARD, decision: "approve", seenAmount: 150000 })).toEqual({ ok: true, message: "You already approved this gift. It was not saved twice." });
     expect(db.actions()).toEqual([]);
+  });
+  it("shows a Finance approver the waiting gifts with names from the staff directory, and still lists them when names cannot be read", async () => {
+    const named = await giftDesk(fake({ finance: true, awards: [waitingAward()], directory: [{ id: ALEX_ROW, name: "Alex Practice" }] }).client, ME);
+    expect(named.awards).toHaveLength(1);
+    expect(named.awards[0]).toMatchObject({ employee: "Alex Practice", waiting: true, canDecide: true });
+    expect(named.vouchers).toBeNull();
+
+    const unnamed = await giftDesk(fake({ finance: true, awards: [waitingAward()], directory: null }).client, ME);
+    expect(unnamed.awards[0]).toMatchObject({ employee: "Employee", canDecide: true });
   });
 });
