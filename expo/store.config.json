@@ -1,0 +1,34 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "info": {
+      "en-US": {
+        "title": "Great Agro Coffee: Staff App",
+        "subtitle": "Coffee stock, purchasing, qual",
+        "description": "Run your day at Great Agro Coffee from one place. The app brings coffee buying, stock, quality checks and staff services together for the team.\n\nFollow the coffee from delivery to dispatch. Record supplier deliveries, see the coffee in stock and what is left, and prepare clearance forms, monitoring forms and dispatch reports.\n\nKeep buying on track. Check the daily buying prices and reference prices, see what was bought this week, call suppliers, and review clearances waiting for Procurement.\n\nKeep quality in view. See samples waiting for assessment, confirm lab samples received, and let the Head of Quality approve assessments.\n\nTrack hulling work. Record kilograms hulled, the rate per kilogram, the charge and the amount paid, and see which customers still owe.\n\nManage your own affairs. Request leave, update your profile and emergency contact, and see your Christmas gift assessment.\n\nA private money vault lets staff check a wallet balance, deposit and withdraw with MTN or Airtel mobile money in Uganda, send money, and request or repay loans. The vault locks itself after 5 minutes without activity.\n\nAdministrators can approve or reject requests, manage staff accounts, review treasury accounts and switch site maintenance on or off.",
+        "keywords": [
+          "inventory",
+          "procurement",
+          "supplier",
+          "warehouse",
+          "payroll",
+          "loan",
+          "wallet",
+          "uganda",
+          "hulling",
+          "dispatch"
+        ],
+        "promoText": ""
+      }
+    }
+  },
+  "play": {
+    "info": {
+      "en-US": {
+        "title": "Great Agro Coffee",
+        "shortDescription": "Coffee stock, buying, quality, milling and staff services for your team.",
+        "fullDescription": "Great Agro Coffee is the staff app that keeps coffee operations and everyday work in one place. It helps teams record what comes in, check what is in stock, and follow each lot through to dispatch.\n\nStore and stock\nRecord supplier deliveries and see the coffee in stock, with the amount left in each batch. Review sampling orders and see what was delivered today. Prepare clearance forms, monitoring forms and dispatch reports, and keep documented coffee separate for EUDR compliance.\n\nProcurement\nSee the daily buying prices, local prices per kilogram and international market figures. Check what was bought this week, look through the supplier list, call a supplier straight from the app and send a text reminder. Procurement can review clearances, add observations and pass them on for administrator approval.\n\nQuality\nQuality staff can assess samples, confirm lab samples received and keep track of what is waiting for assessment. The Head of Quality approves or rejects assessments, with a reason recorded for every rejection.\n\nMilling and hulling\nLog kilograms hulled, the rate per kilogram, the charge and the amount paid, then see which customers still owe a balance. A payment tracker shows what remains outstanding.\n\nStaff services\nRequest leave and follow its status, keep your phone number, address and emergency contact up to date, and see how Christmas gift assessments are scored and approved.\n\nMoney vault\nEach staff member has a private wallet protected by a vault PIN. Check the balance, deposit and withdraw through MTN or Airtel mobile money in Uganda, send money to colleagues, use an overdraft where it is available, and request or repay loans with a guarantor. The vault closes by itself after five minutes of inactivity, and the balance can be hidden.\n\nAdministration\nAdministrators approve or reject requests, manage user accounts, see who is online, review errors and failed texts, switch maintenance mode on or off, and oversee treasury accounts and transfers.\n\nBuilt for the Great Agro Coffee team, it brings approvals, records and payments into a single, secure workspace."
+      }
+    }
+  }
+}
