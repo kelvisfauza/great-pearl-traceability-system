@@ -540,7 +540,7 @@ export function StaffHome({
         Great Agro Coffee
       </Text>
       <Text variant="caption" className="mt-inline text-center">
-        A member of Hello YEDA COFFEE COMPANY LIMITED
+        A member of YEDA COFFEE COMPANY LIMITED
       </Text>
     </View>
   );

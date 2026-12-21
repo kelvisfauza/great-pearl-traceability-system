@@ -52,7 +52,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
             {children}
           </View>
           <Text className="mt-margin text-center text-sm text-brand-gold">
-            A member of Hello YEDA COFFEE COMPANY LIMITED
+            A member of YEDA COFFEE COMPANY LIMITED
           </Text>
         </ScrollView>
       </View>
