@@ -217,6 +217,28 @@ export function confirmClearance(input: ConfirmClearanceInput): Promise<ConfirmC
   return api.post<ConfirmClearanceOutput>(`/api/public/clearance-confirmation`, input);
 }
 
+export interface CreateLunchListInput {
+  date: string;
+  amount: number;
+  note?: string;
+  /**
+   * @minItems 1
+   * @maxItems 500
+   */
+  people: {
+    employeeId: string;
+    phone: string;
+  }[];
+  total: number;
+}
+export interface CreateLunchListOutput {
+  ok: boolean;
+  message: string;
+}
+export function createLunchList(input: CreateLunchListInput): Promise<CreateLunchListOutput> {
+  return api.post<CreateLunchListOutput>(`/api/public/lunch`, input);
+}
+
 export interface CreateQualityAssessmentInput {
   deliveryId: string;
   referencePrice: number;
@@ -1074,6 +1096,59 @@ export function getLoanTerms(input: GetLoanTermsInput): Promise<GetLoanTermsOutp
   return api.post<GetLoanTermsOutput>(`/api/public/loan-terms`, input);
 }
 
+export interface GetLunchDeskOutput {
+  today: string;
+  standard: number;
+  canCreate: boolean;
+  lists: {
+    id: string;
+    date: string;
+    amount: number;
+    people: number;
+    total: number;
+    state: string;
+    waiting: boolean;
+    by: string;
+  }[];
+}
+export function getLunchDesk(): Promise<GetLunchDeskOutput> {
+  return api.get<GetLunchDeskOutput>(`/api/public/lunch`);
+}
+
+export interface GetLunchListInput {
+  id: string;
+}
+export interface GetLunchListOutput {
+  id: string;
+  date: string;
+  amount: number;
+  people: number;
+  total: number;
+  state: string;
+  waiting: boolean;
+  by: string;
+  note: string | null;
+  approvedBy: string | null;
+  releasedBy: string | null;
+  rejection: string | null;
+  canRelease: boolean;
+  canReject: boolean;
+  actionNote: string | null;
+  phoneFees: number;
+  persons: {
+    id: string;
+    name: string;
+    phone: string;
+    amount: number;
+    state: string;
+    sent: boolean;
+    problem: string | null;
+  }[];
+}
+export function getLunchList(input: GetLunchListInput): Promise<GetLunchListOutput> {
+  return api.get<GetLunchListOutput>(`/api/public/lunch-list` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface GetMillingDeskOutput {
   monthStart: string;
   month: {
@@ -1196,6 +1271,22 @@ export interface GetMyOverdraftOutput {
 }
 export function getMyOverdraft(): Promise<GetMyOverdraftOutput> {
   return api.get<GetMyOverdraftOutput>(`/api/public/overdraft`);
+}
+
+export interface GetMyPerDiemOutput {
+  requests: {
+    id: string;
+    number: string;
+    destination: string;
+    amount: number;
+    state: string;
+    draft: boolean;
+    waiting: boolean;
+    rejection: string | null;
+  }[];
+}
+export function getMyPerDiem(): Promise<GetMyPerDiemOutput> {
+  return api.get<GetMyPerDiemOutput>(`/api/public/per-diem`);
 }
 
 export interface GetMySalaryAdvanceOutput {
@@ -1885,6 +1976,18 @@ export function listLabSamples(): Promise<ListLabSamplesOutput> {
   return api.get<ListLabSamplesOutput>(`/api/public/lab-samples`);
 }
 
+export interface ListLunchStaffOutput {
+  staff: {
+    id: string;
+    name: string;
+    department: string | null;
+    phone: string;
+  }[];
+}
+export function listLunchStaff(): Promise<ListLunchStaffOutput> {
+  return api.get<ListLunchStaffOutput>(`/api/public/lunch-staff`);
+}
+
 export interface ListMillingCustomersInput {
   search?: string;
 }
@@ -2215,6 +2318,31 @@ export interface RegisterPushDeviceOutput {
 }
 export function registerPushDevice(input: RegisterPushDeviceInput): Promise<RegisterPushDeviceOutput> {
   return api.put<RegisterPushDeviceOutput>(`/api/public/push-device`, input);
+}
+
+export interface RejectLunchListInput {
+  id: string;
+  reason: string;
+}
+export interface RejectLunchListOutput {
+  ok: boolean;
+  message: string;
+}
+export function rejectLunchList(input: RejectLunchListInput): Promise<RejectLunchListOutput> {
+  return api.post<RejectLunchListOutput>(`/api/public/lunch-staff`, input);
+}
+
+export interface ReleaseLunchListInput {
+  id: string;
+  mode: "phone" | "wallet";
+  total: number;
+}
+export interface ReleaseLunchListOutput {
+  ok: boolean;
+  message: string;
+}
+export function releaseLunchList(input: ReleaseLunchListInput): Promise<ReleaseLunchListOutput> {
+  return api.post<ReleaseLunchListOutput>(`/api/public/lunch-list`, input);
 }
 
 export interface RepayMyLoanInput {
@@ -2608,6 +2736,17 @@ export interface SubmitLoanRequestOutput {
 }
 export function submitLoanRequest(input: SubmitLoanRequestInput): Promise<SubmitLoanRequestOutput> {
   return api.post<SubmitLoanRequestOutput>(`/api/public/loan-request`, input);
+}
+
+export interface SubmitMyPerDiemInput {
+  number: string;
+}
+export interface SubmitMyPerDiemOutput {
+  ok: boolean;
+  message: string;
+}
+export function submitMyPerDiem(input: SubmitMyPerDiemInput): Promise<SubmitMyPerDiemOutput> {
+  return api.post<SubmitMyPerDiemOutput>(`/api/public/per-diem`, input);
 }
 
 export interface SubmitPriceRequestInput {

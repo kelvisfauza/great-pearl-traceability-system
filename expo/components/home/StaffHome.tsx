@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { CoffeeArt } from "@/components/ui/BrandBanner";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import {
@@ -303,6 +304,7 @@ export function StaffHome({
       ) : null}
 
       <View className="mt-group overflow-hidden rounded-hero border border-brand-gold/30 bg-brand-emerald p-margin">
+        <CoffeeArt />
         <Text className="text-sm text-brand-gold">Wallet balance</Text>
         {wallet.kind === "shown" ? (
           <>

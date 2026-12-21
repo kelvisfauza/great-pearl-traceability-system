@@ -167,6 +167,9 @@ import { Route as ApiPublicLoanEvaluationRouteImport } from './routes/api/public
 import { Route as ApiPublicLoanRepaymentRouteImport } from './routes/api/public/loan-repayment'
 import { Route as ApiPublicLoanRequestRouteImport } from './routes/api/public/loan-request'
 import { Route as ApiPublicLoanTermsRouteImport } from './routes/api/public/loan-terms'
+import { Route as ApiPublicLunchRouteImport } from './routes/api/public/lunch'
+import { Route as ApiPublicLunchListRouteImport } from './routes/api/public/lunch-list'
+import { Route as ApiPublicLunchStaffRouteImport } from './routes/api/public/lunch-staff'
 import { Route as ApiPublicMaintenanceRouteImport } from './routes/api/public/maintenance'
 import { Route as ApiPublicMillingCustomersRouteImport } from './routes/api/public/milling-customers'
 import { Route as ApiPublicMillingDeskRouteImport } from './routes/api/public/milling-desk'
@@ -176,6 +179,7 @@ import { Route as ApiPublicMyLoansRouteImport } from './routes/api/public/my-loa
 import { Route as ApiPublicMySettingsRouteImport } from './routes/api/public/my-settings'
 import { Route as ApiPublicOverdraftRouteImport } from './routes/api/public/overdraft'
 import { Route as ApiPublicPaymentTrackerRouteImport } from './routes/api/public/payment-tracker'
+import { Route as ApiPublicPerDiemRouteImport } from './routes/api/public/per-diem'
 import { Route as ApiPublicProcurementDeskRouteImport } from './routes/api/public/procurement-desk'
 import { Route as ApiPublicProcurementReminderRouteImport } from './routes/api/public/procurement-reminder'
 import { Route as ApiPublicProcurementReportRouteImport } from './routes/api/public/procurement-report'
@@ -1029,6 +1033,21 @@ const ApiPublicLoanTermsRoute = ApiPublicLoanTermsRouteImport.update({
   path: '/api/public/loan-terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicLunchRoute = ApiPublicLunchRouteImport.update({
+  id: '/api/public/lunch',
+  path: '/api/public/lunch',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicLunchListRoute = ApiPublicLunchListRouteImport.update({
+  id: '/api/public/lunch-list',
+  path: '/api/public/lunch-list',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicLunchStaffRoute = ApiPublicLunchStaffRouteImport.update({
+  id: '/api/public/lunch-staff',
+  path: '/api/public/lunch-staff',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicMaintenanceRoute = ApiPublicMaintenanceRouteImport.update({
   id: '/api/public/maintenance',
   path: '/api/public/maintenance',
@@ -1073,6 +1092,11 @@ const ApiPublicOverdraftRoute = ApiPublicOverdraftRouteImport.update({
 const ApiPublicPaymentTrackerRoute = ApiPublicPaymentTrackerRouteImport.update({
   id: '/api/public/payment-tracker',
   path: '/api/public/payment-tracker',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicPerDiemRoute = ApiPublicPerDiemRouteImport.update({
+  id: '/api/public/per-diem',
+  path: '/api/public/per-diem',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicProcurementDeskRoute =
@@ -1549,6 +1573,9 @@ export interface FileRoutesByFullPath {
   '/api/public/loan-repayment': typeof ApiPublicLoanRepaymentRoute
   '/api/public/loan-request': typeof ApiPublicLoanRequestRoute
   '/api/public/loan-terms': typeof ApiPublicLoanTermsRoute
+  '/api/public/lunch': typeof ApiPublicLunchRoute
+  '/api/public/lunch-list': typeof ApiPublicLunchListRoute
+  '/api/public/lunch-staff': typeof ApiPublicLunchStaffRoute
   '/api/public/maintenance': typeof ApiPublicMaintenanceRoute
   '/api/public/milling-customers': typeof ApiPublicMillingCustomersRoute
   '/api/public/milling-desk': typeof ApiPublicMillingDeskRoute
@@ -1558,6 +1585,7 @@ export interface FileRoutesByFullPath {
   '/api/public/my-settings': typeof ApiPublicMySettingsRoute
   '/api/public/overdraft': typeof ApiPublicOverdraftRoute
   '/api/public/payment-tracker': typeof ApiPublicPaymentTrackerRoute
+  '/api/public/per-diem': typeof ApiPublicPerDiemRoute
   '/api/public/procurement-desk': typeof ApiPublicProcurementDeskRoute
   '/api/public/procurement-reminder': typeof ApiPublicProcurementReminderRoute
   '/api/public/procurement-report': typeof ApiPublicProcurementReportRoute
@@ -1777,6 +1805,9 @@ export interface FileRoutesByTo {
   '/api/public/loan-repayment': typeof ApiPublicLoanRepaymentRoute
   '/api/public/loan-request': typeof ApiPublicLoanRequestRoute
   '/api/public/loan-terms': typeof ApiPublicLoanTermsRoute
+  '/api/public/lunch': typeof ApiPublicLunchRoute
+  '/api/public/lunch-list': typeof ApiPublicLunchListRoute
+  '/api/public/lunch-staff': typeof ApiPublicLunchStaffRoute
   '/api/public/maintenance': typeof ApiPublicMaintenanceRoute
   '/api/public/milling-customers': typeof ApiPublicMillingCustomersRoute
   '/api/public/milling-desk': typeof ApiPublicMillingDeskRoute
@@ -1786,6 +1817,7 @@ export interface FileRoutesByTo {
   '/api/public/my-settings': typeof ApiPublicMySettingsRoute
   '/api/public/overdraft': typeof ApiPublicOverdraftRoute
   '/api/public/payment-tracker': typeof ApiPublicPaymentTrackerRoute
+  '/api/public/per-diem': typeof ApiPublicPerDiemRoute
   '/api/public/procurement-desk': typeof ApiPublicProcurementDeskRoute
   '/api/public/procurement-reminder': typeof ApiPublicProcurementReminderRoute
   '/api/public/procurement-report': typeof ApiPublicProcurementReportRoute
@@ -2006,6 +2038,9 @@ export interface FileRoutesById {
   '/api/public/loan-repayment': typeof ApiPublicLoanRepaymentRoute
   '/api/public/loan-request': typeof ApiPublicLoanRequestRoute
   '/api/public/loan-terms': typeof ApiPublicLoanTermsRoute
+  '/api/public/lunch': typeof ApiPublicLunchRoute
+  '/api/public/lunch-list': typeof ApiPublicLunchListRoute
+  '/api/public/lunch-staff': typeof ApiPublicLunchStaffRoute
   '/api/public/maintenance': typeof ApiPublicMaintenanceRoute
   '/api/public/milling-customers': typeof ApiPublicMillingCustomersRoute
   '/api/public/milling-desk': typeof ApiPublicMillingDeskRoute
@@ -2015,6 +2050,7 @@ export interface FileRoutesById {
   '/api/public/my-settings': typeof ApiPublicMySettingsRoute
   '/api/public/overdraft': typeof ApiPublicOverdraftRoute
   '/api/public/payment-tracker': typeof ApiPublicPaymentTrackerRoute
+  '/api/public/per-diem': typeof ApiPublicPerDiemRoute
   '/api/public/procurement-desk': typeof ApiPublicProcurementDeskRoute
   '/api/public/procurement-reminder': typeof ApiPublicProcurementReminderRoute
   '/api/public/procurement-report': typeof ApiPublicProcurementReportRoute
@@ -2236,6 +2272,9 @@ export interface FileRouteTypes {
     | '/api/public/loan-repayment'
     | '/api/public/loan-request'
     | '/api/public/loan-terms'
+    | '/api/public/lunch'
+    | '/api/public/lunch-list'
+    | '/api/public/lunch-staff'
     | '/api/public/maintenance'
     | '/api/public/milling-customers'
     | '/api/public/milling-desk'
@@ -2245,6 +2284,7 @@ export interface FileRouteTypes {
     | '/api/public/my-settings'
     | '/api/public/overdraft'
     | '/api/public/payment-tracker'
+    | '/api/public/per-diem'
     | '/api/public/procurement-desk'
     | '/api/public/procurement-reminder'
     | '/api/public/procurement-report'
@@ -2464,6 +2504,9 @@ export interface FileRouteTypes {
     | '/api/public/loan-repayment'
     | '/api/public/loan-request'
     | '/api/public/loan-terms'
+    | '/api/public/lunch'
+    | '/api/public/lunch-list'
+    | '/api/public/lunch-staff'
     | '/api/public/maintenance'
     | '/api/public/milling-customers'
     | '/api/public/milling-desk'
@@ -2473,6 +2516,7 @@ export interface FileRouteTypes {
     | '/api/public/my-settings'
     | '/api/public/overdraft'
     | '/api/public/payment-tracker'
+    | '/api/public/per-diem'
     | '/api/public/procurement-desk'
     | '/api/public/procurement-reminder'
     | '/api/public/procurement-report'
@@ -2692,6 +2736,9 @@ export interface FileRouteTypes {
     | '/api/public/loan-repayment'
     | '/api/public/loan-request'
     | '/api/public/loan-terms'
+    | '/api/public/lunch'
+    | '/api/public/lunch-list'
+    | '/api/public/lunch-staff'
     | '/api/public/maintenance'
     | '/api/public/milling-customers'
     | '/api/public/milling-desk'
@@ -2701,6 +2748,7 @@ export interface FileRouteTypes {
     | '/api/public/my-settings'
     | '/api/public/overdraft'
     | '/api/public/payment-tracker'
+    | '/api/public/per-diem'
     | '/api/public/procurement-desk'
     | '/api/public/procurement-reminder'
     | '/api/public/procurement-report'
@@ -2921,6 +2969,9 @@ export interface RootRouteChildren {
   ApiPublicLoanRepaymentRoute: typeof ApiPublicLoanRepaymentRoute
   ApiPublicLoanRequestRoute: typeof ApiPublicLoanRequestRoute
   ApiPublicLoanTermsRoute: typeof ApiPublicLoanTermsRoute
+  ApiPublicLunchRoute: typeof ApiPublicLunchRoute
+  ApiPublicLunchListRoute: typeof ApiPublicLunchListRoute
+  ApiPublicLunchStaffRoute: typeof ApiPublicLunchStaffRoute
   ApiPublicMaintenanceRoute: typeof ApiPublicMaintenanceRoute
   ApiPublicMillingCustomersRoute: typeof ApiPublicMillingCustomersRoute
   ApiPublicMillingDeskRoute: typeof ApiPublicMillingDeskRoute
@@ -2930,6 +2981,7 @@ export interface RootRouteChildren {
   ApiPublicMySettingsRoute: typeof ApiPublicMySettingsRoute
   ApiPublicOverdraftRoute: typeof ApiPublicOverdraftRoute
   ApiPublicPaymentTrackerRoute: typeof ApiPublicPaymentTrackerRoute
+  ApiPublicPerDiemRoute: typeof ApiPublicPerDiemRoute
   ApiPublicProcurementDeskRoute: typeof ApiPublicProcurementDeskRoute
   ApiPublicProcurementReminderRoute: typeof ApiPublicProcurementReminderRoute
   ApiPublicProcurementReportRoute: typeof ApiPublicProcurementReportRoute
@@ -4096,6 +4148,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicLoanTermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/lunch': {
+      id: '/api/public/lunch'
+      path: '/api/public/lunch'
+      fullPath: '/api/public/lunch'
+      preLoaderRoute: typeof ApiPublicLunchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/lunch-list': {
+      id: '/api/public/lunch-list'
+      path: '/api/public/lunch-list'
+      fullPath: '/api/public/lunch-list'
+      preLoaderRoute: typeof ApiPublicLunchListRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/lunch-staff': {
+      id: '/api/public/lunch-staff'
+      path: '/api/public/lunch-staff'
+      fullPath: '/api/public/lunch-staff'
+      preLoaderRoute: typeof ApiPublicLunchStaffRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/maintenance': {
       id: '/api/public/maintenance'
       path: '/api/public/maintenance'
@@ -4157,6 +4230,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/payment-tracker'
       fullPath: '/api/public/payment-tracker'
       preLoaderRoute: typeof ApiPublicPaymentTrackerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/per-diem': {
+      id: '/api/public/per-diem'
+      path: '/api/public/per-diem'
+      fullPath: '/api/public/per-diem'
+      preLoaderRoute: typeof ApiPublicPerDiemRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/procurement-desk': {
@@ -4767,6 +4847,9 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicLoanRepaymentRoute: ApiPublicLoanRepaymentRoute,
   ApiPublicLoanRequestRoute: ApiPublicLoanRequestRoute,
   ApiPublicLoanTermsRoute: ApiPublicLoanTermsRoute,
+  ApiPublicLunchRoute: ApiPublicLunchRoute,
+  ApiPublicLunchListRoute: ApiPublicLunchListRoute,
+  ApiPublicLunchStaffRoute: ApiPublicLunchStaffRoute,
   ApiPublicMaintenanceRoute: ApiPublicMaintenanceRoute,
   ApiPublicMillingCustomersRoute: ApiPublicMillingCustomersRoute,
   ApiPublicMillingDeskRoute: ApiPublicMillingDeskRoute,
@@ -4776,6 +4859,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMySettingsRoute: ApiPublicMySettingsRoute,
   ApiPublicOverdraftRoute: ApiPublicOverdraftRoute,
   ApiPublicPaymentTrackerRoute: ApiPublicPaymentTrackerRoute,
+  ApiPublicPerDiemRoute: ApiPublicPerDiemRoute,
   ApiPublicProcurementDeskRoute: ApiPublicProcurementDeskRoute,
   ApiPublicProcurementReminderRoute: ApiPublicProcurementReminderRoute,
   ApiPublicProcurementReportRoute: ApiPublicProcurementReportRoute,

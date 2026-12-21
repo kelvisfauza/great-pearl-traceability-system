@@ -747,6 +747,81 @@
       }
     },
     {
+      "name": "createLunchList",
+      "method": "POST",
+      "path": "/api/public/lunch",
+      "file": "src/routes/api/public/lunch.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "people": {
+            "minItems": 1,
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "employeeId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "phone": {
+                  "type": "string",
+                  "maxLength": 30
+                }
+              },
+              "required": [
+                "employeeId",
+                "phone"
+              ]
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "date",
+          "amount",
+          "people",
+          "total"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "createQualityAssessment",
       "method": "POST",
       "path": "/api/public/quality-assessment",
@@ -4782,6 +4857,262 @@
       }
     },
     {
+      "name": "getLunchDesk",
+      "method": "GET",
+      "path": "/api/public/lunch",
+      "file": "src/routes/api/public/lunch.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "today": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "standard": {
+            "type": "number"
+          },
+          "canCreate": {
+            "type": "boolean"
+          },
+          "lists": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "people": {
+                  "type": "number"
+                },
+                "total": {
+                  "type": "number"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "waiting": {
+                  "type": "boolean"
+                },
+                "by": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "date",
+                "amount",
+                "people",
+                "total",
+                "state",
+                "waiting",
+                "by"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "today",
+          "standard",
+          "canCreate",
+          "lists"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getLunchList",
+      "method": "GET",
+      "path": "/api/public/lunch-list",
+      "file": "src/routes/api/public/lunch-list.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "date": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "people": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "state": {
+            "type": "string"
+          },
+          "waiting": {
+            "type": "boolean"
+          },
+          "by": {
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "approvedBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "releasedBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rejection": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "canRelease": {
+            "type": "boolean"
+          },
+          "canReject": {
+            "type": "boolean"
+          },
+          "actionNote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "phoneFees": {
+            "type": "number"
+          },
+          "persons": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "phone": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "sent": {
+                  "type": "boolean"
+                },
+                "problem": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "phone",
+                "amount",
+                "state",
+                "sent",
+                "problem"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "date",
+          "amount",
+          "people",
+          "total",
+          "state",
+          "waiting",
+          "by",
+          "note",
+          "approvedBy",
+          "releasedBy",
+          "rejection",
+          "canRelease",
+          "canReject",
+          "actionNote",
+          "phoneFees",
+          "persons"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getMillingDesk",
       "method": "GET",
       "path": "/api/public/milling-desk",
@@ -5329,6 +5660,76 @@
           "offered",
           "account",
           "activity"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getMyPerDiem",
+      "method": "GET",
+      "path": "/api/public/per-diem",
+      "file": "src/routes/api/public/per-diem.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "requests": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "number": {
+                  "type": "string"
+                },
+                "destination": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "draft": {
+                  "type": "boolean"
+                },
+                "waiting": {
+                  "type": "boolean"
+                },
+                "rejection": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "number",
+                "destination",
+                "amount",
+                "state",
+                "draft",
+                "waiting",
+                "rejection"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "requests"
         ],
         "additionalProperties": false
       }
@@ -8993,6 +9394,60 @@
       }
     },
     {
+      "name": "listLunchStaff",
+      "method": "GET",
+      "path": "/api/public/lunch-staff",
+      "file": "src/routes/api/public/lunch-staff.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "staff": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "department": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "phone": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "department",
+                "phone"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "staff"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "listMillingCustomers",
       "method": "GET",
       "path": "/api/public/milling-customers",
@@ -10487,6 +10942,100 @@
         },
         "required": [
           "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "rejectLunchList",
+      "method": "POST",
+      "path": "/api/public/lunch-staff",
+      "file": "src/routes/api/public/lunch-staff.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "id",
+          "reason"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "releaseLunchList",
+      "method": "POST",
+      "path": "/api/public/lunch-list",
+      "file": "src/routes/api/public/lunch-list.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "phone",
+              "wallet"
+            ]
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "mode",
+          "total"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "message"
         ],
         "additionalProperties": false
       }
@@ -12162,6 +12711,44 @@
       }
     },
     {
+      "name": "submitMyPerDiem",
+      "method": "POST",
+      "path": "/api/public/per-diem",
+      "file": "src/routes/api/public/per-diem.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "number"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "submitPriceRequest",
       "method": "POST",
       "path": "/api/public/trade-prices",
@@ -12558,6 +13145,7 @@
     "src/lib/api-schemas/it.ts": "sha256:c0dd6abd12250ddeba2d89a54285a1447ae2f6d87d4bdcaf38bc05a4b745ec2d",
     "src/lib/api-schemas/leave.ts": "sha256:536b5041838e4509061496c0f6318f837a0431ad6cd8c41c9ea0076ed1339947",
     "src/lib/api-schemas/loan-request.ts": "sha256:585cc1cdbe9a94ec45b11ca6d6c795c8ebc88f339762220ab593455b618d960d",
+    "src/lib/api-schemas/lunch.ts": "sha256:86c1e6ba000cd0b300f11acdfe09a6f51ea668cdea791bb48501ddcb7a3eb002",
     "src/lib/api-schemas/milling.ts": "sha256:ef1fd8224c3cc25b3be0de52333a39736b67bfcaeffb90c65684a8395807e546",
     "src/lib/api-schemas/procurement.ts": "sha256:10ce854569a052cb46bfea60eee0298cde4fddb52c18bcd383a406c81d7bbcfd",
     "src/lib/api-schemas/push.ts": "sha256:8e8ef04387857567a5679b14958f6332d71461d9793d4367ad203d9383ec72bb",
@@ -12606,6 +13194,8 @@
     "src/lib/loanRiskCover.ts": "sha256:e311e0c129687cc298ec54a50f2e04abf9dbb28c8dbe5c39b2b793ce89c39750",
     "src/lib/loanTerms.ts": "sha256:bde7c65e74dcb08e7dcd935f93a821a888b351b10da402df54476d4eb3a9c2d4",
     "src/lib/loanView.ts": "sha256:b0dbca34e1dcdf72c07f1c791a2a8f08f84b72796b58762f925f3afc53fb4963",
+    "src/lib/lunch.server.ts": "sha256:ad07c42b7e84a1a908a707196e1ecf7b664353fd05f20e851b844d1ec8574010",
+    "src/lib/lunchAllowance.ts": "sha256:c276a10879c7a547726bb61a898189fa7c13e61932d687a726d8943ef7239d7b",
     "src/lib/milling-desk.server.ts": "sha256:b4b4c2cdd2b73fca1bbd40cc678342d4f78550f22fe849a1b0d51b3fad3cef77",
     "src/lib/milling-record.server.ts": "sha256:6810c7a6d37f50e382d523ce007ca9267a3db4cc170f602e251c9f43c37e9ee4",
     "src/lib/millingEntry.ts": "sha256:a6913258d0c5bfc6a236a1534ab41040e466af1c6fc65925494c8811379d6a2b",
@@ -12701,6 +13291,9 @@
     "src/routes/api/public/loan-repayment.ts": "sha256:37ccbbacc87ac9376252733ab88bb1bb99a51fbd050dd88c18eabd295d31218f",
     "src/routes/api/public/loan-request.ts": "sha256:ba3e03a73208aa5fc20c22253d7117f1f0dd448eff430988834251ede7ee2c69",
     "src/routes/api/public/loan-terms.ts": "sha256:65452751728ab4247acd77d1c49860f6a113bca96b259eae1961c2e89418b6a5",
+    "src/routes/api/public/lunch-list.ts": "sha256:21188b76ba4e8694d13a2f1be6c35c30d5bc3158a964f1cec784a06a877e593e",
+    "src/routes/api/public/lunch-staff.ts": "sha256:3471dc0648964b814dd8e695aa77170b7a28e81dd0bfa2e2da2effc7c3cac4dc",
+    "src/routes/api/public/lunch.ts": "sha256:e7da886b17ab17bd00ac94db1dc0ee524e0e2f94bf3e63483ed54df6b1f14eda",
     "src/routes/api/public/maintenance.ts": "sha256:183053672316880f2f6241bb85d532d203c8a7479fd2094cd4da40902083f51b",
     "src/routes/api/public/milling-customers.ts": "sha256:c17d1a96aa27d40c858273adb0cc3e9a9a09952b518b3bab48a6528adb6c8da8",
     "src/routes/api/public/milling-desk.ts": "sha256:0a493caea449a0dcdebc71a0a16ce7a2812f0e9951a28b72951dc558c8d4437e",
@@ -12710,6 +13303,7 @@
     "src/routes/api/public/my-settings.ts": "sha256:189b5376a18635670ba26c4d983d501f5f0ee3440a445bb94f0e943479cda41a",
     "src/routes/api/public/overdraft.ts": "sha256:d42c609963aefa279aff5ce129af7a79f817f8977c2ea0c42785a12879385fd4",
     "src/routes/api/public/payment-tracker.ts": "sha256:d3eb83e187ce80e9b3d2abaee262b74251a275d2f29b6a393e09cedaa7abcbc7",
+    "src/routes/api/public/per-diem.ts": "sha256:89056e965315d3d2d7af5b0b0cc1bae1de125d856028ba935bda218e5e6113b3",
     "src/routes/api/public/procurement-desk.ts": "sha256:4b52022f8d0b9038145849daa1ea9ddc7e21dbbe04192bda965d668d00f532eb",
     "src/routes/api/public/procurement-reminder.ts": "sha256:33c26d3167cecdcade8174372487e194bedb0200cee9419074e3236da4e2c0d2",
     "src/routes/api/public/procurement-report.ts": "sha256:cd760932fc1a8ec2521f4188964ef1166d05c1ef87d82e449e673ffad264bc2c",
