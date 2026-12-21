@@ -22,6 +22,18 @@ export const ApprovalItem = z.object({
   note: z.string().nullable(),
   // Approving cannot be undone (a record is removed), so the phone asks once more.
   approveIsPermanent: z.boolean(),
+  // The words on the approve button: "Approve", "Approve and pay", "Pay" or "Approve leave".
+  approveLabel: z.string(),
+  // Set when approving releases a payment: the phone then asks how to pay first.
+  pay: z
+    .object({
+      recipient: z.string(),
+      // The saved mobile money number, or null when there is none to pay to.
+      phone: z.string().nullable(),
+      // Whether the reference printed on the paper request must be entered.
+      needsRef: z.boolean(),
+    })
+    .nullable(),
   facts: z.array(z.object({ label: z.string(), value: z.string() })),
 });
 
@@ -32,6 +44,9 @@ export const DecideApprovalInput = z.object({
   decision: z.enum(["approve", "reject"]),
   reason: z.string().trim().max(500).optional(),
   version: z.string().max(64).nullable().optional(),
+  // For a decision that releases a payment.
+  provider: z.enum(["gosente", "yo", "cash"]).optional(),
+  documentRef: z.string().trim().max(60).optional(),
 });
 
 export const DecideApprovalOutput = z.object({

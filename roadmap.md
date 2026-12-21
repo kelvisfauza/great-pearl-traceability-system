@@ -305,5 +305,7 @@
 - [ ] A real sale recorded from the phone with a Sales sign-in — owner or Sales staff to try; not possible from here.
 - [ ] Sales on the phone: delivery-note printing, the GRN file, older sale dates, contracts and campaigns stay on the website.
 - [ ] Lunch Allowances phone screen (Admin marks, Finance releases) — not built yet.
-- [ ] Approvals on the phone still leave out Finance approve-and-pay, loans, instant withdrawals, edit requests and leave (see above).
-
+- [ ] Approvals on the phone still leave out loans and edit requests (see below).
+- [x] Phone Approvals: Finance approve-and-pay (GosentePay, Yo Payments or cash; withdrawals included; paper reference for cash requisitions, personal expenses and salary requests), paying approved requests still awaiting payment, and leave decisions. Rule and order tests pass; tried in the phone preview with practice requests only — no real approval or payment was made.
+- [ ] A real approve-and-pay and a real leave decision from the phone with Finance and Admin sign-ins — owner to try; not possible from here (no testing on live money).
+- [ ] Phone Approvals: loan requests (review, revision, payment) still on the website — next, then Lunch Allowances. Edit requests, prepayments, part payments, bank payment and handing a request to another approver stay on the website.

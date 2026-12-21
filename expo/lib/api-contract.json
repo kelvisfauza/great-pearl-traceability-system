@@ -1406,6 +1406,18 @@
                 "type": "null"
               }
             ]
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "gosente",
+              "yo",
+              "cash"
+            ]
+          },
+          "documentRef": {
+            "type": "string",
+            "maxLength": 60
           }
         },
         "required": [
@@ -9142,6 +9154,43 @@
                 "approveIsPermanent": {
                   "type": "boolean"
                 },
+                "approveLabel": {
+                  "type": "string"
+                },
+                "pay": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "recipient": {
+                          "type": "string"
+                        },
+                        "phone": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "needsRef": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "recipient",
+                        "phone",
+                        "needsRef"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
                 "facts": {
                   "type": "array",
                   "items": {
@@ -9177,6 +9226,8 @@
                 "canReject",
                 "note",
                 "approveIsPermanent",
+                "approveLabel",
+                "pay",
                 "facts"
               ],
               "additionalProperties": false
@@ -12467,7 +12518,7 @@
     "src/integrations/supabase/client.server.ts": "sha256:56ec7f9ac40ccdf96d8aba4f7fe33a586590ac63420b81e6cd5dc1e4777ee28e",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
-    "src/lib/api-schemas/approvals.ts": "sha256:07ce98936122f7ce0ef2be4d9660f225e7fa92b606e2fd157ddaebb29ea812c9",
+    "src/lib/api-schemas/approvals.ts": "sha256:458a7c88bd5b90b7c27bc7ffa449329b820da5c1617675bd3f786f27d0b85cf1",
     "src/lib/api-schemas/chat.ts": "sha256:64bb5e73ad3c6e278de432f29da37a921aa795801b6f4846b93e583c5486f906",
     "src/lib/api-schemas/christmas-gifts.ts": "sha256:ea5a2b57676523153ec7e49417554ea55f7d1cc4aefaac66af1b857b84a3d950",
     "src/lib/api-schemas/dashboard.ts": "sha256:96fa2ca1c3c5cc29186cd20313c5f6dfe455daef79369142a555699929d3cdc6",
@@ -12531,8 +12582,8 @@
     "src/lib/navigationActionCounts.ts": "sha256:d8dc8238339b61d9afc651822f7224f9bb2d5bf982b969d25bce7deb002e6147",
     "src/lib/payment-tracker.server.ts": "sha256:611d9dbdb8bf65acbaf6888903cc0042876c5e46117b2f971a2f668f67a01d51",
     "src/lib/paymentTracker.ts": "sha256:c1d2f4c03a3ffb5b05d0a032fb562c6f757f03aa8682338b1647e451dc8522a3",
-    "src/lib/phone-approvals.server.ts": "sha256:b1610faa92cbdc31638b70574d620b302a072c702187b9bda1ab5145463f5fb8",
-    "src/lib/phoneApprovals.ts": "sha256:76eefe8308d9f94f5fb637de8fc57e7474a972c5426e1995f6d94899ec1d4a56",
+    "src/lib/phone-approvals.server.ts": "sha256:00d6be0ad43fa14c34f2b395f30511f6df3a390c99fddf22dc1ef7d54aa045ba",
+    "src/lib/phoneApprovals.ts": "sha256:a33966088f4bc9f6b121a90bcc11a057c0c5f1e96cf784ac3198ceb7c1bde415",
     "src/lib/priceRequest.ts": "sha256:964d48f52851b8f71d4e37dac0873fd67a2c1c592520e4cbc84d32d81d4b4f64",
     "src/lib/procurement-desk.server.ts": "sha256:66c39615ce480e578c2bd6802964894362df2c3cd6c15e203a231b56872e9479",
     "src/lib/procurement-reminder.server.ts": "sha256:905dc9e81ff73e3008826008db1748cf98a4f3ae2c3b7d513ef0cc04987cf9d8",

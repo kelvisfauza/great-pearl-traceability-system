@@ -90,7 +90,7 @@ export default function ApprovalsScreen() {
         ListFooterComponent={
           approvals.kind === "ready" ? (
             <Text variant="caption" className="mt-group">
-              Loans, instant withdrawals, edit requests, leave and supplier submissions are decided on the website.
+              Loans, edit requests and supplier submissions are decided on the website.
             </Text>
           ) : undefined
         }

@@ -352,6 +352,8 @@ export interface DecidePendingApprovalInput {
   decision: "approve" | "reject";
   reason?: string;
   version?: string | null;
+  provider?: "gosente" | "yo" | "cash";
+  documentRef?: string;
 }
 export interface DecidePendingApprovalOutput {
   ok: boolean;
@@ -1914,6 +1916,12 @@ export interface ListPendingApprovalsOutput {
     canReject: boolean;
     note: string | null;
     approveIsPermanent: boolean;
+    approveLabel: string;
+    pay: {
+      recipient: string;
+      phone: string | null;
+      needsRef: boolean;
+    } | null;
     facts: {
       label: string;
       value: string;

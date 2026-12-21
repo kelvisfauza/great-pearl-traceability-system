@@ -4,9 +4,10 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollVie
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/ui/Button";
+import { Choice } from "@/components/ui/Choice";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
-import { useToast } from "@/components/ui/Toast";
+import { useToast, useToastClearance } from "@/components/ui/Toast";
 import { ApiError, decidePendingApproval } from "@/lib/api.gen";
 import { loadApprovals, removeApproval, useApprovals } from "@/lib/approvals-store";
 import { ugandaTime, ugx } from "@/lib/format";
@@ -15,7 +16,13 @@ import { readable } from "@/lib/layout";
 import { useStaffSession } from "@/lib/staff-session";
 import { space, useThemeColors } from "@/lib/theme";
 
-type Step = "view" | "reject" | "confirmApprove";
+type Step = "view" | "reject" | "confirmApprove" | "pay";
+type Provider = "gosente" | "yo" | "cash";
+const PROVIDERS: readonly { value: Provider; label: string }[] = [
+  { value: "gosente", label: "GosentePay" },
+  { value: "yo", label: "Yo Payments" },
+  { value: "cash", label: "Cash" },
+];
 
 export default function ApprovalScreen() {
   const { ref } = useLocalSearchParams<{ ref?: string }>();
@@ -27,8 +34,13 @@ export default function ApprovalScreen() {
   const approvals = useApprovals();
   const [step, setStep] = useState<Step>("view");
   const [reason, setReason] = useState("");
+  const [provider, setProvider] = useState<Provider>("gosente");
+  const [paperRef, setPaperRef] = useState("");
   const [busy, setBusy] = useState<"approve" | "reject" | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  // The decision bar claims its height, so a confirmation rises above the buttons of the next request.
+  const [barHeight, setBarHeight] = useState(0);
+  useToastClearance(barHeight);
   const ready = phase.kind === "ready";
 
   const refused = useCallback(
@@ -58,6 +70,15 @@ export default function ApprovalScreen() {
       setProblem("Give a reason for rejecting this request.");
       return;
     }
+    const paying = decision === "approve" && item.pay !== null;
+    if (paying && item.pay?.needsRef && !paperRef.trim()) {
+      setProblem(`Enter the reference printed on the ${item.type} paper before paying.`);
+      return;
+    }
+    if (paying && provider !== "cash" && !item.pay?.phone) {
+      setProblem("This request has no valid mobile money number saved. Pay it in cash, or release it on the website.");
+      return;
+    }
     setBusy(decision);
     setProblem(null);
     try {
@@ -66,6 +87,7 @@ export default function ApprovalScreen() {
         decision,
         version: item.version,
         ...(decision === "reject" ? { reason: why } : {}),
+        ...(paying ? { provider, ...(paperRef.trim() ? { documentRef: paperRef.trim() } : {}) } : {}),
       });
       if (!result.ok) {
         // The existing rules refused it: say why and read the list again, in case the request moved on.
@@ -75,13 +97,22 @@ export default function ApprovalScreen() {
         return;
       }
       success();
-      toast.show({ message: result.message });
+      toast.show({ message: result.message, duration: paying ? 9000 : 4000 });
       removeApproval(item.ref);
       if (router.canGoBack()) router.back();
       else router.replace("/approvals");
     } catch (error) {
       if (refused(error)) return;
-      setProblem("We could not save your decision. Check your connection and try again.");
+      // After a payment was asked for, an answer that never arrived may still have paid.
+      setProblem(
+        decision === "approve" && item.pay !== null
+          ? "We could not tell whether this went through. Do not try again: refresh the list, and if the request is gone check the payment on the website."
+          : "We could not save your decision. Check your connection and try again.",
+      );
+      if (decision === "approve" && item.pay !== null) {
+        setStep("view");
+        loadApprovals(true).catch(refused);
+      }
     } finally {
       setBusy(null);
     }
@@ -179,6 +210,7 @@ export default function ApprovalScreen() {
 
       {item.canApprove || item.canReject || problem ? (
         <View
+          onLayout={(event) => setBarHeight(Math.round(event.nativeEvent.layout.height - insets.bottom))}
           className="border-t-hairline border-border bg-background"
           style={{
             paddingTop: space.item,
@@ -239,6 +271,59 @@ export default function ApprovalScreen() {
                   </Pressable>
                 </View>
               </>
+            ) : step === "pay" && item.pay ? (
+              <>
+                <Text className="mb-stack font-body-medium">
+                  Pay {item.pay.recipient}
+                  {provider !== "cash" && item.pay.phone ? ` on ${item.pay.phone}` : ""}
+                </Text>
+                <Choice label="How to pay" value={provider} onChange={(value) => { setProvider(value); setProblem(null); }} options={PROVIDERS} />
+                {item.pay.needsRef ? (
+                  <Input
+                    accessibilityLabel="Reference on the paper request"
+                    placeholder="Reference printed on the paper request"
+                    autoCapitalize="characters"
+                    autoCorrect={false}
+                    value={paperRef}
+                    onChangeText={(value) => {
+                      setPaperRef(value);
+                      setProblem(null);
+                    }}
+                    className="mt-item"
+                  />
+                ) : null}
+                <Text variant="caption" className="mt-item">
+                  {provider === "cash"
+                    ? "This records the request as paid in cash and texts the recipient. Hand over the cash yourself."
+                    : "The money is sent as soon as you confirm. This cannot be undone."}
+                </Text>
+                <View className="mt-item flex-row gap-item">
+                  <Button
+                    variant="ghost"
+                    className="min-h-[48px] flex-1"
+                    disabled={busy !== null}
+                    onPress={() => {
+                      setStep("view");
+                      setProblem(null);
+                    }}
+                  >
+                    Cancel
+                  </Button>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={item.amount !== null ? `Pay ${ugx(item.amount)}` : "Pay"}
+                    disabled={busy !== null}
+                    onPress={() => void decide("approve")}
+                    className="min-h-[48px] flex-1 items-center justify-center rounded-control bg-primary px-4 active:bg-primary/90"
+                  >
+                    {busy === "approve" ? (
+                      <ActivityIndicator color={colors.primaryForeground} />
+                    ) : (
+                      <Text className="font-body-semibold text-primary-foreground">{item.amount !== null ? `Pay ${ugx(item.amount)}` : "Pay"}</Text>
+                    )}
+                  </Pressable>
+                </View>
+              </>
             ) : step === "confirmApprove" ? (
               <>
                 <Text className="mb-item">Approving removes this record for good. This cannot be undone.</Text>
@@ -285,11 +370,12 @@ export default function ApprovalScreen() {
                 {item.canApprove ? (
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel="Approve"
+                    accessibilityLabel={item.approveLabel}
                     disabled={busy !== null}
                     onPress={() => {
                       setProblem(null);
-                      if (item.approveIsPermanent) setStep("confirmApprove");
+                      if (item.pay) setStep("pay");
+                      else if (item.approveIsPermanent) setStep("confirmApprove");
                       else void decide("approve");
                     }}
                     className="min-h-[48px] flex-1 items-center justify-center rounded-control bg-primary px-4 active:bg-primary/90"
@@ -297,7 +383,7 @@ export default function ApprovalScreen() {
                     {busy === "approve" ? (
                       <ActivityIndicator color={colors.primaryForeground} />
                     ) : (
-                      <Text className="font-body-semibold text-primary-foreground">Approve</Text>
+                      <Text className="font-body-semibold text-primary-foreground">{item.approveLabel}</Text>
                     )}
                   </Pressable>
                 ) : null}
