@@ -5,7 +5,7 @@ export const MESSAGE_MAX = 2000;
 /** A ringing call older than this is no longer offered to the person being called. */
 export const RING_WINDOW_MS = 60_000;
 /** How long the caller lets it ring before the call counts as missed, as on the website. */
-export const RING_TIMEOUT_MS = 20_000;
+export const RING_TIMEOUT_MS = 30_000;
 
 export type CallOutcome = "missed" | "declined" | "ended";
 const FINAL = new Set(["ended", "declined", "missed"]);

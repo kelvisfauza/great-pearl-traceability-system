@@ -5,6 +5,7 @@ import { useToast } from "@/components/ui/Toast";
 import { alerts } from "@/lib/alerts";
 import { answerCall, finishCall, getCallState, getGroupCallState, getIncomingCall, joinGroupCall, leaveGroupCall, placeCall, startGroupCall as startGroupCallOnServer } from "@/lib/api.gen";
 import { CallLink } from "@/lib/call-link";
+import { callLine, type CallPhase, RING_FOR_MS, ringsBack } from "@/lib/call-signal";
 import type { IceServer, StreamLike } from "@/lib/call-types";
 import { failureWords } from "@/lib/failure";
 import { GroupLink } from "@/lib/group-link";
@@ -19,8 +20,6 @@ import { CallScreen, GroupCallScreen, type GroupPerson, RoundButton } from "./Ca
 const LOOK_EVERY = 4000;
 const WATCH_EVERY = 2500;
 const GROUP_WATCH_EVERY = 4000;
-// How long an unanswered call rings before it counts as missed, as on the website.
-const RING_FOR = 20_000;
 // A group call rings longer, since several people have to reach their phones.
 const GROUP_RING_FOR = 45_000;
 export const CALLS_UNAVAILABLE = "Calls need the newest version of the app. Update the app to make and answer calls.";
@@ -33,7 +32,7 @@ interface Active {
   name: string;
   outgoing: boolean;
   video: boolean;
-  phase: "calling" | "connecting" | "talking";
+  phase: CallPhase;
   since: number | null;
 }
 
@@ -130,6 +129,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
     ringTimer.current = null;
     link.current = null;
     groupLink.current = null;
+    rtc?.ringback(false);
     rtc?.session(false, false);
     setActive(null);
     setGroup(null);
@@ -197,7 +197,12 @@ export function CallProvider({ children }: { children: ReactNode }) {
           return say("Allow the microphone for this app to make a call.");
         }
         const { stream, video } = media;
+        // Hung up while the phone was asking for the microphone: nobody is rung.
+        if (mine !== turn.current) return stopStream(stream);
         if (wantsVideo && !video) say("The camera is not allowed for this app, so this is a voice call.");
+        // The caller hears the ringing tone from here until the call is answered or given up.
+        began(stream, video);
+        rtc?.ringback(true);
         let placed: Awaited<ReturnType<typeof placeCall>>;
         try {
           placed = await placeCall({ userId: person.userId, video });
@@ -217,17 +222,17 @@ export function CallProvider({ children }: { children: ReactNode }) {
           stopStream(stream);
           return close(id, "ended");
         }
-        began(stream, video);
-        setActive((now) => (now ? { ...now, id, video } : now));
-        await connect({ id, me: placed.me, peer: person.userId, name: person.name, caller: true, iceServers: placed.iceServers }, stream);
+        // The call is saved and the colleague's phone has been told: it is ringing there now.
+        setActive((now) => (now ? { ...now, id, video, phase: "ringing" } : now));
         ringTimer.current = setTimeout(() => {
           const current = activeRef.current;
-          if (!current || current.id !== id || current.phase === "talking") return;
+          if (!current || current.id !== id || current.phase === "talking" || current.phase === "connecting") return;
           link.current?.close(true);
           close(id, "missed");
           clear();
-          say(`${person.name} is currently unavailable, please try again later.`);
-        }, RING_FOR);
+          say(`${person.name} did not answer. Please try again later.`);
+        }, RING_FOR_MS);
+        await connect({ id, me: placed.me, peer: person.userId, name: person.name, caller: true, iceServers: placed.iceServers }, stream);
       })();
     },
     [began, clear, close, connect, say],
@@ -545,7 +550,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
         const state = await getCallState({ id: activeId });
         const current = activeRef.current;
         if (!current || current.id !== activeId) return;
-        if (state.status === "active" && current.phase === "calling") setActive({ ...current, phase: "connecting" });
+        if (state.status === "active" && (current.phase === "calling" || current.phase === "ringing")) setActive({ ...current, phase: "connecting" });
         if (state.over) over(state.status === "declined" ? `${current.name} declined the call` : "Call ended", false);
       } catch {
         // Checked again at the next turn.
@@ -553,6 +558,12 @@ export function CallProvider({ children }: { children: ReactNode }) {
     }, WATCH_EVERY);
     return () => clearInterval(timer);
   }, [activeId, over]);
+
+  // The ringing tone stops the moment the colleague answers.
+  const waiting = !!active && ringsBack(active.phase, active.outgoing);
+  useEffect(() => {
+    if (!waiting) rtc?.ringback(false);
+  }, [waiting]);
 
   // Follows who has joined the group call, and connects to anyone whose hello was missed.
   const groupId = group?.id || null;
@@ -630,7 +641,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
         ) : active ? (
           <CallScreen
             name={active.name}
-            line={active.phase === "calling" ? (active.video ? "Video calling" : "Calling") : active.phase === "connecting" ? "Connecting" : null}
+            line={callLine(active.phase, active.video)}
             since={active.since}
             note={null}
             remote={active.video ? remote : null}

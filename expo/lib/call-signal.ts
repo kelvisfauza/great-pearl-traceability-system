@@ -61,6 +61,21 @@ export function signalPayload(event: string, body: { description?: SessionDescri
   return next;
 }
 
+/** How long a colleague's phone rings before the call hangs up by itself as unanswered. */
+export const RING_FOR_MS = 30_000;
+
+export type CallPhase = "calling" | "ringing" | "connecting" | "talking";
+
+/** The words under the name: Calling while the call is sent, Ringing once it has gone through, then Connecting. */
+export function callLine(phase: CallPhase, video: boolean): string | null {
+  if (phase === "calling") return video ? "Video calling" : "Calling";
+  if (phase === "ringing") return "Ringing";
+  return phase === "connecting" ? "Connecting" : null;
+}
+
+/** The caller hears the ringing tone only while waiting for an answer. */
+export const ringsBack = (phase: CallPhase, outgoing: boolean) => outgoing && (phase === "calling" || phase === "ringing");
+
 /** A call's length as m:ss. */
 export function callClock(seconds: number): string {
   const whole = Math.max(0, Math.floor(seconds));

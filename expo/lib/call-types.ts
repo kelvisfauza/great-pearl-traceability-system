@@ -51,4 +51,6 @@ export interface Rtc {
   /** Tells the phone a call has started (sound routing, screen kept on) or ended. */
   session(on: boolean, speaker: boolean): void;
   setSpeaker(on: boolean): void;
+  /** Starts or stops the "ring ring" the caller hears while waiting for an answer. Quiet where the device cannot play it. */
+  ringback(on: boolean): void;
 }

@@ -1,4 +1,4 @@
-import { NativeModules } from "react-native";
+import { NativeModules, Platform } from "react-native";
 import type InCallManagerModule from "react-native-incall-manager";
 import type * as WebRTCModule from "react-native-webrtc";
 
@@ -31,10 +31,21 @@ export const rtc: Rtc | null = WebRTC
           InCall.start({ media: speaker ? "video" : "audio" });
           InCall.setForceSpeakerphoneOn(speaker);
         } else {
+          InCall.stopRingback();
           InCall.setForceSpeakerphoneOn(false);
           InCall.stop();
         }
       },
       setSpeaker: (on) => InCall?.setForceSpeakerphoneOn(on),
+      // Android makes the tone itself; an iPhone plays the tone packed with the app (assets/incallmanager_ringback.mp3).
+      ringback: (on) => {
+        if (!InCall) return;
+        try {
+          if (on) InCall.startRingback(Platform.OS === "android" ? "_DTMF_" : "_BUNDLE_");
+          else InCall.stopRingback();
+        } catch {
+          // A missing tone never stops the call itself.
+        }
+      },
     }
   : null;

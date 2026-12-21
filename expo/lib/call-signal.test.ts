@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
-import { callClock, chatTime, readCandidate, readDescription, signalPayload, unreadAlert } from "./call-signal";
+import { callClock, callLine, chatTime, RING_FOR_MS, ringsBack, readCandidate, readDescription, signalPayload, unreadAlert } from "./call-signal";
 
 describe("connecting a call with the website", () => {
   it("reads an offer the way the website sends it", () => {
@@ -45,5 +45,28 @@ describe("call and message words", () => {
     expect(unreadAlert(1, 1)).toBeNull();
     expect(unreadAlert(1, 3)).toBe("You have 3 unread messages");
     expect(unreadAlert(3, 2)).toBeNull();
+  });
+});
+
+describe("waiting for a colleague to answer", () => {
+  it("hangs up by itself after 30 seconds unanswered", () => {
+    expect(RING_FOR_MS).toBe(30_000);
+  });
+
+  it("says Calling while the call is sent and Ringing once it has gone through", () => {
+    expect(callLine("calling", false)).toBe("Calling");
+    expect(callLine("calling", true)).toBe("Video calling");
+    expect(callLine("ringing", false)).toBe("Ringing");
+    expect(callLine("ringing", true)).toBe("Ringing");
+    expect(callLine("connecting", false)).toBe("Connecting");
+    expect(callLine("talking", false)).toBeNull();
+  });
+
+  it("plays the ringing tone only to the caller, and only until the call is answered", () => {
+    expect(ringsBack("calling", true)).toBe(true);
+    expect(ringsBack("ringing", true)).toBe(true);
+    expect(ringsBack("connecting", true)).toBe(false);
+    expect(ringsBack("talking", true)).toBe(false);
+    expect(ringsBack("ringing", false)).toBe(false);
   });
 });

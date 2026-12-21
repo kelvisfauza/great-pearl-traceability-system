@@ -805,7 +805,7 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
         }
       } catch {}
       window.setTimeout(() => setUnavailable(null), 6000);
-    }, 20000);
+    }, 30000);
   }, [myId, active, incoming, toast, acquireLocalStream, setupPeer, joinChannel, cleanup, sendSignal, logCallToChat, employee?.name, user?.user_metadata?.["name"], user?.email]);
 
   // Shared handler so realtime AND the polling fallback both go through
