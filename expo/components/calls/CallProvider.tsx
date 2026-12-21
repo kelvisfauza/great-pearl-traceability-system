@@ -1,65 +1,82 @@
-import { LinearGradient } from "expo-linear-gradient";
-import { SymbolView } from "expo-symbols";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { AppState, Modal, Pressable, StyleSheet, Vibration, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { AppState, Modal, Vibration } from "react-native";
 
-import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { alerts } from "@/lib/alerts";
-import { answerCall, finishCall, getCallState, getIncomingCall, placeCall } from "@/lib/api.gen";
+import { answerCall, finishCall, getCallState, getGroupCallState, getIncomingCall, joinGroupCall, leaveGroupCall, placeCall, startGroupCall as startGroupCallOnServer } from "@/lib/api.gen";
 import { CallLink } from "@/lib/call-link";
-import { callClock } from "@/lib/call-signal";
-import type { StreamLike } from "@/lib/call-types";
+import type { IceServer, StreamLike } from "@/lib/call-types";
 import { failureWords } from "@/lib/failure";
+import { GroupLink } from "@/lib/group-link";
 import { impact } from "@/lib/haptics";
 import type { Planned } from "@/lib/os/notifications";
 import { useStaffSession } from "@/lib/staff-session";
-import { symbolProps } from "@/lib/symbols";
-import { brand, space, useThemeColors } from "@/lib/theme";
 import { rtc } from "@/lib/webrtc";
+
+import { CallScreen, GroupCallScreen, type GroupPerson, RoundButton } from "./CallScreens";
 
 // How often the open app looks for a call ringing for this person, and checks on the one in progress.
 const LOOK_EVERY = 4000;
 const WATCH_EVERY = 2500;
+const GROUP_WATCH_EVERY = 4000;
 // How long an unanswered call rings before it counts as missed, as on the website.
 const RING_FOR = 20_000;
-export const CALLS_UNAVAILABLE = "Voice calls need the newest version of the app. Update the app to make and answer calls.";
+// A group call rings longer, since several people have to reach their phones.
+const GROUP_RING_FOR = 45_000;
+export const CALLS_UNAVAILABLE = "Calls need the newest version of the app. Update the app to make and answer calls.";
 
-interface Incoming {
-  id: string;
-  callerId: string;
-  name: string;
-  video: boolean;
-}
+type Incoming = { group: false; id: string; from: string; name: string; video: boolean } | { group: true; id: string; from: string; name: string; title: string | null; video: boolean };
 
 interface Active {
   /** Empty while the call is still being started. */
   id: string;
   name: string;
   outgoing: boolean;
+  video: boolean;
   phase: "calling" | "connecting" | "talking";
   since: number | null;
 }
 
+interface Group {
+  /** Empty while the call is still being started. */
+  id: string;
+  title: string;
+  video: boolean;
+  since: number | null;
+  people: GroupPerson[];
+}
+
 interface CallContextValue {
   /** Rings a colleague. Says why on screen when the call cannot start. */
-  startCall: (person: { userId: string; name: string }) => void;
+  startCall: (person: { userId: string; name: string; video?: boolean }) => void;
+  /** Rings several colleagues into one call. */
+  startGroupCall: (call: { people: { userId: string; name: string }[]; video: boolean; conversationId?: string }) => void;
   /** False on an installed app from before calls were added. */
   available: boolean;
   inCall: boolean;
 }
 
-const CallContext = createContext<CallContextValue>({ startCall: () => undefined, available: false, inCall: false });
+const CallContext = createContext<CallContextValue>({ startCall: () => undefined, startGroupCall: () => undefined, available: false, inCall: false });
 export const useCalls = () => useContext(CallContext);
 
 const stopStream = (stream: StreamLike | null) => {
   for (const track of stream?.getTracks() ?? []) track.stop();
 };
 
+/** The microphone, with the camera for a video call; a refused camera still gives a voice call. */
+async function openMedia(video: boolean): Promise<{ stream: StreamLike; video: boolean } | null> {
+  if (!rtc) return null;
+  if (video) {
+    const both = await rtc.media(true).catch(() => null);
+    if (both) return { stream: both, video: true };
+  }
+  const voice = await rtc.media(false).catch(() => null);
+  return voice ? { stream: voice, video: false } : null;
+}
+
 /**
- * Voice calls between staff, on every screen: rings and shows a colleague's call while the app is open, and
- * places calls. The call record is the website's, so a phone and a browser can call each other.
+ * Voice, video and group calls between staff, on every screen: rings and shows a colleague's call while the
+ * app is open, and places calls. The call records are the website's, so phones and browsers share calls.
  */
 export function CallProvider({ children }: { children: ReactNode }) {
   const { phase } = useStaffSession();
@@ -68,17 +85,26 @@ export function CallProvider({ children }: { children: ReactNode }) {
   const email = phase.kind === "ready" ? phase.staff.email : null;
   const [incoming, setIncoming] = useState<Incoming | null>(null);
   const [active, setActive] = useState<Active | null>(null);
+  const [group, setGroup] = useState<Group | null>(null);
   const [muted, setMuted] = useState(false);
+  const [speaker, setSpeaker] = useState(false);
+  const [camera, setCamera] = useState(true);
+  const [local, setLocal] = useState<StreamLike | null>(null);
+  const [remote, setRemote] = useState<StreamLike | null>(null);
   const [planned, setPlanned] = useState<Planned<"call">[]>([]);
   const incomingRef = useRef(incoming);
   incomingRef.current = incoming;
   const activeRef = useRef(active);
   activeRef.current = active;
+  const groupRef = useRef(group);
+  groupRef.current = group;
   const link = useRef<CallLink | null>(null);
+  const groupLink = useRef<GroupLink | null>(null);
   const ringTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Each call gets a number, so an answer that arrives after the person hung up is ignored.
   const turn = useRef(0);
   const handled = useRef(new Set<string>());
+  const busy = () => !!activeRef.current || !!groupRef.current || !!incomingRef.current;
 
   alerts.useSchedule(planned, { scope: "calls" });
 
@@ -89,14 +115,28 @@ export function CallProvider({ children }: { children: ReactNode }) {
     setPlanned([]);
   }, []);
 
+  /** The call's sound and picture are ready: a video or group call starts on the loudspeaker, a voice call at the ear. */
+  const began = useCallback((stream: StreamLike, loud: boolean) => {
+    setLocal(stream);
+    setCamera(true);
+    setSpeaker(loud);
+    rtc?.session(true, loud);
+  }, []);
+
   /** Puts the phone back to no call. The saved record is closed separately by whoever calls this. */
   const clear = useCallback(() => {
     turn.current += 1;
     if (ringTimer.current) clearTimeout(ringTimer.current);
     ringTimer.current = null;
     link.current = null;
+    groupLink.current = null;
+    rtc?.session(false, false);
     setActive(null);
+    setGroup(null);
     setMuted(false);
+    setSpeaker(false);
+    setLocal(null);
+    setRemote(null);
   }, []);
 
   const close = useCallback((id: string, outcome: "declined" | "ended" | "missed") => {
@@ -117,7 +157,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
   );
 
   const connect = useCallback(
-    async (call: { id: string; me: string; peer: string; name: string; caller: boolean; iceServers: { urls: string[]; username?: string; credential?: string }[] }, stream: StreamLike) => {
+    async (call: { id: string; me: string; peer: string; name: string; caller: boolean; iceServers: IceServer[] }, stream: StreamLike) => {
       if (!rtc) return;
       const made = new CallLink({
         rtc,
@@ -126,10 +166,11 @@ export function CallProvider({ children }: { children: ReactNode }) {
         peer: call.peer,
         caller: call.caller,
         iceServers: call.iceServers,
-        onConnected: () => {
+        onConnected: (arrived) => {
           if (ringTimer.current) clearTimeout(ringTimer.current);
           ringTimer.current = null;
-          setActive((now) => (now ? { ...now, phase: "talking", since: Date.now() } : now));
+          if (arrived) setRemote(arrived);
+          setActive((now) => (now ? { ...now, phase: "talking", since: now.since ?? Date.now() } : now));
         },
         onHangup: () => over("Call ended", false),
         onBusy: () => over(`${call.name} is on another call.`, false),
@@ -142,21 +183,24 @@ export function CallProvider({ children }: { children: ReactNode }) {
   );
 
   const startCall = useCallback(
-    (person: { userId: string; name: string }) => {
+    (person: { userId: string; name: string; video?: boolean }) => {
       if (!rtc) return say(CALLS_UNAVAILABLE);
-      if (activeRef.current || incomingRef.current) return say("You are already in a call.");
+      if (busy()) return say("You are already in a call.");
+      const wantsVideo = person.video === true;
       const mine = ++turn.current;
-      setActive({ id: "", name: person.name, outgoing: true, phase: "calling", since: null });
+      setActive({ id: "", name: person.name, outgoing: true, video: wantsVideo, phase: "calling", since: null });
       void (async () => {
         // The microphone comes first, so a colleague's phone never rings for a call that cannot be heard.
-        const stream = await rtc.microphone().catch(() => null);
-        if (!stream) {
+        const media = await openMedia(wantsVideo);
+        if (!media) {
           if (mine === turn.current) clear();
           return say("Allow the microphone for this app to make a call.");
         }
+        const { stream, video } = media;
+        if (wantsVideo && !video) say("The camera is not allowed for this app, so this is a voice call.");
         let placed: Awaited<ReturnType<typeof placeCall>>;
         try {
-          placed = await placeCall({ userId: person.userId });
+          placed = await placeCall({ userId: person.userId, video });
         } catch (error) {
           stopStream(stream);
           if (mine === turn.current) clear();
@@ -173,7 +217,8 @@ export function CallProvider({ children }: { children: ReactNode }) {
           stopStream(stream);
           return close(id, "ended");
         }
-        setActive((now) => (now ? { ...now, id } : now));
+        began(stream, video);
+        setActive((now) => (now ? { ...now, id, video } : now));
         await connect({ id, me: placed.me, peer: person.userId, name: person.name, caller: true, iceServers: placed.iceServers }, stream);
         ringTimer.current = setTimeout(() => {
           const current = activeRef.current;
@@ -185,7 +230,101 @@ export function CallProvider({ children }: { children: ReactNode }) {
         }, RING_FOR);
       })();
     },
-    [clear, close, connect, say],
+    [began, clear, close, connect, say],
+  );
+
+  // ---- Group calls ----
+
+  const leaveGroup = useCallback(
+    (message: string | null) => {
+      const current = groupRef.current;
+      if (!current) return;
+      groupLink.current?.close(true);
+      if (current.id) void leaveGroupCall({ id: current.id, outcome: "left" }).catch(() => undefined);
+      clear();
+      if (message) say(message);
+    },
+    [clear, say],
+  );
+
+  const openGroup = useCallback(
+    (call: { id: string; me: string; myName: string; iceServers: IceServer[] }, stream: StreamLike) => {
+      if (!rtc) return;
+      const change = (userId: string, next: Partial<GroupPerson>) =>
+        setGroup((now) => {
+          if (!now) return now;
+          const known = now.people.some((person) => person.userId === userId);
+          const people = known ? now.people.map((person) => (person.userId === userId ? { ...person, ...next } : person)) : [...now.people, { userId, name: "Colleague", joined: false, muted: false, stream: null, ...next }];
+          return { ...now, people, since: now.since ?? (next.joined ? Date.now() : null) };
+        });
+      const made = new GroupLink({
+        rtc,
+        callId: call.id,
+        me: call.me,
+        myName: call.myName,
+        iceServers: call.iceServers,
+        onPeer: (peerId, next) => {
+          if (next.joined && ringTimer.current) {
+            clearTimeout(ringTimer.current);
+            ringTimer.current = null;
+          }
+          change(peerId, next);
+        },
+        onPeerLeft: (peerId) => change(peerId, { joined: false, stream: null }),
+        onKicked: () => leaveGroup("The host removed you from the call."),
+        onForceMute: () => {
+          setMuted(true);
+          made.setMuted(true);
+          say("The host muted your microphone.");
+        },
+      });
+      groupLink.current = made;
+      made.open(stream, []);
+    },
+    [leaveGroup, say],
+  );
+
+  const startGroupCall = useCallback(
+    (call: { people: { userId: string; name: string }[]; video: boolean; conversationId?: string }) => {
+      if (!rtc) return say(CALLS_UNAVAILABLE);
+      if (busy()) return say("You are already in a call.");
+      const mine = ++turn.current;
+      const people = call.people.map((person) => ({ ...person, joined: false, muted: false, stream: null }));
+      setGroup({ id: "", title: "Group call", video: call.video, since: null, people });
+      void (async () => {
+        const media = await openMedia(call.video);
+        if (!media) {
+          if (mine === turn.current) clear();
+          return say("Allow the microphone for this app to make a call.");
+        }
+        const { stream, video } = media;
+        let placed: Awaited<ReturnType<typeof startGroupCallOnServer>>;
+        try {
+          placed = await startGroupCallOnServer({ userIds: call.people.map((person) => person.userId), video, ...(call.conversationId ? { conversationId: call.conversationId } : {}) });
+        } catch (error) {
+          stopStream(stream);
+          if (mine === turn.current) clear();
+          return say(failureWords(error, "start the group call", "Calls"));
+        }
+        if (!placed.ok || !placed.callId) {
+          stopStream(stream);
+          if (mine === turn.current) clear();
+          return say(placed.message);
+        }
+        const id = placed.callId;
+        if (mine !== turn.current) {
+          stopStream(stream);
+          return void leaveGroupCall({ id, outcome: "left" }).catch(() => undefined);
+        }
+        began(stream, true);
+        setGroup((now) => (now ? { ...now, id, title: placed.title, video } : now));
+        openGroup({ id, me: placed.me, myName: placed.myName, iceServers: placed.iceServers }, stream);
+        ringTimer.current = setTimeout(() => {
+          if (groupRef.current?.id === id && !groupRef.current.people.some((person) => person.joined)) leaveGroup("Nobody answered the group call.");
+        }, GROUP_RING_FOR);
+      })();
+    },
+    [began, clear, leaveGroup, openGroup, say],
   );
 
   const accept = useCallback(() => {
@@ -194,14 +333,42 @@ export function CallProvider({ children }: { children: ReactNode }) {
     stopRinging();
     setIncoming(null);
     const mine = ++turn.current;
-    setActive({ id: call.id, name: call.name, outgoing: false, phase: "connecting", since: null });
+    if (call.group) {
+      setGroup({ id: call.id, title: call.title ?? `${call.name}'s group call`, video: call.video, since: null, people: [{ userId: call.from, name: call.name, joined: false, muted: false, stream: null }] });
+      void (async () => {
+        const media = await openMedia(call.video);
+        if (!media) {
+          void leaveGroupCall({ id: call.id, outcome: "declined" }).catch(() => undefined);
+          if (mine === turn.current) clear();
+          return say("Allow the microphone for this app to answer calls.");
+        }
+        try {
+          const joined = await joinGroupCall({ id: call.id });
+          if (!joined.ok || !joined.callId) throw new Error(joined.message);
+          if (mine !== turn.current) {
+            stopStream(media.stream);
+            return void leaveGroupCall({ id: call.id, outcome: "left" }).catch(() => undefined);
+          }
+          began(media.stream, true);
+          setGroup((now) => (now ? { ...now, title: call.title ?? joined.title, video: media.video, people: joined.people.map((person) => ({ ...person, joined: false, muted: false, stream: null })) } : now));
+          openGroup({ id: call.id, me: joined.me, myName: joined.myName, iceServers: joined.iceServers }, media.stream);
+        } catch (error) {
+          stopStream(media.stream);
+          if (mine === turn.current) clear();
+          say(error instanceof Error && !("status" in error) ? error.message : "We could not join the call. Check your connection.");
+        }
+      })();
+      return;
+    }
+    setActive({ id: call.id, name: call.name, outgoing: false, video: call.video, phase: "connecting", since: null });
     void (async () => {
-      const stream = await rtc.microphone().catch(() => null);
-      if (!stream) {
+      const media = await openMedia(call.video);
+      if (!media) {
         close(call.id, "declined");
         if (mine === turn.current) clear();
         return say("Allow the microphone for this app to answer calls.");
       }
+      const { stream, video } = media;
       try {
         const answered = await answerCall({ id: call.id });
         if (!answered.ok) throw new Error(answered.message);
@@ -209,37 +376,63 @@ export function CallProvider({ children }: { children: ReactNode }) {
           stopStream(stream);
           return close(call.id, "ended");
         }
-        await connect({ id: call.id, me: answered.me, peer: call.callerId, name: call.name, caller: false, iceServers: answered.iceServers }, stream);
+        began(stream, video);
+        setActive((now) => (now ? { ...now, video } : now));
+        await connect({ id: call.id, me: answered.me, peer: call.from, name: call.name, caller: false, iceServers: answered.iceServers }, stream);
       } catch (error) {
         stopStream(stream);
         if (mine === turn.current) clear();
         say(error instanceof Error && error.message === "This call has already ended." ? error.message : "We could not answer the call. Check your connection.");
       }
     })();
-  }, [clear, close, connect, say, stopRinging]);
+  }, [began, clear, close, connect, openGroup, say, stopRinging]);
 
   const decline = useCallback(() => {
     const call = incomingRef.current;
     if (!call) return;
     stopRinging();
     setIncoming(null);
-    close(call.id, "declined");
+    if (call.group) void leaveGroupCall({ id: call.id, outcome: "declined" }).catch(() => undefined);
+    else close(call.id, "declined");
   }, [close, stopRinging]);
 
   const hangUp = useCallback(() => {
+    if (groupRef.current) return leaveGroup(null);
     const current = activeRef.current;
     if (!current) return;
     link.current?.close(true);
     close(current.id, "ended");
     clear();
-  }, [clear, close]);
+  }, [clear, close, leaveGroup]);
 
   const toggleMute = useCallback(() => {
     setMuted((was) => {
       link.current?.setMuted(!was);
+      groupLink.current?.setMuted(!was);
       return !was;
     });
   }, []);
+
+  const toggleSpeaker = useCallback(() => {
+    // A browser has no earpiece, and an older installed app cannot switch: say so instead of pretending.
+    if (!rtc?.speakerControl) return say(rtc ? "The sound already plays aloud on this device." : CALLS_UNAVAILABLE);
+    setSpeaker((was) => {
+      rtc?.setSpeaker(!was);
+      return !was;
+    });
+  }, [say]);
+
+  const toggleCamera = useCallback(() => {
+    setCamera((was) => {
+      link.current?.setCamera(!was);
+      groupLink.current?.setCamera(!was);
+      return !was;
+    });
+  }, []);
+
+  const flipCamera = useCallback(() => {
+    if (!local || !rtc?.flipCamera(local)) say("This device cannot switch cameras during a call.");
+  }, [local, say]);
 
   // Looks for a call ringing for this person while the app is open.
   useEffect(() => {
@@ -247,15 +440,20 @@ export function CallProvider({ children }: { children: ReactNode }) {
     if (!ready) return;
     let stopped = false;
     const look = async () => {
-      if (stopped || AppState.currentState !== "active" || incomingRef.current || activeRef.current) return;
+      if (stopped || AppState.currentState !== "active" || busy()) return;
       try {
-        const { call } = await getIncomingCall();
-        if (stopped || !call || handled.current.has(call.id) || incomingRef.current || activeRef.current) return;
-        handled.current.add(call.id);
-        setIncoming(call);
+        const found = await getIncomingCall();
+        const next: Incoming | null = found.call
+          ? { group: false, id: found.call.id, from: found.call.callerId, name: found.call.name, video: found.call.video }
+          : found.group
+            ? { group: true, id: found.group.id, from: found.group.hostId, name: found.group.name, title: found.group.title, video: found.group.video }
+            : null;
+        if (stopped || !next || handled.current.has(next.id) || busy()) return;
+        handled.current.add(next.id);
+        setIncoming(next);
         impact();
         Vibration.vibrate([0, 700, 1300], true);
-        setPlanned([{ id: call.id, kind: "call", title: `${call.name} is calling`, body: "Open to answer.", at: new Date(Date.now() + 1000) }]);
+        setPlanned([{ id: next.id, kind: "call", title: `${next.name} is calling`, body: next.group ? "Group call. Open to join." : "Open to answer.", at: new Date(Date.now() + 1000) }]);
       } catch {
         // Looked for again at the next turn.
       }
@@ -272,22 +470,24 @@ export function CallProvider({ children }: { children: ReactNode }) {
 
   // Stops ringing when the caller gives up before this person answers.
   const incomingId = incoming?.id ?? null;
+  const incomingGroup = incoming?.group ?? false;
   useEffect(() => {
     if (!incomingId) return;
+    const started = Date.now();
     const timer = setInterval(async () => {
       try {
-        const state = await getCallState({ id: incomingId });
-        if (state.status === "ringing" || incomingRef.current?.id !== incomingId) return;
+        const gone = incomingGroup ? (await getGroupCallState({ id: incomingId })).over || Date.now() - started > GROUP_RING_FOR : (await getCallState({ id: incomingId })).status !== "ringing";
+        if (!gone || incomingRef.current?.id !== incomingId) return;
         const name = incomingRef.current.name;
         stopRinging();
         setIncoming(null);
-        say(`Missed call from ${name}`);
+        say(`Missed ${incomingGroup ? "group call" : "call"} from ${name}`);
       } catch {
         // Checked again at the next turn.
       }
     }, WATCH_EVERY);
     return () => clearInterval(timer);
-  }, [incomingId, say, stopRinging]);
+  }, [incomingGroup, incomingId, say, stopRinging]);
 
   // Follows the saved record of the call in progress, in case the other side's goodbye never arrives.
   const activeId = active?.id || null;
@@ -307,9 +507,39 @@ export function CallProvider({ children }: { children: ReactNode }) {
     return () => clearInterval(timer);
   }, [activeId, over]);
 
-  // Signing out, or the screen going away, never leaves a call or a ring behind.
+  // Follows who has joined the group call, and connects to anyone whose hello was missed.
+  const groupId = group?.id || null;
+  useEffect(() => {
+    if (!groupId) return;
+    let everJoined = false;
+    const watch = async () => {
+      try {
+        const state = await getGroupCallState({ id: groupId });
+        if (groupRef.current?.id !== groupId) return;
+        if (state.over) return leaveGroup("The group call has ended.");
+        const inCall = state.people.filter((person) => person.joined);
+        groupLink.current?.meet(inCall.map((person) => person.userId));
+        setGroup((now) => {
+          if (!now) return now;
+          const known = new Map(now.people.map((person) => [person.userId, person]));
+          return { ...now, people: state.people.map((person) => ({ muted: false, stream: null, ...known.get(person.userId), userId: person.userId, name: person.name, joined: person.joined && (known.get(person.userId)?.joined ?? false) })) };
+        });
+        if (inCall.length > 0) everJoined = true;
+        // Everyone else has gone: the call is over for this person too.
+        else if (everJoined) leaveGroup("Everyone has left the call.");
+      } catch {
+        // Checked again at the next turn.
+      }
+    };
+    void watch();
+    const timer = setInterval(() => void watch(), GROUP_WATCH_EVERY);
+    return () => clearInterval(timer);
+  }, [groupId, leaveGroup]);
+
+  // Signing out never leaves a call or a ring behind.
   useEffect(() => {
     if (ready) return;
+    if (groupRef.current) leaveGroup(null);
     const current = activeRef.current;
     if (current) {
       link.current?.close(true);
@@ -318,100 +548,51 @@ export function CallProvider({ children }: { children: ReactNode }) {
     }
     stopRinging();
     setIncoming(null);
-  }, [ready, clear, close, stopRinging]);
+  }, [ready, clear, close, leaveGroup, stopRinging]);
   useEffect(() => () => Vibration.cancel(), []);
 
-  const value = useMemo(() => ({ startCall, available: !!rtc, inCall: !!active || !!incoming }), [startCall, active, incoming]);
+  const value = useMemo(() => ({ startCall, startGroupCall, available: !!rtc, inCall: !!active || !!group || !!incoming }), [startCall, startGroupCall, active, group, incoming]);
+  const video = group ? group.video : (active?.video ?? false);
+  const controls = (
+    <>
+      <RoundButton small label={speaker ? "Speaker on" : "Speaker"} symbol={speaker ? "speaker" : "earpiece"} tone="plain" on={speaker} onPress={toggleSpeaker} />
+      <RoundButton small label={muted ? "Unmute" : "Mute"} symbol={muted ? "muted" : "mute"} tone="plain" on={muted} onPress={toggleMute} />
+      {video ? <RoundButton small label={camera ? "Camera off" : "Camera on"} symbol={camera ? "camera" : "cameraOff"} tone="plain" on={!camera} onPress={toggleCamera} /> : null}
+      {video ? <RoundButton small label="Flip" symbol="flip" tone="plain" onPress={flipCamera} /> : null}
+      <RoundButton small label={group ? "Leave" : "End call"} symbol="decline" tone="end" onPress={hangUp} />
+    </>
+  );
 
   return (
     <CallContext.Provider value={value}>
       {children}
-      <Modal visible={!!incoming || !!active} animationType="slide" statusBarTranslucent onRequestClose={() => undefined}>
+      <Modal visible={!!incoming || !!active || !!group} animationType="slide" statusBarTranslucent onRequestClose={() => undefined}>
         {incoming ? (
           <CallScreen
-            name={incoming.name}
-            line={incoming.video ? "Incoming video call (answered with voice only)" : "Incoming voice call"}
+            name={incoming.group && incoming.title ? incoming.title : incoming.name}
+            line={incoming.group ? `${incoming.name} is inviting you to a group ${incoming.video ? "video" : "voice"} call` : incoming.video ? "Incoming video call" : "Incoming voice call"}
             note={rtc ? null : CALLS_UNAVAILABLE}
           >
             <RoundButton label="Decline" symbol="decline" tone="end" onPress={decline} />
-            {rtc ? <RoundButton label="Answer" symbol="answer" tone="go" onPress={accept} /> : null}
+            {rtc ? <RoundButton label={incoming.group ? "Join" : "Answer"} symbol="answer" tone="go" onPress={accept} /> : null}
           </CallScreen>
+        ) : group ? (
+          <GroupCallScreen title={group.title} since={group.since} people={group.people} local={camera ? local : null}>
+            {controls}
+          </GroupCallScreen>
         ) : active ? (
-          <CallScreen name={active.name} line={active.phase === "calling" ? "Calling" : active.phase === "connecting" ? "Connecting" : null} since={active.since} note={null}>
-            <RoundButton label={muted ? "Unmute" : "Mute"} symbol={muted ? "muted" : "mute"} tone="plain" onPress={toggleMute} />
-            <RoundButton label="End call" symbol="decline" tone="end" onPress={hangUp} />
+          <CallScreen
+            name={active.name}
+            line={active.phase === "calling" ? (active.video ? "Video calling" : "Calling") : active.phase === "connecting" ? "Connecting" : null}
+            since={active.since}
+            note={null}
+            remote={active.video ? remote : null}
+            local={active.video && camera ? local : null}
+          >
+            {controls}
           </CallScreen>
         ) : null}
       </Modal>
     </CallContext.Provider>
-  );
-}
-
-function initials(name: string) {
-  return (
-    name
-      .split(/\s+/)
-      .map((part) => part[0])
-      .filter(Boolean)
-      .slice(0, 2)
-      .join("")
-      .toUpperCase() || "?"
-  );
-}
-
-function CallScreen({ name, line, since = null, note, children }: { name: string; line: string | null; since?: number | null; note: string | null; children: ReactNode }) {
-  const insets = useSafeAreaInsets();
-  const [, setTick] = useState(0);
-  useEffect(() => {
-    if (!since) return;
-    const timer = setInterval(() => setTick((value) => value + 1), 1000);
-    return () => clearInterval(timer);
-  }, [since]);
-  const status = line ?? (since ? callClock((Date.now() - since) / 1000) : "");
-  return (
-    <View className="flex-1 bg-brand-emerald" style={{ paddingTop: insets.top + space.pause, paddingBottom: insets.bottom + space.group, paddingHorizontal: space.margin }}>
-      <LinearGradient colors={[brand.emerald, brand.deep]} style={StyleSheet.absoluteFill} />
-      <View className="flex-1 items-center">
-        <View className="h-[112px] w-[112px] items-center justify-center rounded-full bg-brand-cream/15">
-          <Text className="font-display text-brand-cream" style={{ fontSize: 44, lineHeight: 52 }}>
-            {initials(name)}
-          </Text>
-        </View>
-        <Text accessibilityRole="header" className="mt-group text-center font-display text-brand-cream" style={{ fontSize: 30, lineHeight: 38 }}>
-          {name}
-        </Text>
-        <Text accessibilityLiveRegion="polite" className="mt-stack text-center text-lg text-brand-cream/80">
-          {status}
-        </Text>
-        {note ? <Text className="mt-group text-center text-brand-cream/80">{note}</Text> : null}
-      </View>
-      <View className="flex-row items-start justify-evenly">{children}</View>
-    </View>
-  );
-}
-
-const SYMBOLS = {
-  answer: symbolProps("phone.fill"),
-  decline: symbolProps("phone.down.fill", { android: "call_end" }),
-  mute: symbolProps("mic"),
-  muted: symbolProps("mic.slash"),
-} as const;
-
-function RoundButton({ label, symbol, tone, onPress }: { label: string; symbol: keyof typeof SYMBOLS; tone: "go" | "end" | "plain"; onPress: () => void }) {
-  const colors = useThemeColors();
-  const fill = tone === "go" ? brand.leaf : tone === "end" ? colors.destructive : undefined;
-  return (
-    <View className="items-center">
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={label}
-        onPress={onPress}
-        className="h-[72px] w-[72px] items-center justify-center rounded-full bg-brand-cream/15 active:opacity-70"
-        style={fill ? { backgroundColor: fill } : undefined}
-      >
-        <SymbolView {...SYMBOLS[symbol]} size={30} tintColor={tone === "end" ? colors.destructiveForeground : brand.cream} />
-      </Pressable>
-      <Text className="mt-stack text-brand-cream">{label}</Text>
-    </View>
   );
 }

@@ -17,7 +17,9 @@
       "requireFullScreen": true,
       "bundleIdentifier": "app.p0ab47c693f364407b03cde1f9684ac9a",
       "infoPlist": {
-        "NSMicrophoneUsageDescription": "Great Agro Coffee uses the microphone so you can speak with colleagues on voice calls inside the app."
+        "NSMicrophoneUsageDescription": "Great Agro Coffee uses the microphone so you can speak with colleagues on voice and video calls inside the app.",
+        "NSCameraUsageDescription": "Great Agro Coffee uses the camera so colleagues can see you on video calls inside the app.",
+        "NSPhotoLibraryUsageDescription": "Great Agro Coffee opens your photos so you can send one to a colleague in a chat."
       }
     },
     "web": {
@@ -37,6 +39,8 @@
     "android": {
       "package": "app.p0ab47c693f364407b03cde1f9684ac9a",
       "permissions": [
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.CAMERA",
         "android.permission.MODIFY_AUDIO_SETTINGS",
         "android.permission.RECORD_AUDIO",
         "android.permission.VIBRATE"

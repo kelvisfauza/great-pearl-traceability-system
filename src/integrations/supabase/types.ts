@@ -20802,6 +20802,14 @@ export type Database = {
           name: string
         }[]
       }
+      get_chat_presence: {
+        Args: { _user_ids: string[] }
+        Returns: {
+          last_seen: string
+          status: string
+          user_id: string
+        }[]
+      }
       get_current_employee: {
         Args: Record<PropertyKey, never>
         Returns: {

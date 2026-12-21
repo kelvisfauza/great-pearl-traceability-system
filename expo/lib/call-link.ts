@@ -11,8 +11,8 @@ export interface CallLinkOptions {
   /** The caller makes the offer; the person called asks for it once they have answered. */
   caller: boolean;
   iceServers: IceServer[];
-  /** The other person's voice has arrived. */
-  onConnected: () => void;
+  /** The other person's voice (and picture, on a video call) has arrived. */
+  onConnected: (remote: StreamLike | null) => void;
   onHangup: () => void;
   onBusy: () => void;
   onFailed: () => void;
@@ -23,7 +23,7 @@ const READY_EVERY = 600;
 const READY_TRIES = 20;
 
 /**
- * One voice connection between this device and the other person's. The two connect through the same per-call
+ * One voice or video connection between this device and the other person's. The two connect through the same per-call
  * channel and the same steps as the website's calls, so a phone can call a browser and the other way round.
  * Only the connection details travel on the channel; the call's record is saved through the app's own operations.
  */
@@ -41,7 +41,7 @@ export class CallLink {
 
   constructor(private readonly options: CallLinkOptions) {}
 
-  /** Starts connecting with a microphone the person has already allowed. */
+  /** Starts connecting with a microphone (and camera) the person has already allowed. */
   async open(stream: StreamLike): Promise<void> {
     const { rtc } = this.options;
     if (this.closed) {
@@ -57,9 +57,10 @@ export class CallLink {
       if (this.closed) return;
       const voice = event.streams?.[0];
       if (voice && !this.stopVoice) this.stopVoice = rtc.play(voice);
-      if (this.connected) return;
+      // The picture can arrive after the voice, so the screen is told again when it does.
+      if (this.connected && !voice) return;
       this.connected = true;
-      this.options.onConnected();
+      this.options.onConnected(voice ?? null);
     });
     pc.addEventListener("icecandidate", (event) => {
       const found = event.candidate;
@@ -75,6 +76,10 @@ export class CallLink {
 
   setMuted(muted: boolean) {
     for (const track of this.stream?.getAudioTracks() ?? []) track.enabled = !muted;
+  }
+
+  setCamera(on: boolean) {
+    for (const track of this.stream?.getVideoTracks() ?? []) track.enabled = on;
   }
 
   /** Ends the connection; `tell` lets the other device know at once instead of waiting for the saved record. */

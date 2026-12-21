@@ -9,16 +9,20 @@ import type { Database } from "@/integrations/supabase/types";
 import { apiError } from "./api-route";
 import type {
   AnswerCallOutput,
+  AttachmentLinkOutput,
   CallDeskOutput,
   CallStateOutput,
   ChatDeskOutput,
   ChatPeopleOutput,
   ChatThreadOutput,
   FinishCallOutput,
+  GroupCallOutput,
+  GroupCallStateOutput,
   IncomingCallOutput,
   OpenChatOutput,
   PlaceCallOutput,
   SendMessageOutput,
+  StartAttachmentOutput,
 } from "./api-schemas/chat";
 import { requireActiveStaff } from "./staff-home.server";
 import {
@@ -28,7 +32,14 @@ import {
   callLogOutcome,
   callSeconds,
   callStateLabel,
+  attachmentPath,
+  attachmentPathOf,
+  attachmentProblem,
   conversationTitle,
+  GROUP_RING_WINDOW_MS,
+  groupCallProblem,
+  isImageType,
+  lastSeenLabel,
   messageProblem,
   messageText,
   RING_WINDOW_MS,
@@ -40,6 +51,10 @@ type IceServer = z.infer<typeof PlaceCallOutput>["iceServers"][number];
 const THREAD_SIZE = 100;
 // The name the website gives the line a finished call leaves in a conversation.
 const CALL_NOTE = "Call";
+const ATTACHMENTS = "chat-attachments";
+// The website saves a one-day link with each attachment; the phone does the same.
+const SAVED_LINK_SECONDS = 86_400;
+const OPEN_LINK_SECONDS = 3600;
 const STUN: IceServer[] = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"] }];
 
 const stamp = (value: string) => new Date(value).toISOString();
@@ -76,6 +91,24 @@ async function names(supabase: Client, userIds: string[]): Promise<Map<string, s
   return found;
 }
 
+/** Online or last seen for people the caller shares a conversation with; a failed read shows nobody as online. */
+async function presence(supabase: Client, userIds: string[], now: Date = new Date()): Promise<Map<string, { online: boolean; label: string }>> {
+  const found = new Map<string, { online: boolean; label: string }>();
+  const unique = [...new Set(userIds)];
+  if (unique.length === 0) return found;
+  const { data, error } = await supabase.rpc("get_chat_presence", { _user_ids: unique });
+  if (error) return found;
+  for (const row of data ?? []) if (row.user_id) found.set(row.user_id, lastSeenLabel(row.status, row.last_seen, now));
+  return found;
+}
+
+/** Shows the caller as using the system, so colleagues see them online and their last-seen time is true. */
+async function markSeen(supabase: Client, userId: string) {
+  const now = new Date().toISOString();
+  const { data } = await supabase.from("user_presence").update({ status: "online", last_seen: now, updated_at: now }).eq("user_id", userId).select("user_id");
+  if (!data || data.length === 0) await supabase.from("user_presence").insert({ user_id: userId, status: "online", last_seen: now });
+}
+
 async function myConversationIds(supabase: Client, userId: string): Promise<string[]> {
   const { data, error } = await supabase.from("conversation_participants").select("conversation_id").eq("user_id", userId);
   if (error) throw error;
@@ -84,6 +117,8 @@ async function myConversationIds(supabase: Client, userId: string): Promise<stri
 
 /** How many messages from other people the caller has not read. */
 export async function chatSummary(supabase: Client, userId: string): Promise<{ unread: number }> {
+  // The open app asks for this every minute, which is what keeps the person shown as online.
+  await markSeen(supabase, userId).catch(() => undefined);
   const ids = await myConversationIds(supabase, userId);
   if (ids.length === 0) return { unread: 0 };
   const { count, error } = await supabase.from("messages").select("id", { count: "exact", head: true }).in("conversation_id", ids).neq("sender_id", userId).is("read_at", null);
@@ -99,7 +134,7 @@ export async function chatDesk(supabase: Client, userId: string): Promise<z.infe
   const [conversations, members, recent, unreadRows] = await Promise.all([
     supabase.from("conversations").select("id, name, type, updated_at").in("id", ids),
     supabase.from("conversation_participants").select("conversation_id, user_id").in("conversation_id", ids),
-    supabase.from("messages").select("conversation_id, sender_id, sender_name, content, type, created_at").in("conversation_id", ids).order("created_at", { ascending: false }).limit(1000),
+    supabase.from("messages").select("conversation_id, sender_id, sender_name, content, type, created_at, metadata").in("conversation_id", ids).order("created_at", { ascending: false }).limit(1000),
     supabase.from("messages").select("conversation_id").in("conversation_id", ids).neq("sender_id", userId).is("read_at", null).limit(5000),
   ]);
   for (const result of [conversations, members, recent, unreadRows]) if (result.error) throw result.error;
@@ -113,10 +148,12 @@ export async function chatDesk(supabase: Client, userId: string): Promise<z.infe
   if ((recent.data ?? []).length === 1000) {
     const quiet = ids.filter((id) => !newest.has(id));
     const found = await Promise.all(
-      quiet.map((id) => supabase.from("messages").select("conversation_id, sender_id, sender_name, content, type, created_at").eq("conversation_id", id).order("created_at", { ascending: false }).limit(1)),
+      quiet.map((id) => supabase.from("messages").select("conversation_id, sender_id, sender_name, content, type, created_at, metadata").eq("conversation_id", id).order("created_at", { ascending: false }).limit(1)),
     );
     for (const result of found) if (result.data?.[0]?.conversation_id) newest.set(result.data[0].conversation_id, result.data[0]);
   }
+
+  const seen = await presence(supabase, memberRows.map((row) => row.user_id).filter((id): id is string => !!id && id !== userId));
 
   const unread = new Map<string, number>();
   for (const row of unreadRows.data ?? []) if (row.conversation_id) unread.set(row.conversation_id, (unread.get(row.conversation_id) ?? 0) + 1);
@@ -129,7 +166,7 @@ export async function chatDesk(supabase: Client, userId: string): Promise<z.infe
     const others = people.filter((member) => member.user_id !== userId).map((member) => nameOf.get(member.user_id ?? "") ?? "Colleague");
     const last = newest.get(row.id);
     const group = row.type === "group";
-    const words = last ? messageText(last.type, last.content) : "";
+    const words = last ? messageText(last.type, last.content, fileName(last.metadata)) : "";
     const from = last && group && last.sender_id !== userId && last.sender_name !== CALL_NOTE ? `${last.sender_name ?? nameOf.get(last.sender_id ?? "") ?? "Colleague"}: ` : last?.sender_id === userId && last.sender_name !== CALL_NOTE ? "You: " : "";
     return {
       id: row.id,
@@ -139,6 +176,7 @@ export async function chatDesk(supabase: Client, userId: string): Promise<z.infe
       preview: last ? `${from}${words}`.slice(0, 160) : "No messages yet",
       lastAt: last ? stamp(last.created_at) : null,
       unread: unread.get(row.id) ?? 0,
+      online: !group && people.some((member) => member.user_id !== userId && seen.get(member.user_id ?? "")?.online),
       sort: last ? Date.parse(last.created_at) : Date.parse(row.updated_at),
     };
   });
@@ -146,15 +184,22 @@ export async function chatDesk(supabase: Client, userId: string): Promise<z.infe
   return { unread: [...unread.values()].reduce((sum, value) => sum + value, 0), conversations: list.map(({ sort: _sort, ...rest }) => rest) };
 }
 
-type MessageRow = { id: string; sender_id: string | null; sender_name: string | null; content: string; type: string; created_at: string; read_at: string | null };
+type MessageRow = { id: string; sender_id: string | null; sender_name: string | null; content: string; type: string; created_at: string; read_at: string | null; metadata?: unknown };
+const MESSAGE_COLUMNS = "id, sender_id, sender_name, content, type, created_at, read_at, metadata";
+
+const detail = (metadata: unknown) => (metadata && typeof metadata === "object" ? (metadata as Record<string, unknown>) : {});
+const fileName = (metadata: unknown) => (typeof detail(metadata)["fileName"] === "string" ? (detail(metadata)["fileName"] as string) : null);
 
 function toMessage(row: MessageRow, userId: string, nameOf: Map<string, string>) {
   const note = row.sender_name === CALL_NOTE;
+  const attached = row.type === "image" || row.type === "file";
+  const size = detail(row.metadata)["fileSize"];
   return {
+    attachment: attached ? { name: fileName(row.metadata) ?? (row.type === "image" ? "Photo" : "Document"), image: row.type === "image", size: typeof size === "number" ? size : null } : null,
     id: row.id,
     mine: row.sender_id === userId,
     sender: note ? "" : (nameOf.get(row.sender_id ?? "") ?? row.sender_name ?? "Colleague"),
-    text: messageText(row.type, row.content),
+    text: attached ? "" : messageText(row.type, row.content),
     note,
     at: stamp(row.created_at),
     read: !!row.read_at,
@@ -178,7 +223,7 @@ export async function chatThread(supabase: Client, userId: string, id: string): 
   const { conversation, people } = await conversationFor(supabase, userId, id);
   const { data, error } = await supabase
     .from("messages")
-    .select("id, sender_id, sender_name, content, type, created_at, read_at")
+    .select(MESSAGE_COLUMNS)
     .eq("conversation_id", id)
     .order("created_at", { ascending: false })
     .limit(THREAD_SIZE + 1);
@@ -195,9 +240,14 @@ export async function chatThread(supabase: Client, userId: string, id: string): 
   await supabase.from("conversation_participants").update({ last_read_at: now }).eq("conversation_id", id).eq("user_id", userId);
 
   const group = conversation.type === "group";
+  const otherNames = others.map((person) => nameOf.get(person) ?? "Colleague");
+  const seen = group ? null : (await presence(supabase, others)).get(others[0] ?? "");
   return {
     id,
-    title: conversationTitle(conversation.type, conversation.name, others.map((person) => nameOf.get(person) ?? "Colleague")),
+    title: conversationTitle(conversation.type, conversation.name, otherNames),
+    status: group ? `${people.length} members: ${["You", ...otherNames].join(", ")}`.slice(0, 120) : (seen?.label ?? "last seen a while ago"),
+    online: seen?.online ?? false,
+    members: others.map((person) => ({ userId: person, name: nameOf.get(person) ?? "Colleague" })),
     group,
     otherUserId: !group && others.length === 1 ? (others[0] ?? null) : null,
     messages: rows.map((row) => toMessage(row, userId, nameOf)),
@@ -228,7 +278,7 @@ export async function sendChatMessage(supabase: Client, userId: string, entry: {
   const { data: saved, error } = await supabase
     .from("messages")
     .insert({ conversation_id: entry.id, sender_id: userId, sender_name: me.name, content: entry.text.trim(), type: "text" })
-    .select("id, sender_id, sender_name, content, type, created_at, read_at")
+    .select(MESSAGE_COLUMNS)
     .single();
   if (error) throw error;
 
@@ -289,7 +339,83 @@ export async function openChat(supabase: Client, userId: string, other: string):
   return { id: await directConversation(supabase, userId, other), title: person.name };
 }
 
-// ---- Voice calls ----
+// ---- Photos and documents ----
+
+/** Checks the file and hands the phone a one-time address to upload it to, inside the sender's own folder. */
+export async function startChatAttachment(
+  supabase: Client,
+  userId: string,
+  entry: { id: string; name: string; mime: string; bytes: number },
+  now: Date = new Date(),
+): Promise<z.infer<typeof StartAttachmentOutput>> {
+  await requireActiveStaff(supabase, userId);
+  const problem = attachmentProblem(entry);
+  if (problem) return { ok: false, message: problem, uploadUrl: null, path: null };
+  await conversationFor(supabase, userId, entry.id);
+  const path = attachmentPath(userId, entry.name, now.getTime());
+  const { data, error } = await supabase.storage.from(ATTACHMENTS).createSignedUploadUrl(path);
+  if (error || !data?.signedUrl) return { ok: false, message: "The file could not be prepared for sending. Try again.", uploadUrl: null, path: null };
+  return { ok: true, message: "Ready.", uploadUrl: data.signedUrl, path };
+}
+
+/** Saves the message for a file the phone has uploaded, in the same form the website saves it. */
+export async function finishChatAttachment(
+  supabase: Client,
+  userId: string,
+  entry: { id: string; path: string; name: string; mime: string; bytes: number },
+): Promise<z.infer<typeof SendMessageOutput>> {
+  const me = await requireActiveStaff(supabase, userId);
+  const problem = attachmentProblem(entry);
+  if (problem) return { ok: false, message: problem, sent: null };
+  // Only a file in the sender's own folder, and one that really arrived, becomes a message.
+  if (!entry.path.startsWith(`${userId}/`) || entry.path.includes("..")) return { ok: false, message: "This file was not found. Attach it again.", sent: null };
+  const { people } = await conversationFor(supabase, userId, entry.id);
+  const link = await supabase.storage.from(ATTACHMENTS).createSignedUrl(entry.path, SAVED_LINK_SECONDS);
+  if (link.error || !link.data?.signedUrl) return { ok: false, message: "The file did not finish uploading. Attach it again.", sent: null };
+
+  const { data: saved, error } = await supabase
+    .from("messages")
+    .insert({
+      conversation_id: entry.id,
+      sender_id: userId,
+      sender_name: me.name,
+      content: link.data.signedUrl,
+      type: isImageType(entry.mime) ? "image" : "file",
+      metadata: { fileName: entry.name, fileSize: entry.bytes, mimeType: entry.mime },
+    })
+    .select(MESSAGE_COLUMNS)
+    .single();
+  if (error) throw error;
+  try {
+    await textFirstUnread(supabase, entry.id, saved, me.name, people.filter((person) => person !== userId));
+    await supabase.from("conversations").update({ updated_at: new Date().toISOString() }).eq("id", entry.id);
+  } catch {
+    // The message is saved.
+  }
+  return { ok: true, message: "Sent.", sent: toMessage(saved, userId, new Map([[userId, me.name]])) };
+}
+
+/**
+ * A fresh link to open a photo or document. The message is read as the caller, so only someone in the
+ * conversation gets this far; the link itself is made with the system's own access because the saved files
+ * are private to their sender, and it lasts an hour.
+ */
+export async function chatAttachmentLink(supabase: Client, userId: string, messageId: string): Promise<z.infer<typeof AttachmentLinkOutput>> {
+  await requireActiveStaff(supabase, userId);
+  const { data: message, error } = await supabase.from("messages").select("id, conversation_id, content, type, metadata").eq("id", messageId).maybeSingle();
+  if (error) throw error;
+  if (!message?.conversation_id || (message.type !== "image" && message.type !== "file")) throw apiError(404, "This attachment was not found.");
+  await conversationFor(supabase, userId, message.conversation_id);
+  const image = message.type === "image";
+  const name = fileName(message.metadata) ?? (image ? "Photo" : "Document");
+  const path = attachmentPathOf(message.content);
+  if (!path) return { url: null, name, image };
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data } = await supabaseAdmin.storage.from(ATTACHMENTS).createSignedUrl(path, OPEN_LINK_SECONDS);
+  return { url: data?.signedUrl ?? null, name, image };
+}
+
+// ---- Calls ----
 
 const CALL_COLUMNS = "id, caller_id, callee_id, call_type, status, started_at, answered_at, ended_at, caller_name";
 
@@ -322,7 +448,7 @@ export async function callDesk(supabase: Client, userId: string): Promise<z.infe
       const outgoing = row.caller_id === userId;
       const other = outgoing ? row.callee_id : row.caller_id;
       const state = callStateLabel(row, userId);
-      return { id: row.id, userId: other, name: nameOf.get(other) ?? (!outgoing && row.caller_name?.trim() ? row.caller_name.trim() : "Colleague"), outgoing, state: state.label, missed: state.missed, at: stamp(row.started_at) };
+      return { video: row.call_type === "video", id: row.id, userId: other, name: nameOf.get(other) ?? (!outgoing && row.caller_name?.trim() ? row.caller_name.trim() : "Colleague"), outgoing, state: state.label, missed: state.missed, at: stamp(row.started_at) };
     }),
   };
 }
@@ -339,12 +465,13 @@ export async function incomingCall(supabase: Client, userId: string, now: Date =
     .limit(1);
   if (error) throw error;
   const row = data?.[0];
-  if (!row) return { call: null };
+  if (!row) return { call: null, group: await incomingGroupCall(supabase, userId, now) };
   const name = row.caller_name?.trim() || (await names(supabase, [row.caller_id])).get(row.caller_id) || "A colleague";
-  return { call: { id: row.id, callerId: row.caller_id, name, video: row.call_type === "video" } };
+  return { call: { id: row.id, callerId: row.caller_id, name, video: row.call_type === "video" }, group: null };
 }
 
-export async function placeCall(supabase: Client, userId: string, other: string, now: Date = new Date()): Promise<z.infer<typeof PlaceCallOutput>> {
+export async function placeCall(supabase: Client, userId: string, other: string, now: Date = new Date(), video = false): Promise<z.infer<typeof PlaceCallOutput>> {
+  const kind = video ? "video" : "audio";
   const me = await requireActiveStaff(supabase, userId);
   const person = await colleague(supabase, userId, other);
   const none = { callId: null, me: userId, name: person.name, iceServers: [] };
@@ -354,11 +481,11 @@ export async function placeCall(supabase: Client, userId: string, other: string,
   if (busyError) throw busyError;
   if (ringing && ringing.length > 0) return { ok: false, message: "You already have a call ringing. Finish it first.", ...none };
 
-  const { data: saved, error } = await supabase.from("call_sessions").insert({ caller_id: userId, callee_id: other, call_type: "audio", status: "ringing", caller_name: me.name }).select("id").single();
+  const { data: saved, error } = await supabase.from("call_sessions").insert({ caller_id: userId, callee_id: other, call_type: kind, status: "ringing", caller_name: me.name }).select("id").single();
   if (error) throw error;
 
   // Rings a phone whose app is closed, where push delivery is set up; the call goes ahead without it.
-  await supabase.functions.invoke("send-call-push", { body: { callId: saved.id, conversationId: null, callerName: me.name, callerId: userId, kind: "audio", calleeUserIds: [other] } }).catch(() => undefined);
+  await supabase.functions.invoke("send-call-push", { body: { callId: saved.id, conversationId: null, callerName: me.name, callerId: userId, kind, calleeUserIds: [other] } }).catch(() => undefined);
   return { ok: true, message: "Calling.", callId: saved.id, me: userId, name: person.name, iceServers: await iceServers(supabase) };
 }
 
@@ -417,4 +544,123 @@ export async function finishCall(supabase: Client, userId: string, entry: { id: 
     }
   }
   return { ok: true, message: "Call closed." };
+}
+
+// ---- Group calls ----
+
+const GROUP_COLUMNS = "id, host_id, call_type, title, status, conversation_id, started_at";
+
+/** The website's group calls: one saved call, one row per invited person; each device then connects to the others directly. */
+export async function startGroupCall(
+  supabase: Client,
+  userId: string,
+  entry: { userIds: string[]; video: boolean; conversationId?: string | undefined },
+): Promise<z.infer<typeof GroupCallOutput>> {
+  const me = await requireActiveStaff(supabase, userId);
+  const none = { callId: null, me: userId, myName: me.name, title: "Group call", video: entry.video, iceServers: [], people: [] };
+  const problem = groupCallProblem(userId, entry.userIds);
+  if (problem) return { ok: false, message: problem, ...none };
+  const staff = await directory(supabase);
+  const invited = [...new Set(entry.userIds.filter((id) => id !== userId))].map((id) => staff.find((person) => person.userId === id));
+  if (invited.some((person) => !person)) return { ok: false, message: "One of the people chosen is not on the active staff list.", ...none };
+  const people = invited.filter((person): person is Person => !!person).map((person) => ({ userId: person.userId, name: person.name }));
+
+  let title: string | null = null;
+  if (entry.conversationId) {
+    const { conversation } = await conversationFor(supabase, userId, entry.conversationId);
+    title = conversation.type === "group" ? (conversation.name?.trim() ?? null) : null;
+  }
+
+  const type = entry.video ? "video" : "audio";
+  const { data: call, error } = await supabase
+    .from("group_calls")
+    .insert({ host_id: userId, call_type: type, title, conversation_id: entry.conversationId ?? null, status: "ringing" })
+    .select("id")
+    .single();
+  if (error) throw error;
+  const { error: inviteError } = await supabase.from("group_call_participants").insert([
+    { call_id: call.id, user_id: userId, status: "joined", joined_at: new Date().toISOString() },
+    ...people.map((person) => ({ call_id: call.id, user_id: person.userId, status: "ringing" })),
+  ]);
+  if (inviteError) {
+    await supabase.from("group_calls").update({ status: "ended", ended_at: new Date().toISOString() }).eq("id", call.id);
+    return { ok: false, message: "The people chosen could not be invited. Try again.", ...none };
+  }
+  await supabase.from("group_calls").update({ status: "active" }).eq("id", call.id);
+  await supabase.functions
+    .invoke("send-call-push", { body: { callId: call.id, conversationId: entry.conversationId ?? null, callerName: me.name, callerId: userId, kind: type, calleeUserIds: people.map((person) => person.userId) } })
+    .catch(() => undefined);
+  return { ok: true, message: "Calling.", callId: call.id, me: userId, myName: me.name, title: title ?? "Group call", video: entry.video, iceServers: await iceServers(supabase), people };
+}
+
+async function groupCallRow(supabase: Client, id: string) {
+  // The saved records show a group call only to its host and the people invited to it.
+  const { data, error } = await supabase.from("group_calls").select(GROUP_COLUMNS).eq("id", id).maybeSingle();
+  if (error) throw error;
+  if (!data) throw apiError(404, "This call was not found.");
+  return data;
+}
+
+async function groupPeople(supabase: Client, userId: string, id: string) {
+  const { data, error } = await supabase.from("group_call_participants").select("user_id, status").eq("call_id", id);
+  if (error) throw error;
+  const rows = (data ?? []).filter((row) => row.user_id !== userId);
+  const nameOf = await names(supabase, rows.map((row) => row.user_id));
+  return rows.map((row) => ({ userId: row.user_id, name: nameOf.get(row.user_id) ?? "Colleague", joined: row.status === "joined" }));
+}
+
+/** The group call this person has been invited to and not yet answered, while it is still going. */
+async function incomingGroupCall(supabase: Client, userId: string, now: Date) {
+  const { data, error } = await supabase
+    .from("group_call_participants")
+    .select("call_id, created_at")
+    .eq("user_id", userId)
+    .eq("status", "ringing")
+    .gte("created_at", new Date(now.getTime() - GROUP_RING_WINDOW_MS).toISOString())
+    .order("created_at", { ascending: false })
+    .limit(1);
+  if (error || !data?.[0]) return null;
+  const { data: call } = await supabase.from("group_calls").select(GROUP_COLUMNS).eq("id", data[0].call_id).maybeSingle();
+  if (!call || call.status === "ended") return null;
+  const name = (await names(supabase, [call.host_id])).get(call.host_id) ?? "A colleague";
+  return { id: call.id, hostId: call.host_id, name, title: call.title?.trim() || null, video: call.call_type === "video" };
+}
+
+export async function joinGroupCall(supabase: Client, userId: string, id: string): Promise<z.infer<typeof GroupCallOutput>> {
+  const me = await requireActiveStaff(supabase, userId);
+  const call = await groupCallRow(supabase, id);
+  const video = call.call_type === "video";
+  const none = { callId: null, me: userId, myName: me.name, title: call.title?.trim() || "Group call", video, iceServers: [], people: [] };
+  if (call.status === "ended") return { ok: false, message: "This call has already ended.", ...none };
+  // Only someone invited has a row to mark; nobody adds themselves to a call.
+  const { data: joined, error } = await supabase
+    .from("group_call_participants")
+    .update({ status: "joined", joined_at: new Date().toISOString(), left_at: null })
+    .eq("call_id", id)
+    .eq("user_id", userId)
+    .select("id");
+  if (error) throw error;
+  if (!joined || joined.length === 0) return { ok: false, message: "You were not invited to this call.", ...none };
+  const people = (await groupPeople(supabase, userId, id)).map(({ userId: person, name }) => ({ userId: person, name }));
+  return { ok: true, message: "Joined.", ...none, callId: id, iceServers: await iceServers(supabase), people };
+}
+
+export async function groupCallState(supabase: Client, userId: string, id: string): Promise<z.infer<typeof GroupCallStateOutput>> {
+  const call = await groupCallRow(supabase, id);
+  return { over: call.status === "ended", people: await groupPeople(supabase, userId, id) };
+}
+
+/** Leaving or declining a group call. The call closes for everyone once nobody is left in it. */
+export async function leaveGroupCall(supabase: Client, userId: string, entry: { id: string; outcome: "left" | "declined" }): Promise<z.infer<typeof FinishCallOutput>> {
+  const call = await groupCallRow(supabase, entry.id);
+  const now = new Date().toISOString();
+  const change = entry.outcome === "declined" ? { status: "declined" } : { status: "left", left_at: now };
+  const { error } = await supabase.from("group_call_participants").update(change).eq("call_id", entry.id).eq("user_id", userId);
+  if (error) throw error;
+  if (call.status !== "ended") {
+    const { data: still } = await supabase.from("group_call_participants").select("user_id").eq("call_id", entry.id).eq("status", "joined").limit(1);
+    // Only the host's records may close the call; for anyone else this changes nothing and the host's device closes it.
+    if (still && still.length === 0) await supabase.from("group_calls").update({ status: "ended", ended_at: now }).eq("id", entry.id).eq("host_id", userId);
+  }
+  return { ok: true, message: entry.outcome === "declined" ? "Declined." : "You left the call." };
 }

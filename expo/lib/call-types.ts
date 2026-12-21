@@ -1,6 +1,6 @@
 import type { IceCandidate, SessionDescription } from "./call-signal";
 
-// The few parts of a voice connection the app uses, the same on a phone and in Quick view.
+// The few parts of a call's connection the app uses, the same on a phone and in Quick view.
 export interface TrackLike {
   enabled: boolean;
   stop(): void;
@@ -9,6 +9,7 @@ export interface TrackLike {
 export interface StreamLike {
   getTracks(): TrackLike[];
   getAudioTracks(): TrackLike[];
+  getVideoTracks(): TrackLike[];
 }
 
 export interface PeerLike {
@@ -34,10 +35,20 @@ export interface IceServer {
 
 export interface Rtc {
   peer(iceServers: IceServer[]): PeerLike;
-  /** Asks for the microphone; rejects when the person or the phone refuses. */
-  microphone(): Promise<StreamLike>;
+  /** Asks for the microphone, and the front camera for a video call; rejects when the person or the phone refuses. */
+  media(video: boolean): Promise<StreamLike>;
   description(value: SessionDescription): unknown;
   candidate(value: IceCandidate): unknown;
   /** Plays the other person's voice; returns how to stop it. */
   play(stream: StreamLike): () => void;
+  /** Switches between the front and back camera; false when this device cannot. */
+  flipCamera(stream: StreamLike): boolean;
+  /**
+   * Whether the sound can be moved between the earpiece and the loudspeaker. A browser plays aloud and has
+   * no earpiece, and an installed app from before this was added cannot switch either.
+   */
+  speakerControl: boolean;
+  /** Tells the phone a call has started (sound routing, screen kept on) or ended. */
+  session(on: boolean, speaker: boolean): void;
+  setSpeaker(on: boolean): void;
 }

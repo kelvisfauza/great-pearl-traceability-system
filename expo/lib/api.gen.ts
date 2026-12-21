@@ -419,6 +419,7 @@ export interface GetCallDeskOutput {
     outgoing: boolean;
     state: string;
     missed: boolean;
+    video?: boolean;
     at: string;
   }[];
 }
@@ -437,6 +438,18 @@ export function getCallState(input: GetCallStateInput): Promise<GetCallStateOutp
   return api.get<GetCallStateOutput>(`/api/public/call-state` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface GetChatAttachmentInput {
+  messageId: string;
+}
+export interface GetChatAttachmentOutput {
+  url: string | null;
+  name: string;
+  image: boolean;
+}
+export function getChatAttachment(input: GetChatAttachmentInput): Promise<GetChatAttachmentOutput> {
+  return api.get<GetChatAttachmentOutput>(`/api/public/chat-attachment` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface GetChatDeskOutput {
   unread: number;
   conversations: {
@@ -447,6 +460,7 @@ export interface GetChatDeskOutput {
     preview: string;
     lastAt: string | null;
     unread: number;
+    online?: boolean;
   }[];
 }
 export function getChatDesk(): Promise<GetChatDeskOutput> {
@@ -468,6 +482,12 @@ export interface GetChatThreadOutput {
   title: string;
   group: boolean;
   otherUserId: string | null;
+  status?: string;
+  online?: boolean;
+  members?: {
+    userId: string;
+    name: string;
+  }[];
   messages: {
     id: string;
     mine: boolean;
@@ -476,6 +496,11 @@ export interface GetChatThreadOutput {
     note: boolean;
     at: string;
     read: boolean;
+    attachment?: {
+      name: string;
+      image: boolean;
+      size: number | null;
+    } | null;
   }[];
   older: boolean;
 }
@@ -687,11 +712,33 @@ export function getEudrDocument(input: GetEudrDocumentInput): Promise<GetEudrDoc
   return api.get<GetEudrDocumentOutput>(`/api/public/eudr-document` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface GetGroupCallStateInput {
+  id: string;
+}
+export interface GetGroupCallStateOutput {
+  over: boolean;
+  people: {
+    userId: string;
+    name: string;
+    joined: boolean;
+  }[];
+}
+export function getGroupCallState(input: GetGroupCallStateInput): Promise<GetGroupCallStateOutput> {
+  return api.get<GetGroupCallStateOutput>(`/api/public/group-call` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface GetIncomingCallOutput {
   call: {
     id: string;
     callerId: string;
     name: string;
+    video: boolean;
+  } | null;
+  group?: {
+    id: string;
+    hostId: string;
+    name: string;
+    title: string | null;
     video: boolean;
   } | null;
 }
@@ -1545,6 +1592,43 @@ export function getTreasuryMovements(input: GetTreasuryMovementsInput): Promise<
   return api.get<GetTreasuryMovementsOutput>(`/api/public/treasury-movements` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface JoinGroupCallInput {
+  id: string;
+}
+export interface JoinGroupCallOutput {
+  ok: boolean;
+  message: string;
+  callId: string | null;
+  me: string;
+  myName: string;
+  title: string;
+  video: boolean;
+  iceServers: {
+    urls: string[];
+    username?: string;
+    credential?: string;
+  }[];
+  people: {
+    userId: string;
+    name: string;
+  }[];
+}
+export function joinGroupCall(input: JoinGroupCallInput): Promise<JoinGroupCallOutput> {
+  return api.put<JoinGroupCallOutput>(`/api/public/group-call`, input);
+}
+
+export interface LeaveGroupCallInput {
+  id: string;
+  outcome: "left" | "declined";
+}
+export interface LeaveGroupCallOutput {
+  ok: boolean;
+  message: string;
+}
+export function leaveGroupCall(input: LeaveGroupCallInput): Promise<LeaveGroupCallOutput> {
+  return api.delete<LeaveGroupCallOutput>(`/api/public/group-call` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface ListAssessmentApprovalsOutput {
   canApprove: boolean;
   waiting: {
@@ -1860,6 +1944,7 @@ export function openMyVault(input: OpenMyVaultInput): Promise<OpenMyVaultOutput>
 
 export interface PlaceCallInput {
   userId: string;
+  video?: boolean;
 }
 export interface PlaceCallOutput {
   ok: boolean;
@@ -2030,6 +2115,35 @@ export function saveDailyProcurementReport(input: SaveDailyProcurementReportInpu
   return api.post<SaveDailyProcurementReportOutput>(`/api/public/procurement-report`, input);
 }
 
+export interface SendChatAttachmentInput {
+  id: string;
+  path: string;
+  name: string;
+  mime: string;
+  bytes: number;
+}
+export interface SendChatAttachmentOutput {
+  ok: boolean;
+  message: string;
+  sent: {
+    id: string;
+    mine: boolean;
+    sender: string;
+    text: string;
+    note: boolean;
+    at: string;
+    read: boolean;
+    attachment?: {
+      name: string;
+      image: boolean;
+      size: number | null;
+    } | null;
+  } | null;
+}
+export function sendChatAttachment(input: SendChatAttachmentInput): Promise<SendChatAttachmentOutput> {
+  return api.put<SendChatAttachmentOutput>(`/api/public/chat-attachment`, input);
+}
+
 export interface SendChatMessageInput {
   id: string;
   text: string;
@@ -2045,6 +2159,11 @@ export interface SendChatMessageOutput {
     note: boolean;
     at: string;
     read: boolean;
+    attachment?: {
+      name: string;
+      image: boolean;
+      size: number | null;
+    } | null;
   } | null;
 }
 export function sendChatMessage(input: SendChatMessageInput): Promise<SendChatMessageOutput> {
@@ -2180,6 +2299,53 @@ export interface ShowMyWalletOutput {
 }
 export function showMyWallet(): Promise<ShowMyWalletOutput> {
   return api.post<ShowMyWalletOutput>(`/api/public/wallet`);
+}
+
+export interface StartChatAttachmentInput {
+  id: string;
+  name: string;
+  mime: string;
+  bytes: number;
+}
+export interface StartChatAttachmentOutput {
+  ok: boolean;
+  message: string;
+  uploadUrl: string | null;
+  path: string | null;
+}
+export function startChatAttachment(input: StartChatAttachmentInput): Promise<StartChatAttachmentOutput> {
+  return api.post<StartChatAttachmentOutput>(`/api/public/chat-attachment`, input);
+}
+
+export interface StartGroupCallInput {
+  /**
+   * @minItems 1
+   * @maxItems 20
+   */
+  userIds: string[];
+  video: boolean;
+  conversationId?: string;
+}
+export interface StartGroupCallOutput {
+  ok: boolean;
+  message: string;
+  callId: string | null;
+  me: string;
+  myName: string;
+  title: string;
+  video: boolean;
+  iceServers: {
+    urls: string[];
+    username?: string;
+    credential?: string;
+  }[];
+  people: {
+    userId: string;
+    name: string;
+  }[];
+}
+export function startGroupCall(input: StartGroupCallInput): Promise<StartGroupCallOutput> {
+  return api.post<StartGroupCallOutput>(`/api/public/group-call`, input);
 }
 
 export interface StartMyDepositInput {

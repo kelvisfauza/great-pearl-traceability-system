@@ -19,10 +19,10 @@ export function messageProblem(text: string): string | null {
   return null;
 }
 
-/** The words a message shows as on the phone; attachments stay on the website. */
-export function messageText(type: string, content: string): string {
-  if (type === "image") return "Photo (open it on the website)";
-  if (type === "file") return "File (open it on the website)";
+/** The words a message shows as in a list or beside its attachment. */
+export function messageText(type: string, content: string, fileName?: string | null): string {
+  if (type === "image") return "Photo";
+  if (type === "file") return fileName?.trim() || "Document";
   if (type === "call_recording") return "Call recording (listen on the website)";
   return content;
 }
@@ -44,6 +44,7 @@ export function callLogLabel(callType: string, outcome: CallOutcome, seconds: nu
 }
 
 export interface CallRowFacts {
+  call_type?: string | null;
   caller_id: string;
   callee_id: string;
   status: string;
@@ -66,7 +67,8 @@ export function callStateLabel(row: CallRowFacts, me: string): { label: string; 
   if (row.status === "active") return { label: "In progress", missed: false };
   if (row.status === "declined") return { label: outgoing ? "Declined" : "You declined", missed: false };
   if (row.status === "missed" || !row.answered_at) return outgoing ? { label: "No answer", missed: false } : { label: "Missed call", missed: true };
-  return { label: seconds ? `Voice call, ${clock(seconds)}` : "Voice call", missed: false };
+  const kind = row.call_type === "video" ? "Video call" : "Voice call";
+  return { label: seconds ? `${kind}, ${clock(seconds)}` : kind, missed: false };
 }
 
 /**
@@ -95,4 +97,75 @@ export function callLogOutcome(row: CallRowFacts): CallOutcome {
   if (row.status === "declined") return "declined";
   if (row.status === "missed" || !row.answered_at) return "missed";
   return "ended";
+}
+
+// ---- Attachments ----
+
+/** The largest photo or document a chat accepts from the phone. */
+export const ATTACHMENT_MAX_BYTES = 10 * 1024 * 1024;
+// The kinds the website's chat accepts: pictures, PDF, Word and plain text.
+const DOCUMENT_TYPES = new Set(["application/pdf", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "text/plain"]);
+const DOCUMENT_ENDINGS = /\.(pdf|doc|docx|txt)$/i;
+
+export const isImageType = (mime: string) => mime.toLowerCase().startsWith("image/");
+
+/** What stops a file from being attached, or null. */
+export function attachmentProblem(file: { name: string; mime: string; bytes: number }): string | null {
+  if (!file.name.trim()) return "This file has no name.";
+  if (!(file.bytes > 0)) return "This file is empty.";
+  if (file.bytes > ATTACHMENT_MAX_BYTES) return "This file is larger than 10 MB. Choose a smaller one.";
+  const mime = file.mime.toLowerCase();
+  if (isImageType(mime) || DOCUMENT_TYPES.has(mime) || (!mime && DOCUMENT_ENDINGS.test(file.name)) || (mime === "application/octet-stream" && DOCUMENT_ENDINGS.test(file.name))) return null;
+  return "Only photos, PDF, Word and text files can be attached.";
+}
+
+/** Where an uploaded file is kept, inside the sender's own folder; the same naming the website uses. */
+export function attachmentPath(userId: string, name: string, now: number): string {
+  const ending = (name.split(".").pop() ?? "").replace(/[^0-9A-Za-z]/g, "").slice(0, 8).toLowerCase() || "bin";
+  return `${userId}/${now}.${ending}`;
+}
+
+/** The stored file behind an attachment message, read from the link the message was saved with; null when it is not one of ours. */
+export function attachmentPathOf(content: string): string | null {
+  const found = /\/object\/(?:sign|public|authenticated)\/chat-attachments\/([^?#]+)/.exec(content);
+  if (!found?.[1]) return null;
+  try {
+    const path = decodeURIComponent(found[1]);
+    return path.includes("..") ? null : path;
+  } catch {
+    return null;
+  }
+}
+
+// ---- Last seen ----
+
+const ONLINE_FOR_MS = 120_000;
+
+/** The line under a colleague's name: online now, or when they were last seen, in Uganda time. */
+export function lastSeenLabel(status: string | null | undefined, lastSeen: string | null | undefined, now: Date = new Date()): { online: boolean; label: string } {
+  const seen = lastSeen ? Date.parse(lastSeen) : Number.NaN;
+  if (!Number.isFinite(seen)) return { online: false, label: "last seen a while ago" };
+  if (status !== "offline" && now.getTime() - seen < ONLINE_FOR_MS) return { online: true, label: "online" };
+  const zone = "Africa/Kampala";
+  const day = (date: Date) => date.toLocaleDateString("en-CA", { timeZone: zone });
+  const at = new Date(seen);
+  const time = at.toLocaleTimeString("en-GB", { timeZone: zone, hour: "2-digit", minute: "2-digit" });
+  if (day(at) === day(now)) return { online: false, label: `last seen today at ${time}` };
+  if (day(at) === day(new Date(now.getTime() - 86_400_000))) return { online: false, label: `last seen yesterday at ${time}` };
+  return { online: false, label: `last seen ${at.toLocaleDateString("en-GB", { timeZone: zone, day: "numeric", month: "short", year: "numeric" })}` };
+}
+
+// ---- Group calls ----
+
+/** The most people in one group call, the caller included; the website's own limit. */
+export const GROUP_CALL_LIMIT = 8;
+/** A group call nobody has joined for this long is no longer offered. */
+export const GROUP_RING_WINDOW_MS = 60_000;
+
+/** What stops a group call from starting, or null. `others` are the people invited, without the caller. */
+export function groupCallProblem(me: string, others: string[]): string | null {
+  const unique = new Set(others.filter((id) => id !== me));
+  if (unique.size === 0) return "Choose at least one colleague to call.";
+  if (unique.size + 1 > GROUP_CALL_LIMIT) return `A group call can have at most ${GROUP_CALL_LIMIT} people.`;
+  return null;
 }

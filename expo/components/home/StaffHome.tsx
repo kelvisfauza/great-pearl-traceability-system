@@ -240,37 +240,24 @@ export function StaffHome({ staff, deviceApproved }: { staff: Staff; deviceAppro
         )}
       </View>
 
-      <View className="mt-item flex-row gap-item">
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={unread > 0 ? `Messages, ${unread} unread` : "Messages"}
-          onPress={() => router.push("/messages")}
-          className="min-h-[72px] flex-1 justify-center rounded-card bg-card px-inset py-item active:opacity-70"
-        >
-          <View className="flex-row items-center gap-stack">
-            <Text className="flex-1 font-body-semibold">Messages</Text>
-            {unread > 0 ? (
-              <View className="min-w-[24px] items-center rounded-full bg-primary px-2 py-[2px]">
-                <Text className="text-xs font-body-semibold text-primary-foreground">{unread > 99 ? "99+" : unread}</Text>
-              </View>
-            ) : null}
-          </View>
-          <Text variant="caption" className="mt-inline">
-            {unread > 0 ? `${unread} unread` : "Chat with colleagues"}
-          </Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Calls"
-          onPress={() => router.push("/calls")}
-          className="min-h-[72px] flex-1 justify-center rounded-card bg-card px-inset py-item active:opacity-70"
-        >
-          <Text className="font-body-semibold">Calls</Text>
-          <Text variant="caption" className="mt-inline">
-            Ring a colleague
-          </Text>
-        </Pressable>
-      </View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={unread > 0 ? `Messages and calls, ${unread} unread` : "Messages and calls"}
+        onPress={() => router.push("/messages")}
+        className="mt-item min-h-[72px] justify-center rounded-card bg-card px-inset py-item active:opacity-70"
+      >
+        <View className="flex-row items-center gap-stack">
+          <Text className="flex-1 font-body-semibold">Messages and calls</Text>
+          {unread > 0 ? (
+            <View className="min-w-[24px] items-center rounded-full bg-primary px-2 py-[2px]">
+              <Text className="text-xs font-body-semibold text-primary-foreground">{unread > 99 ? "99+" : unread}</Text>
+            </View>
+          ) : null}
+        </View>
+        <Text variant="caption" className="mt-inline">
+          {unread > 0 ? `${unread} unread` : "Chat, voice and video call your colleagues"}
+        </Text>
+      </Pressable>
 
       <Button variant="tinted" className="mt-item min-h-[48px]" onPress={() => router.push("/departments")}>
         Departments

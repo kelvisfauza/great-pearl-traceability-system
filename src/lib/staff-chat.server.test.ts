@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { answerCall, finishCall, placeCall, sendChatMessage } from "./staff-chat.server";
+import { answerCall, finishCall, finishChatAttachment, joinGroupCall, placeCall, sendChatMessage, startChatAttachment, startGroupCall } from "./staff-chat.server";
 
 const ME = "11111111-1111-4111-8111-111111111111";
 const ALEX = "22222222-2222-4222-8222-222222222222";
@@ -9,7 +9,14 @@ const CHAT = "44444444-4444-4444-8444-444444444444";
 
 // A stand-in for the database and services: saves are recorded and answered from the test, so no real
 // message, call, text or ring is made.
-function fake(options: { call?: Record<string, unknown>; ringing?: boolean; noteExists?: boolean } = {}) {
+function fake(options: { call?: Record<string, unknown>; ringing?: boolean; noteExists?: boolean; uploaded?: boolean; groupStatus?: string; invited?: boolean } = {}) {
+  const signed: string[] = [];
+  const storage = {
+    from: () => ({
+      createSignedUploadUrl: (path: string) => (signed.push(path), Promise.resolve({ data: { signedUrl: `https://files.example/upload/${path}?token=t`, path, token: "t" }, error: null })),
+      createSignedUrl: (path: string) => Promise.resolve(options.uploaded === false ? { data: null, error: { message: "Object not found" } } : { data: { signedUrl: `https://files.example/storage/v1/object/sign/chat-attachments/${path}?token=t` }, error: null }),
+    }),
+  };
   const inserts: { table: string; value: unknown }[] = [];
   const updates: { table: string; value: Record<string, unknown>; filters: Record<string, unknown> }[] = [];
   const invoked: string[] = [];
@@ -37,6 +44,16 @@ function fake(options: { call?: Record<string, unknown>; ringing?: boolean; note
         if (filters["id"]) return { data: call, error: null };
         return { data: options.ringing ? [{ id: CALL }] : [], error: null };
       }
+      if (table === "group_calls") {
+        if (insert) return { data: { id: CALL }, error: null };
+        if (update) return { data: null, error: null };
+        return { data: { id: CALL, host_id: ALEX, call_type: "video", title: null, status: options.groupStatus ?? "active", conversation_id: null, started_at: "2026-12-21T10:00:00Z" }, error: null };
+      }
+      if (table === "group_call_participants") {
+        if (insert) return { data: null, error: null };
+        if (update) return { data: options.invited === false ? [] : [{ id: "row" }], error: null };
+        return { data: [{ user_id: ALEX, status: "joined" }, { user_id: ME, status: "ringing" }], error: null };
+      }
       if (table === "conversations") return { data: insert ? { id: CHAT } : filters["type"] ? [{ id: CHAT }] : { id: CHAT, name: null, type: "direct" }, error: null };
       if (table === "conversation_participants") {
         if (insert) return { data: null, error: null };
@@ -58,7 +75,7 @@ function fake(options: { call?: Record<string, unknown>; ringing?: boolean; note
   const rpc = (name: string) =>
     Promise.resolve({ data: name === "get_employee_directory" ? [{ auth_user_id: ALEX, name: "Alex Practice", department: "Quality", job_position: "Analyst" }, { auth_user_id: ME, name: "Practice Me", department: "Store", job_position: "Clerk" }] : [], error: null });
   const functions = { invoke: (name: string) => (invoked.push(name), Promise.resolve({ data: { iceServers: [{ urls: "turn:relay.example:3478", username: "u", credential: "c" }] }, error: null })) };
-  return { client: { from, rpc, functions } as never, inserts, updates, invoked, current: () => call };
+  return { client: { from, rpc, functions, storage } as never, inserts, updates, invoked, signed, current: () => call };
 }
 
 describe("phone messages", () => {
@@ -69,6 +86,57 @@ describe("phone messages", () => {
     const sent = await sendChatMessage(db.client, ME, { id: CHAT, text: " Lot 14 is ready " });
     expect(sent).toMatchObject({ ok: true, sent: { mine: true, text: "Lot 14 is ready" } });
     expect(db.inserts[0]).toEqual({ table: "messages", value: { conversation_id: CHAT, sender_id: ME, sender_name: "Practice Me", content: "Lot 14 is ready", type: "text" } });
+  });
+});
+
+describe("phone attachments", () => {
+  const file = { id: CHAT, name: "Contract.pdf", mime: "application/pdf", bytes: 2048 };
+
+  it("prepares an upload only inside the sender's own folder, and refuses a file that is not allowed", async () => {
+    const db = fake();
+    const started = await startChatAttachment(db.client, ME, file, new Date(1700));
+    expect(started).toMatchObject({ ok: true, path: `${ME}/1700.pdf` });
+    expect(db.signed).toEqual([`${ME}/1700.pdf`]);
+    expect(await startChatAttachment(db.client, ME, { ...file, name: "tool.exe", mime: "application/octet-stream" })).toMatchObject({ ok: false, uploadUrl: null });
+    expect(db.signed).toHaveLength(1);
+  });
+
+  it("saves the message in the website's form, and never for someone else's file or one that did not arrive", async () => {
+    const db = fake();
+    expect(await finishChatAttachment(db.client, ME, { ...file, path: `${ALEX}/1.pdf` })).toMatchObject({ ok: false, sent: null });
+    expect(await finishChatAttachment(fake({ uploaded: false }).client, ME, { ...file, path: `${ME}/1.pdf` })).toMatchObject({ ok: false, sent: null });
+    expect(db.inserts).toHaveLength(0);
+    expect(await finishChatAttachment(db.client, ME, { ...file, path: `${ME}/1.pdf` })).toMatchObject({ ok: true });
+    expect(db.inserts[0]).toEqual({
+      table: "messages",
+      value: { conversation_id: CHAT, sender_id: ME, sender_name: "Practice Me", content: `https://files.example/storage/v1/object/sign/chat-attachments/${ME}/1.pdf?token=t`, type: "file", metadata: { fileName: "Contract.pdf", fileSize: 2048, mimeType: "application/pdf" } },
+    });
+  });
+});
+
+describe("phone group calls", () => {
+  it("saves the call with the host joined and everyone else ringing", async () => {
+    const db = fake();
+    const started = await startGroupCall(db.client, ME, { userIds: [ALEX, ALEX], video: true });
+    expect(started).toMatchObject({ ok: true, callId: CALL, video: true, people: [{ userId: ALEX, name: "Alex Practice" }] });
+    expect(db.inserts[0]).toEqual({ table: "group_calls", value: { host_id: ME, call_type: "video", title: null, conversation_id: null, status: "ringing" } });
+    expect(db.inserts[1]?.value).toMatchObject([{ call_id: CALL, user_id: ME, status: "joined" }, { call_id: CALL, user_id: ALEX, status: "ringing" }]);
+    expect(db.invoked).toContain("send-call-push");
+  });
+
+  it("refuses a call with nobody else, or with someone who is not active staff", async () => {
+    const db = fake();
+    expect(await startGroupCall(db.client, ME, { userIds: [ME], video: false })).toMatchObject({ ok: false, message: "Choose at least one colleague to call." });
+    expect(await startGroupCall(db.client, ME, { userIds: [CHAT], video: false })).toMatchObject({ ok: false, callId: null });
+    expect(db.inserts).toHaveLength(0);
+  });
+
+  it("lets only an invited person join, and nobody join a call that has ended", async () => {
+    expect(await joinGroupCall(fake().client, ME, CALL)).toMatchObject({ ok: true, callId: CALL, video: true, people: [{ userId: ALEX }] });
+    expect(await joinGroupCall(fake({ invited: false }).client, ME, CALL)).toMatchObject({ ok: false, message: "You were not invited to this call." });
+    const ended = fake({ groupStatus: "ended" });
+    expect(await joinGroupCall(ended.client, ME, CALL)).toMatchObject({ ok: false, message: "This call has already ended." });
+    expect(ended.updates).toHaveLength(0);
   });
 });
 

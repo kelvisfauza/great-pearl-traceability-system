@@ -11,6 +11,8 @@ const Message = z.object({
   note: z.boolean(),
   at: Stamp,
   read: z.boolean(),
+  // A photo or document sent with the message; the phone asks for a link to it when it is opened.
+  attachment: z.object({ name: z.string(), image: z.boolean(), size: z.number().nullable() }).nullable().optional(),
 });
 
 export const ChatSummaryOutput = z.object({ unread: z.number() });
@@ -26,6 +28,8 @@ export const ChatDeskOutput = z.object({
       preview: z.string(),
       lastAt: Stamp.nullable(),
       unread: z.number(),
+      // The other person in a private chat is using the system right now.
+      online: z.boolean().optional(),
     }),
   ),
 });
@@ -37,6 +41,11 @@ export const ChatThreadOutput = z.object({
   group: z.boolean(),
   // The other person in a private chat, so they can be called from the conversation.
   otherUserId: z.uuid().nullable(),
+  // Under the name: online or last seen for one person, the members for a group.
+  status: z.string().optional(),
+  online: z.boolean().optional(),
+  // Everyone else in the conversation, for starting a group call.
+  members: z.array(z.object({ userId: z.uuid(), name: z.string() })).optional(),
   messages: z.array(Message),
   // True when older messages exist than the ones listed.
   older: z.boolean(),
@@ -64,6 +73,7 @@ export const CallDeskOutput = z.object({
       outgoing: z.boolean(),
       state: z.string(),
       missed: z.boolean(),
+      video: z.boolean().optional(),
       at: Stamp,
     }),
   ),
@@ -71,9 +81,11 @@ export const CallDeskOutput = z.object({
 
 export const IncomingCallOutput = z.object({
   call: z.object({ id: z.uuid(), callerId: z.uuid(), name: z.string(), video: z.boolean() }).nullable(),
+  // A group call this person has been invited to and has not answered.
+  group: z.object({ id: z.uuid(), hostId: z.uuid(), name: z.string(), title: z.string().nullable(), video: z.boolean() }).nullable().optional(),
 });
 
-export const PlaceCallInput = z.object({ userId: z.uuid() });
+export const PlaceCallInput = z.object({ userId: z.uuid(), video: z.boolean().optional() });
 export const PlaceCallOutput = z.object({
   ok: z.boolean(),
   message: z.string(),
@@ -89,3 +101,30 @@ export const CallStateOutput = z.object({ status: z.string(), over: z.boolean() 
 
 export const FinishCallInput = z.object({ id: z.uuid(), outcome: z.enum(["declined", "ended", "missed"]) });
 export const FinishCallOutput = z.object({ ok: z.boolean(), message: z.string() });
+
+// ---- Attachments ----
+
+export const StartAttachmentInput = z.object({ id: z.uuid(), name: z.string().trim().min(1).max(200), mime: z.string().max(120), bytes: z.number().int().positive() });
+export const StartAttachmentOutput = z.object({ ok: z.boolean(), message: z.string(), uploadUrl: z.string().nullable(), path: z.string().nullable() });
+export const FinishAttachmentInput = z.object({ id: z.uuid(), path: z.string().min(3).max(300), name: z.string().trim().min(1).max(200), mime: z.string().max(120), bytes: z.number().int().positive() });
+export const AttachmentLinkInput = z.object({ messageId: z.uuid() });
+export const AttachmentLinkOutput = z.object({ url: z.string().nullable(), name: z.string(), image: z.boolean() });
+
+// ---- Group calls ----
+
+const CallPerson = z.object({ userId: z.uuid(), name: z.string() });
+export const StartGroupCallInput = z.object({ userIds: z.array(z.uuid()).min(1).max(20), video: z.boolean(), conversationId: z.uuid().optional() });
+export const GroupCallOutput = z.object({
+  ok: z.boolean(),
+  message: z.string(),
+  callId: z.uuid().nullable(),
+  me: z.uuid(),
+  myName: z.string(),
+  title: z.string(),
+  video: z.boolean(),
+  iceServers: z.array(IceServer),
+  // Everyone else invited to the call, whether or not they have joined yet.
+  people: z.array(CallPerson),
+});
+export const GroupCallStateOutput = z.object({ over: z.boolean(), people: z.array(z.object({ userId: z.uuid(), name: z.string(), joined: z.boolean() })) });
+export const LeaveGroupCallInput = z.object({ id: z.uuid(), outcome: z.enum(["left", "declined"]) });

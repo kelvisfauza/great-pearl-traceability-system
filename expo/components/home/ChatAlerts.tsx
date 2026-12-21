@@ -1,4 +1,4 @@
-import { useRouter } from "expo-router";
+import { usePathname, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
 
@@ -19,6 +19,10 @@ export function ChatAlerts() {
   const ready = phase.kind === "ready";
   const email = phase.kind === "ready" ? phase.staff.email : null;
   const seen = useRef<number | null>(null);
+  // Someone already reading their chats needs no alert laid over the message box.
+  const pathname = usePathname();
+  const reading = useRef(false);
+  reading.current = pathname.startsWith("/message");
   const [planned, setPlanned] = useState<Planned<"message">[]>([]);
 
   const open = useCallback(() => router.push("/messages"), [router]);
@@ -41,7 +45,7 @@ export function ChatAlerts() {
       if (stopped) return;
       const message = unreadAlert(seen.current, unread);
       seen.current = unread;
-      if (!message) return;
+      if (!message || reading.current) return;
       toast.show({ message, symbol: "message", action: { label: "Open", onPress: open }, duration: 8000 });
       setPlanned([{ id: "unread", kind: "message", title: message, body: "Open Messages to read.", at: new Date(Date.now() + 1500) }]);
     };

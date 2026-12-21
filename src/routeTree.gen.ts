@@ -143,6 +143,7 @@ import { Route as ApiPublicCallIncomingRouteImport } from './routes/api/public/c
 import { Route as ApiPublicCallStateRouteImport } from './routes/api/public/call-state'
 import { Route as ApiPublicCallsRouteImport } from './routes/api/public/calls'
 import { Route as ApiPublicChatRouteImport } from './routes/api/public/chat'
+import { Route as ApiPublicChatAttachmentRouteImport } from './routes/api/public/chat-attachment'
 import { Route as ApiPublicChatPeopleRouteImport } from './routes/api/public/chat-people'
 import { Route as ApiPublicChatSummaryRouteImport } from './routes/api/public/chat-summary'
 import { Route as ApiPublicChatThreadRouteImport } from './routes/api/public/chat-thread'
@@ -152,6 +153,7 @@ import { Route as ApiPublicClearanceConfirmationRouteImport } from './routes/api
 import { Route as ApiPublicDispatchRouteImport } from './routes/api/public/dispatch'
 import { Route as ApiPublicEudrDeskRouteImport } from './routes/api/public/eudr-desk'
 import { Route as ApiPublicEudrDocumentRouteImport } from './routes/api/public/eudr-document'
+import { Route as ApiPublicGroupCallRouteImport } from './routes/api/public/group-call'
 import { Route as ApiPublicInventoryBatchRouteImport } from './routes/api/public/inventory-batch'
 import { Route as ApiPublicInventoryStockRouteImport } from './routes/api/public/inventory-stock'
 import { Route as ApiPublicItAccountsRouteImport } from './routes/api/public/it-accounts'
@@ -899,6 +901,11 @@ const ApiPublicChatRoute = ApiPublicChatRouteImport.update({
   path: '/api/public/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicChatAttachmentRoute = ApiPublicChatAttachmentRouteImport.update({
+  id: '/api/public/chat-attachment',
+  path: '/api/public/chat-attachment',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicChatPeopleRoute = ApiPublicChatPeopleRouteImport.update({
   id: '/api/public/chat-people',
   path: '/api/public/chat-people',
@@ -944,6 +951,11 @@ const ApiPublicEudrDeskRoute = ApiPublicEudrDeskRouteImport.update({
 const ApiPublicEudrDocumentRoute = ApiPublicEudrDocumentRouteImport.update({
   id: '/api/public/eudr-document',
   path: '/api/public/eudr-document',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicGroupCallRoute = ApiPublicGroupCallRouteImport.update({
+  id: '/api/public/group-call',
+  path: '/api/public/group-call',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicInventoryBatchRoute = ApiPublicInventoryBatchRouteImport.update({
@@ -1477,6 +1489,7 @@ export interface FileRoutesByFullPath {
   '/api/public/call-state': typeof ApiPublicCallStateRoute
   '/api/public/calls': typeof ApiPublicCallsRoute
   '/api/public/chat': typeof ApiPublicChatRoute
+  '/api/public/chat-attachment': typeof ApiPublicChatAttachmentRoute
   '/api/public/chat-people': typeof ApiPublicChatPeopleRoute
   '/api/public/chat-summary': typeof ApiPublicChatSummaryRoute
   '/api/public/chat-thread': typeof ApiPublicChatThreadRoute
@@ -1486,6 +1499,7 @@ export interface FileRoutesByFullPath {
   '/api/public/dispatch': typeof ApiPublicDispatchRoute
   '/api/public/eudr-desk': typeof ApiPublicEudrDeskRoute
   '/api/public/eudr-document': typeof ApiPublicEudrDocumentRoute
+  '/api/public/group-call': typeof ApiPublicGroupCallRoute
   '/api/public/inventory-batch': typeof ApiPublicInventoryBatchRoute
   '/api/public/inventory-stock': typeof ApiPublicInventoryStockRoute
   '/api/public/it-accounts': typeof ApiPublicItAccountsRouteWithChildren
@@ -1697,6 +1711,7 @@ export interface FileRoutesByTo {
   '/api/public/call-state': typeof ApiPublicCallStateRoute
   '/api/public/calls': typeof ApiPublicCallsRoute
   '/api/public/chat': typeof ApiPublicChatRoute
+  '/api/public/chat-attachment': typeof ApiPublicChatAttachmentRoute
   '/api/public/chat-people': typeof ApiPublicChatPeopleRoute
   '/api/public/chat-summary': typeof ApiPublicChatSummaryRoute
   '/api/public/chat-thread': typeof ApiPublicChatThreadRoute
@@ -1706,6 +1721,7 @@ export interface FileRoutesByTo {
   '/api/public/dispatch': typeof ApiPublicDispatchRoute
   '/api/public/eudr-desk': typeof ApiPublicEudrDeskRoute
   '/api/public/eudr-document': typeof ApiPublicEudrDocumentRoute
+  '/api/public/group-call': typeof ApiPublicGroupCallRoute
   '/api/public/inventory-batch': typeof ApiPublicInventoryBatchRoute
   '/api/public/inventory-stock': typeof ApiPublicInventoryStockRoute
   '/api/public/it-accounts': typeof ApiPublicItAccountsRouteWithChildren
@@ -1918,6 +1934,7 @@ export interface FileRoutesById {
   '/api/public/call-state': typeof ApiPublicCallStateRoute
   '/api/public/calls': typeof ApiPublicCallsRoute
   '/api/public/chat': typeof ApiPublicChatRoute
+  '/api/public/chat-attachment': typeof ApiPublicChatAttachmentRoute
   '/api/public/chat-people': typeof ApiPublicChatPeopleRoute
   '/api/public/chat-summary': typeof ApiPublicChatSummaryRoute
   '/api/public/chat-thread': typeof ApiPublicChatThreadRoute
@@ -1927,6 +1944,7 @@ export interface FileRoutesById {
   '/api/public/dispatch': typeof ApiPublicDispatchRoute
   '/api/public/eudr-desk': typeof ApiPublicEudrDeskRoute
   '/api/public/eudr-document': typeof ApiPublicEudrDocumentRoute
+  '/api/public/group-call': typeof ApiPublicGroupCallRoute
   '/api/public/inventory-batch': typeof ApiPublicInventoryBatchRoute
   '/api/public/inventory-stock': typeof ApiPublicInventoryStockRoute
   '/api/public/it-accounts': typeof ApiPublicItAccountsRouteWithChildren
@@ -2140,6 +2158,7 @@ export interface FileRouteTypes {
     | '/api/public/call-state'
     | '/api/public/calls'
     | '/api/public/chat'
+    | '/api/public/chat-attachment'
     | '/api/public/chat-people'
     | '/api/public/chat-summary'
     | '/api/public/chat-thread'
@@ -2149,6 +2168,7 @@ export interface FileRouteTypes {
     | '/api/public/dispatch'
     | '/api/public/eudr-desk'
     | '/api/public/eudr-document'
+    | '/api/public/group-call'
     | '/api/public/inventory-batch'
     | '/api/public/inventory-stock'
     | '/api/public/it-accounts'
@@ -2360,6 +2380,7 @@ export interface FileRouteTypes {
     | '/api/public/call-state'
     | '/api/public/calls'
     | '/api/public/chat'
+    | '/api/public/chat-attachment'
     | '/api/public/chat-people'
     | '/api/public/chat-summary'
     | '/api/public/chat-thread'
@@ -2369,6 +2390,7 @@ export interface FileRouteTypes {
     | '/api/public/dispatch'
     | '/api/public/eudr-desk'
     | '/api/public/eudr-document'
+    | '/api/public/group-call'
     | '/api/public/inventory-batch'
     | '/api/public/inventory-stock'
     | '/api/public/it-accounts'
@@ -2580,6 +2602,7 @@ export interface FileRouteTypes {
     | '/api/public/call-state'
     | '/api/public/calls'
     | '/api/public/chat'
+    | '/api/public/chat-attachment'
     | '/api/public/chat-people'
     | '/api/public/chat-summary'
     | '/api/public/chat-thread'
@@ -2589,6 +2612,7 @@ export interface FileRouteTypes {
     | '/api/public/dispatch'
     | '/api/public/eudr-desk'
     | '/api/public/eudr-document'
+    | '/api/public/group-call'
     | '/api/public/inventory-batch'
     | '/api/public/inventory-stock'
     | '/api/public/it-accounts'
@@ -2801,6 +2825,7 @@ export interface RootRouteChildren {
   ApiPublicCallStateRoute: typeof ApiPublicCallStateRoute
   ApiPublicCallsRoute: typeof ApiPublicCallsRoute
   ApiPublicChatRoute: typeof ApiPublicChatRoute
+  ApiPublicChatAttachmentRoute: typeof ApiPublicChatAttachmentRoute
   ApiPublicChatPeopleRoute: typeof ApiPublicChatPeopleRoute
   ApiPublicChatSummaryRoute: typeof ApiPublicChatSummaryRoute
   ApiPublicChatThreadRoute: typeof ApiPublicChatThreadRoute
@@ -2810,6 +2835,7 @@ export interface RootRouteChildren {
   ApiPublicDispatchRoute: typeof ApiPublicDispatchRoute
   ApiPublicEudrDeskRoute: typeof ApiPublicEudrDeskRoute
   ApiPublicEudrDocumentRoute: typeof ApiPublicEudrDocumentRoute
+  ApiPublicGroupCallRoute: typeof ApiPublicGroupCallRoute
   ApiPublicInventoryBatchRoute: typeof ApiPublicInventoryBatchRoute
   ApiPublicInventoryStockRoute: typeof ApiPublicInventoryStockRoute
   ApiPublicItAccountsRoute: typeof ApiPublicItAccountsRouteWithChildren
@@ -3824,6 +3850,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicChatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/chat-attachment': {
+      id: '/api/public/chat-attachment'
+      path: '/api/public/chat-attachment'
+      fullPath: '/api/public/chat-attachment'
+      preLoaderRoute: typeof ApiPublicChatAttachmentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/chat-people': {
       id: '/api/public/chat-people'
       path: '/api/public/chat-people'
@@ -3885,6 +3918,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/eudr-document'
       fullPath: '/api/public/eudr-document'
       preLoaderRoute: typeof ApiPublicEudrDocumentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/group-call': {
+      id: '/api/public/group-call'
+      path: '/api/public/group-call'
+      fullPath: '/api/public/group-call'
+      preLoaderRoute: typeof ApiPublicGroupCallRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/inventory-batch': {
@@ -4583,6 +4623,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicCallStateRoute: ApiPublicCallStateRoute,
   ApiPublicCallsRoute: ApiPublicCallsRoute,
   ApiPublicChatRoute: ApiPublicChatRoute,
+  ApiPublicChatAttachmentRoute: ApiPublicChatAttachmentRoute,
   ApiPublicChatPeopleRoute: ApiPublicChatPeopleRoute,
   ApiPublicChatSummaryRoute: ApiPublicChatSummaryRoute,
   ApiPublicChatThreadRoute: ApiPublicChatThreadRoute,
@@ -4592,6 +4633,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicDispatchRoute: ApiPublicDispatchRoute,
   ApiPublicEudrDeskRoute: ApiPublicEudrDeskRoute,
   ApiPublicEudrDocumentRoute: ApiPublicEudrDocumentRoute,
+  ApiPublicGroupCallRoute: ApiPublicGroupCallRoute,
   ApiPublicInventoryBatchRoute: ApiPublicInventoryBatchRoute,
   ApiPublicInventoryStockRoute: ApiPublicInventoryStockRoute,
   ApiPublicItAccountsRoute: ApiPublicItAccountsRouteWithChildren,

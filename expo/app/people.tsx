@@ -5,6 +5,7 @@ import { FlatList, KeyboardAvoidingView, Platform, Pressable, View } from "react
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { CALLS_UNAVAILABLE, useCalls } from "@/components/calls/CallProvider";
+import { IconButton } from "@/components/chat/IconButton";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
@@ -22,8 +23,11 @@ type State = { kind: "loading" } | { kind: "error"; message: string } | { kind: 
 /** Choosing a colleague to message or to call. */
 export default function PeopleScreen() {
   const { phase, retry: recheckSession } = useStaffSession();
-  const params = useLocalSearchParams<{ mode?: string }>();
+  const params = useLocalSearchParams<{ mode?: string; with?: string }>();
   const calling = params.mode === "call";
+  const grouping = params.mode === "group";
+  // The people chosen for a group call; the person whose chat it was started from is already in.
+  const [chosen, setChosen] = useState<string[]>(typeof params.with === "string" && params.with ? [params.with] : []);
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
@@ -57,6 +61,7 @@ export default function PeopleScreen() {
 
   const choose = useCallback(
     async (person: Person) => {
+      if (grouping) return setChosen((list) => (list.includes(person.userId) ? list.filter((entry) => entry !== person.userId) : [...list, person.userId]));
       if (calling) return calls.startCall({ userId: person.userId, name: person.name });
       if (opening) return;
       setOpening(person.userId);
@@ -70,15 +75,23 @@ export default function PeopleScreen() {
         setOpening(null);
       }
     },
-    [calling, calls, opening, recheckSession, router, toast],
+    [calling, calls, grouping, opening, recheckSession, router, toast],
   );
+
+  const startGroup = (video: boolean) => {
+    if (state.kind !== "ready") return;
+    const people = state.people.filter((person) => chosen.includes(person.userId)).map((person) => ({ userId: person.userId, name: person.name }));
+    if (people.length === 0) return;
+    router.back();
+    calls.startGroupCall({ people, video });
+  };
 
   if (!ready) return <Redirect href="/" />;
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <View className="flex-1 bg-background">
-        <Stack.Screen options={{ headerShown: true, title: calling ? "Call a colleague" : "New message", headerBackTitle: "Back" }} />
+        <Stack.Screen options={{ headerShown: true, title: grouping ? "Group call" : calling ? "New call" : "New chat", headerBackTitle: "Back" }} />
         <FlatList
           data={people}
           keyExtractor={(row) => row.userId}
@@ -87,10 +100,15 @@ export default function PeopleScreen() {
           ItemSeparatorComponent={Gap}
           ListHeaderComponent={
             <View>
-              {calling && !calls.available ? (
+              {(calling || grouping) && !calls.available ? (
                 <View className="mb-item rounded-card bg-card p-inset">
                   <Text>{CALLS_UNAVAILABLE}</Text>
                 </View>
+              ) : null}
+              {grouping ? (
+                <Text variant="caption" className="mb-item">
+                  Choose up to 7 colleagues, then start the call below.
+                </Text>
               ) : null}
               <Input accessibilityLabel="Search colleagues" placeholder="Search name or department" value={search} onChangeText={setSearch} autoCorrect={false} returnKeyType="search" className="mb-item" />
               {state.kind === "loading" ? (
@@ -120,23 +138,44 @@ export default function PeopleScreen() {
               </View>
             ) : undefined
           }
-          contentContainerStyle={[readable, { paddingTop: space.margin, paddingBottom: insets.bottom + space.group, paddingLeft: insets.left + space.margin, paddingRight: insets.right + space.margin }]}
-          renderItem={({ item }) => (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`${calling ? "Call" : "Message"} ${item.name}`}
-              disabled={opening !== null}
-              onPress={() => void choose(item)}
-              className="min-h-[60px] flex-row items-center gap-item rounded-card bg-card px-inset py-item active:opacity-70"
-            >
-              <View className="flex-1">
-                <Text className="font-body-semibold">{item.name}</Text>
-                <Text variant="caption">{[item.position, item.department].filter(Boolean).join(", ") || "Staff"}</Text>
+          contentContainerStyle={[readable, { paddingTop: space.margin, paddingBottom: (grouping ? 0 : insets.bottom) + space.group, paddingLeft: insets.left + space.margin, paddingRight: insets.right + space.margin }]}
+          renderItem={({ item }) => {
+            const picked = chosen.includes(item.userId);
+            return (
+              <View className="min-h-[60px] flex-row items-center gap-stack rounded-card bg-card pl-inset pr-stack">
+                <Pressable
+                  accessibilityRole={grouping ? "checkbox" : "button"}
+                  {...(grouping ? { "aria-checked": picked } : {})}
+                  accessibilityLabel={grouping ? item.name : `${calling ? "Voice call" : "Message"} ${item.name}`}
+                  disabled={opening !== null}
+                  onPress={() => void choose(item)}
+                  className="min-h-[60px] flex-1 flex-row items-center gap-item py-item active:opacity-70"
+                >
+                  <View className="flex-1">
+                    <Text className="font-body-semibold">{item.name}</Text>
+                    <Text variant="caption">{[item.position, item.department].filter(Boolean).join(", ") || "Staff"}</Text>
+                  </View>
+                  <SymbolView
+                    {...symbolProps(grouping ? (picked ? "checkmark.circle.fill" : "circle") : calling ? "phone.fill" : "message", grouping ? { android: picked ? "check_circle" : "radio_button_unchecked" } : {})}
+                    size={22}
+                    tintColor={colors.primary}
+                  />
+                </Pressable>
+                {calling ? <IconButton symbol="video" label={`Video call ${item.name}`} onPress={() => calls.startCall({ userId: item.userId, name: item.name, video: true })} /> : null}
               </View>
-              <SymbolView {...symbolProps(calling ? "phone.fill" : "message")} size={20} tintColor={colors.primary} />
-            </Pressable>
-          )}
+            );
+          }}
         />
+        {grouping ? (
+          <View className="flex-row gap-stack border-t-hairline border-border bg-background" style={{ paddingTop: space.item, paddingBottom: insets.bottom + space.item, paddingLeft: insets.left + space.margin, paddingRight: insets.right + space.margin }}>
+            <Button className="min-h-[52px] flex-1" disabled={chosen.length === 0} onPress={() => startGroup(false)}>
+              {`Voice call (${chosen.length})`}
+            </Button>
+            <Button variant="tinted" className="min-h-[52px] flex-1" disabled={chosen.length === 0} onPress={() => startGroup(true)}>
+              Video call
+            </Button>
+          </View>
+        ) : null}
       </View>
     </KeyboardAvoidingView>
   );
