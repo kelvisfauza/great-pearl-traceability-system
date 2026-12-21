@@ -298,9 +298,10 @@
 - [x] Sampling Orders and Approvals in the Departments menu now open their phone screens (they opened the website before).
 - [x] Trade: set the day's buying prices on the phone (station prices, quality basis, international figures, text-suppliers choice), sent for approval through the website's own request and email. Rule tests pass; tried in the phone preview with practice answers only, so no real prices were sent.
 - [x] Buying-price reminders on the phone (08:00, 11:00 for today; 19:15 for tomorrow), shown on the home screen and lock screen also while the app is closed, skipping a day whose prices are in. Not tried on a real phone.
-- [x] Departments menu lists only pages with a phone screen, plus Sales & Marketing and Lunch Allowances, which still open the website.
+- [x] Departments menu lists only pages with a phone screen, plus Lunch Allowances, which still opens the website.
 - [x] Dashboard phone screen: bought today against yesterday, the earlier six days, this month against last month, from saved Store deliveries (view only). Rule tests pass; tried in the phone preview with practice figures only. Revenue left out: the cash records hold no income entries, so the website's Today's Revenue card always reads zero — owner to say where income should come from.
-- [ ] Sales & Marketing phone screen — not built yet.
+- [x] Sales & Marketing phone screen: the month's kilograms and value sold against last month, saved sales with search, customers with their sales, and adding a customer. Rule tests pass; tried in the phone preview with practice records only.
+- [ ] Sales & Marketing on the phone: recording a sale (it takes the coffee off store stock at once), delivery notes, contracts and campaigns stay on the website — owner to say if the phone should record sales.
 - [ ] Lunch Allowances phone screen (Admin marks, Finance releases) — not built yet.
 - [ ] Approvals on the phone still leave out Finance approve-and-pay, loans, instant withdrawals, edit requests and leave (see above).
 

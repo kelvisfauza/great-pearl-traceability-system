@@ -65,6 +65,60 @@
       }
     },
     {
+      "name": "addSalesCustomer",
+      "method": "POST",
+      "path": "/api/public/sales-customers",
+      "file": "src/routes/api/public/sales-customers.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "country": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "email": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 30
+          }
+        },
+        "required": [
+          "name",
+          "country",
+          "email"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "answerCall",
       "method": "POST",
       "path": "/api/public/call-incoming",
@@ -7006,6 +7060,161 @@
       }
     },
     {
+      "name": "getSalesDesk",
+      "method": "GET",
+      "path": "/api/public/sales",
+      "file": "src/routes/api/public/sales.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "search": {
+            "type": "string",
+            "maxLength": 100
+          }
+        }
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string"
+          },
+          "thisMonth": {
+            "type": "object",
+            "properties": {
+              "kg": {
+                "type": "number"
+              },
+              "value": {
+                "type": "number"
+              },
+              "sales": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "kg",
+              "value",
+              "sales"
+            ],
+            "additionalProperties": false
+          },
+          "lastMonth": {
+            "type": "object",
+            "properties": {
+              "kg": {
+                "type": "number"
+              },
+              "value": {
+                "type": "number"
+              },
+              "sales": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "kg",
+              "value",
+              "sales"
+            ],
+            "additionalProperties": false
+          },
+          "matching": {
+            "type": "number"
+          },
+          "sales": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "customer": {
+                  "type": "string"
+                },
+                "coffeeType": {
+                  "type": "string"
+                },
+                "kg": {
+                  "type": "number"
+                },
+                "unitPrice": {
+                  "type": "number"
+                },
+                "total": {
+                  "type": "number"
+                },
+                "moisture": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "truck": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "driver": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "hasGrn": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "date",
+                "customer",
+                "coffeeType",
+                "kg",
+                "unitPrice",
+                "total",
+                "moisture",
+                "truck",
+                "driver",
+                "hasGrn"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "day",
+          "thisMonth",
+          "lastMonth",
+          "matching",
+          "sales"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getStaffHome",
       "method": "GET",
       "path": "/api/public/staff-home",
@@ -9003,6 +9212,94 @@
         "required": [
           "total",
           "suppliers"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listSalesCustomers",
+      "method": "GET",
+      "path": "/api/public/sales-customers",
+      "file": "src/routes/api/public/sales-customers.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "customers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "country": {
+                  "type": "string"
+                },
+                "email": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "phone": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "active": {
+                  "type": "boolean"
+                },
+                "sales": {
+                  "type": "number"
+                },
+                "kg": {
+                  "type": "number"
+                },
+                "lastSale": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "country",
+                "email",
+                "phone",
+                "active",
+                "sales",
+                "kg",
+                "lastSale"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "customers"
         ],
         "additionalProperties": false
       }
@@ -12041,6 +12338,7 @@
     "src/lib/api-schemas/push.ts": "sha256:8e8ef04387857567a5679b14958f6332d71461d9793d4367ad203d9383ec72bb",
     "src/lib/api-schemas/quality.ts": "sha256:dbdf2ebae4ba210e328e08a23b4e8eeb7e2bfc2fa37c837c193b709ff920e177",
     "src/lib/api-schemas/review.ts": "sha256:475a4eb84fc6d58904738c64d78f0090237f706624dea33c21756230fc037c4c",
+    "src/lib/api-schemas/sales.ts": "sha256:8ee8172a03309d3187c236497053ca9dac76a82d5419153e82dac482c861fc74",
     "src/lib/api-schemas/sampling.ts": "sha256:4236204a92cf99d98b05cea5d91b94544be97b544a323d37cd2db343b231d705",
     "src/lib/api-schemas/settings.ts": "sha256:eeb99d285d721ea9002462f7f69f2c9c72cc6f1ab044d03c2284d2cf95238219",
     "src/lib/api-schemas/staff-home.ts": "sha256:cdfd7457e83d666aba0dcadc58ed081083ac0c1b4e91fdd86d4aff91afca56f8",
@@ -12110,6 +12408,8 @@
     "src/lib/qualityAssessmentRules.ts": "sha256:ff528ed9a37ad8d131a57b621b8ab8eb19d34773fd316d054c410e94281298ff",
     "src/lib/qualityDesk.ts": "sha256:89f061111730b8d46c68a1d56a88339b8f73df2dd1fa5c403ba68377104dd606",
     "src/lib/salaryAdvance.ts": "sha256:823a74a093694a66f63244c8a681963134dace13ff43091bbe1d788abf315360",
+    "src/lib/sales.server.ts": "sha256:8c2a23db3de951bc26680fd8f482a27bf7cdde3ad99af162d286bbea667cd8e8",
+    "src/lib/salesSummary.ts": "sha256:ae2bfdb0e2e9eec3f3a34c166056dd780a238433558b8b549ac520ebd7a5688f",
     "src/lib/sampling-orders.server.ts": "sha256:17c5f3d146cf773710c60cfaa7d0debe216876c07181d83d5588dbca22ea4dfe",
     "src/lib/samplingDuplicates.ts": "sha256:5f84819758419ff0cb4dfcfab7e9ffefdb7580ccd0b240c688e5b71db36bdda1",
     "src/lib/samplingOrders.ts": "sha256:d053804e50225ca651abd173f9506f2494ed9ccf0eb935f626ef0cf6f77c90ff",
@@ -12193,6 +12493,8 @@
     "src/routes/api/public/quality-desk.ts": "sha256:3db9a669656ecc4f9e8d90e51fd11b5830425c3a4ed02aca912eb9a5bdac4fe4",
     "src/routes/api/public/salary-advance-repayment.ts": "sha256:b1f07285fa38ba03434f855f7a02e948cdb6f2eed087d60a3f69516f51192f37",
     "src/routes/api/public/salary-advance.ts": "sha256:4ae0399e7441940617d444bec8cf22617162405708376f6f1d723a64fde55529",
+    "src/routes/api/public/sales-customers.ts": "sha256:c5a697de7c014aafd86badd9be88b525f7feee66969e73feeffd74cffe0289f4",
+    "src/routes/api/public/sales.ts": "sha256:ed218a92bb674c1b89ae35902323971378179fe0276375c5442e8c7d72477ba7",
     "src/routes/api/public/sampling-order-notice.ts": "sha256:79b42a5694562c2443a295b5a6833582372346cb3d4da71751045409cc8f89fc",
     "src/routes/api/public/sampling-orders.ts": "sha256:69abecd56552a488cdc090ac112816d5ae2203a40ecd9b7d21d153caa468e979",
     "src/routes/api/public/sign-in-code.ts": "sha256:3538c91b724f9271f5c8375dab71c9f605562e211282a7aea54d2a406aa67973",

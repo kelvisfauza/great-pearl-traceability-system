@@ -50,6 +50,20 @@ export function addMillingCustomer(input: AddMillingCustomerInput): Promise<AddM
   return api.post<AddMillingCustomerOutput>(`/api/public/milling-customers`, input);
 }
 
+export interface AddSalesCustomerInput {
+  name: string;
+  country: string;
+  email: string;
+  phone?: string;
+}
+export interface AddSalesCustomerOutput {
+  ok: boolean;
+  message: string;
+}
+export function addSalesCustomer(input: AddSalesCustomerInput): Promise<AddSalesCustomerOutput> {
+  return api.post<AddSalesCustomerOutput>(`/api/public/sales-customers`, input);
+}
+
 export interface AnswerCallInput {
   id: string;
 }
@@ -1508,6 +1522,40 @@ export function getQualityDesk(input: GetQualityDeskInput = {}): Promise<GetQual
   return api.get<GetQualityDeskOutput>(`/api/public/quality-desk` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface GetSalesDeskInput {
+  search?: string;
+}
+export interface GetSalesDeskOutput {
+  day: string;
+  thisMonth: {
+    kg: number;
+    value: number;
+    sales: number;
+  };
+  lastMonth: {
+    kg: number;
+    value: number;
+    sales: number;
+  };
+  matching: number;
+  sales: {
+    id: string;
+    date: string;
+    customer: string;
+    coffeeType: string;
+    kg: number;
+    unitPrice: number;
+    total: number;
+    moisture: string | null;
+    truck: string | null;
+    driver: string | null;
+    hasGrn: boolean;
+  }[];
+}
+export function getSalesDesk(input: GetSalesDeskInput = {}): Promise<GetSalesDeskOutput> {
+  return api.get<GetSalesDeskOutput>(`/api/public/sales` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface GetStaffHomeOutput {
   staff: {
     name: string;
@@ -1876,6 +1924,23 @@ export interface ListProcurementSuppliersOutput {
 }
 export function listProcurementSuppliers(input: ListProcurementSuppliersInput = {}): Promise<ListProcurementSuppliersOutput> {
   return api.get<ListProcurementSuppliersOutput>(`/api/public/procurement-suppliers` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface ListSalesCustomersOutput {
+  customers: {
+    id: string;
+    name: string;
+    country: string;
+    email: string | null;
+    phone: string | null;
+    active: boolean;
+    sales: number;
+    kg: number;
+    lastSale: string | null;
+  }[];
+}
+export function listSalesCustomers(): Promise<ListSalesCustomersOutput> {
+  return api.get<ListSalesCustomersOutput>(`/api/public/sales-customers`);
 }
 
 export interface ListSamplingOrdersOutput {
