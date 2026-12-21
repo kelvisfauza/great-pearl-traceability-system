@@ -34,6 +34,9 @@ export const ApprovalItem = z.object({
       needsRef: z.boolean(),
     })
     .nullable(),
+  // Set for a loan request: approving puts this amount in the borrower's wallet at once, so the phone
+  // shows it and asks once more, then sends it back with the decision.
+  loan: z.object({ receives: z.number(), borrower: z.string() }).nullable().default(null),
   facts: z.array(z.object({ label: z.string(), value: z.string() })),
 });
 
@@ -47,6 +50,8 @@ export const DecideApprovalInput = z.object({
   // For a decision that releases a payment.
   provider: z.enum(["gosente", "yo", "cash"]).optional(),
   documentRef: z.string().trim().max(60).optional(),
+  // For a loan approval: the amount the approver was shown going to the wallet.
+  shownAmount: z.number().int().nonnegative().max(1_000_000_000).optional(),
 });
 
 export const DecideApprovalOutput = z.object({

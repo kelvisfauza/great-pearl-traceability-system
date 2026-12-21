@@ -1418,6 +1418,11 @@
           "documentRef": {
             "type": "string",
             "maxLength": 60
+          },
+          "shownAmount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000
           }
         },
         "required": [
@@ -9191,6 +9196,30 @@
                     }
                   ]
                 },
+                "loan": {
+                  "default": null,
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "receives": {
+                          "type": "number"
+                        },
+                        "borrower": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "receives",
+                        "borrower"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
                 "facts": {
                   "type": "array",
                   "items": {
@@ -9228,6 +9257,7 @@
                 "approveIsPermanent",
                 "approveLabel",
                 "pay",
+                "loan",
                 "facts"
               ],
               "additionalProperties": false
@@ -12518,7 +12548,7 @@
     "src/integrations/supabase/client.server.ts": "sha256:56ec7f9ac40ccdf96d8aba4f7fe33a586590ac63420b81e6cd5dc1e4777ee28e",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
-    "src/lib/api-schemas/approvals.ts": "sha256:458a7c88bd5b90b7c27bc7ffa449329b820da5c1617675bd3f786f27d0b85cf1",
+    "src/lib/api-schemas/approvals.ts": "sha256:a806fcd0c6292166f0589a78f85572d9d9db574c8eb8c1bacc7d052138d42d5b",
     "src/lib/api-schemas/chat.ts": "sha256:64bb5e73ad3c6e278de432f29da37a921aa795801b6f4846b93e583c5486f906",
     "src/lib/api-schemas/christmas-gifts.ts": "sha256:ea5a2b57676523153ec7e49417554ea55f7d1cc4aefaac66af1b857b84a3d950",
     "src/lib/api-schemas/dashboard.ts": "sha256:96fa2ca1c3c5cc29186cd20313c5f6dfe455daef79369142a555699929d3cdc6",
@@ -12569,6 +12599,8 @@
     "src/lib/leaveRequest.ts": "sha256:22f3a3b8981ead2d1ff25056688bf4fba74fc6138881491f6dde0b426dd2a719",
     "src/lib/loan-repay.server.ts": "sha256:447748d92ba9f1d36e9d58d7a6be3a664a8a27c0c2904c36defd627cb76bd7ce",
     "src/lib/loan-request.server.ts": "sha256:1939095356ec29b49e3d8203e4d537d22c5e78698c774b22b94344aaf90a156b",
+    "src/lib/loanApproval.ts": "sha256:001008d65ea035f13f454f34ed60bc2849f9088f85dab251462ef79eb3634a76",
+    "src/lib/loanApprovalRules.ts": "sha256:4c87218f26cdcd2a72155f1fc7efae23367af4188ae90062a4c7cfff84fdefd1",
     "src/lib/loanMath.ts": "sha256:c2beec1fe7296612f170928e99b0e246e8cdba7d60a907bf47034e6dfdedfa96",
     "src/lib/loanRequest.ts": "sha256:4c3f9a34af6ec62048d092230204ffcf0804a9b421d6b469ca94b889e2ef72c3",
     "src/lib/loanRiskCover.ts": "sha256:e311e0c129687cc298ec54a50f2e04abf9dbb28c8dbe5c39b2b793ce89c39750",
@@ -12582,7 +12614,8 @@
     "src/lib/navigationActionCounts.ts": "sha256:d8dc8238339b61d9afc651822f7224f9bb2d5bf982b969d25bce7deb002e6147",
     "src/lib/payment-tracker.server.ts": "sha256:611d9dbdb8bf65acbaf6888903cc0042876c5e46117b2f971a2f668f67a01d51",
     "src/lib/paymentTracker.ts": "sha256:c1d2f4c03a3ffb5b05d0a032fb562c6f757f03aa8682338b1647e451dc8522a3",
-    "src/lib/phone-approvals.server.ts": "sha256:2f43ec31312301bef449054ce4337efe26ce8ba43563d4aed723a61b6f3a90c7",
+    "src/lib/phone-approvals.server.ts": "sha256:986d9d2e958a21cc4f0ec377451f823d3112b7986cc7e357de9d3ec8e1dd47f2",
+    "src/lib/phone-loan-approvals.server.ts": "sha256:9892b4778dc30ec4509a442eaacf504c745d1cd6babdba62e12beb7324433148",
     "src/lib/phoneApprovals.ts": "sha256:a33966088f4bc9f6b121a90bcc11a057c0c5f1e96cf784ac3198ceb7c1bde415",
     "src/lib/priceRequest.ts": "sha256:964d48f52851b8f71d4e37dac0873fd67a2c1c592520e4cbc84d32d81d4b4f64",
     "src/lib/procurement-desk.server.ts": "sha256:66c39615ce480e578c2bd6802964894362df2c3cd6c15e203a231b56872e9479",

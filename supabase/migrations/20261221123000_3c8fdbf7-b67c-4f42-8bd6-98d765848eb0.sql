@@ -1,0 +1,1 @@
+ALTER FUNCTION public.approve_loan_and_disburse(uuid, timestamptz, date, date, date, numeric, jsonb) SECURITY INVOKER;

@@ -20222,6 +20222,18 @@ export type Database = {
         Args: { _request_id: string }
         Returns: Json
       }
+      approve_loan_and_disburse: {
+        Args: {
+          p_disbursed: number
+          p_end_date: string
+          p_expected_updated_at: string
+          p_installments: Json
+          p_loan_id: string
+          p_next_deduction_date: string
+          p_start_date: string
+        }
+        Returns: Json
+      }
       approve_salary_run_to_finance: {
         Args: { p_run_id: string }
         Returns: Json

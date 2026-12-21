@@ -354,6 +354,7 @@ export interface DecidePendingApprovalInput {
   version?: string | null;
   provider?: "gosente" | "yo" | "cash";
   documentRef?: string;
+  shownAmount?: number;
 }
 export interface DecidePendingApprovalOutput {
   ok: boolean;
@@ -1921,6 +1922,10 @@ export interface ListPendingApprovalsOutput {
       recipient: string;
       phone: string | null;
       needsRef: boolean;
+    } | null;
+    loan: {
+      receives: number;
+      borrower: string;
     } | null;
     facts: {
       label: string;

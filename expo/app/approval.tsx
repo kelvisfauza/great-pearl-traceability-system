@@ -16,7 +16,7 @@ import { readable } from "@/lib/layout";
 import { useStaffSession } from "@/lib/staff-session";
 import { space, useThemeColors } from "@/lib/theme";
 
-type Step = "view" | "reject" | "confirmApprove" | "pay";
+type Step = "view" | "reject" | "confirmApprove" | "confirmLoan" | "pay";
 type Provider = "gosente" | "yo" | "cash";
 const PROVIDERS: readonly { value: Provider; label: string }[] = [
   { value: "gosente", label: "GosentePay" },
@@ -88,6 +88,7 @@ export default function ApprovalScreen() {
         version: item.version,
         ...(decision === "reject" ? { reason: why } : {}),
         ...(paying ? { provider, ...(paperRef.trim() ? { documentRef: paperRef.trim() } : {}) } : {}),
+        ...(decision === "approve" && item.loan ? { shownAmount: item.loan.receives } : {}),
       });
       if (!result.ok) {
         // The existing rules refused it: say why and read the list again, in case the request moved on.
@@ -97,7 +98,7 @@ export default function ApprovalScreen() {
         return;
       }
       success();
-      toast.show({ message: result.message, duration: paying ? 9000 : 4000 });
+      toast.show({ message: result.message, duration: paying || item.loan ? 9000 : 4000 });
       removeApproval(item.ref);
       if (router.canGoBack()) router.back();
       else router.replace("/approvals");
@@ -324,6 +325,31 @@ export default function ApprovalScreen() {
                   </Pressable>
                 </View>
               </>
+            ) : step === "confirmLoan" && item.loan ? (
+              <>
+                <Text className="mb-item">
+                  {ugx(item.loan.receives)} goes into {item.loan.borrower}'s wallet as soon as you approve, and the repayments are set. This
+                  cannot be undone.
+                </Text>
+                <View className="flex-row gap-item">
+                  <Button variant="ghost" className="min-h-[48px] flex-1" disabled={busy !== null} onPress={() => setStep("view")}>
+                    Cancel
+                  </Button>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Approve and pay ${ugx(item.loan.receives)}`}
+                    disabled={busy !== null}
+                    onPress={() => void decide("approve")}
+                    className="min-h-[48px] flex-1 items-center justify-center rounded-control bg-primary px-4 active:bg-primary/90"
+                  >
+                    {busy === "approve" ? (
+                      <ActivityIndicator color={colors.primaryForeground} />
+                    ) : (
+                      <Text className="font-body-semibold text-primary-foreground">Approve and pay {ugx(item.loan.receives)}</Text>
+                    )}
+                  </Pressable>
+                </View>
+              </>
             ) : step === "confirmApprove" ? (
               <>
                 <Text className="mb-item">Approving removes this record for good. This cannot be undone.</Text>
@@ -375,6 +401,7 @@ export default function ApprovalScreen() {
                     onPress={() => {
                       setProblem(null);
                       if (item.pay) setStep("pay");
+                      else if (item.loan) setStep("confirmLoan");
                       else if (item.approveIsPermanent) setStep("confirmApprove");
                       else void decide("approve");
                     }}

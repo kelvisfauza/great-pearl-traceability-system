@@ -27,6 +27,7 @@ import {
   type PayProvider,
   type PayResult,
 } from "./phoneApprovals";
+import { decideLoan, listLoanApprovals } from "./phone-loan-approvals.server";
 import { ugandaDay } from "./priceRequest";
 
 type Client = SupabaseClient<Database>;
@@ -248,6 +249,7 @@ export async function listPendingApprovals(supabase: Client, who: Approver) {
       });
     }
   }
+  items.push(...(await listLoanApprovals(supabase, who)));
   return { items };
 }
 
@@ -258,6 +260,7 @@ interface Decision {
   version?: string | null | undefined;
   provider?: PayProvider | undefined;
   documentRef?: string | undefined;
+  shownAmount?: number | undefined;
 }
 
 const refused = (message: string) => ({ ok: false, message });
@@ -270,12 +273,14 @@ async function sendSms(supabase: Client, body: Record<string, unknown>) {
 
 export async function decidePendingApproval(supabase: Client, who: Approver, input: Decision) {
   const [kind, id] = input.ref.split(":");
-  if (!id || !/^[0-9a-f-]{36}$/i.test(id) || (kind !== "request" && kind !== "deletion" && kind !== "payout")) {
+  if (!id || !/^[0-9a-f-]{36}$/i.test(id) || (kind !== "request" && kind !== "deletion" && kind !== "payout" && kind !== "loan")) {
     return refused("This request could not be found. Refresh and try again.");
   }
   const reason = input.reason?.trim() ?? "";
   if (input.decision === "reject" && !reason) return refused("Give a reason for rejecting this request.");
   const version = input.version ? { p_expected_updated_at: input.version } : {};
+
+  if (kind === "loan") return decideLoan(supabase, who, id, { decision: input.decision, reason, version: input.version, shownAmount: input.shownAmount });
 
   if (kind === "deletion") {
     if (!who.isAdmin) return refused("Only active administrators can decide deletion requests.");
