@@ -139,6 +139,13 @@ import { Route as VerifyIndexRouteImport } from './routes/verify/index'
 import { Route as VerifyCodeRouteImport } from './routes/verify/$code'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable/oauth/consent'
 import { Route as ApiPublicApprovalsRouteImport } from './routes/api/public/approvals'
+import { Route as ApiPublicCallIncomingRouteImport } from './routes/api/public/call-incoming'
+import { Route as ApiPublicCallStateRouteImport } from './routes/api/public/call-state'
+import { Route as ApiPublicCallsRouteImport } from './routes/api/public/calls'
+import { Route as ApiPublicChatRouteImport } from './routes/api/public/chat'
+import { Route as ApiPublicChatPeopleRouteImport } from './routes/api/public/chat-people'
+import { Route as ApiPublicChatSummaryRouteImport } from './routes/api/public/chat-summary'
+import { Route as ApiPublicChatThreadRouteImport } from './routes/api/public/chat-thread'
 import { Route as ApiPublicChristmasGiftDecisionRouteImport } from './routes/api/public/christmas-gift-decision'
 import { Route as ApiPublicChristmasGiftsRouteImport } from './routes/api/public/christmas-gifts'
 import { Route as ApiPublicClearanceConfirmationRouteImport } from './routes/api/public/clearance-confirmation'
@@ -872,6 +879,41 @@ const ApiPublicApprovalsRoute = ApiPublicApprovalsRouteImport.update({
   path: '/api/public/approvals',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCallIncomingRoute = ApiPublicCallIncomingRouteImport.update({
+  id: '/api/public/call-incoming',
+  path: '/api/public/call-incoming',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicCallStateRoute = ApiPublicCallStateRouteImport.update({
+  id: '/api/public/call-state',
+  path: '/api/public/call-state',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicCallsRoute = ApiPublicCallsRouteImport.update({
+  id: '/api/public/calls',
+  path: '/api/public/calls',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicChatRoute = ApiPublicChatRouteImport.update({
+  id: '/api/public/chat',
+  path: '/api/public/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicChatPeopleRoute = ApiPublicChatPeopleRouteImport.update({
+  id: '/api/public/chat-people',
+  path: '/api/public/chat-people',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicChatSummaryRoute = ApiPublicChatSummaryRouteImport.update({
+  id: '/api/public/chat-summary',
+  path: '/api/public/chat-summary',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicChatThreadRoute = ApiPublicChatThreadRouteImport.update({
+  id: '/api/public/chat-thread',
+  path: '/api/public/chat-thread',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicChristmasGiftDecisionRoute =
   ApiPublicChristmasGiftDecisionRouteImport.update({
     id: '/api/public/christmas-gift-decision',
@@ -1431,6 +1473,13 @@ export interface FileRoutesByFullPath {
   '/verify/': typeof VerifyIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/approvals': typeof ApiPublicApprovalsRoute
+  '/api/public/call-incoming': typeof ApiPublicCallIncomingRoute
+  '/api/public/call-state': typeof ApiPublicCallStateRoute
+  '/api/public/calls': typeof ApiPublicCallsRoute
+  '/api/public/chat': typeof ApiPublicChatRoute
+  '/api/public/chat-people': typeof ApiPublicChatPeopleRoute
+  '/api/public/chat-summary': typeof ApiPublicChatSummaryRoute
+  '/api/public/chat-thread': typeof ApiPublicChatThreadRoute
   '/api/public/christmas-gift-decision': typeof ApiPublicChristmasGiftDecisionRoute
   '/api/public/christmas-gifts': typeof ApiPublicChristmasGiftsRoute
   '/api/public/clearance-confirmation': typeof ApiPublicClearanceConfirmationRoute
@@ -1644,6 +1693,13 @@ export interface FileRoutesByTo {
   '/verify': typeof VerifyIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/approvals': typeof ApiPublicApprovalsRoute
+  '/api/public/call-incoming': typeof ApiPublicCallIncomingRoute
+  '/api/public/call-state': typeof ApiPublicCallStateRoute
+  '/api/public/calls': typeof ApiPublicCallsRoute
+  '/api/public/chat': typeof ApiPublicChatRoute
+  '/api/public/chat-people': typeof ApiPublicChatPeopleRoute
+  '/api/public/chat-summary': typeof ApiPublicChatSummaryRoute
+  '/api/public/chat-thread': typeof ApiPublicChatThreadRoute
   '/api/public/christmas-gift-decision': typeof ApiPublicChristmasGiftDecisionRoute
   '/api/public/christmas-gifts': typeof ApiPublicChristmasGiftsRoute
   '/api/public/clearance-confirmation': typeof ApiPublicClearanceConfirmationRoute
@@ -1858,6 +1914,13 @@ export interface FileRoutesById {
   '/verify/': typeof VerifyIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/approvals': typeof ApiPublicApprovalsRoute
+  '/api/public/call-incoming': typeof ApiPublicCallIncomingRoute
+  '/api/public/call-state': typeof ApiPublicCallStateRoute
+  '/api/public/calls': typeof ApiPublicCallsRoute
+  '/api/public/chat': typeof ApiPublicChatRoute
+  '/api/public/chat-people': typeof ApiPublicChatPeopleRoute
+  '/api/public/chat-summary': typeof ApiPublicChatSummaryRoute
+  '/api/public/chat-thread': typeof ApiPublicChatThreadRoute
   '/api/public/christmas-gift-decision': typeof ApiPublicChristmasGiftDecisionRoute
   '/api/public/christmas-gifts': typeof ApiPublicChristmasGiftsRoute
   '/api/public/clearance-confirmation': typeof ApiPublicClearanceConfirmationRoute
@@ -2073,6 +2136,13 @@ export interface FileRouteTypes {
     | '/verify/'
     | '/.lovable/oauth/consent'
     | '/api/public/approvals'
+    | '/api/public/call-incoming'
+    | '/api/public/call-state'
+    | '/api/public/calls'
+    | '/api/public/chat'
+    | '/api/public/chat-people'
+    | '/api/public/chat-summary'
+    | '/api/public/chat-thread'
     | '/api/public/christmas-gift-decision'
     | '/api/public/christmas-gifts'
     | '/api/public/clearance-confirmation'
@@ -2286,6 +2356,13 @@ export interface FileRouteTypes {
     | '/verify'
     | '/.lovable/oauth/consent'
     | '/api/public/approvals'
+    | '/api/public/call-incoming'
+    | '/api/public/call-state'
+    | '/api/public/calls'
+    | '/api/public/chat'
+    | '/api/public/chat-people'
+    | '/api/public/chat-summary'
+    | '/api/public/chat-thread'
     | '/api/public/christmas-gift-decision'
     | '/api/public/christmas-gifts'
     | '/api/public/clearance-confirmation'
@@ -2499,6 +2576,13 @@ export interface FileRouteTypes {
     | '/verify/'
     | '/.lovable/oauth/consent'
     | '/api/public/approvals'
+    | '/api/public/call-incoming'
+    | '/api/public/call-state'
+    | '/api/public/calls'
+    | '/api/public/chat'
+    | '/api/public/chat-people'
+    | '/api/public/chat-summary'
+    | '/api/public/chat-thread'
     | '/api/public/christmas-gift-decision'
     | '/api/public/christmas-gifts'
     | '/api/public/clearance-confirmation'
@@ -2713,6 +2797,13 @@ export interface RootRouteChildren {
   VerifyIndexRoute: typeof VerifyIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiPublicApprovalsRoute: typeof ApiPublicApprovalsRoute
+  ApiPublicCallIncomingRoute: typeof ApiPublicCallIncomingRoute
+  ApiPublicCallStateRoute: typeof ApiPublicCallStateRoute
+  ApiPublicCallsRoute: typeof ApiPublicCallsRoute
+  ApiPublicChatRoute: typeof ApiPublicChatRoute
+  ApiPublicChatPeopleRoute: typeof ApiPublicChatPeopleRoute
+  ApiPublicChatSummaryRoute: typeof ApiPublicChatSummaryRoute
+  ApiPublicChatThreadRoute: typeof ApiPublicChatThreadRoute
   ApiPublicChristmasGiftDecisionRoute: typeof ApiPublicChristmasGiftDecisionRoute
   ApiPublicChristmasGiftsRoute: typeof ApiPublicChristmasGiftsRoute
   ApiPublicClearanceConfirmationRoute: typeof ApiPublicClearanceConfirmationRoute
@@ -3705,6 +3796,55 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicApprovalsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/call-incoming': {
+      id: '/api/public/call-incoming'
+      path: '/api/public/call-incoming'
+      fullPath: '/api/public/call-incoming'
+      preLoaderRoute: typeof ApiPublicCallIncomingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/call-state': {
+      id: '/api/public/call-state'
+      path: '/api/public/call-state'
+      fullPath: '/api/public/call-state'
+      preLoaderRoute: typeof ApiPublicCallStateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/calls': {
+      id: '/api/public/calls'
+      path: '/api/public/calls'
+      fullPath: '/api/public/calls'
+      preLoaderRoute: typeof ApiPublicCallsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/chat': {
+      id: '/api/public/chat'
+      path: '/api/public/chat'
+      fullPath: '/api/public/chat'
+      preLoaderRoute: typeof ApiPublicChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/chat-people': {
+      id: '/api/public/chat-people'
+      path: '/api/public/chat-people'
+      fullPath: '/api/public/chat-people'
+      preLoaderRoute: typeof ApiPublicChatPeopleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/chat-summary': {
+      id: '/api/public/chat-summary'
+      path: '/api/public/chat-summary'
+      fullPath: '/api/public/chat-summary'
+      preLoaderRoute: typeof ApiPublicChatSummaryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/chat-thread': {
+      id: '/api/public/chat-thread'
+      path: '/api/public/chat-thread'
+      fullPath: '/api/public/chat-thread'
+      preLoaderRoute: typeof ApiPublicChatThreadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/christmas-gift-decision': {
       id: '/api/public/christmas-gift-decision'
       path: '/api/public/christmas-gift-decision'
@@ -4439,6 +4579,13 @@ const rootRouteChildren: RootRouteChildren = {
   VerifyIndexRoute: VerifyIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiPublicApprovalsRoute: ApiPublicApprovalsRoute,
+  ApiPublicCallIncomingRoute: ApiPublicCallIncomingRoute,
+  ApiPublicCallStateRoute: ApiPublicCallStateRoute,
+  ApiPublicCallsRoute: ApiPublicCallsRoute,
+  ApiPublicChatRoute: ApiPublicChatRoute,
+  ApiPublicChatPeopleRoute: ApiPublicChatPeopleRoute,
+  ApiPublicChatSummaryRoute: ApiPublicChatSummaryRoute,
+  ApiPublicChatThreadRoute: ApiPublicChatThreadRoute,
   ApiPublicChristmasGiftDecisionRoute: ApiPublicChristmasGiftDecisionRoute,
   ApiPublicChristmasGiftsRoute: ApiPublicChristmasGiftsRoute,
   ApiPublicClearanceConfirmationRoute: ApiPublicClearanceConfirmationRoute,

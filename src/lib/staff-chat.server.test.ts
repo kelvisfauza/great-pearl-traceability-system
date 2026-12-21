@@ -1,0 +1,115 @@
+import { describe, expect, it } from "vitest";
+
+import { answerCall, finishCall, placeCall, sendChatMessage } from "./staff-chat.server";
+
+const ME = "11111111-1111-4111-8111-111111111111";
+const ALEX = "22222222-2222-4222-8222-222222222222";
+const CALL = "33333333-3333-4333-8333-333333333333";
+const CHAT = "44444444-4444-4444-8444-444444444444";
+
+// A stand-in for the database and services: saves are recorded and answered from the test, so no real
+// message, call, text or ring is made.
+function fake(options: { call?: Record<string, unknown>; ringing?: boolean; noteExists?: boolean } = {}) {
+  const inserts: { table: string; value: unknown }[] = [];
+  const updates: { table: string; value: Record<string, unknown>; filters: Record<string, unknown> }[] = [];
+  const invoked: string[] = [];
+  let call = options.call ? { id: CALL, caller_id: ME, callee_id: ALEX, call_type: "audio", status: "ringing", started_at: "2026-12-21T10:00:00Z", answered_at: null, ended_at: null, caller_name: "Practice Me", ...options.call } : null;
+  const from = (table: string) => {
+    const filters: Record<string, unknown> = {};
+    let update: Record<string, unknown> | null = null;
+    let insert: unknown = null;
+    const chain: Record<string, unknown> = {};
+    for (const method of ["select", "order", "limit", "neq", "gte", "lt", "is", "or"]) chain[method] = () => chain;
+    chain["eq"] = (column: string, value: unknown) => ((filters[column] = value), chain);
+    chain["in"] = (column: string, value: unknown) => ((filters[column] = value), chain);
+    chain["update"] = (value: Record<string, unknown>) => ((update = value), updates.push({ table, value, filters }), chain);
+    chain["insert"] = (value: unknown) => ((insert = value), inserts.push({ table, value }), chain);
+    const answer = () => {
+      if (table === "employees") return { data: filters["auth_user_id"] === ME ? { name: "Practice Me", email: "me@example.com", department: "Store", role: "User", disabled: false, status: "Active" } : null, error: null };
+      if (table === "call_sessions") {
+        if (insert) return { data: { id: CALL }, error: null };
+        if (update) {
+          const allowed = Array.isArray(filters["status"]) ? (filters["status"] as string[]) : [filters["status"]];
+          if (!call || !allowed.includes(call.status)) return { data: [], error: null };
+          call = { ...call, ...update } as typeof call;
+          return { data: [call], error: null };
+        }
+        if (filters["id"]) return { data: call, error: null };
+        return { data: options.ringing ? [{ id: CALL }] : [], error: null };
+      }
+      if (table === "conversations") return { data: insert ? { id: CHAT } : filters["type"] ? [{ id: CHAT }] : { id: CHAT, name: null, type: "direct" }, error: null };
+      if (table === "conversation_participants") {
+        if (insert) return { data: null, error: null };
+        if (filters["conversation_id"]) return { data: [{ user_id: ME }, { user_id: ALEX }], error: null, count: 2 };
+        return { data: [{ conversation_id: CHAT, user_id: ME }, { conversation_id: CHAT, user_id: ALEX }], error: null };
+      }
+      if (table === "messages") {
+        if (insert) return { data: { id: "m1", sender_id: ME, sender_name: "Practice Me", content: (insert as { content: string }).content, type: "text", created_at: "2026-12-21T10:05:00Z", read_at: null }, error: null };
+        if (filters["sender_name"] === "Call") return { data: options.noteExists ? [{ id: "note" }] : [], error: null };
+        return { data: [{ id: "earlier" }], error: null };
+      }
+      return { data: [], error: null };
+    };
+    chain["maybeSingle"] = () => Promise.resolve(answer());
+    chain["single"] = () => Promise.resolve(answer());
+    chain["then"] = (resolve: (value: unknown) => unknown) => Promise.resolve(answer()).then(resolve);
+    return chain;
+  };
+  const rpc = (name: string) =>
+    Promise.resolve({ data: name === "get_employee_directory" ? [{ auth_user_id: ALEX, name: "Alex Practice", department: "Quality", job_position: "Analyst" }, { auth_user_id: ME, name: "Practice Me", department: "Store", job_position: "Clerk" }] : [], error: null });
+  const functions = { invoke: (name: string) => (invoked.push(name), Promise.resolve({ data: { iceServers: [{ urls: "turn:relay.example:3478", username: "u", credential: "c" }] }, error: null })) };
+  return { client: { from, rpc, functions } as never, inserts, updates, invoked, current: () => call };
+}
+
+describe("phone messages", () => {
+  it("saves a message under the sender's own name and refuses an empty one", async () => {
+    const db = fake();
+    expect(await sendChatMessage(db.client, ME, { id: CHAT, text: "  " })).toMatchObject({ ok: false, sent: null });
+    expect(db.inserts).toHaveLength(0);
+    const sent = await sendChatMessage(db.client, ME, { id: CHAT, text: " Lot 14 is ready " });
+    expect(sent).toMatchObject({ ok: true, sent: { mine: true, text: "Lot 14 is ready" } });
+    expect(db.inserts[0]).toEqual({ table: "messages", value: { conversation_id: CHAT, sender_id: ME, sender_name: "Practice Me", content: "Lot 14 is ready", type: "text" } });
+  });
+});
+
+describe("phone voice calls", () => {
+  it("starts a voice call as the caller and returns the relay addresses", async () => {
+    const db = fake();
+    const placed = await placeCall(db.client, ME, ALEX);
+    expect(placed).toMatchObject({ ok: true, callId: CALL, name: "Alex Practice" });
+    expect(placed.iceServers.at(-1)).toEqual({ urls: ["turn:relay.example:3478"], username: "u", credential: "c" });
+    expect(db.inserts[0]).toEqual({ table: "call_sessions", value: { caller_id: ME, callee_id: ALEX, call_type: "audio", status: "ringing", caller_name: "Practice Me" } });
+  });
+
+  it("does not start a second call while one is ringing, or a call to oneself", async () => {
+    const db = fake({ ringing: true });
+    expect(await placeCall(db.client, ME, ALEX)).toMatchObject({ ok: false, callId: null });
+    expect(db.inserts).toHaveLength(0);
+    await expect(placeCall(fake().client, ME, ME)).rejects.toMatchObject({ status: 400 });
+  });
+
+  it("answers only a call that still rings for this person", async () => {
+    expect(await answerCall(fake({ call: { caller_id: ALEX, callee_id: ME } }).client, ME, CALL)).toMatchObject({ ok: true });
+    expect(await answerCall(fake({ call: { caller_id: ALEX, callee_id: ME, status: "missed" } }).client, ME, CALL)).toMatchObject({ ok: false, message: "This call has already ended." });
+    expect(await answerCall(fake({ call: {} }).client, ME, CALL)).toMatchObject({ ok: false });
+  });
+
+  it("records an unanswered call in the conversation once, in the website's words", async () => {
+    const db = fake({ call: {} });
+    expect(await finishCall(db.client, ME, { id: CALL, outcome: "missed" })).toMatchObject({ ok: true });
+    expect(db.current()?.status).toBe("missed");
+    expect(db.inserts.filter((entry) => entry.table === "messages").map((entry) => (entry.value as { content: string }).content)).toEqual(["📞 Missed audio call"]);
+    const again = fake({ call: { status: "missed" }, noteExists: true });
+    await finishCall(again.client, ME, { id: CALL, outcome: "ended" });
+    expect(again.inserts).toHaveLength(0);
+    expect(again.updates.filter((entry) => entry.table === "call_sessions")).toHaveLength(0);
+  });
+
+  it("lets the person called decline without writing the caller's conversation line", async () => {
+    const db = fake({ call: { caller_id: ALEX, callee_id: ME } });
+    expect(await finishCall(db.client, ME, { id: CALL, outcome: "declined" })).toMatchObject({ ok: true });
+    expect(db.current()?.status).toBe("declined");
+    expect(db.inserts).toHaveLength(0);
+    expect(await finishCall(fake({ call: { caller_id: ALEX, callee_id: ME } }).client, ME, { id: CALL, outcome: "missed" })).toMatchObject({ ok: false });
+  });
+});

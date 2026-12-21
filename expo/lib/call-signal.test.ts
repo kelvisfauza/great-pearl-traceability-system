@@ -1,0 +1,49 @@
+import { describe, expect, it } from "bun:test";
+
+import { callClock, chatTime, readCandidate, readDescription, signalPayload, unreadAlert } from "./call-signal";
+
+describe("connecting a call with the website", () => {
+  it("reads an offer the way the website sends it", () => {
+    expect(readDescription({ sdp: { type: "offer", sdp: "v=0" } }, "offer")).toEqual({ type: "offer", sdp: "v=0" });
+    expect(readDescription({ offer: { sdp: "v=0" } }, "offer")).toEqual({ type: "offer", sdp: "v=0" });
+    expect(readDescription({ sdp: "v=0" }, "answer")).toEqual({ type: "answer", sdp: "v=0" });
+    expect(readDescription({}, "offer")).toBeNull();
+  });
+
+  it("reads a network candidate nested or flat", () => {
+    expect(readCandidate({ candidate: { candidate: "candidate:1", sdpMid: "0", sdpMLineIndex: 0 } })).toEqual({ candidate: "candidate:1", sdpMid: "0", sdpMLineIndex: 0 });
+    expect(readCandidate({ candidateText: "candidate:2", sdp_mid: "0" })).toEqual({ candidate: "candidate:2", sdpMid: "0", sdpMLineIndex: null });
+    expect(readCandidate({ candidate: " " })).toBeNull();
+  });
+
+  it("sends what the website's reader accepts", () => {
+    const offer = signalPayload("offer", { description: { type: "offer", sdp: "v=0" } }, "me", "alex");
+    expect(readDescription(offer, "offer")).toEqual({ type: "offer", sdp: "v=0" });
+    expect(offer["from"]).toBe("me");
+    expect(offer["to"]).toBe("alex");
+    const ice = signalPayload("ice", { candidate: { candidate: "candidate:1", sdpMid: "0", sdpMLineIndex: 0 } }, "me", "alex");
+    expect(readCandidate(ice)).toEqual({ candidate: "candidate:1", sdpMid: "0", sdpMLineIndex: 0 });
+  });
+});
+
+describe("call and message words", () => {
+  it("shows a call's length as minutes and seconds", () => {
+    expect(callClock(0)).toBe("0:00");
+    expect(callClock(125)).toBe("2:05");
+  });
+
+  it("shows the hour for today, in Uganda time, and the day before that", () => {
+    const now = new Date("2026-12-21T10:30:00Z");
+    expect(chatTime("2026-12-21T06:05:00Z", now)).toBe("09:05");
+    expect(chatTime("2026-12-20T18:00:00Z", now)).toBe("Yesterday");
+    expect(chatTime("2026-12-01T06:47:00Z", now)).toBe("1 Dec");
+  });
+
+  it("alerts for unread messages only when first seen or when there are more", () => {
+    expect(unreadAlert(null, 0)).toBeNull();
+    expect(unreadAlert(null, 1)).toBe("You have 1 unread message");
+    expect(unreadAlert(1, 1)).toBeNull();
+    expect(unreadAlert(1, 3)).toBe("You have 3 unread messages");
+    expect(unreadAlert(3, 2)).toBeNull();
+  });
+});

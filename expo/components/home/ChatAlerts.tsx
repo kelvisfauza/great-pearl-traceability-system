@@ -1,0 +1,59 @@
+import { useRouter } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AppState } from "react-native";
+
+import { useToast } from "@/components/ui/Toast";
+import { alerts } from "@/lib/alerts";
+import { getChatSummary } from "@/lib/api.gen";
+import { unreadAlert } from "@/lib/call-signal";
+import type { Planned } from "@/lib/os/notifications";
+import { useStaffSession } from "@/lib/staff-session";
+
+const CHECK_EVERY = 60_000;
+
+/** While the app is open, tells a person when new messages arrive: on screen, and as a phone notification with sound. */
+export function ChatAlerts() {
+  const { phase } = useStaffSession();
+  const router = useRouter();
+  const toast = useToast();
+  const ready = phase.kind === "ready";
+  const email = phase.kind === "ready" ? phase.staff.email : null;
+  const seen = useRef<number | null>(null);
+  const [planned, setPlanned] = useState<Planned<"message">[]>([]);
+
+  const open = useCallback(() => router.push("/messages"), [router]);
+  alerts.useSchedule(planned, { scope: "messages" });
+  alerts.useAction("message", open);
+
+  useEffect(() => {
+    seen.current = null;
+    setPlanned([]);
+    if (!ready) return;
+    let stopped = false;
+    const check = async () => {
+      if (AppState.currentState !== "active") return;
+      let unread: number;
+      try {
+        unread = (await getChatSummary()).unread;
+      } catch {
+        return;
+      }
+      if (stopped) return;
+      const message = unreadAlert(seen.current, unread);
+      seen.current = unread;
+      if (!message) return;
+      toast.show({ message, symbol: "message", action: { label: "Open", onPress: open }, duration: 8000 });
+      setPlanned([{ id: "unread", kind: "message", title: message, body: "Open Messages to read.", at: new Date(Date.now() + 1500) }]);
+    };
+    void check();
+    const timer = setInterval(() => void check(), CHECK_EVERY);
+    const subscription = AppState.addEventListener("change", (state) => state === "active" && void check());
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+      subscription.remove();
+    };
+  }, [ready, email, open, toast]);
+
+  return null;
+}

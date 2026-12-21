@@ -50,6 +50,23 @@ export function addMillingCustomer(input: AddMillingCustomerInput): Promise<AddM
   return api.post<AddMillingCustomerOutput>(`/api/public/milling-customers`, input);
 }
 
+export interface AnswerCallInput {
+  id: string;
+}
+export interface AnswerCallOutput {
+  ok: boolean;
+  message: string;
+  me: string;
+  iceServers: {
+    urls: string[];
+    username?: string;
+    credential?: string;
+  }[];
+}
+export function answerCall(input: AnswerCallInput): Promise<AnswerCallOutput> {
+  return api.post<AnswerCallOutput>(`/api/public/call-incoming`, input);
+}
+
 export interface ApplyForLeaveInput {
   type: string;
   start: string;
@@ -368,6 +385,18 @@ export function evaluateMyLoan(input: EvaluateMyLoanInput): Promise<EvaluateMyLo
   return api.post<EvaluateMyLoanOutput>(`/api/public/loan-evaluation`, input);
 }
 
+export interface FinishCallInput {
+  id: string;
+  outcome: "declined" | "ended" | "missed";
+}
+export interface FinishCallOutput {
+  ok: boolean;
+  message: string;
+}
+export function finishCall(input: FinishCallInput): Promise<FinishCallOutput> {
+  return api.post<FinishCallOutput>(`/api/public/call-state`, input);
+}
+
 export interface FundTreasuryAccountInput {
   account: string;
   amount: number;
@@ -380,6 +409,78 @@ export interface FundTreasuryAccountOutput {
 }
 export function fundTreasuryAccount(input: FundTreasuryAccountInput): Promise<FundTreasuryAccountOutput> {
   return api.post<FundTreasuryAccountOutput>(`/api/public/treasury-fund`, input);
+}
+
+export interface GetCallDeskOutput {
+  calls: {
+    id: string;
+    userId: string;
+    name: string;
+    outgoing: boolean;
+    state: string;
+    missed: boolean;
+    at: string;
+  }[];
+}
+export function getCallDesk(): Promise<GetCallDeskOutput> {
+  return api.get<GetCallDeskOutput>(`/api/public/calls`);
+}
+
+export interface GetCallStateInput {
+  id: string;
+}
+export interface GetCallStateOutput {
+  status: string;
+  over: boolean;
+}
+export function getCallState(input: GetCallStateInput): Promise<GetCallStateOutput> {
+  return api.get<GetCallStateOutput>(`/api/public/call-state` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface GetChatDeskOutput {
+  unread: number;
+  conversations: {
+    id: string;
+    title: string;
+    group: boolean;
+    members: number;
+    preview: string;
+    lastAt: string | null;
+    unread: number;
+  }[];
+}
+export function getChatDesk(): Promise<GetChatDeskOutput> {
+  return api.get<GetChatDeskOutput>(`/api/public/chat`);
+}
+
+export interface GetChatSummaryOutput {
+  unread: number;
+}
+export function getChatSummary(): Promise<GetChatSummaryOutput> {
+  return api.get<GetChatSummaryOutput>(`/api/public/chat-summary`);
+}
+
+export interface GetChatThreadInput {
+  id: string;
+}
+export interface GetChatThreadOutput {
+  id: string;
+  title: string;
+  group: boolean;
+  otherUserId: string | null;
+  messages: {
+    id: string;
+    mine: boolean;
+    sender: string;
+    text: string;
+    note: boolean;
+    at: string;
+    read: boolean;
+  }[];
+  older: boolean;
+}
+export function getChatThread(input: GetChatThreadInput): Promise<GetChatThreadOutput> {
+  return api.get<GetChatThreadOutput>(`/api/public/chat-thread` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface GetChristmasGiftsOutput {
@@ -584,6 +685,18 @@ export interface GetEudrDocumentOutput {
 }
 export function getEudrDocument(input: GetEudrDocumentInput): Promise<GetEudrDocumentOutput> {
   return api.get<GetEudrDocumentOutput>(`/api/public/eudr-document` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface GetIncomingCallOutput {
+  call: {
+    id: string;
+    callerId: string;
+    name: string;
+    video: boolean;
+  } | null;
+}
+export function getIncomingCall(): Promise<GetIncomingCallOutput> {
+  return api.get<GetIncomingCallOutput>(`/api/public/call-incoming`);
 }
 
 export interface GetInventoryBatchInput {
@@ -1477,6 +1590,21 @@ export function listAssessmentApprovals(): Promise<ListAssessmentApprovalsOutput
   return api.get<ListAssessmentApprovalsOutput>(`/api/public/quality-approvals`);
 }
 
+export interface ListChatPeopleInput {
+  search?: string;
+}
+export interface ListChatPeopleOutput {
+  people: {
+    userId: string;
+    name: string;
+    department: string;
+    position: string;
+  }[];
+}
+export function listChatPeople(input: ListChatPeopleInput = {}): Promise<ListChatPeopleOutput> {
+  return api.get<ListChatPeopleOutput>(`/api/public/chat-people` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface ListDeliverySamplingOrdersInput {
   supplierId: string;
 }
@@ -1707,6 +1835,17 @@ export function notifySamplingOrder(input: NotifySamplingOrderInput): Promise<No
   return api.post<NotifySamplingOrderOutput>(`/api/public/sampling-order-notice`, input);
 }
 
+export interface OpenChatInput {
+  userId: string;
+}
+export interface OpenChatOutput {
+  id: string;
+  title: string;
+}
+export function openChat(input: OpenChatInput): Promise<OpenChatOutput> {
+  return api.post<OpenChatOutput>(`/api/public/chat-people`, input);
+}
+
 export interface OpenMyVaultInput {
   pin: string;
 }
@@ -1717,6 +1856,25 @@ export interface OpenMyVaultOutput {
 }
 export function openMyVault(input: OpenMyVaultInput): Promise<OpenMyVaultOutput> {
   return api.post<OpenMyVaultOutput>(`/api/public/vault`, input);
+}
+
+export interface PlaceCallInput {
+  userId: string;
+}
+export interface PlaceCallOutput {
+  ok: boolean;
+  message: string;
+  callId: string | null;
+  me: string;
+  name: string;
+  iceServers: {
+    urls: string[];
+    username?: string;
+    credential?: string;
+  }[];
+}
+export function placeCall(input: PlaceCallInput): Promise<PlaceCallOutput> {
+  return api.post<PlaceCallOutput>(`/api/public/calls`, input);
 }
 
 export interface ReceiveLabSampleInput {
@@ -1870,6 +2028,27 @@ export interface SaveDailyProcurementReportOutput {
 }
 export function saveDailyProcurementReport(input: SaveDailyProcurementReportInput): Promise<SaveDailyProcurementReportOutput> {
   return api.post<SaveDailyProcurementReportOutput>(`/api/public/procurement-report`, input);
+}
+
+export interface SendChatMessageInput {
+  id: string;
+  text: string;
+}
+export interface SendChatMessageOutput {
+  ok: boolean;
+  message: string;
+  sent: {
+    id: string;
+    mine: boolean;
+    sender: string;
+    text: string;
+    note: boolean;
+    at: string;
+    read: boolean;
+  } | null;
+}
+export function sendChatMessage(input: SendChatMessageInput): Promise<SendChatMessageOutput> {
+  return api.post<SendChatMessageOutput>(`/api/public/chat-thread`, input);
 }
 
 export interface SendMyMoneyInput {

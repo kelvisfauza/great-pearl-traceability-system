@@ -321,7 +321,8 @@ export function defineNotifications<K extends string>(kinds: Record<K, Notificat
       },
     });
     for (const [kind, k] of Object.entries(kinds) as [K, NotificationKind][]) {
-      if (k.actions?.length || k.hiddenPreview) {
+      // Android refuses a category without actions; the hidden-preview text is an iOS setting.
+      if (k.actions?.length || (k.hiddenPreview && Platform.OS === "ios")) {
         Notifications.setNotificationCategoryAsync(
           kind,
           (k.actions ?? []).map((a) => ({

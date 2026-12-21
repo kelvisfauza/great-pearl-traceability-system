@@ -15,7 +15,10 @@
     "ios": {
       "supportsTablet": false,
       "requireFullScreen": true,
-      "bundleIdentifier": "app.p0ab47c693f364407b03cde1f9684ac9a"
+      "bundleIdentifier": "app.p0ab47c693f364407b03cde1f9684ac9a",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "Great Agro Coffee uses the microphone so you can speak with colleagues on voice calls inside the app."
+      }
     },
     "web": {
       "bundler": "metro",
@@ -32,7 +35,12 @@
       "expo-secure-store"
     ],
     "android": {
-      "package": "app.p0ab47c693f364407b03cde1f9684ac9a"
+      "package": "app.p0ab47c693f364407b03cde1f9684ac9a",
+      "permissions": [
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.VIBRATE"
+      ]
     }
   }
 }
