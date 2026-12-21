@@ -13,6 +13,11 @@ export const alerts = defineNotifications({
     // A colleague is calling right now.
     interruption: "timeSensitive",
     hiddenPreview: "A colleague is calling you",
+    // Answer brings the app forward, where the microphone can open; Decline is finished without it.
+    actions: [
+      { id: "answer", title: "Answer", opensApp: true },
+      { id: "decline", title: "Decline", destructive: true },
+    ],
   },
   message: {
     label: "New messages",

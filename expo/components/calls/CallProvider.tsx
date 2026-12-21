@@ -9,7 +9,7 @@ import type { IceServer, StreamLike } from "@/lib/call-types";
 import { failureWords } from "@/lib/failure";
 import { GroupLink } from "@/lib/group-link";
 import { impact } from "@/lib/haptics";
-import type { Planned } from "@/lib/os/notifications";
+import type { NotificationEvent, Planned } from "@/lib/os/notifications";
 import { useStaffSession } from "@/lib/staff-session";
 import { rtc } from "@/lib/webrtc";
 
@@ -395,6 +395,53 @@ export function CallProvider({ children }: { children: ReactNode }) {
     if (call.group) void leaveGroupCall({ id: call.id, outcome: "declined" }).catch(() => undefined);
     else close(call.id, "declined");
   }, [close, stopRinging]);
+
+  // Answer or Decline pressed on the ringing notification, also one that arrived while the app was closed.
+  const alertWaiting = useRef<NotificationEvent | null>(null);
+  const onCallAlert = useCallback(
+    async (event: NotificationEvent) => {
+      // A plain tap opens the app, where the call is shown ringing.
+      if (event.action !== "answer" && event.action !== "decline") return;
+      if (!ready) return void (alertWaiting.current = event);
+      const id = String(event.data["callId"] ?? event.id);
+      void alerts.done(id, "calls");
+      const shown = incomingRef.current?.id === id;
+      if (event.action === "decline") {
+        handled.current.add(id);
+        if (shown) return decline();
+        if (event.data["group"] === true) void leaveGroupCall({ id, outcome: "declined" }).catch(() => undefined);
+        else close(id, "declined");
+        return;
+      }
+      if (!shown) {
+        if (activeRef.current || groupRef.current) return;
+        try {
+          const found = await getIncomingCall();
+          const next: Incoming | null =
+            found.call?.id === id
+              ? { group: false, id, from: found.call.callerId, name: found.call.name, video: found.call.video }
+              : found.group?.id === id
+                ? { group: true, id, from: found.group.hostId, name: found.group.name, title: found.group.title, video: found.group.video }
+                : null;
+          if (!next) return say("This call has already ended.");
+          handled.current.add(id);
+          incomingRef.current = next;
+          setIncoming(next);
+        } catch {
+          return say("We could not answer the call. Check your connection.");
+        }
+      }
+      accept();
+    },
+    [accept, close, decline, ready, say],
+  );
+  alerts.useAction("call", (event) => void onCallAlert(event));
+  useEffect(() => {
+    const event = alertWaiting.current;
+    if (!ready || !event) return;
+    alertWaiting.current = null;
+    void onCallAlert(event);
+  }, [onCallAlert, ready]);
 
   const hangUp = useCallback(() => {
     if (groupRef.current) return leaveGroup(null);

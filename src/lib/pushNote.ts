@@ -17,26 +17,44 @@ export function pushWords(note: PushNote): { title: string; body: string } {
   return { title: from, body: note.video ? "Incoming video call" : "Incoming voice call" };
 }
 
-/** The request Firebase takes for one phone. Data values are text only. */
+/** The buttons on a ringing call; the phone app registers them under this name. */
+export const CALL_CATEGORY = "call";
+
+/**
+ * The request Firebase takes for one phone. Data values are text only.
+ *
+ * A call goes as data alone, in the shape the phone app's notification service reads (title, message, channelId,
+ * categoryId, and `body` holding what the app gets back): only then does Android show Answer and Decline on it,
+ * also when the app is closed. A message goes as an ordinary notification.
+ */
 export function pushMessage(token: string, note: PushNote) {
-  const call = note.kind === "call";
-  const data: Record<string, string> = call
-    ? { type: "call", callId: note.callId, video: String(note.video), group: String(note.group) }
-    : { type: "message", conversationId: note.conversationId };
+  if (note.kind === "call") {
+    const words = pushWords(note);
+    return {
+      message: {
+        token,
+        data: {
+          title: words.title,
+          message: words.body,
+          channelId: RING_CHANNEL,
+          categoryId: CALL_CATEGORY,
+          // One alert per call: a second ring replaces the first instead of stacking.
+          tag: `call-${note.callId}`,
+          body: JSON.stringify({ type: "call", callId: note.callId, name: note.from, video: note.video, group: note.group, lov: { kind: CALL_CATEGORY, id: note.callId } }),
+        },
+        android: { priority: "HIGH", ttl: CALL_PUSH_TTL },
+      },
+    };
+  }
   return {
     message: {
       token,
       notification: pushWords(note),
-      data,
+      data: { type: "message", conversationId: note.conversationId },
       android: {
         priority: "HIGH",
-        ttl: call ? CALL_PUSH_TTL : MESSAGE_PUSH_TTL,
-        notification: {
-          channel_id: call ? RING_CHANNEL : MESSAGE_CHANNEL,
-          // One alert per call or conversation: a second ring replaces the first instead of stacking.
-          tag: call ? `call-${note.callId}` : `chat-${note.conversationId}`,
-          ...(call ? { sound: "ring", visibility: "PUBLIC" } : {}),
-        },
+        ttl: MESSAGE_PUSH_TTL,
+        notification: { channel_id: MESSAGE_CHANNEL, tag: `chat-${note.conversationId}` },
       },
     },
   };

@@ -3,14 +3,14 @@ import { describe, expect, it } from "vitest";
 import { pushMessage, pushWords, tokenIsStale } from "./pushNote";
 
 describe("what a closed phone is told", () => {
-  it("rings on the ringing channel and gives up after 45 seconds", () => {
+  it("rings on the ringing channel with Answer and Decline, and gives up after 45 seconds", () => {
     const { message } = pushMessage("phone-1", { kind: "call", callId: "c1", from: "Alex", video: false, group: false });
     expect(message.token).toBe("phone-1");
-    expect(message.notification).toEqual({ title: "Alex", body: "Incoming voice call" });
-    expect(message.android.priority).toBe("HIGH");
-    expect(message.android.ttl).toBe("45s");
-    expect(message.android.notification.channel_id).toBe("ring");
-    expect(message.data).toEqual({ type: "call", callId: "c1", video: "false", group: "false" });
+    // Data alone: an ordinary notification would be shown by Android without the buttons.
+    expect("notification" in message).toBe(false);
+    expect(message.android).toEqual({ priority: "HIGH", ttl: "45s" });
+    expect(message.data).toMatchObject({ title: "Alex", message: "Incoming voice call", channelId: "ring", categoryId: "call", tag: "call-c1" });
+    expect(JSON.parse(String(message.data["body"]))).toEqual({ type: "call", callId: "c1", name: "Alex", video: false, group: false, lov: { kind: "call", id: "c1" } });
   });
 
   it("names a video and a group call", () => {
@@ -20,8 +20,8 @@ describe("what a closed phone is told", () => {
 
   it("never carries the words of a message", () => {
     const { message } = pushMessage("phone-1", { kind: "message", conversationId: "chat-9", from: "Alex" });
-    expect(message.notification).toEqual({ title: "Alex", body: "Sent you a message. Open the app to read it." });
-    expect(message.android.notification.channel_id).toBe("message");
+    expect("notification" in message && message.notification).toEqual({ title: "Alex", body: "Sent you a message. Open the app to read it." });
+    expect("notification" in message.android && message.android.notification.channel_id).toBe("message");
     expect(message.data).toEqual({ type: "message", conversationId: "chat-9" });
   });
 
