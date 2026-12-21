@@ -1,4 +1,4 @@
-import { Redirect, Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { Redirect, Stack, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FlatList, KeyboardAvoidingView, Platform, RefreshControl, View } from "react-native";
@@ -60,6 +60,16 @@ export default function SalesScreen() {
     return () => clearTimeout(timer);
   }, [load, ready, search]);
 
+  const visited = useRef(false);
+  useFocusEffect(
+    useCallback(() => {
+      // Returning from the sale form shows the sale just saved.
+      if (ready && visited.current) void load(search, true);
+      visited.current = true;
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [load, ready]),
+  );
+
   if (!ready) return <Redirect href="/" />;
   const desk = state.kind === "ready" ? state.desk : null;
 
@@ -95,7 +105,10 @@ export default function SalesScreen() {
               {desk.lastMonth.sales === 0 ? "No sales were saved last month." : `Last month: ${kg(desk.lastMonth.kg)}, ${ugx(desk.lastMonth.value)}`}
             </Text>
           </View>
-          <Button variant="tinted" className="mt-group min-h-[48px]" onPress={() => router.push("/sales-customers")}>
+          <Button className="mt-group min-h-[52px]" onPress={() => router.push("/sales-record")}>
+            Record a sale
+          </Button>
+          <Button variant="tinted" className="mt-item min-h-[48px]" onPress={() => router.push("/sales-customers")}>
             Customers
           </Button>
           <Text accessibilityRole="header" className="mb-stack mt-group font-body-semibold text-lg">
@@ -149,7 +162,7 @@ export default function SalesScreen() {
               <View className="mt-group">
                 <Text variant="caption">
                   {desk.matching > desk.sales.length ? `The newest ${desk.sales.length} of ${desk.matching.toLocaleString("en-US")} sales are listed. ` : ""}
-                  Recording a sale, delivery notes, contracts and campaigns are on the website.
+                  Delivery notes, the GRN file, older sale dates, contracts and campaigns are on the website.
                 </Text>
                 {url ? (
                   <Button

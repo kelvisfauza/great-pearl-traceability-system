@@ -1522,6 +1522,22 @@ export function getQualityDesk(input: GetQualityDeskInput = {}): Promise<GetQual
   return api.get<GetQualityDeskOutput>(`/api/public/quality-desk` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface GetSaleFormOutput {
+  today: string;
+  yesterday: string;
+  customers: {
+    id: string;
+    name: string;
+  }[];
+  coffee: {
+    type: string;
+    availableKg: number;
+  }[];
+}
+export function getSaleForm(): Promise<GetSaleFormOutput> {
+  return api.get<GetSaleFormOutput>(`/api/public/sale-record`);
+}
+
 export interface GetSalesDeskInput {
   search?: string;
 }
@@ -2145,6 +2161,25 @@ export interface RecordMillingPaymentOutput {
 }
 export function recordMillingPayment(input: RecordMillingPaymentInput): Promise<RecordMillingPaymentOutput> {
   return api.post<RecordMillingPaymentOutput>(`/api/public/milling-payment`, input);
+}
+
+export interface RecordSaleInput {
+  date: string;
+  customerId: string;
+  coffeeType: string;
+  kg: number;
+  unitPrice: number;
+  total: number;
+  moisture?: number;
+  truck: string;
+  driver: string;
+}
+export interface RecordSaleOutput {
+  ok: boolean;
+  message: string;
+}
+export function recordSale(input: RecordSaleInput): Promise<RecordSaleOutput> {
+  return api.post<RecordSaleOutput>(`/api/public/sale-record`, input);
 }
 
 export interface RecoverMyVaultPinOutput {

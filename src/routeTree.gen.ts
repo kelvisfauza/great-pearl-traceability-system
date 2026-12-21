@@ -188,6 +188,7 @@ import { Route as ApiPublicQualityAssessmentCheckRouteImport } from './routes/ap
 import { Route as ApiPublicQualityDeskRouteImport } from './routes/api/public/quality-desk'
 import { Route as ApiPublicSalaryAdvanceRouteImport } from './routes/api/public/salary-advance'
 import { Route as ApiPublicSalaryAdvanceRepaymentRouteImport } from './routes/api/public/salary-advance-repayment'
+import { Route as ApiPublicSaleRecordRouteImport } from './routes/api/public/sale-record'
 import { Route as ApiPublicSalesRouteImport } from './routes/api/public/sales'
 import { Route as ApiPublicSalesCustomersRouteImport } from './routes/api/public/sales-customers'
 import { Route as ApiPublicSamplingOrderNoticeRouteImport } from './routes/api/public/sampling-order-notice'
@@ -1143,6 +1144,11 @@ const ApiPublicSalaryAdvanceRepaymentRoute =
     path: '/api/public/salary-advance-repayment',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicSaleRecordRoute = ApiPublicSaleRecordRouteImport.update({
+  id: '/api/public/sale-record',
+  path: '/api/public/sale-record',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicSalesRoute = ApiPublicSalesRouteImport.update({
   id: '/api/public/sales',
   path: '/api/public/sales',
@@ -1564,6 +1570,7 @@ export interface FileRoutesByFullPath {
   '/api/public/quality-desk': typeof ApiPublicQualityDeskRoute
   '/api/public/salary-advance': typeof ApiPublicSalaryAdvanceRoute
   '/api/public/salary-advance-repayment': typeof ApiPublicSalaryAdvanceRepaymentRoute
+  '/api/public/sale-record': typeof ApiPublicSaleRecordRoute
   '/api/public/sales': typeof ApiPublicSalesRoute
   '/api/public/sales-customers': typeof ApiPublicSalesCustomersRoute
   '/api/public/sampling-order-notice': typeof ApiPublicSamplingOrderNoticeRoute
@@ -1791,6 +1798,7 @@ export interface FileRoutesByTo {
   '/api/public/quality-desk': typeof ApiPublicQualityDeskRoute
   '/api/public/salary-advance': typeof ApiPublicSalaryAdvanceRoute
   '/api/public/salary-advance-repayment': typeof ApiPublicSalaryAdvanceRepaymentRoute
+  '/api/public/sale-record': typeof ApiPublicSaleRecordRoute
   '/api/public/sales': typeof ApiPublicSalesRoute
   '/api/public/sales-customers': typeof ApiPublicSalesCustomersRoute
   '/api/public/sampling-order-notice': typeof ApiPublicSamplingOrderNoticeRoute
@@ -2019,6 +2027,7 @@ export interface FileRoutesById {
   '/api/public/quality-desk': typeof ApiPublicQualityDeskRoute
   '/api/public/salary-advance': typeof ApiPublicSalaryAdvanceRoute
   '/api/public/salary-advance-repayment': typeof ApiPublicSalaryAdvanceRepaymentRoute
+  '/api/public/sale-record': typeof ApiPublicSaleRecordRoute
   '/api/public/sales': typeof ApiPublicSalesRoute
   '/api/public/sales-customers': typeof ApiPublicSalesCustomersRoute
   '/api/public/sampling-order-notice': typeof ApiPublicSamplingOrderNoticeRoute
@@ -2248,6 +2257,7 @@ export interface FileRouteTypes {
     | '/api/public/quality-desk'
     | '/api/public/salary-advance'
     | '/api/public/salary-advance-repayment'
+    | '/api/public/sale-record'
     | '/api/public/sales'
     | '/api/public/sales-customers'
     | '/api/public/sampling-order-notice'
@@ -2475,6 +2485,7 @@ export interface FileRouteTypes {
     | '/api/public/quality-desk'
     | '/api/public/salary-advance'
     | '/api/public/salary-advance-repayment'
+    | '/api/public/sale-record'
     | '/api/public/sales'
     | '/api/public/sales-customers'
     | '/api/public/sampling-order-notice'
@@ -2702,6 +2713,7 @@ export interface FileRouteTypes {
     | '/api/public/quality-desk'
     | '/api/public/salary-advance'
     | '/api/public/salary-advance-repayment'
+    | '/api/public/sale-record'
     | '/api/public/sales'
     | '/api/public/sales-customers'
     | '/api/public/sampling-order-notice'
@@ -2930,6 +2942,7 @@ export interface RootRouteChildren {
   ApiPublicQualityDeskRoute: typeof ApiPublicQualityDeskRoute
   ApiPublicSalaryAdvanceRoute: typeof ApiPublicSalaryAdvanceRoute
   ApiPublicSalaryAdvanceRepaymentRoute: typeof ApiPublicSalaryAdvanceRepaymentRoute
+  ApiPublicSaleRecordRoute: typeof ApiPublicSaleRecordRoute
   ApiPublicSalesRoute: typeof ApiPublicSalesRoute
   ApiPublicSalesCustomersRoute: typeof ApiPublicSalesCustomersRoute
   ApiPublicSamplingOrderNoticeRoute: typeof ApiPublicSamplingOrderNoticeRoute
@@ -4230,6 +4243,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicSalaryAdvanceRepaymentRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/sale-record': {
+      id: '/api/public/sale-record'
+      path: '/api/public/sale-record'
+      fullPath: '/api/public/sale-record'
+      preLoaderRoute: typeof ApiPublicSaleRecordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/sales': {
       id: '/api/public/sales'
       path: '/api/public/sales'
@@ -4768,6 +4788,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicQualityDeskRoute: ApiPublicQualityDeskRoute,
   ApiPublicSalaryAdvanceRoute: ApiPublicSalaryAdvanceRoute,
   ApiPublicSalaryAdvanceRepaymentRoute: ApiPublicSalaryAdvanceRepaymentRoute,
+  ApiPublicSaleRecordRoute: ApiPublicSaleRecordRoute,
   ApiPublicSalesRoute: ApiPublicSalesRoute,
   ApiPublicSalesCustomersRoute: ApiPublicSalesCustomersRoute,
   ApiPublicSamplingOrderNoticeRoute: ApiPublicSamplingOrderNoticeRoute,

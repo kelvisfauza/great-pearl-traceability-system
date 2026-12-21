@@ -1,14 +1,15 @@
 // The phone's Sales & Marketing screens: saved sales, the month's totals and the customers, read and saved
-// as the signed-in caller so the sales records' own rules decide. Recording a sale, delivery notes,
-// contracts, campaigns and clearance attachment stay on the website.
+// as the signed-in caller so the sales records' own rules decide. Delivery notes, the GRN file, contracts,
+// campaigns and clearance attachment stay on the website.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { z } from "zod/v4";
 
 import type { Database } from "@/integrations/supabase/types";
 
 import { apiError } from "./api-route";
-import type { AddSalesCustomerInput, AddSalesCustomerOutput, SalesCustomersOutput, SalesDeskOutput } from "./api-schemas/sales";
+import type { AddSalesCustomerInput, AddSalesCustomerOutput, RecordSaleInput, RecordSaleOutput, SaleFormOutput, SalesCustomersOutput, SalesDeskOutput } from "./api-schemas/sales";
 import { ugandaDay } from "./priceRequest";
+import { saleProblem, saleTotal } from "./saleEntry";
 import { customerProblem, salesMonths } from "./salesSummary";
 import { requireActiveStaff } from "./staff-home.server";
 
@@ -111,4 +112,91 @@ export async function addSalesCustomer(supabase: Client, input: z.infer<typeof A
     .insert({ name: input.name.trim(), country: input.country.trim(), email: input.email.trim(), ...(phone ? { phone } : {}), status: "Active" });
   if (error) throw error;
   return { ok: true, message: `${input.name.trim()} was added to the customers.` };
+}
+
+// Stock to sell per coffee type, as the website's sales form counts it: what is left in active and selling batches.
+async function stockByType(supabase: Client): Promise<Map<string, number>> {
+  const stock = new Map<string, number>();
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await supabase
+      .from("inventory_batches")
+      .select("coffee_type, remaining_kilograms")
+      .gt("remaining_kilograms", 0)
+      .in("status", ["active", "selling"])
+      .order("id", { ascending: true })
+      .range(from, from + PAGE - 1);
+    if (error) throw error;
+    for (const row of data ?? []) {
+      const type = (row.coffee_type ?? "").trim();
+      if (type) stock.set(type, (stock.get(type) ?? 0) + (Number(row.remaining_kilograms) || 0));
+    }
+    if (!data || data.length < PAGE) return stock;
+  }
+}
+
+export async function saleForm(supabase: Client, now = new Date()): Promise<z.infer<typeof SaleFormOutput>> {
+  const [customers, stock] = await Promise.all([supabase.from("customers").select("id, name").eq("status", "Active").order("name"), stockByType(supabase)]);
+  if (customers.error) throw customers.error;
+  return {
+    today: ugandaDay(now),
+    yesterday: ugandaDay(now, -1),
+    customers: customers.data ?? [],
+    coffee: [...stock].map(([type, availableKg]) => ({ type, availableKg })).sort((a, b) => b.availableKg - a.availableKg),
+  };
+}
+
+/**
+ * Saves the website form's sale row as the caller. The database takes the coffee off the store batches in
+ * the same step as the insert, so the phone never touches stock itself and a refused sale deducts nothing.
+ */
+export async function recordSale(supabase: Client, input: z.infer<typeof RecordSaleInput>, now = new Date()): Promise<z.infer<typeof RecordSaleOutput>> {
+  const [customer, stock] = await Promise.all([
+    supabase.from("customers").select("name, status").eq("id", input.customerId).maybeSingle(),
+    stockByType(supabase),
+  ]);
+  if (customer.error) throw customer.error;
+  const coffeeType = input.coffeeType.trim();
+  const name = customer.data?.name ?? "";
+  const same = name
+    ? await supabase.from("sales_transactions").select("id").eq("date", input.date).eq("customer", name).eq("coffee_type", coffeeType).eq("weight", input.kg).limit(1)
+    : null;
+  if (same?.error) throw same.error;
+  const problem = saleProblem(
+    { date: input.date, coffeeType, kg: input.kg, unitPrice: input.unitPrice, moisture: input.moisture, truck: input.truck, driver: input.driver },
+    {
+      today: ugandaDay(now),
+      yesterday: ugandaDay(now, -1),
+      customerActive: customer.data?.status === "Active",
+      availableKg: stock.get(coffeeType) ?? null,
+      duplicate: (same?.data ?? []).length > 0,
+    },
+  );
+  if (problem) return { ok: false, message: problem };
+  const total = saleTotal(input.kg, input.unitPrice);
+  if (total !== input.total) return { ok: false, message: "The total changed while you were entering the sale. Check the figures and save again." };
+
+  const { error } = await supabase.from("sales_transactions").insert({
+    date: input.date,
+    customer: name,
+    coffee_type: coffeeType,
+    moisture: input.moisture === undefined ? "" : String(input.moisture),
+    weight: input.kg,
+    unit_price: input.unitPrice,
+    total_amount: total,
+    truck_details: input.truck.trim(),
+    driver_details: input.driver.trim(),
+    status: "Completed",
+  });
+  if (error) throw error;
+
+  // The website's notice to the Trade channel; a notice that fails never undoes a saved sale.
+  const notice = await supabase.functions.invoke("teams-notify", {
+    body: {
+      channel: "trade",
+      title: `New Sale / Dispatch — ${name}`,
+      message: `Customer: ${name}\nCoffee: ${coffeeType}\nWeight: ${input.kg} kg\nUnit Price: UGX ${input.unitPrice.toLocaleString("en-US")}\nTotal: UGX ${total.toLocaleString("en-US")}\nTruck: ${input.truck.trim()}\nDriver: ${input.driver.trim()}\nDate: ${input.date}`,
+    },
+  });
+  if (notice.error) console.error("Sale notice not sent:", notice.error.message);
+  return { ok: true, message: `Sale to ${name} saved. ${input.kg.toLocaleString("en-US")} kg of ${coffeeType} was taken off store stock.` };
 }

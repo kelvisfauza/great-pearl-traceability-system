@@ -56,3 +56,26 @@ export const AddSalesCustomerInput = z.object({
 });
 
 export const AddSalesCustomerOutput = z.object({ ok: z.boolean(), message: z.string() });
+
+export const SaleFormOutput = z.object({
+  today: z.string(),
+  yesterday: z.string(),
+  customers: z.array(z.object({ id: z.uuid(), name: z.string() })),
+  // Coffee types with stock to sell, and the kilograms in stock for each.
+  coffee: z.array(z.object({ type: z.string(), availableKg: z.number() })),
+});
+
+export const RecordSaleInput = z.object({
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  customerId: z.uuid(),
+  coffeeType: z.string().trim().min(1).max(60),
+  kg: z.number().positive().max(999_999.99),
+  unitPrice: z.number().positive(),
+  // The total the person saw; the save is refused when the server works out another figure.
+  total: z.number(),
+  moisture: z.number().optional(),
+  truck: z.string().trim().max(120),
+  driver: z.string().trim().max(120),
+});
+
+export const RecordSaleOutput = z.object({ ok: z.boolean(), message: z.string() });
