@@ -1299,6 +1299,31 @@ export function getPaymentTracker(input: GetPaymentTrackerInput = {}): Promise<G
   return api.get<GetPaymentTrackerOutput>(`/api/public/payment-tracker` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface GetPriceRequestOutput {
+  targetDay: string;
+  nextDay: boolean;
+  todaySet: boolean;
+  tomorrowSet: boolean;
+  waiting: {
+    targetDay: string | null;
+    sentAt: string;
+  } | null;
+  rejected: {
+    id: string;
+    reason: string | null;
+    reviewedBy: string | null;
+  }[];
+  rows: {
+    key: string;
+    location: string;
+    quality: string;
+    lastPrice: number | null;
+  }[];
+}
+export function getPriceRequest(): Promise<GetPriceRequestOutput> {
+  return api.get<GetPriceRequestOutput>(`/api/public/trade-prices`);
+}
+
 export interface GetProcurementDeskOutput {
   week: {
     start: string;
@@ -2431,6 +2456,32 @@ export interface SubmitLoanRequestOutput {
 }
 export function submitLoanRequest(input: SubmitLoanRequestInput): Promise<SubmitLoanRequestOutput> {
   return api.post<SubmitLoanRequestOutput>(`/api/public/loan-request`, input);
+}
+
+export interface SubmitPriceRequestInput {
+  prices: {
+    [k: string]: number | undefined;
+  };
+  params: {
+    [k: string]:
+      | {
+          moisture?: number;
+          outturn?: number;
+          fm?: number;
+        }
+      | undefined;
+  };
+  iceArabica: number;
+  robusta: number;
+  exchangeRate: number;
+  textSuppliers: boolean;
+}
+export interface SubmitPriceRequestOutput {
+  ok: boolean;
+  message: string;
+}
+export function submitPriceRequest(input: SubmitPriceRequestInput): Promise<SubmitPriceRequestOutput> {
+  return api.post<SubmitPriceRequestOutput>(`/api/public/trade-prices`, input);
 }
 
 export interface UpdateItErrorInput {

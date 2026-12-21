@@ -19,6 +19,11 @@ export const alerts = defineNotifications({
       { id: "decline", title: "Decline", destructive: true },
     ],
   },
+  prices: {
+    label: "Buying price reminders",
+    // Suppliers and stations wait on the day's prices.
+    interruption: "timeSensitive",
+  },
   message: {
     label: "New messages",
     hiddenPreview: "You have a new message",

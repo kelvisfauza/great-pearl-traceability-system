@@ -200,6 +200,7 @@ import { Route as ApiPublicStoreSamplingOrdersRouteImport } from './routes/api/p
 import { Route as ApiPublicStoreSuppliersRouteImport } from './routes/api/public/store-suppliers'
 import { Route as ApiPublicSuppliersRouteImport } from './routes/api/public/suppliers'
 import { Route as ApiPublicTradeRouteImport } from './routes/api/public/trade'
+import { Route as ApiPublicTradePricesRouteImport } from './routes/api/public/trade-prices'
 import { Route as ApiPublicTreasuryRouteImport } from './routes/api/public/treasury'
 import { Route as ApiPublicTreasuryFundRouteImport } from './routes/api/public/treasury-fund'
 import { Route as ApiPublicTreasuryMoveRouteImport } from './routes/api/public/treasury-move'
@@ -1203,6 +1204,11 @@ const ApiPublicTradeRoute = ApiPublicTradeRouteImport.update({
   path: '/api/public/trade',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicTradePricesRoute = ApiPublicTradePricesRouteImport.update({
+  id: '/api/public/trade-prices',
+  path: '/api/public/trade-prices',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicTreasuryRoute = ApiPublicTreasuryRouteImport.update({
   id: '/api/public/treasury',
   path: '/api/public/treasury',
@@ -1552,6 +1558,7 @@ export interface FileRoutesByFullPath {
   '/api/public/store-suppliers': typeof ApiPublicStoreSuppliersRoute
   '/api/public/suppliers': typeof ApiPublicSuppliersRouteWithChildren
   '/api/public/trade': typeof ApiPublicTradeRoute
+  '/api/public/trade-prices': typeof ApiPublicTradePricesRoute
   '/api/public/treasury': typeof ApiPublicTreasuryRoute
   '/api/public/treasury-fund': typeof ApiPublicTreasuryFundRoute
   '/api/public/treasury-move': typeof ApiPublicTreasuryMoveRoute
@@ -1775,6 +1782,7 @@ export interface FileRoutesByTo {
   '/api/public/store-suppliers': typeof ApiPublicStoreSuppliersRoute
   '/api/public/suppliers': typeof ApiPublicSuppliersRouteWithChildren
   '/api/public/trade': typeof ApiPublicTradeRoute
+  '/api/public/trade-prices': typeof ApiPublicTradePricesRoute
   '/api/public/treasury': typeof ApiPublicTreasuryRoute
   '/api/public/treasury-fund': typeof ApiPublicTreasuryFundRoute
   '/api/public/treasury-move': typeof ApiPublicTreasuryMoveRoute
@@ -1999,6 +2007,7 @@ export interface FileRoutesById {
   '/api/public/store-suppliers': typeof ApiPublicStoreSuppliersRoute
   '/api/public/suppliers': typeof ApiPublicSuppliersRouteWithChildren
   '/api/public/trade': typeof ApiPublicTradeRoute
+  '/api/public/trade-prices': typeof ApiPublicTradePricesRoute
   '/api/public/treasury': typeof ApiPublicTreasuryRoute
   '/api/public/treasury-fund': typeof ApiPublicTreasuryFundRoute
   '/api/public/treasury-move': typeof ApiPublicTreasuryMoveRoute
@@ -2224,6 +2233,7 @@ export interface FileRouteTypes {
     | '/api/public/store-suppliers'
     | '/api/public/suppliers'
     | '/api/public/trade'
+    | '/api/public/trade-prices'
     | '/api/public/treasury'
     | '/api/public/treasury-fund'
     | '/api/public/treasury-move'
@@ -2447,6 +2457,7 @@ export interface FileRouteTypes {
     | '/api/public/store-suppliers'
     | '/api/public/suppliers'
     | '/api/public/trade'
+    | '/api/public/trade-prices'
     | '/api/public/treasury'
     | '/api/public/treasury-fund'
     | '/api/public/treasury-move'
@@ -2670,6 +2681,7 @@ export interface FileRouteTypes {
     | '/api/public/store-suppliers'
     | '/api/public/suppliers'
     | '/api/public/trade'
+    | '/api/public/trade-prices'
     | '/api/public/treasury'
     | '/api/public/treasury-fund'
     | '/api/public/treasury-move'
@@ -2894,6 +2906,7 @@ export interface RootRouteChildren {
   ApiPublicStoreSuppliersRoute: typeof ApiPublicStoreSuppliersRoute
   ApiPublicSuppliersRoute: typeof ApiPublicSuppliersRouteWithChildren
   ApiPublicTradeRoute: typeof ApiPublicTradeRoute
+  ApiPublicTradePricesRoute: typeof ApiPublicTradePricesRoute
   ApiPublicTreasuryRoute: typeof ApiPublicTreasuryRoute
   ApiPublicTreasuryFundRoute: typeof ApiPublicTreasuryFundRoute
   ApiPublicTreasuryMoveRoute: typeof ApiPublicTreasuryMoveRoute
@@ -4262,6 +4275,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicTradeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/trade-prices': {
+      id: '/api/public/trade-prices'
+      path: '/api/public/trade-prices'
+      fullPath: '/api/public/trade-prices'
+      preLoaderRoute: typeof ApiPublicTradePricesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/treasury': {
       id: '/api/public/treasury'
       path: '/api/public/treasury'
@@ -4700,6 +4720,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicStoreSuppliersRoute: ApiPublicStoreSuppliersRoute,
   ApiPublicSuppliersRoute: ApiPublicSuppliersRouteWithChildren,
   ApiPublicTradeRoute: ApiPublicTradeRoute,
+  ApiPublicTradePricesRoute: ApiPublicTradePricesRoute,
   ApiPublicTreasuryRoute: ApiPublicTreasuryRoute,
   ApiPublicTreasuryFundRoute: ApiPublicTreasuryFundRoute,
   ApiPublicTreasuryMoveRoute: ApiPublicTreasuryMoveRoute,

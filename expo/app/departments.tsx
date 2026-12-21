@@ -15,8 +15,10 @@ import { symbolProps } from "@/lib/symbols";
 import { brand, space, useThemeColors } from "@/lib/theme";
 
 // Departments with a phone-made screen, by their menu key; the rest open their website screen.
-const PHONE_SCREENS: Record<string, "/store" | "/quality" | "/inventory" | "/procurement" | "/procurement-review" | "/payment-tracker" | "/milling" | "/eudr" | "/vault" | "/suppliers" | "/leave" | "/treasury" | "/trade" | "/it" | "/settings" | "/christmas-gifts"> = {
+const PHONE_SCREENS: Record<string, "/sampling-orders" | "/approvals" | "/store" | "/quality" | "/inventory" | "/procurement" | "/procurement-review" | "/payment-tracker" | "/milling" | "/eudr" | "/vault" | "/suppliers" | "/leave" | "/treasury" | "/trade" | "/it" | "/settings" | "/christmas-gifts"> = {
   "/store": "/store",
+  "/quality-control?tab=sampling-orders": "/sampling-orders",
+  "/approvals": "/approvals",
   "/quality-control": "/quality",
   "/inventory": "/inventory",
   "/procurement": "/procurement",
@@ -33,6 +35,11 @@ const PHONE_SCREENS: Record<string, "/store" | "/quality" | "/inventory" | "/pro
   "/settings": "/settings",
   "/christmas-gifts": "/christmas-gifts",
 };
+
+// Asked for on the phone and not rebuilt yet: these still open the website. Every other page without a phone
+// screen is left out of the app.
+const WEBSITE_FOR_NOW = new Set(["/", "/sales-marketing", "/admin/lunch-allowances"]);
+const shown = (key: string) => key in PHONE_SCREENS || WEBSITE_FOR_NOW.has(key);
 
 type Section = GetStaffMenuOutput["sections"][number];
 type Item = Section["items"][number];
@@ -52,7 +59,8 @@ export default function DepartmentsScreen() {
     async (quiet: boolean) => {
       if (!quiet) setMenu({ kind: "loading" });
       try {
-        setMenu({ kind: "ready", sections: (await getStaffMenu()).sections });
+        const sections = (await getStaffMenu()).sections.map((section) => ({ ...section, items: section.items.filter((item) => shown(item.key)) }));
+        setMenu({ kind: "ready", sections: sections.filter((section) => section.items.length > 0) });
       } catch (error) {
         // An account disabled or signed out elsewhere goes back through the sign-in checks.
         if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {

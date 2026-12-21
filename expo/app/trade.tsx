@@ -1,4 +1,4 @@
-import { Redirect, Stack, useLocalSearchParams } from "expo-router";
+import { Redirect, Stack, useLocalSearchParams, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useCallback, useEffect, useState } from "react";
 import { FlatList, RefreshControl, View } from "react-native";
@@ -21,6 +21,7 @@ const tabular = { fontVariant: ["tabular-nums" as const] };
 export default function TradeScreen() {
   const { phase, retry: recheckSession } = useStaffSession();
   const { url } = useLocalSearchParams<{ url?: string }>();
+  const router = useRouter();
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
   const [state, setState] = useState<State>({ kind: "loading" });
@@ -66,6 +67,9 @@ export default function TradeScreen() {
       ) : null}
       {desk ? (
         <View className="gap-item">
+          <Button className="min-h-[52px]" onPress={() => router.push("/trade-prices")}>
+            Set buying prices
+          </Button>
           <Text variant="caption">{desk.updatedAt ? `Prices last saved ${ugandaTime(desk.updatedAt)}` : "No reference prices are saved yet."}</Text>
           {desk.buying.map((row) => (
             <View key={row.coffee} accessible accessibilityLabel={`${row.coffee} buying price ${perKg(row.price)}`} className="rounded-card bg-card p-inset">
@@ -133,7 +137,7 @@ export default function TradeScreen() {
         ListFooterComponent={
           desk ? (
             <View className="mt-group">
-              <Text variant="caption">The newest 30 days are listed. Setting prices, the calculators, market reports and bookings are on the website.</Text>
+              <Text variant="caption">The newest 30 days are listed. The calculators, market reports and bookings are on the website.</Text>
               {url ? (
                 <Button
                   variant="tinted"
