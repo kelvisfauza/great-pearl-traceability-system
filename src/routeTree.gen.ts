@@ -152,6 +152,8 @@ import { Route as ApiPublicChristmasGiftsRouteImport } from './routes/api/public
 import { Route as ApiPublicClearanceConfirmationRouteImport } from './routes/api/public/clearance-confirmation'
 import { Route as ApiPublicDashboardRouteImport } from './routes/api/public/dashboard'
 import { Route as ApiPublicDispatchRouteImport } from './routes/api/public/dispatch'
+import { Route as ApiPublicDispatchRecordRouteImport } from './routes/api/public/dispatch-record'
+import { Route as ApiPublicDispatchReportRouteImport } from './routes/api/public/dispatch-report'
 import { Route as ApiPublicEudrDeskRouteImport } from './routes/api/public/eudr-desk'
 import { Route as ApiPublicEudrDocumentRouteImport } from './routes/api/public/eudr-document'
 import { Route as ApiPublicGroupCallRouteImport } from './routes/api/public/group-call'
@@ -197,6 +199,8 @@ import { Route as ApiPublicSalesRouteImport } from './routes/api/public/sales'
 import { Route as ApiPublicSalesCustomersRouteImport } from './routes/api/public/sales-customers'
 import { Route as ApiPublicSamplingOrderNoticeRouteImport } from './routes/api/public/sampling-order-notice'
 import { Route as ApiPublicSamplingOrdersRouteImport } from './routes/api/public/sampling-orders'
+import { Route as ApiPublicScanFileRouteImport } from './routes/api/public/scan-file'
+import { Route as ApiPublicScansRouteImport } from './routes/api/public/scans'
 import { Route as ApiPublicSignInCodeRouteImport } from './routes/api/public/sign-in-code'
 import { Route as ApiPublicSignInEmailRouteImport } from './routes/api/public/sign-in-email'
 import { Route as ApiPublicStaffHomeRouteImport } from './routes/api/public/staff-home'
@@ -958,6 +962,16 @@ const ApiPublicDispatchRoute = ApiPublicDispatchRouteImport.update({
   path: '/api/public/dispatch',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicDispatchRecordRoute = ApiPublicDispatchRecordRouteImport.update({
+  id: '/api/public/dispatch-record',
+  path: '/api/public/dispatch-record',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicDispatchReportRoute = ApiPublicDispatchReportRouteImport.update({
+  id: '/api/public/dispatch-report',
+  path: '/api/public/dispatch-report',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicEudrDeskRoute = ApiPublicEudrDeskRouteImport.update({
   id: '/api/public/eudr-desk',
   path: '/api/public/eudr-desk',
@@ -1192,6 +1206,16 @@ const ApiPublicSamplingOrderNoticeRoute =
 const ApiPublicSamplingOrdersRoute = ApiPublicSamplingOrdersRouteImport.update({
   id: '/api/public/sampling-orders',
   path: '/api/public/sampling-orders',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicScanFileRoute = ApiPublicScanFileRouteImport.update({
+  id: '/api/public/scan-file',
+  path: '/api/public/scan-file',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicScansRoute = ApiPublicScansRouteImport.update({
+  id: '/api/public/scans',
+  path: '/api/public/scans',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicSignInCodeRoute = ApiPublicSignInCodeRouteImport.update({
@@ -1558,6 +1582,8 @@ export interface FileRoutesByFullPath {
   '/api/public/clearance-confirmation': typeof ApiPublicClearanceConfirmationRoute
   '/api/public/dashboard': typeof ApiPublicDashboardRoute
   '/api/public/dispatch': typeof ApiPublicDispatchRoute
+  '/api/public/dispatch-record': typeof ApiPublicDispatchRecordRoute
+  '/api/public/dispatch-report': typeof ApiPublicDispatchReportRoute
   '/api/public/eudr-desk': typeof ApiPublicEudrDeskRoute
   '/api/public/eudr-document': typeof ApiPublicEudrDocumentRoute
   '/api/public/group-call': typeof ApiPublicGroupCallRoute
@@ -1603,6 +1629,8 @@ export interface FileRoutesByFullPath {
   '/api/public/sales-customers': typeof ApiPublicSalesCustomersRoute
   '/api/public/sampling-order-notice': typeof ApiPublicSamplingOrderNoticeRoute
   '/api/public/sampling-orders': typeof ApiPublicSamplingOrdersRoute
+  '/api/public/scan-file': typeof ApiPublicScanFileRoute
+  '/api/public/scans': typeof ApiPublicScansRoute
   '/api/public/sign-in-code': typeof ApiPublicSignInCodeRouteWithChildren
   '/api/public/sign-in-email': typeof ApiPublicSignInEmailRoute
   '/api/public/staff-home': typeof ApiPublicStaffHomeRoute
@@ -1790,6 +1818,8 @@ export interface FileRoutesByTo {
   '/api/public/clearance-confirmation': typeof ApiPublicClearanceConfirmationRoute
   '/api/public/dashboard': typeof ApiPublicDashboardRoute
   '/api/public/dispatch': typeof ApiPublicDispatchRoute
+  '/api/public/dispatch-record': typeof ApiPublicDispatchRecordRoute
+  '/api/public/dispatch-report': typeof ApiPublicDispatchReportRoute
   '/api/public/eudr-desk': typeof ApiPublicEudrDeskRoute
   '/api/public/eudr-document': typeof ApiPublicEudrDocumentRoute
   '/api/public/group-call': typeof ApiPublicGroupCallRoute
@@ -1835,6 +1865,8 @@ export interface FileRoutesByTo {
   '/api/public/sales-customers': typeof ApiPublicSalesCustomersRoute
   '/api/public/sampling-order-notice': typeof ApiPublicSamplingOrderNoticeRoute
   '/api/public/sampling-orders': typeof ApiPublicSamplingOrdersRoute
+  '/api/public/scan-file': typeof ApiPublicScanFileRoute
+  '/api/public/scans': typeof ApiPublicScansRoute
   '/api/public/sign-in-code': typeof ApiPublicSignInCodeRouteWithChildren
   '/api/public/sign-in-email': typeof ApiPublicSignInEmailRoute
   '/api/public/staff-home': typeof ApiPublicStaffHomeRoute
@@ -2023,6 +2055,8 @@ export interface FileRoutesById {
   '/api/public/clearance-confirmation': typeof ApiPublicClearanceConfirmationRoute
   '/api/public/dashboard': typeof ApiPublicDashboardRoute
   '/api/public/dispatch': typeof ApiPublicDispatchRoute
+  '/api/public/dispatch-record': typeof ApiPublicDispatchRecordRoute
+  '/api/public/dispatch-report': typeof ApiPublicDispatchReportRoute
   '/api/public/eudr-desk': typeof ApiPublicEudrDeskRoute
   '/api/public/eudr-document': typeof ApiPublicEudrDocumentRoute
   '/api/public/group-call': typeof ApiPublicGroupCallRoute
@@ -2068,6 +2102,8 @@ export interface FileRoutesById {
   '/api/public/sales-customers': typeof ApiPublicSalesCustomersRoute
   '/api/public/sampling-order-notice': typeof ApiPublicSamplingOrderNoticeRoute
   '/api/public/sampling-orders': typeof ApiPublicSamplingOrdersRoute
+  '/api/public/scan-file': typeof ApiPublicScanFileRoute
+  '/api/public/scans': typeof ApiPublicScansRoute
   '/api/public/sign-in-code': typeof ApiPublicSignInCodeRouteWithChildren
   '/api/public/sign-in-email': typeof ApiPublicSignInEmailRoute
   '/api/public/staff-home': typeof ApiPublicStaffHomeRoute
@@ -2257,6 +2293,8 @@ export interface FileRouteTypes {
     | '/api/public/clearance-confirmation'
     | '/api/public/dashboard'
     | '/api/public/dispatch'
+    | '/api/public/dispatch-record'
+    | '/api/public/dispatch-report'
     | '/api/public/eudr-desk'
     | '/api/public/eudr-document'
     | '/api/public/group-call'
@@ -2302,6 +2340,8 @@ export interface FileRouteTypes {
     | '/api/public/sales-customers'
     | '/api/public/sampling-order-notice'
     | '/api/public/sampling-orders'
+    | '/api/public/scan-file'
+    | '/api/public/scans'
     | '/api/public/sign-in-code'
     | '/api/public/sign-in-email'
     | '/api/public/staff-home'
@@ -2489,6 +2529,8 @@ export interface FileRouteTypes {
     | '/api/public/clearance-confirmation'
     | '/api/public/dashboard'
     | '/api/public/dispatch'
+    | '/api/public/dispatch-record'
+    | '/api/public/dispatch-report'
     | '/api/public/eudr-desk'
     | '/api/public/eudr-document'
     | '/api/public/group-call'
@@ -2534,6 +2576,8 @@ export interface FileRouteTypes {
     | '/api/public/sales-customers'
     | '/api/public/sampling-order-notice'
     | '/api/public/sampling-orders'
+    | '/api/public/scan-file'
+    | '/api/public/scans'
     | '/api/public/sign-in-code'
     | '/api/public/sign-in-email'
     | '/api/public/staff-home'
@@ -2721,6 +2765,8 @@ export interface FileRouteTypes {
     | '/api/public/clearance-confirmation'
     | '/api/public/dashboard'
     | '/api/public/dispatch'
+    | '/api/public/dispatch-record'
+    | '/api/public/dispatch-report'
     | '/api/public/eudr-desk'
     | '/api/public/eudr-document'
     | '/api/public/group-call'
@@ -2766,6 +2812,8 @@ export interface FileRouteTypes {
     | '/api/public/sales-customers'
     | '/api/public/sampling-order-notice'
     | '/api/public/sampling-orders'
+    | '/api/public/scan-file'
+    | '/api/public/scans'
     | '/api/public/sign-in-code'
     | '/api/public/sign-in-email'
     | '/api/public/staff-home'
@@ -2954,6 +3002,8 @@ export interface RootRouteChildren {
   ApiPublicClearanceConfirmationRoute: typeof ApiPublicClearanceConfirmationRoute
   ApiPublicDashboardRoute: typeof ApiPublicDashboardRoute
   ApiPublicDispatchRoute: typeof ApiPublicDispatchRoute
+  ApiPublicDispatchRecordRoute: typeof ApiPublicDispatchRecordRoute
+  ApiPublicDispatchReportRoute: typeof ApiPublicDispatchReportRoute
   ApiPublicEudrDeskRoute: typeof ApiPublicEudrDeskRoute
   ApiPublicEudrDocumentRoute: typeof ApiPublicEudrDocumentRoute
   ApiPublicGroupCallRoute: typeof ApiPublicGroupCallRoute
@@ -2999,6 +3049,8 @@ export interface RootRouteChildren {
   ApiPublicSalesCustomersRoute: typeof ApiPublicSalesCustomersRoute
   ApiPublicSamplingOrderNoticeRoute: typeof ApiPublicSamplingOrderNoticeRoute
   ApiPublicSamplingOrdersRoute: typeof ApiPublicSamplingOrdersRoute
+  ApiPublicScanFileRoute: typeof ApiPublicScanFileRoute
+  ApiPublicScansRoute: typeof ApiPublicScansRoute
   ApiPublicSignInCodeRoute: typeof ApiPublicSignInCodeRouteWithChildren
   ApiPublicSignInEmailRoute: typeof ApiPublicSignInEmailRoute
   ApiPublicStaffHomeRoute: typeof ApiPublicStaffHomeRoute
@@ -4043,6 +4095,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicDispatchRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/dispatch-record': {
+      id: '/api/public/dispatch-record'
+      path: '/api/public/dispatch-record'
+      fullPath: '/api/public/dispatch-record'
+      preLoaderRoute: typeof ApiPublicDispatchRecordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/dispatch-report': {
+      id: '/api/public/dispatch-report'
+      path: '/api/public/dispatch-report'
+      fullPath: '/api/public/dispatch-report'
+      preLoaderRoute: typeof ApiPublicDispatchReportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/eudr-desk': {
       id: '/api/public/eudr-desk'
       path: '/api/public/eudr-desk'
@@ -4356,6 +4422,20 @@ declare module '@tanstack/react-router' {
       path: '/api/public/sampling-orders'
       fullPath: '/api/public/sampling-orders'
       preLoaderRoute: typeof ApiPublicSamplingOrdersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/scan-file': {
+      id: '/api/public/scan-file'
+      path: '/api/public/scan-file'
+      fullPath: '/api/public/scan-file'
+      preLoaderRoute: typeof ApiPublicScanFileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/scans': {
+      id: '/api/public/scans'
+      path: '/api/public/scans'
+      fullPath: '/api/public/scans'
+      preLoaderRoute: typeof ApiPublicScansRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/sign-in-code': {
@@ -4832,6 +4912,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicClearanceConfirmationRoute: ApiPublicClearanceConfirmationRoute,
   ApiPublicDashboardRoute: ApiPublicDashboardRoute,
   ApiPublicDispatchRoute: ApiPublicDispatchRoute,
+  ApiPublicDispatchRecordRoute: ApiPublicDispatchRecordRoute,
+  ApiPublicDispatchReportRoute: ApiPublicDispatchReportRoute,
   ApiPublicEudrDeskRoute: ApiPublicEudrDeskRoute,
   ApiPublicEudrDocumentRoute: ApiPublicEudrDocumentRoute,
   ApiPublicGroupCallRoute: ApiPublicGroupCallRoute,
@@ -4877,6 +4959,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicSalesCustomersRoute: ApiPublicSalesCustomersRoute,
   ApiPublicSamplingOrderNoticeRoute: ApiPublicSamplingOrderNoticeRoute,
   ApiPublicSamplingOrdersRoute: ApiPublicSamplingOrdersRoute,
+  ApiPublicScanFileRoute: ApiPublicScanFileRoute,
+  ApiPublicScansRoute: ApiPublicScansRoute,
   ApiPublicSignInCodeRoute: ApiPublicSignInCodeRouteWithChildren,
   ApiPublicSignInEmailRoute: ApiPublicSignInEmailRoute,
   ApiPublicStaffHomeRoute: ApiPublicStaffHomeRoute,

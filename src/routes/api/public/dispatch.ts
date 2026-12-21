@@ -8,7 +8,12 @@ import { dispatchDesk, requireDispatchStaff } from "@/lib/dispatch.server";
 export const Route = createFileRoute("/api/public/dispatch")({
   server: {
     handlers: apiHandlers(
-      apiGet({ name: "getDispatchDesk", output: DispatchDeskOutput, handler: async ({ supabase, userId }) => dispatchDesk(supabase, await requireDispatchStaff(supabase, userId)) }),
+      apiGet({
+        name: "getDispatchDesk",
+        output: DispatchDeskOutput,
+        handler: async ({ supabase, userId }) =>
+          dispatchDesk(supabase, await requireDispatchStaff(supabase, userId)),
+      }),
     ),
   },
 });

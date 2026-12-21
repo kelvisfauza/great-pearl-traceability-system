@@ -5,12 +5,27 @@ export interface PickedFile {
   blob: Blob;
 }
 
-export type PickResult = { kind: "picked"; file: PickedFile } | { kind: "cancelled" } | { kind: "unavailable" } | { kind: "failed" };
+export type PickResult =
+  | { kind: "picked"; file: PickedFile }
+  | { kind: "cancelled" }
+  | { kind: "unavailable" }
+  | { kind: "denied" }
+  | { kind: "failed" };
 
 /** Sends the chosen file to the one-time address the server prepared for it. */
-export async function uploadFile(uploadUrl: string, file: PickedFile): Promise<boolean> {
+export async function uploadFile(
+  uploadUrl: string,
+  file: PickedFile,
+): Promise<boolean> {
   try {
-    const sent = await fetch(uploadUrl, { method: "PUT", headers: { "content-type": file.mime || "application/octet-stream", "x-upsert": "false" }, body: file.blob });
+    const sent = await fetch(uploadUrl, {
+      method: "PUT",
+      headers: {
+        "content-type": file.mime || "application/octet-stream",
+        "x-upsert": "false",
+      },
+      body: file.blob,
+    });
     return sent.ok;
   } catch {
     return false;

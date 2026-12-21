@@ -19,7 +19,10 @@ type Row =
   | { kind: "clearance"; id: string; row: Desk["clearances"][number] }
   | { kind: "monitoring"; id: string; row: Desk["monitoring"][number] }
   | { kind: "report"; id: string; row: Desk["reports"][number] };
-type State = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; desk: Desk };
+type State =
+  | { kind: "loading" }
+  | { kind: "error"; message: string }
+  | { kind: "ready"; desk: Desk };
 const tabular = { fontVariant: ["tabular-nums" as const] };
 const day = (value: string) => (value ? dayLabel(value) : "No date");
 
@@ -40,7 +43,15 @@ export default function DispatchScreen() {
         setState({ kind: "ready", desk: await getDispatchDesk() });
       } catch (error) {
         if (signedOut(error)) return void recheckSession();
-        if (!quiet) setState({ kind: "error", message: failureWords(error, "load the dispatch records", "Dispatch") });
+        if (!quiet)
+          setState({
+            kind: "error",
+            message: failureWords(
+              error,
+              "load the dispatch records",
+              "Dispatch",
+            ),
+          });
       }
     },
     [recheckSession],
@@ -54,7 +65,7 @@ export default function DispatchScreen() {
   useFocusEffect(
     useCallback(() => {
       if (!ready) return;
-      // Returning from a confirmation shows the clearance's new state.
+      // Returning from a confirmation, a new record, a report or a scan shows the new state.
       if (visited.current) void load(true);
       visited.current = true;
     }, [load, ready]),
@@ -67,7 +78,11 @@ export default function DispatchScreen() {
     : show === "clearances"
       ? desk.clearances.map((row) => ({ kind: "clearance", id: row.id, row }))
       : show === "monitoring"
-        ? desk.monitoring.map((row) => ({ kind: "monitoring", id: row.id, row }))
+        ? desk.monitoring.map((row) => ({
+            kind: "monitoring",
+            id: row.id,
+            row,
+          }))
         : desk.reports.map((row) => ({ kind: "report", id: row.id, row }));
   const empty =
     show === "clearances"
@@ -79,7 +94,10 @@ export default function DispatchScreen() {
   const header = (
     <View>
       {state.kind === "loading" ? (
-        <View accessibilityLabel="Loading dispatch records" className="gap-stack">
+        <View
+          accessibilityLabel="Loading dispatch records"
+          className="gap-stack"
+        >
           {[0, 1, 2, 3].map((i) => (
             <View key={i} className="min-h-[96px] rounded-card bg-muted" />
           ))}
@@ -97,10 +115,22 @@ export default function DispatchScreen() {
         <View className="mb-item gap-item">
           <View>
             <Text variant="caption">Clearances waiting for Procurement</Text>
-            <Text accessibilityLabel={`${desk.waiting} clearances waiting for Procurement`} className="mt-inline font-display text-foreground" style={{ fontSize: 36, lineHeight: 44 }}>
+            <Text
+              accessibilityLabel={`${desk.waiting} clearances waiting for Procurement`}
+              className="mt-inline font-display text-foreground"
+              style={{ fontSize: 36, lineHeight: 44 }}
+            >
               {desk.waiting}
             </Text>
           </View>
+          {desk.canRecord ? (
+            <Button
+              className="min-h-[48px]"
+              onPress={() => router.push("/dispatch-new")}
+            >
+              Record a dispatch
+            </Button>
+          ) : null}
           <Choice
             label="Which records"
             value={show}
@@ -118,7 +148,13 @@ export default function DispatchScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <Stack.Screen options={{ headerShown: true, title: "Dispatch", headerBackTitle: "Back" }} />
+      <Stack.Screen
+        options={{
+          headerShown: true,
+          title: "Dispatch",
+          headerBackTitle: "Back",
+        }}
+      />
       <FlatList
         data={rows}
         keyExtractor={(row) => `${row.kind}-${row.id}`}
@@ -145,26 +181,55 @@ export default function DispatchScreen() {
         ListFooterComponent={
           desk ? (
             <Text variant="caption" className="mt-group">
-              The newest 60 of each are listed. Creating, printing and scanning these forms, and attaching a sale, are on the website.
+              The newest 60 of each are listed. Creating and printing clearance
+              forms, and attaching a sale, are on the website.
             </Text>
           ) : undefined
         }
         contentContainerStyle={[
           readable,
-          { paddingTop: space.margin, paddingBottom: insets.bottom + space.group, paddingLeft: insets.left + space.margin, paddingRight: insets.right + space.margin },
+          {
+            paddingTop: space.margin,
+            paddingBottom: insets.bottom + space.group,
+            paddingLeft: insets.left + space.margin,
+            paddingRight: insets.right + space.margin,
+          },
         ]}
         renderItem={({ item }) =>
           item.kind === "clearance" ? (
-            <View accessible={!(desk?.canConfirm && item.row.waiting)} className="rounded-card bg-card p-inset">
+            <View className="rounded-card bg-card p-inset">
               <View className="flex-row items-start gap-item">
-                <Text className="flex-1 font-body-semibold">{item.row.buyer}</Text>
+                <Text className="flex-1 font-body-semibold">
+                  {item.row.buyer}
+                </Text>
                 <Text className="font-body-semibold" style={tabular}>
                   {kg(item.row.kilograms)}
                 </Text>
               </View>
-              <Text variant="caption">{[item.row.formNumber, item.row.deliveryNote, day(item.row.date)].filter(Boolean).join(", ")}</Text>
-              <Text variant="caption">{[item.row.coffeeType, `${item.row.bags} bags`, item.row.vehicle, item.row.driver].filter(Boolean).join(", ")}</Text>
-              <Text className={item.row.waiting ? "mt-stack text-destructive" : "mt-stack"}>
+              <Text variant="caption">
+                {[
+                  item.row.formNumber,
+                  item.row.deliveryNote,
+                  day(item.row.date),
+                ]
+                  .filter(Boolean)
+                  .join(", ")}
+              </Text>
+              <Text variant="caption">
+                {[
+                  item.row.coffeeType,
+                  `${item.row.bags} bags`,
+                  item.row.vehicle,
+                  item.row.driver,
+                ]
+                  .filter(Boolean)
+                  .join(", ")}
+              </Text>
+              <Text
+                className={
+                  item.row.waiting ? "mt-stack text-destructive" : "mt-stack"
+                }
+              >
                 {item.row.state}
                 {item.row.saleAttached ? ", sale attached" : ""}
               </Text>
@@ -172,48 +237,139 @@ export default function DispatchScreen() {
                 <Button
                   accessibilityLabel={`Confirm ${item.row.formNumber}`}
                   className="mt-item min-h-[48px]"
-                  onPress={() => router.push({ pathname: "/dispatch-confirm", params: { id: item.row.id } })}
+                  onPress={() =>
+                    router.push({
+                      pathname: "/dispatch-confirm",
+                      params: { id: item.row.id },
+                    })
+                  }
                 >
                   Confirm sale basis
                 </Button>
               ) : null}
+              <Button
+                variant="tinted"
+                accessibilityLabel={`Documents for ${item.row.formNumber}`}
+                className="mt-item min-h-[48px]"
+                onPress={() =>
+                  router.push({
+                    pathname: "/documents",
+                    params: { target: "clearance", id: item.row.id },
+                  })
+                }
+              >
+                {item.row.scans > 0
+                  ? `Documents (${item.row.scans})`
+                  : "Scan the signed form"}
+              </Button>
             </View>
           ) : item.kind === "monitoring" ? (
-            <View accessible className="rounded-card bg-card p-inset">
+            <View className="rounded-card bg-card p-inset">
               <View className="flex-row items-start gap-item">
-                <Text className="flex-1 font-body-semibold">{item.row.buyer ?? "No buyer entered"}</Text>
+                <Text className="flex-1 font-body-semibold">
+                  {item.row.buyer ?? "No buyer entered"}
+                </Text>
                 <Text className="font-body-semibold" style={tabular}>
-                  {item.row.storeKilograms === null ? "No weight" : kg(item.row.storeKilograms)}
+                  {item.row.storeKilograms === null
+                    ? "No weight"
+                    : kg(item.row.storeKilograms)}
                 </Text>
               </View>
-              <Text variant="caption">{[item.row.formNumber, day(item.row.date), item.row.coffeeType, item.row.vehicles].filter(Boolean).join(", ")}</Text>
+              <Text variant="caption">
+                {[
+                  item.row.formNumber,
+                  day(item.row.date),
+                  item.row.coffeeType,
+                  item.row.vehicles,
+                ]
+                  .filter(Boolean)
+                  .join(", ")}
+              </Text>
               <Text variant="caption" style={tabular}>
                 {item.row.buyerKilograms === null
                   ? "Buyer's weight not entered yet"
                   : `Buyer weighed ${kg(item.row.buyerKilograms)}${item.row.difference === null ? "" : `, difference ${kg(item.row.difference)}`}`}
               </Text>
               <Text className="mt-stack">
-                {item.row.state}, {item.row.scanAttached ? "signed scan attached" : "no signed scan yet"}
+                {item.row.state},{" "}
+                {item.row.scanAttached
+                  ? "signed scan attached"
+                  : "no signed scan yet"}
               </Text>
+              <Button
+                variant="tinted"
+                accessibilityLabel={`Documents for ${item.row.formNumber}`}
+                className="mt-item min-h-[48px]"
+                onPress={() =>
+                  router.push({
+                    pathname: "/documents",
+                    params: { target: "monitoring", id: item.row.id },
+                  })
+                }
+              >
+                {item.row.scanAttached
+                  ? "Open the signed form"
+                  : "Scan the signed form"}
+              </Button>
+              {desk?.canRecord && !item.row.filed ? (
+                <Button
+                  accessibilityLabel={`File the report for ${item.row.formNumber}`}
+                  className="mt-stack min-h-[48px]"
+                  onPress={() =>
+                    router.push({
+                      pathname: "/dispatch-report",
+                      params: { id: item.row.id },
+                    })
+                  }
+                >
+                  File the dispatch report
+                </Button>
+              ) : null}
             </View>
           ) : (
-            <View accessible className="rounded-card bg-card p-inset">
+            <View className="rounded-card bg-card p-inset">
               <View className="flex-row items-start gap-item">
-                <Text className="flex-1 font-body-semibold">{item.row.buyer}</Text>
+                <Text className="flex-1 font-body-semibold">
+                  {item.row.buyer}
+                </Text>
                 <Text className="font-body-semibold" style={tabular}>
                   {kg(item.row.storeKilograms)}
                 </Text>
               </View>
               <Text variant="caption">
-                {[day(item.row.date), item.row.coffeeType, `${item.row.trucks} ${item.row.trucks === 1 ? "truck" : "trucks"}`, item.row.preparedBy].filter(Boolean).join(", ")}
+                {[
+                  day(item.row.date),
+                  item.row.coffeeType,
+                  `${item.row.trucks} ${item.row.trucks === 1 ? "truck" : "trucks"}`,
+                  item.row.preparedBy,
+                ]
+                  .filter(Boolean)
+                  .join(", ")}
               </Text>
               <Text variant="caption" style={tabular}>
                 {item.row.buyerKilograms === null
                   ? "Buyer's weight not entered"
                   : `Buyer weighed ${kg(item.row.buyerKilograms)}, difference ${kg(item.row.storeKilograms - item.row.buyerKilograms)}`}
-                {item.row.deductedKilograms > 0 ? `, ${kg(item.row.deductedKilograms)} deducted` : ""}
+                {item.row.deductedKilograms > 0
+                  ? `, ${kg(item.row.deductedKilograms)} deducted`
+                  : ""}
               </Text>
               <Text className="mt-stack">{item.row.state}</Text>
+              <Button
+                variant="tinted"
+                accessibilityLabel={`Documents for the ${item.row.buyer} report`}
+                className="mt-item min-h-[48px]"
+                onPress={() =>
+                  router.push({
+                    pathname: "/documents",
+                    params: { target: "report", id: item.row.id },
+                  })
+                }
+              >
+                {item.row.scanAttached
+                  ? "Open the document"
+                  : "Attach a document"}
+              </Button>
             </View>
           )
         }

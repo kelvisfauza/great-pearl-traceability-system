@@ -1,7 +1,19 @@
-import { Redirect, Stack, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import {
+  Redirect,
+  Stack,
+  useFocusEffect,
+  useLocalSearchParams,
+  useRouter,
+} from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FlatList, KeyboardAvoidingView, Platform, RefreshControl, View } from "react-native";
+import {
+  FlatList,
+  KeyboardAvoidingView,
+  Platform,
+  RefreshControl,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/ui/Button";
@@ -15,9 +27,13 @@ import { useStaffSession } from "@/lib/staff-session";
 import { brand, space, useThemeColors } from "@/lib/theme";
 
 type Sale = GetSalesDeskOutput["sales"][number];
-type State = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; desk: GetSalesDeskOutput };
+type State =
+  | { kind: "loading" }
+  | { kind: "error"; message: string }
+  | { kind: "ready"; desk: GetSalesDeskOutput };
 const tabular = { fontVariant: ["tabular-nums" as const] };
-const count = (n: number, one: string, many: string) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
+const count = (n: number, one: string, many: string) =>
+  `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 
 export default function SalesScreen() {
   const { phase, retry: recheckSession } = useStaffSession();
@@ -36,13 +52,19 @@ export default function SalesScreen() {
       const mine = ++request.current;
       if (!quiet) setState({ kind: "loading" });
       try {
-        const desk = await getSalesDesk(text.trim() ? { search: text.trim() } : {});
+        const desk = await getSalesDesk(
+          text.trim() ? { search: text.trim() } : {},
+        );
         // A slower answer to an earlier search never replaces a newer one.
         if (mine === request.current) setState({ kind: "ready", desk });
       } catch (error) {
         if (mine !== request.current) return;
         if (signedOut(error)) return void recheckSession();
-        if (!quiet) setState({ kind: "error", message: failureWords(error, "load the sales", "Sales & Marketing") });
+        if (!quiet)
+          setState({
+            kind: "error",
+            message: failureWords(error, "load the sales", "Sales & Marketing"),
+          });
       }
     },
     [recheckSession],
@@ -93,25 +115,47 @@ export default function SalesScreen() {
       ) : null}
       {desk ? (
         <View>
-          <View accessible accessibilityLabel={`Sold in ${monthLabel(desk.day)}, ${kg(desk.thisMonth.kg)}`}>
+          <View
+            accessible
+            accessibilityLabel={`Sold in ${monthLabel(desk.day)}, ${kg(desk.thisMonth.kg)}`}
+          >
             <Text variant="caption">Sold in {monthLabel(desk.day)}</Text>
-            <Text className="mt-inline font-display text-foreground" adjustsFontSizeToFit numberOfLines={1} style={[tabular, { fontSize: 52, lineHeight: 62 }]}>
+            <Text
+              className="mt-inline font-display text-foreground"
+              adjustsFontSizeToFit
+              numberOfLines={1}
+              style={[tabular, { fontSize: 52, lineHeight: 62 }]}
+            >
               {kg(desk.thisMonth.kg)}
             </Text>
             <Text className="mt-inline" style={tabular}>
-              {desk.thisMonth.sales === 0 ? "No sales are saved for this month yet." : `${ugx(desk.thisMonth.value)} from ${count(desk.thisMonth.sales, "sale", "sales")}`}
+              {desk.thisMonth.sales === 0
+                ? "No sales are saved for this month yet."
+                : `${ugx(desk.thisMonth.value)} from ${count(desk.thisMonth.sales, "sale", "sales")}`}
             </Text>
             <Text variant="caption" className="mt-inline" style={tabular}>
-              {desk.lastMonth.sales === 0 ? "No sales were saved last month." : `Last month: ${kg(desk.lastMonth.kg)}, ${ugx(desk.lastMonth.value)}`}
+              {desk.lastMonth.sales === 0
+                ? "No sales were saved last month."
+                : `Last month: ${kg(desk.lastMonth.kg)}, ${ugx(desk.lastMonth.value)}`}
             </Text>
           </View>
-          <Button className="mt-group min-h-[52px]" onPress={() => router.push("/sales-record")}>
+          <Button
+            className="mt-group min-h-[52px]"
+            onPress={() => router.push("/sales-record")}
+          >
             Record a sale
           </Button>
-          <Button variant="tinted" className="mt-item min-h-[48px]" onPress={() => router.push("/sales-customers")}>
+          <Button
+            variant="tinted"
+            className="mt-item min-h-[48px]"
+            onPress={() => router.push("/sales-customers")}
+          >
             Customers
           </Button>
-          <Text accessibilityRole="header" className="mb-stack mt-group font-body-semibold text-lg">
+          <Text
+            accessibilityRole="header"
+            className="mb-stack mt-group font-body-semibold text-lg"
+          >
             Sales
           </Text>
           <Input
@@ -130,9 +174,18 @@ export default function SalesScreen() {
   );
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+    >
       <View className="flex-1 bg-background">
-        <Stack.Screen options={{ headerShown: true, title: "Sales & Marketing", headerBackTitle: "Back" }} />
+        <Stack.Screen
+          options={{
+            headerShown: true,
+            title: "Sales & Marketing",
+            headerBackTitle: "Back",
+          }}
+        />
         <FlatList
           data={desk?.sales ?? []}
           keyExtractor={(row) => row.id}
@@ -153,7 +206,11 @@ export default function SalesScreen() {
           ListEmptyComponent={
             desk ? (
               <View className="rounded-card bg-card p-inset">
-                <Text>{search.trim() ? "No sale matches that search. Try part of the customer's name or the truck number." : "No sales are saved yet. Each saved sale appears here."}</Text>
+                <Text>
+                  {search.trim()
+                    ? "No sale matches that search. Try part of the customer's name or the truck number."
+                    : "No sales are saved yet. Each saved sale appears here."}
+                </Text>
               </View>
             ) : undefined
           }
@@ -161,14 +218,22 @@ export default function SalesScreen() {
             desk ? (
               <View className="mt-group">
                 <Text variant="caption">
-                  {desk.matching > desk.sales.length ? `The newest ${desk.sales.length} of ${desk.matching.toLocaleString("en-US")} sales are listed. ` : ""}
-                  Delivery notes, the GRN file, older sale dates, contracts and campaigns are on the website.
+                  {desk.matching > desk.sales.length
+                    ? `The newest ${desk.sales.length} of ${desk.matching.toLocaleString("en-US")} sales are listed. `
+                    : ""}
+                  Delivery notes, older sale dates, contracts and campaigns are
+                  on the website.
                 </Text>
                 {url ? (
                   <Button
                     variant="tinted"
                     className="mt-item min-h-[48px]"
-                    onPress={() => void WebBrowser.openBrowserAsync(url, { toolbarColor: brand.emerald, controlsColor: brand.gold }).catch(() => undefined)}
+                    onPress={() =>
+                      void WebBrowser.openBrowserAsync(url, {
+                        toolbarColor: brand.emerald,
+                        controlsColor: brand.gold,
+                      }).catch(() => undefined)
+                    }
                   >
                     Open Sales & Marketing on the website
                   </Button>
@@ -178,9 +243,24 @@ export default function SalesScreen() {
           }
           contentContainerStyle={[
             readable,
-            { paddingTop: space.margin, paddingBottom: insets.bottom + space.group, paddingLeft: insets.left + space.margin, paddingRight: insets.right + space.margin },
+            {
+              paddingTop: space.margin,
+              paddingBottom: insets.bottom + space.group,
+              paddingLeft: insets.left + space.margin,
+              paddingRight: insets.right + space.margin,
+            },
           ]}
-          renderItem={({ item }) => <SaleCard sale={item} />}
+          renderItem={({ item }) => (
+            <SaleCard
+              sale={item}
+              onDocuments={() =>
+                router.push({
+                  pathname: "/documents",
+                  params: { target: "sale", id: item.id },
+                })
+              }
+            />
+          )}
         />
       </View>
     </KeyboardAvoidingView>
@@ -191,10 +271,21 @@ function Gap() {
   return <View className="h-[12px]" />;
 }
 
-function SaleCard({ sale }: { sale: Sale }) {
-  const transport = [sale.truck ? `Truck ${sale.truck}` : null, sale.driver ? `driver ${sale.driver}` : null].filter(Boolean).join(", ");
+function SaleCard({
+  sale,
+  onDocuments,
+}: {
+  sale: Sale;
+  onDocuments: () => void;
+}) {
+  const transport = [
+    sale.truck ? `Truck ${sale.truck}` : null,
+    sale.driver ? `driver ${sale.driver}` : null,
+  ]
+    .filter(Boolean)
+    .join(", ");
   return (
-    <View accessible className="rounded-card bg-card p-inset">
+    <View className="rounded-card bg-card p-inset">
       <View className="flex-row items-start gap-item">
         <Text className="flex-1 font-body-semibold">{sale.customer}</Text>
         <Text className="font-body-semibold" style={tabular}>
@@ -213,6 +304,14 @@ function SaleCard({ sale }: { sale: Sale }) {
           {transport}
         </Text>
       ) : null}
+      <Button
+        variant="tinted"
+        accessibilityLabel={`Documents for the sale to ${sale.customer}`}
+        className="mt-item min-h-[48px]"
+        onPress={onDocuments}
+      >
+        {sale.hasGrn ? "Open the sale document" : "Attach the sale document"}
+      </Button>
     </View>
   );
 }

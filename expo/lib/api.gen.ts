@@ -109,6 +109,20 @@ export function assessChristmasGift(input: AssessChristmasGiftInput): Promise<As
   return api.post<AssessChristmasGiftOutput>(`/api/public/christmas-gifts`, input);
 }
 
+export interface AttachScanInput {
+  target: "clearance" | "monitoring" | "report" | "sale";
+  id: string;
+  path: string;
+  name: string;
+}
+export interface AttachScanOutput {
+  ok: boolean;
+  message: string;
+}
+export function attachScan(input: AttachScanInput): Promise<AttachScanOutput> {
+  return api.post<AttachScanOutput>(`/api/public/scan-file`, input);
+}
+
 export interface ChangeItAccountPermissionsInput {
   id: string;
   /**
@@ -424,6 +438,33 @@ export function evaluateMyLoan(input: EvaluateMyLoanInput): Promise<EvaluateMyLo
   return api.post<EvaluateMyLoanOutput>(`/api/public/loan-evaluation`, input);
 }
 
+export interface FileDispatchReportInput {
+  id: string;
+  storeKilograms: number;
+  location: string;
+  buyer: string;
+  coffeeType: string;
+  supervisor?: string;
+  buyerBags: number;
+  buyerKg: number;
+  qualityChecked: boolean;
+  qualityRemarks?: string;
+  bagsDeducted: number;
+  deductedKg: number;
+  /**
+   * @maxItems 5
+   */
+  reasons: string[];
+  remarks?: string;
+}
+export interface FileDispatchReportOutput {
+  ok: boolean;
+  message: string;
+}
+export function fileDispatchReport(input: FileDispatchReportInput): Promise<FileDispatchReportOutput> {
+  return api.post<FileDispatchReportOutput>(`/api/public/dispatch-report`, input);
+}
+
 export interface FinishCallInput {
   id: string;
   outcome: "declined" | "ended" | "missed";
@@ -678,6 +719,7 @@ export function getDashboard(): Promise<GetDashboardOutput> {
 
 export interface GetDispatchDeskOutput {
   canConfirm: boolean;
+  canRecord: boolean;
   waiting: number;
   clearances: {
     id: string;
@@ -693,6 +735,7 @@ export interface GetDispatchDeskOutput {
     waiting: boolean;
     state: string;
     saleAttached: boolean;
+    scans: number;
   }[];
   monitoring: {
     id: string;
@@ -705,6 +748,7 @@ export interface GetDispatchDeskOutput {
     buyerKilograms: number | null;
     difference: number | null;
     scanAttached: boolean;
+    filed: boolean;
     state: string;
   }[];
   reports: {
@@ -717,11 +761,32 @@ export interface GetDispatchDeskOutput {
     buyerKilograms: number | null;
     deductedKilograms: number;
     preparedBy: string | null;
+    scanAttached: boolean;
     state: string;
   }[];
 }
 export function getDispatchDesk(): Promise<GetDispatchDeskOutput> {
   return api.get<GetDispatchDeskOutput>(`/api/public/dispatch`);
+}
+
+export interface GetDispatchReportFormInput {
+  id: string;
+}
+export interface GetDispatchReportFormOutput {
+  formNumber: string;
+  date: string;
+  vehicle: string | null;
+  location: string;
+  buyer: string;
+  coffeeType: string;
+  supervisor: string;
+  storeKilograms: number;
+  storeBags: number;
+  filed: boolean;
+  canFile: boolean;
+}
+export function getDispatchReportForm(input: GetDispatchReportFormInput): Promise<GetDispatchReportFormOutput> {
+  return api.get<GetDispatchReportFormOutput>(`/api/public/dispatch-record` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface GetEudrDeskInput {
@@ -1666,6 +1731,23 @@ export function getSalesDesk(input: GetSalesDeskInput = {}): Promise<GetSalesDes
   return api.get<GetSalesDeskOutput>(`/api/public/sales` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface GetScansInput {
+  target: "clearance" | "monitoring" | "report" | "sale";
+  id: string;
+}
+export interface GetScansOutput {
+  title: string;
+  detail: string;
+  files: {
+    name: string;
+  }[];
+  canAdd: boolean;
+  note: string | null;
+}
+export function getScans(input: GetScansInput): Promise<GetScansOutput> {
+  return api.get<GetScansOutput>(`/api/public/scans` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface GetStaffHomeOutput {
   staff: {
     name: string;
@@ -2213,6 +2295,18 @@ export function openMyVault(input: OpenMyVaultInput): Promise<OpenMyVaultOutput>
   return api.post<OpenMyVaultOutput>(`/api/public/vault`, input);
 }
 
+export interface OpenScanInput {
+  target: "clearance" | "monitoring" | "report" | "sale";
+  id: string;
+  index: number;
+}
+export interface OpenScanOutput {
+  url: string | null;
+}
+export function openScan(input: OpenScanInput): Promise<OpenScanOutput> {
+  return api.get<OpenScanOutput>(`/api/public/scan-file` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface PlaceCallInput {
   userId: string;
   video?: boolean;
@@ -2245,6 +2339,29 @@ export interface ReceiveLabSampleOutput {
 }
 export function receiveLabSample(input: ReceiveLabSampleInput): Promise<ReceiveLabSampleOutput> {
   return api.post<ReceiveLabSampleOutput>(`/api/public/lab-samples`, input);
+}
+
+export interface RecordDispatchInput {
+  date: string;
+  vehicle: string;
+  driver: string;
+  driverPhone?: string;
+  buyer?: string;
+  coffeeType?: string;
+  warehouse?: string;
+  seals?: string;
+  batches?: string;
+  bags?: number;
+  netKg?: number;
+  remarks?: string;
+  traceable: boolean;
+}
+export interface RecordDispatchOutput {
+  ok: boolean;
+  message: string;
+}
+export function recordDispatch(input: RecordDispatchInput): Promise<RecordDispatchOutput> {
+  return api.post<RecordDispatchOutput>(`/api/public/dispatch-record`, input);
 }
 
 export interface RecordMillingHullingInput {
@@ -2717,6 +2834,23 @@ export interface StartQualityAssessmentOutput {
 }
 export function startQualityAssessment(input: StartQualityAssessmentInput): Promise<StartQualityAssessmentOutput> {
   return api.get<StartQualityAssessmentOutput>(`/api/public/quality-assessment` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"route":{"enum":["finance","approval"]}}}) as StartQualityAssessmentOutput);
+}
+
+export interface StartScanInput {
+  target: "clearance" | "monitoring" | "report" | "sale";
+  id: string;
+  name: string;
+  mime: string;
+  bytes: number;
+}
+export interface StartScanOutput {
+  ok: boolean;
+  message: string;
+  uploadUrl: string | null;
+  path: string | null;
+}
+export function startScan(input: StartScanInput): Promise<StartScanOutput> {
+  return api.post<StartScanOutput>(`/api/public/scans`, input);
 }
 
 export interface SubmitLoanRequestInput {

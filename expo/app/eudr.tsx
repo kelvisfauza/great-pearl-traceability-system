@@ -1,8 +1,21 @@
-import { Redirect, Stack, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import {
+  Redirect,
+  Stack,
+  useFocusEffect,
+  useLocalSearchParams,
+  useRouter,
+} from "expo-router";
 import { SymbolView } from "expo-symbols";
 import * as WebBrowser from "expo-web-browser";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FlatList, KeyboardAvoidingView, Platform, Pressable, RefreshControl, View } from "react-native";
+import {
+  FlatList,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  RefreshControl,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/ui/Button";
@@ -19,9 +32,14 @@ import { brand, space, useThemeColors } from "@/lib/theme";
 
 type Document = GetEudrDeskOutput["documents"][number];
 type Sale = NonNullable<GetEudrDeskOutput["sales"]>[number];
-type Row = { kind: "document"; id: string; document: Document } | { kind: "sale"; id: string; sale: Sale };
+type Row =
+  | { kind: "document"; id: string; document: Document }
+  | { kind: "sale"; id: string; sale: Sale };
 type Tab = "documents" | "sales";
-type State = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; desk: GetEudrDeskOutput };
+type State =
+  | { kind: "loading" }
+  | { kind: "error"; message: string }
+  | { kind: "ready"; desk: GetEudrDeskOutput };
 
 export default function EudrScreen() {
   const { phase, retry: recheckSession } = useStaffSession();
@@ -41,13 +59,16 @@ export default function EudrScreen() {
       const mine = ++request.current;
       if (!quiet) setState({ kind: "loading" });
       try {
-        const desk = await getEudrDesk(text.trim() ? { search: text.trim() } : {});
+        const desk = await getEudrDesk(
+          text.trim() ? { search: text.trim() } : {},
+        );
         // A slower answer to an earlier search never replaces a newer one.
         if (mine !== request.current) return;
         setState({ kind: "ready", desk });
       } catch (error) {
         if (mine !== request.current) return;
-        if (error instanceof ApiError && error.status === 401) return void recheckSession();
+        if (error instanceof ApiError && error.status === 401)
+          return void recheckSession();
         if (quiet) return;
         setState({
           kind: "error",
@@ -97,13 +118,27 @@ export default function EudrScreen() {
     ? []
     : showing === "sales"
       ? (desk.sales ?? []).map((sale) => ({ kind: "sale", id: sale.id, sale }))
-      : desk.documents.map((document) => ({ kind: "document", id: document.id, document }));
+      : desk.documents.map((document) => ({
+          kind: "document",
+          id: document.id,
+          document,
+        }));
   const words = search.trim();
   const empty = words
-    ? { title: "Nothing matches that search", detail: "Try the batch number, the coffee type or the buyer's name." }
+    ? {
+        title: "Nothing matches that search",
+        detail: "Try the batch number, the coffee type or the buyer's name.",
+      }
     : showing === "documents"
-      ? { title: "No coffee has been documented yet", detail: "Documented coffee appears here once it is entered on the website." }
-      : { title: "No EUDR sale has been recorded yet", detail: "Sales of documented coffee appear here." };
+      ? {
+          title: "No coffee has been documented yet",
+          detail:
+            "Documented coffee appears here once it is entered on the website.",
+        }
+      : {
+          title: "No EUDR sale has been recorded yet",
+          detail: "Sales of documented coffee appear here.",
+        };
 
   const header = (
     <View>
@@ -118,11 +153,15 @@ export default function EudrScreen() {
             {kg(summary.availableKg)}
           </Text>
           <Text variant="caption" className="mt-inline">
-            Documented {kg(summary.documentedKg)} in {summary.documents.toLocaleString("en-US")} documents
+            Documented {kg(summary.documentedKg)} in{" "}
+            {summary.documents.toLocaleString("en-US")} documents
           </Text>
           <Text variant="caption">
-            {summary.soldKg === null ? "" : `Recorded sales ${kg(summary.soldKg)}. `}
-            {summary.batchesWithCoffee.toLocaleString("en-US")} traceable batches still hold coffee
+            {summary.soldKg === null
+              ? ""
+              : `Recorded sales ${kg(summary.soldKg)}. `}
+            {summary.batchesWithCoffee.toLocaleString("en-US")} traceable
+            batches still hold coffee
           </Text>
         </View>
       ) : null}
@@ -141,7 +180,11 @@ export default function EudrScreen() {
       ) : null}
       <Input
         accessibilityLabel="Search EUDR Documentation"
-        placeholder={desk?.sales ? "Search batch, coffee type or buyer" : "Search batch or coffee type"}
+        placeholder={
+          desk?.sales
+            ? "Search batch, coffee type or buyer"
+            : "Search batch or coffee type"
+        }
         value={search}
         onChangeText={setSearch}
         autoCapitalize="none"
@@ -157,11 +200,16 @@ export default function EudrScreen() {
           className="mb-item min-h-[52px] justify-center rounded-card bg-card px-inset py-stack active:bg-secondary"
         >
           <Text className="font-body-medium">Dispatch and clearance</Text>
-          <Text variant="caption">Clearance forms, monitoring forms and dispatch reports</Text>
+          <Text variant="caption">
+            Record a dispatch, file its report and scan signed forms
+          </Text>
         </Pressable>
       ) : null}
       {state.kind === "loading" ? (
-        <View accessibilityLabel="Loading EUDR Documentation" className="gap-stack">
+        <View
+          accessibilityLabel="Loading EUDR Documentation"
+          className="gap-stack"
+        >
           {[0, 1, 2, 3, 4].map((i) => (
             <View key={i} className="min-h-[76px] rounded-card bg-muted" />
           ))}
@@ -179,9 +227,18 @@ export default function EudrScreen() {
   );
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+    >
       <View className="flex-1 bg-background">
-        <Stack.Screen options={{ headerShown: true, title: "EUDR Documentation", headerBackTitle: "Back" }} />
+        <Stack.Screen
+          options={{
+            headerShown: true,
+            title: "EUDR Documentation",
+            headerBackTitle: "Back",
+          }}
+        />
         <FlatList
           data={rows}
           keyExtractor={(row) => `${row.kind}-${row.id}`}
@@ -212,18 +269,23 @@ export default function EudrScreen() {
             desk ? (
               <View className="mt-group">
                 <Text variant="caption">
-                  The 50 newest {showing === "sales" ? "sales" : "documents"} are listed. Search to find an older one.
-                  {showing === "documents" ? " Tap a document to see its batches and receipts." : ""} Documenting coffee,
-                  recording sales, sale prices, receipts and dispatch reports are on the website.
+                  The 50 newest {showing === "sales" ? "sales" : "documents"}{" "}
+                  are listed. Search to find an older one.
+                  {showing === "documents"
+                    ? " Tap a document to see its batches and receipts."
+                    : ""}{" "}
+                  Documenting coffee, recording sales, sale prices, receipts and
+                  dispatch reports are on the website.
                 </Text>
                 {url ? (
                   <Button
                     variant="tinted"
                     className="mt-item min-h-[48px]"
                     onPress={() =>
-                      void WebBrowser.openBrowserAsync(url, { toolbarColor: brand.emerald, controlsColor: brand.gold }).catch(
-                        () => undefined,
-                      )
+                      void WebBrowser.openBrowserAsync(url, {
+                        toolbarColor: brand.emerald,
+                        controlsColor: brand.gold,
+                      }).catch(() => undefined)
                     }
                   >
                     Open EUDR on the website
@@ -255,14 +317,20 @@ export default function EudrScreen() {
                     <Text numberOfLines={1} className="font-body-medium">
                       {sale.buyer}
                     </Text>
-                    <Text variant="caption" numberOfLines={1} className="mt-inline">
+                    <Text
+                      variant="caption"
+                      numberOfLines={1}
+                      className="mt-inline"
+                    >
                       {sale.coffeeType}, {dayLabel(sale.date)}
                     </Text>
                     <Text variant="caption" numberOfLines={1}>
                       From {sale.batch}
                     </Text>
                   </View>
-                  <Text className="font-body-semibold">{kg(sale.kilograms)}</Text>
+                  <Text className="font-body-semibold">
+                    {kg(sale.kilograms)}
+                  </Text>
                 </View>
               );
             }
@@ -271,25 +339,45 @@ export default function EudrScreen() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={`Document ${document.batchNumber}, ${document.coffeeType}, ${kg(document.availableKg)} left`}
-                onPress={() => router.push({ pathname: "/eudr-document", params: { id: document.id } })}
+                onPress={() =>
+                  router.push({
+                    pathname: "/eudr-document",
+                    params: { id: document.id },
+                  })
+                }
                 className={`min-h-[76px] flex-row items-center gap-item bg-card px-inset py-item active:bg-secondary ${edges}`}
               >
                 <View className="flex-1">
-                  <Text numberOfLines={1} className="font-body-medium" style={{ fontVariant: ["tabular-nums"] }}>
+                  <Text
+                    numberOfLines={1}
+                    className="font-body-medium"
+                    style={{ fontVariant: ["tabular-nums"] }}
+                  >
                     {document.batchNumber}
                   </Text>
-                  <Text variant="caption" numberOfLines={1} className="mt-inline">
-                    {document.coffeeType}, {shortDay(document.date)}, {document.status}
+                  <Text
+                    variant="caption"
+                    numberOfLines={1}
+                    className="mt-inline"
+                  >
+                    {document.coffeeType}, {shortDay(document.date)},{" "}
+                    {document.status}
                   </Text>
                   <Text variant="caption" numberOfLines={1}>
                     Documented {kg(document.totalKg)}
                   </Text>
                 </View>
                 <View className="items-end">
-                  <Text className="font-body-semibold">{kg(document.availableKg)}</Text>
+                  <Text className="font-body-semibold">
+                    {kg(document.availableKg)}
+                  </Text>
                   <Text variant="caption">left</Text>
                 </View>
-                <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={colors.mutedForeground} />
+                <SymbolView
+                  {...symbolProps("chevron.right")}
+                  size={16}
+                  tintColor={colors.mutedForeground}
+                />
               </Pressable>
             );
           }}

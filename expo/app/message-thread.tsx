@@ -112,7 +112,7 @@ export default function MessageThreadScreen() {
       const chosen = await pick().catch((): PickResult => ({ kind: "failed" }));
       if (chosen.kind === "cancelled") return;
       if (chosen.kind === "unavailable") return warn(`Sending a ${what} needs the newest version of the app. Update the app and try again.`);
-      if (chosen.kind === "failed") return warn(`We could not read that ${what}. Choose it again.`);
+      if (chosen.kind === "failed" || chosen.kind === "denied") return warn(`We could not read that ${what}. Choose it again.`);
       const file = chosen.file;
       const image = file.mime.startsWith("image/");
       const pending: Message = { id: `sending-${Date.now()}`, mine: true, sender: "", text: `Sending ${file.name}`, note: false, at: new Date().toISOString(), read: false, sending: true };
