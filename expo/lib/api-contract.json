@@ -2463,6 +2463,185 @@
       }
     },
     {
+      "name": "getDashboard",
+      "method": "GET",
+      "path": "/api/public/dashboard",
+      "file": "src/routes/api/public/dashboard.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string"
+          },
+          "purchases": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "today": {
+                    "type": "object",
+                    "properties": {
+                      "kg": {
+                        "type": "number"
+                      },
+                      "bags": {
+                        "type": "number"
+                      },
+                      "deliveries": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "kg",
+                      "bags",
+                      "deliveries"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "yesterday": {
+                    "type": "object",
+                    "properties": {
+                      "kg": {
+                        "type": "number"
+                      },
+                      "bags": {
+                        "type": "number"
+                      },
+                      "deliveries": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "kg",
+                      "bags",
+                      "deliveries"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "changeOnYesterday": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "days": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "kg": {
+                          "type": "number"
+                        },
+                        "bags": {
+                          "type": "number"
+                        },
+                        "deliveries": {
+                          "type": "number"
+                        },
+                        "day": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "kg",
+                        "bags",
+                        "deliveries",
+                        "day"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "thisMonth": {
+                    "type": "object",
+                    "properties": {
+                      "kg": {
+                        "type": "number"
+                      },
+                      "bags": {
+                        "type": "number"
+                      },
+                      "deliveries": {
+                        "type": "number"
+                      },
+                      "batches": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "kg",
+                      "bags",
+                      "deliveries",
+                      "batches"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "lastMonth": {
+                    "type": "object",
+                    "properties": {
+                      "kg": {
+                        "type": "number"
+                      },
+                      "bags": {
+                        "type": "number"
+                      },
+                      "deliveries": {
+                        "type": "number"
+                      },
+                      "batches": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "kg",
+                      "bags",
+                      "deliveries",
+                      "batches"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "changeOnLastMonth": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "today",
+                  "yesterday",
+                  "changeOnYesterday",
+                  "days",
+                  "thisMonth",
+                  "lastMonth",
+                  "changeOnLastMonth"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "day",
+          "purchases"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getDispatchDesk",
       "method": "GET",
       "path": "/api/public/dispatch",
@@ -11850,6 +12029,7 @@
     "src/lib/api-schemas/approvals.ts": "sha256:07ce98936122f7ce0ef2be4d9660f225e7fa92b606e2fd157ddaebb29ea812c9",
     "src/lib/api-schemas/chat.ts": "sha256:64bb5e73ad3c6e278de432f29da37a921aa795801b6f4846b93e583c5486f906",
     "src/lib/api-schemas/christmas-gifts.ts": "sha256:ea5a2b57676523153ec7e49417554ea55f7d1cc4aefaac66af1b857b84a3d950",
+    "src/lib/api-schemas/dashboard.ts": "sha256:96fa2ca1c3c5cc29186cd20313c5f6dfe455daef79369142a555699929d3cdc6",
     "src/lib/api-schemas/dispatch.ts": "sha256:93b64f784df958914faf3ada9be1ffee50a561a2660402223b2f35267e056855",
     "src/lib/api-schemas/eudr.ts": "sha256:5a0fbb665cf210316328df13b751e3c40b904b13f037b2f29d0e1a6525a71e34",
     "src/lib/api-schemas/inventory.ts": "sha256:3855275105df58fde3a0b047b6c237bcb62e6c746a79c4c561745584bfd9b518",
@@ -11881,6 +12061,8 @@
     "src/lib/christmasGiftDesk.ts": "sha256:b9eb6ac81e44eb5bc76fff1c42299127645ee0bc1218cf0af8e9a71a0e420485",
     "src/lib/clearanceWorkflowRules.ts": "sha256:41cdc495562f6b3cd1d432dfc6bb397ba6eb64550f93ff67f849e607355cfba3",
     "src/lib/coffeeRejectionRules.ts": "sha256:9ccb481a026c99dbf2adf7091fb6fe765bd602dd6b526c4ccbc083e54969c346",
+    "src/lib/dashboard.server.ts": "sha256:d5815a4d37c1b7b365971df7efa9562d6d72a0b68e2a2a8701a8c9b9072c66b7",
+    "src/lib/dashboardFigures.ts": "sha256:86ff07d08d182496279f096e410d49190a8a9c5b4d4f42adf1a5e051e8c9fa9f",
     "src/lib/deliveryQuality.ts": "sha256:b51d75e3bb623069124e2ec7ad6a7d2ff1e5c0c87d140403e1999968d241d69a",
     "src/lib/dispatch.server.ts": "sha256:f36528d0932d7e5a8208862a8333084a09503ee29689f3f16b643206f5693111",
     "src/lib/eudr-desk.server.ts": "sha256:1b11ccea97bb1f45f99a6f78537e64ea336b7856b23157374463964f64ffebfb",
@@ -11972,6 +12154,7 @@
     "src/routes/api/public/christmas-gift-decision.ts": "sha256:66c70571e2fddad4ef6f60164696d1806fbe95e76c8979f536c4edd1770ba8a5",
     "src/routes/api/public/christmas-gifts.ts": "sha256:630c71c4d5b51671277fb6229e6d66804dcb7039c59801545a7dd07dfbe74a05",
     "src/routes/api/public/clearance-confirmation.ts": "sha256:50f42db67a499894efde76679a860ef9c8e6cfcd55f9a3c6c73b09e2fe5cc079",
+    "src/routes/api/public/dashboard.ts": "sha256:f68116b4eb4be46cb86559d61e06dbf99afa1aa8fcb8761b24cca533e9f67024",
     "src/routes/api/public/dispatch.ts": "sha256:6cae3b9963d16f3415c32b0e9281beecdfb6e3ee2583b3a967654b1e016845e8",
     "src/routes/api/public/eudr-desk.ts": "sha256:21586f5eb34c9c3748cd55fb30ee65acb0770035e11e3b355ad715c378937011",
     "src/routes/api/public/eudr-document.ts": "sha256:eb4f89c8c1ae26763d2a8defd3536de9682988b0345678e86715a31cf40af709",

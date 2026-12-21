@@ -598,6 +598,45 @@ export function getDailyProcurementReport(): Promise<GetDailyProcurementReportOu
   return api.get<GetDailyProcurementReportOutput>(`/api/public/procurement-report`);
 }
 
+export interface GetDashboardOutput {
+  day: string;
+  purchases: {
+    today: {
+      kg: number;
+      bags: number;
+      deliveries: number;
+    };
+    yesterday: {
+      kg: number;
+      bags: number;
+      deliveries: number;
+    };
+    changeOnYesterday: number | null;
+    days: {
+      kg: number;
+      bags: number;
+      deliveries: number;
+      day: string;
+    }[];
+    thisMonth: {
+      kg: number;
+      bags: number;
+      deliveries: number;
+      batches: number;
+    };
+    lastMonth: {
+      kg: number;
+      bags: number;
+      deliveries: number;
+      batches: number;
+    };
+    changeOnLastMonth: number | null;
+  } | null;
+}
+export function getDashboard(): Promise<GetDashboardOutput> {
+  return api.get<GetDashboardOutput>(`/api/public/dashboard`);
+}
+
 export interface GetDispatchDeskOutput {
   canConfirm: boolean;
   waiting: number;

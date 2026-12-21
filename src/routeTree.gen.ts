@@ -150,6 +150,7 @@ import { Route as ApiPublicChatThreadRouteImport } from './routes/api/public/cha
 import { Route as ApiPublicChristmasGiftDecisionRouteImport } from './routes/api/public/christmas-gift-decision'
 import { Route as ApiPublicChristmasGiftsRouteImport } from './routes/api/public/christmas-gifts'
 import { Route as ApiPublicClearanceConfirmationRouteImport } from './routes/api/public/clearance-confirmation'
+import { Route as ApiPublicDashboardRouteImport } from './routes/api/public/dashboard'
 import { Route as ApiPublicDispatchRouteImport } from './routes/api/public/dispatch'
 import { Route as ApiPublicEudrDeskRouteImport } from './routes/api/public/eudr-desk'
 import { Route as ApiPublicEudrDocumentRouteImport } from './routes/api/public/eudr-document'
@@ -940,6 +941,11 @@ const ApiPublicClearanceConfirmationRoute =
     path: '/api/public/clearance-confirmation',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicDashboardRoute = ApiPublicDashboardRouteImport.update({
+  id: '/api/public/dashboard',
+  path: '/api/public/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicDispatchRoute = ApiPublicDispatchRouteImport.update({
   id: '/api/public/dispatch',
   path: '/api/public/dispatch',
@@ -1508,6 +1514,7 @@ export interface FileRoutesByFullPath {
   '/api/public/christmas-gift-decision': typeof ApiPublicChristmasGiftDecisionRoute
   '/api/public/christmas-gifts': typeof ApiPublicChristmasGiftsRoute
   '/api/public/clearance-confirmation': typeof ApiPublicClearanceConfirmationRoute
+  '/api/public/dashboard': typeof ApiPublicDashboardRoute
   '/api/public/dispatch': typeof ApiPublicDispatchRoute
   '/api/public/eudr-desk': typeof ApiPublicEudrDeskRoute
   '/api/public/eudr-document': typeof ApiPublicEudrDocumentRoute
@@ -1732,6 +1739,7 @@ export interface FileRoutesByTo {
   '/api/public/christmas-gift-decision': typeof ApiPublicChristmasGiftDecisionRoute
   '/api/public/christmas-gifts': typeof ApiPublicChristmasGiftsRoute
   '/api/public/clearance-confirmation': typeof ApiPublicClearanceConfirmationRoute
+  '/api/public/dashboard': typeof ApiPublicDashboardRoute
   '/api/public/dispatch': typeof ApiPublicDispatchRoute
   '/api/public/eudr-desk': typeof ApiPublicEudrDeskRoute
   '/api/public/eudr-document': typeof ApiPublicEudrDocumentRoute
@@ -1957,6 +1965,7 @@ export interface FileRoutesById {
   '/api/public/christmas-gift-decision': typeof ApiPublicChristmasGiftDecisionRoute
   '/api/public/christmas-gifts': typeof ApiPublicChristmasGiftsRoute
   '/api/public/clearance-confirmation': typeof ApiPublicClearanceConfirmationRoute
+  '/api/public/dashboard': typeof ApiPublicDashboardRoute
   '/api/public/dispatch': typeof ApiPublicDispatchRoute
   '/api/public/eudr-desk': typeof ApiPublicEudrDeskRoute
   '/api/public/eudr-document': typeof ApiPublicEudrDocumentRoute
@@ -2183,6 +2192,7 @@ export interface FileRouteTypes {
     | '/api/public/christmas-gift-decision'
     | '/api/public/christmas-gifts'
     | '/api/public/clearance-confirmation'
+    | '/api/public/dashboard'
     | '/api/public/dispatch'
     | '/api/public/eudr-desk'
     | '/api/public/eudr-document'
@@ -2407,6 +2417,7 @@ export interface FileRouteTypes {
     | '/api/public/christmas-gift-decision'
     | '/api/public/christmas-gifts'
     | '/api/public/clearance-confirmation'
+    | '/api/public/dashboard'
     | '/api/public/dispatch'
     | '/api/public/eudr-desk'
     | '/api/public/eudr-document'
@@ -2631,6 +2642,7 @@ export interface FileRouteTypes {
     | '/api/public/christmas-gift-decision'
     | '/api/public/christmas-gifts'
     | '/api/public/clearance-confirmation'
+    | '/api/public/dashboard'
     | '/api/public/dispatch'
     | '/api/public/eudr-desk'
     | '/api/public/eudr-document'
@@ -2856,6 +2868,7 @@ export interface RootRouteChildren {
   ApiPublicChristmasGiftDecisionRoute: typeof ApiPublicChristmasGiftDecisionRoute
   ApiPublicChristmasGiftsRoute: typeof ApiPublicChristmasGiftsRoute
   ApiPublicClearanceConfirmationRoute: typeof ApiPublicClearanceConfirmationRoute
+  ApiPublicDashboardRoute: typeof ApiPublicDashboardRoute
   ApiPublicDispatchRoute: typeof ApiPublicDispatchRoute
   ApiPublicEudrDeskRoute: typeof ApiPublicEudrDeskRoute
   ApiPublicEudrDocumentRoute: typeof ApiPublicEudrDocumentRoute
@@ -3925,6 +3938,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicClearanceConfirmationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/dashboard': {
+      id: '/api/public/dashboard'
+      path: '/api/public/dashboard'
+      fullPath: '/api/public/dashboard'
+      preLoaderRoute: typeof ApiPublicDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/dispatch': {
       id: '/api/public/dispatch'
       path: '/api/public/dispatch'
@@ -4670,6 +4690,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicChristmasGiftDecisionRoute: ApiPublicChristmasGiftDecisionRoute,
   ApiPublicChristmasGiftsRoute: ApiPublicChristmasGiftsRoute,
   ApiPublicClearanceConfirmationRoute: ApiPublicClearanceConfirmationRoute,
+  ApiPublicDashboardRoute: ApiPublicDashboardRoute,
   ApiPublicDispatchRoute: ApiPublicDispatchRoute,
   ApiPublicEudrDeskRoute: ApiPublicEudrDeskRoute,
   ApiPublicEudrDocumentRoute: ApiPublicEudrDocumentRoute,

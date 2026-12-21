@@ -15,7 +15,8 @@ import { symbolProps } from "@/lib/symbols";
 import { brand, space, useThemeColors } from "@/lib/theme";
 
 // Departments with a phone-made screen, by their menu key; the rest open their website screen.
-const PHONE_SCREENS: Record<string, "/sampling-orders" | "/approvals" | "/store" | "/quality" | "/inventory" | "/procurement" | "/procurement-review" | "/payment-tracker" | "/milling" | "/eudr" | "/vault" | "/suppliers" | "/leave" | "/treasury" | "/trade" | "/it" | "/settings" | "/christmas-gifts"> = {
+const PHONE_SCREENS: Record<string, "/dashboard" | "/sampling-orders" | "/approvals" | "/store" | "/quality" | "/inventory" | "/procurement" | "/procurement-review" | "/payment-tracker" | "/milling" | "/eudr" | "/vault" | "/suppliers" | "/leave" | "/treasury" | "/trade" | "/it" | "/settings" | "/christmas-gifts"> = {
+  "/": "/dashboard",
   "/store": "/store",
   "/quality-control?tab=sampling-orders": "/sampling-orders",
   "/approvals": "/approvals",
@@ -38,7 +39,7 @@ const PHONE_SCREENS: Record<string, "/sampling-orders" | "/approvals" | "/store"
 
 // Asked for on the phone and not rebuilt yet: these still open the website. Every other page without a phone
 // screen is left out of the app.
-const WEBSITE_FOR_NOW = new Set(["/", "/sales-marketing", "/admin/lunch-allowances"]);
+const WEBSITE_FOR_NOW = new Set(["/sales-marketing", "/admin/lunch-allowances"]);
 const shown = (key: string) => key in PHONE_SCREENS || WEBSITE_FOR_NOW.has(key);
 
 type Section = GetStaffMenuOutput["sections"][number];
