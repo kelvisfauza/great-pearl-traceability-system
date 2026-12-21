@@ -180,6 +180,7 @@ import { Route as ApiPublicProcurementReminderRouteImport } from './routes/api/p
 import { Route as ApiPublicProcurementReportRouteImport } from './routes/api/public/procurement-report'
 import { Route as ApiPublicProcurementReviewRouteImport } from './routes/api/public/procurement-review'
 import { Route as ApiPublicProcurementSuppliersRouteImport } from './routes/api/public/procurement-suppliers'
+import { Route as ApiPublicPushDeviceRouteImport } from './routes/api/public/push-device'
 import { Route as ApiPublicQualityApprovalsRouteImport } from './routes/api/public/quality-approvals'
 import { Route as ApiPublicQualityAssessmentRouteImport } from './routes/api/public/quality-assessment'
 import { Route as ApiPublicQualityAssessmentCheckRouteImport } from './routes/api/public/quality-assessment-check'
@@ -1094,6 +1095,11 @@ const ApiPublicProcurementSuppliersRoute =
     path: '/api/public/procurement-suppliers',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicPushDeviceRoute = ApiPublicPushDeviceRouteImport.update({
+  id: '/api/public/push-device',
+  path: '/api/public/push-device',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicQualityApprovalsRoute =
   ApiPublicQualityApprovalsRouteImport.update({
     id: '/api/public/quality-approvals',
@@ -1526,6 +1532,7 @@ export interface FileRoutesByFullPath {
   '/api/public/procurement-report': typeof ApiPublicProcurementReportRoute
   '/api/public/procurement-review': typeof ApiPublicProcurementReviewRoute
   '/api/public/procurement-suppliers': typeof ApiPublicProcurementSuppliersRoute
+  '/api/public/push-device': typeof ApiPublicPushDeviceRoute
   '/api/public/quality-approvals': typeof ApiPublicQualityApprovalsRoute
   '/api/public/quality-assessment': typeof ApiPublicQualityAssessmentRoute
   '/api/public/quality-assessment-check': typeof ApiPublicQualityAssessmentCheckRoute
@@ -1748,6 +1755,7 @@ export interface FileRoutesByTo {
   '/api/public/procurement-report': typeof ApiPublicProcurementReportRoute
   '/api/public/procurement-review': typeof ApiPublicProcurementReviewRoute
   '/api/public/procurement-suppliers': typeof ApiPublicProcurementSuppliersRoute
+  '/api/public/push-device': typeof ApiPublicPushDeviceRoute
   '/api/public/quality-approvals': typeof ApiPublicQualityApprovalsRoute
   '/api/public/quality-assessment': typeof ApiPublicQualityAssessmentRoute
   '/api/public/quality-assessment-check': typeof ApiPublicQualityAssessmentCheckRoute
@@ -1971,6 +1979,7 @@ export interface FileRoutesById {
   '/api/public/procurement-report': typeof ApiPublicProcurementReportRoute
   '/api/public/procurement-review': typeof ApiPublicProcurementReviewRoute
   '/api/public/procurement-suppliers': typeof ApiPublicProcurementSuppliersRoute
+  '/api/public/push-device': typeof ApiPublicPushDeviceRoute
   '/api/public/quality-approvals': typeof ApiPublicQualityApprovalsRoute
   '/api/public/quality-assessment': typeof ApiPublicQualityAssessmentRoute
   '/api/public/quality-assessment-check': typeof ApiPublicQualityAssessmentCheckRoute
@@ -2195,6 +2204,7 @@ export interface FileRouteTypes {
     | '/api/public/procurement-report'
     | '/api/public/procurement-review'
     | '/api/public/procurement-suppliers'
+    | '/api/public/push-device'
     | '/api/public/quality-approvals'
     | '/api/public/quality-assessment'
     | '/api/public/quality-assessment-check'
@@ -2417,6 +2427,7 @@ export interface FileRouteTypes {
     | '/api/public/procurement-report'
     | '/api/public/procurement-review'
     | '/api/public/procurement-suppliers'
+    | '/api/public/push-device'
     | '/api/public/quality-approvals'
     | '/api/public/quality-assessment'
     | '/api/public/quality-assessment-check'
@@ -2639,6 +2650,7 @@ export interface FileRouteTypes {
     | '/api/public/procurement-report'
     | '/api/public/procurement-review'
     | '/api/public/procurement-suppliers'
+    | '/api/public/push-device'
     | '/api/public/quality-approvals'
     | '/api/public/quality-assessment'
     | '/api/public/quality-assessment-check'
@@ -2862,6 +2874,7 @@ export interface RootRouteChildren {
   ApiPublicProcurementReportRoute: typeof ApiPublicProcurementReportRoute
   ApiPublicProcurementReviewRoute: typeof ApiPublicProcurementReviewRoute
   ApiPublicProcurementSuppliersRoute: typeof ApiPublicProcurementSuppliersRoute
+  ApiPublicPushDeviceRoute: typeof ApiPublicPushDeviceRoute
   ApiPublicQualityApprovalsRoute: typeof ApiPublicQualityApprovalsRoute
   ApiPublicQualityAssessmentRoute: typeof ApiPublicQualityAssessmentRoute
   ApiPublicQualityAssessmentCheckRoute: typeof ApiPublicQualityAssessmentCheckRoute
@@ -4109,6 +4122,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicProcurementSuppliersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/push-device': {
+      id: '/api/public/push-device'
+      path: '/api/public/push-device'
+      fullPath: '/api/public/push-device'
+      preLoaderRoute: typeof ApiPublicPushDeviceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/quality-approvals': {
       id: '/api/public/quality-approvals'
       path: '/api/public/quality-approvals'
@@ -4660,6 +4680,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicProcurementReportRoute: ApiPublicProcurementReportRoute,
   ApiPublicProcurementReviewRoute: ApiPublicProcurementReviewRoute,
   ApiPublicProcurementSuppliersRoute: ApiPublicProcurementSuppliersRoute,
+  ApiPublicPushDeviceRoute: ApiPublicPushDeviceRoute,
   ApiPublicQualityApprovalsRoute: ApiPublicQualityApprovalsRoute,
   ApiPublicQualityAssessmentRoute: ApiPublicQualityAssessmentRoute,
   ApiPublicQualityAssessmentCheckRoute: ApiPublicQualityAssessmentCheckRoute,

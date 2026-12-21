@@ -15,6 +15,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { CallProvider } from "../components/calls/CallProvider";
 import { ApprovalAlerts } from "../components/home/ApprovalAlerts";
 import { ChatAlerts } from "../components/home/ChatAlerts";
+import { PushDevice } from "../components/home/PushDevice";
 import { LovableApiGate } from "../components/lovable-api-gate";
 import { LovablePreviewErrorReporter } from "../components/lovable-preview-error-reporter";
 import { isEmbeddedWeb, LovablePreviewSafeArea } from "../components/lovable-preview-safe-area";
@@ -105,6 +106,7 @@ export default function RootLayout() {
                   <StaffSessionProvider>
                     <ApprovalAlerts />
                     <ChatAlerts />
+                    <PushDevice />
                     <CallProvider>
                       <ExpandHost>
                         <Stack

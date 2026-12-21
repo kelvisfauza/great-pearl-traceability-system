@@ -24,6 +24,7 @@ import type {
   SendMessageOutput,
   StartAttachmentOutput,
 } from "./api-schemas/chat";
+import { pushToPeople } from "./push.server";
 import { requireActiveStaff } from "./staff-home.server";
 import {
   callFinish,
@@ -286,6 +287,7 @@ export async function sendChatMessage(supabase: Client, userId: string, entry: {
   try {
     await textFirstUnread(supabase, entry.id, saved, me.name, people.filter((person) => person !== userId));
     await supabase.from("conversations").update({ updated_at: new Date().toISOString() }).eq("id", entry.id);
+    await pushToPeople(people.filter((person) => person !== userId), { kind: "message", conversationId: entry.id, from: me.name });
   } catch {
     // Nothing to undo.
   }
@@ -389,6 +391,7 @@ export async function finishChatAttachment(
   try {
     await textFirstUnread(supabase, entry.id, saved, me.name, people.filter((person) => person !== userId));
     await supabase.from("conversations").update({ updated_at: new Date().toISOString() }).eq("id", entry.id);
+    await pushToPeople(people.filter((person) => person !== userId), { kind: "message", conversationId: entry.id, from: me.name });
   } catch {
     // The message is saved.
   }
@@ -486,6 +489,7 @@ export async function placeCall(supabase: Client, userId: string, other: string,
 
   // Rings a phone whose app is closed, where push delivery is set up; the call goes ahead without it.
   await supabase.functions.invoke("send-call-push", { body: { callId: saved.id, conversationId: null, callerName: me.name, callerId: userId, kind, calleeUserIds: [other] } }).catch(() => undefined);
+  await pushToPeople([other], { kind: "call", callId: saved.id, from: me.name, video, group: false });
   return { ok: true, message: "Calling.", callId: saved.id, me: userId, name: person.name, iceServers: await iceServers(supabase) };
 }
 
@@ -590,6 +594,7 @@ export async function startGroupCall(
   await supabase.functions
     .invoke("send-call-push", { body: { callId: call.id, conversationId: entry.conversationId ?? null, callerName: me.name, callerId: userId, kind: type, calleeUserIds: people.map((person) => person.userId) } })
     .catch(() => undefined);
+  await pushToPeople(people.map((person) => person.userId), { kind: "call", callId: call.id, from: me.name, video: entry.video, group: true });
   return { ok: true, message: "Calling.", callId: call.id, me: userId, myName: me.name, title: title ?? "Group call", video: entry.video, iceServers: await iceServers(supabase), people };
 }
 

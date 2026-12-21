@@ -13,6 +13,7 @@ import {
 } from "@/lib/api.gen";
 import { deviceDetails, getDeviceId } from "@/lib/device";
 import { BackendUnavailableError, UpdateRequiredError } from "@/lib/lovable-api";
+import { forgetThisPhone } from "@/lib/push";
 import { signIn as passwordSignIn, signOut as endSession } from "@/lib/supabase-auth";
 
 // Remembers that this account already passed the code on this phone, so reopening the app does not ask again.
@@ -79,6 +80,8 @@ export function StaffSessionProvider({ children }: { children: ReactNode }) {
 
   const leave = useCallback(async (notice: string | null) => {
     await AsyncStorage.removeItem(VERIFIED_KEY).catch(() => undefined);
+    // While the session still stands: this phone stops ringing for the person leaving.
+    await forgetThisPhone();
     await endSession().catch(() => undefined);
     setPhase({ kind: "signedOut", notice });
   }, []);

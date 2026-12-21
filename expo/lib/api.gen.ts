@@ -397,6 +397,16 @@ export function finishCall(input: FinishCallInput): Promise<FinishCallOutput> {
   return api.post<FinishCallOutput>(`/api/public/call-state`, input);
 }
 
+export interface ForgetPushDeviceInput {
+  token: string;
+}
+export interface ForgetPushDeviceOutput {
+  ok: boolean;
+}
+export function forgetPushDevice(input: ForgetPushDeviceInput): Promise<ForgetPushDeviceOutput> {
+  return api.delete<ForgetPushDeviceOutput>(`/api/public/push-device` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface FundTreasuryAccountInput {
   account: string;
   amount: number;
@@ -2017,6 +2027,17 @@ export interface RecoverMyVaultPinOutput {
 }
 export function recoverMyVaultPin(): Promise<RecoverMyVaultPinOutput> {
   return api.post<RecoverMyVaultPinOutput>(`/api/public/vault-pin-recovery`);
+}
+
+export interface RegisterPushDeviceInput {
+  token: string;
+  platform: "android" | "ios";
+}
+export interface RegisterPushDeviceOutput {
+  ok: boolean;
+}
+export function registerPushDevice(input: RegisterPushDeviceInput): Promise<RegisterPushDeviceOutput> {
+  return api.put<RegisterPushDeviceOutput>(`/api/public/push-device`, input);
 }
 
 export interface RepayMyLoanInput {

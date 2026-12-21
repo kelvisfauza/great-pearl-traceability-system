@@ -1600,6 +1600,40 @@
       }
     },
     {
+      "name": "forgetPushDevice",
+      "method": "DELETE",
+      "path": "/api/public/push-device",
+      "file": "src/routes/api/public/push-device.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 4096
+          }
+        },
+        "required": [
+          "token"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "fundTreasuryAccount",
       "method": "POST",
       "path": "/api/public/treasury-fund",
@@ -9576,6 +9610,48 @@
       }
     },
     {
+      "name": "registerPushDevice",
+      "method": "PUT",
+      "path": "/api/public/push-device",
+      "file": "src/routes/api/public/push-device.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 4096
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "android",
+              "ios"
+            ]
+          }
+        },
+        "required": [
+          "token",
+          "platform"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "repayMyLoan",
       "method": "POST",
       "path": "/api/public/loan-repayment",
@@ -11564,6 +11640,7 @@
     "src/lib/api-schemas/loan-request.ts": "sha256:585cc1cdbe9a94ec45b11ca6d6c795c8ebc88f339762220ab593455b618d960d",
     "src/lib/api-schemas/milling.ts": "sha256:ef1fd8224c3cc25b3be0de52333a39736b67bfcaeffb90c65684a8395807e546",
     "src/lib/api-schemas/procurement.ts": "sha256:10ce854569a052cb46bfea60eee0298cde4fddb52c18bcd383a406c81d7bbcfd",
+    "src/lib/api-schemas/push.ts": "sha256:8e8ef04387857567a5679b14958f6332d71461d9793d4367ad203d9383ec72bb",
     "src/lib/api-schemas/quality.ts": "sha256:dbdf2ebae4ba210e328e08a23b4e8eeb7e2bfc2fa37c837c193b709ff920e177",
     "src/lib/api-schemas/review.ts": "sha256:475a4eb84fc6d58904738c64d78f0090237f706624dea33c21756230fc037c4c",
     "src/lib/api-schemas/sampling.ts": "sha256:4236204a92cf99d98b05cea5d91b94544be97b544a323d37cd2db343b231d705",
@@ -11623,6 +11700,8 @@
     "src/lib/procurementReminder.ts": "sha256:eb26c9eb8145b11a94dea2c47d33e7dfda46b04a1bdaaf8c21112794c53e9fb6",
     "src/lib/procurementReport.ts": "sha256:2221a89a597995cf941d23024ae9431dbbe7d8c0270669e0ec611e8b2bca855e",
     "src/lib/procurementReviewQueue.ts": "sha256:5baed41ee90fff8397d35a71b5f852ade54afc2f188713b1379d3a86146ca93e",
+    "src/lib/push.server.ts": "sha256:a3f37c243df67abac0208d7338b1a6d80dc42421c276c362dc91c0d26c922a29",
+    "src/lib/pushNote.ts": "sha256:beb953c1132e7be27f9b5105cd2042a52e31a1c7e0a6efc04c397268f756d23d",
     "src/lib/quality-approval.server.ts": "sha256:9ef58ea9cbdf5e0686e3e6ed2eb0a4a1f461e5d24dc4d5683278a05a7c8366e2",
     "src/lib/quality-assessment.server.ts": "sha256:5894b902daced9529732c183f71b08f813e526c3ed08cdcad11cfbb8db733f23",
     "src/lib/quality-desk.server.ts": "sha256:e15f58ad369d2ef236415b99f43524a84e86990de350132266d3fa6ef154dd25",
@@ -11636,7 +11715,7 @@
     "src/lib/sendMoney.ts": "sha256:da44f90090237691a47c76746ca7f3177406ad09e546e6d78dea7b1c9fbfcfdb",
     "src/lib/settings.server.ts": "sha256:0a1b335569b707ee91ba4cc1ebb0f31b1bddca288c8802e01bb368ae55263d33",
     "src/lib/settingsList.ts": "sha256:3f326eb124703a334f92a30ee91b4c11892da1a24a135244b37e03cb5857a756",
-    "src/lib/staff-chat.server.ts": "sha256:19e172efe488decf99d0c10ef4d7771e65f0fa9eeadcfd7451dd038288b1c6fa",
+    "src/lib/staff-chat.server.ts": "sha256:3e2132dd7290b788d5d241d929dd38f63796db85acf3d3192db83df555e879b0",
     "src/lib/staff-home.server.ts": "sha256:28a287cdd8d9ef9d16a3b757dccc4fd4aa9ed52fd68b8313cb85ce1ecb5f2382",
     "src/lib/staff-session.server.ts": "sha256:fda8b8bb29efe057df41ad37b9c35b0f360a700b9139722f8e4f4eab1667ff8b",
     "src/lib/staffAccess.ts": "sha256:781a8b5ecb7f1effaf696d8827875ce79591d9bcaca7ce0b8d836ccc56c83070",
@@ -11704,6 +11783,7 @@
     "src/routes/api/public/procurement-report.ts": "sha256:cd760932fc1a8ec2521f4188964ef1166d05c1ef87d82e449e673ffad264bc2c",
     "src/routes/api/public/procurement-review.ts": "sha256:2b1d2f3990ea48a4208800f69f781be655d22f8ab3049ef09fee5e86ba0bd6ab",
     "src/routes/api/public/procurement-suppliers.ts": "sha256:c10d7c7e707d0c8b7a453884742aadc654314e3e93cc5da66ce7da98f507af42",
+    "src/routes/api/public/push-device.ts": "sha256:afcc01f51e448ce55c829724370a10d43f8a0234b065201aa10430418d7d008c",
     "src/routes/api/public/quality-approvals.ts": "sha256:108b129aba18a541a7cde9384ba0fc8d8f1282cd884de651711e10073be51db0",
     "src/routes/api/public/quality-assessment-check.ts": "sha256:7169b7b38b8980cad691a30177def6da5fc67dd09b1cbe2cb624d6d19b8944f1",
     "src/routes/api/public/quality-assessment.ts": "sha256:1e58cc9fb934ddc017568fe5c36703d1f28bd56cad77777245c59169cf667ca3",

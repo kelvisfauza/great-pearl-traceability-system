@@ -316,7 +316,9 @@ export function defineNotifications<K extends string>(kinds: Record<K, Notificat
   if (native) {
     Notifications.setNotificationHandler({
       handleNotification: async (n) => {
-        const silent = kinds[kindOf(n.request.content) as K]?.whileOpen === "silent";
+        // A push that arrives while the app is open is already on screen: the call rings and the chat alerts in the app.
+        const pushed = (n.request.trigger as { type?: string } | null)?.type === "push" && AppState.currentState === "active";
+        const silent = pushed || kinds[kindOf(n.request.content) as K]?.whileOpen === "silent";
         return { shouldShowBanner: !silent, shouldShowList: !silent, shouldPlaySound: !silent, shouldSetBadge: false };
       },
     });

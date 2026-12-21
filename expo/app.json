@@ -34,7 +34,15 @@
       "expo-web-browser",
       "expo-image",
       "expo-font",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-notifications",
+        {
+          "sounds": [
+            "./assets/ring.wav"
+          ]
+        }
+      ]
     ],
     "android": {
       "package": "app.p0ab47c693f364407b03cde1f9684ac9a",
@@ -42,6 +50,7 @@
         "android.permission.BLUETOOTH_CONNECT",
         "android.permission.CAMERA",
         "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.POST_NOTIFICATIONS",
         "android.permission.RECORD_AUDIO",
         "android.permission.VIBRATE"
       ],
