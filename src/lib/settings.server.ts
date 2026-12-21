@@ -9,12 +9,16 @@ import type { MyProfile, ProfileUpdateInput, ProfileUpdateOutput, SettingsDeskOu
 import { profileChanges, profileProblem } from "./myProfile";
 import { settingsPath, settingsSections } from "./settingsList";
 import { requireActiveStaff } from "./staff-home.server";
+import { myPhoto } from "./staff-photos.server";
 
 type Client = SupabaseClient<Database>;
 const text = (value: string | null | undefined) => (value && value.trim() ? value.trim() : null);
 
 async function myProfile(supabase: Client, userId: string): Promise<z.infer<typeof MyProfile>> {
-  const { data, error } = await supabase.from("employees").select("name, email, employee_id, department, position, role, phone, address, emergency_contact").eq("auth_user_id", userId).maybeSingle();
+  const [{ data, error }, photo] = await Promise.all([
+    supabase.from("employees").select("name, email, employee_id, department, position, role, phone, address, emergency_contact").eq("auth_user_id", userId).maybeSingle(),
+    myPhoto(supabase, userId),
+  ]);
   if (error) throw error;
   if (!data) throw apiError(403, "This account cannot use the app.");
   return {
@@ -27,6 +31,7 @@ async function myProfile(supabase: Client, userId: string): Promise<z.infer<type
     phone: text(data.phone),
     address: text(data.address),
     emergencyContact: text(data.emergency_contact),
+    photo,
   };
 }
 

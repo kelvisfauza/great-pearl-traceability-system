@@ -10,6 +10,8 @@ export const MyProfile = z.object({
   phone: z.string().nullable(),
   address: z.string().nullable(),
   emergencyContact: z.string().nullable(),
+  // An address for the person's profile photo, when they have one.
+  photo: z.string().nullable().optional(),
 });
 
 export const SettingsDeskOutput = z.object({
@@ -31,3 +33,10 @@ export const ProfileUpdateInput = z.object({
   emergencyContact: z.string().trim().max(200).optional(),
 });
 export const ProfileUpdateOutput = z.object({ ok: z.boolean(), message: z.string(), profile: MyProfile });
+
+// ---- Profile photo ----
+
+export const StartPhotoInput = z.object({ mime: z.string().max(120), bytes: z.number().int().positive() });
+export const StartPhotoOutput = z.object({ ok: z.boolean(), message: z.string(), uploadUrl: z.string().nullable(), path: z.string().nullable() });
+export const FinishPhotoInput = z.object({ path: z.string().min(3).max(200) });
+export const FinishPhotoOutput = z.object({ ok: z.boolean(), message: z.string(), photo: z.string().nullable() });

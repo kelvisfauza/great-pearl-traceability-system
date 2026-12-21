@@ -5,6 +5,7 @@ import { StaffHomeOutput } from "@/lib/api-schemas/staff-home";
 import type { ActionRow } from "@/lib/navigationActionCounts";
 import { giftCounts } from "@/lib/christmas-gifts.server";
 import { balanceCheckStatus, requireActiveStaff } from "@/lib/staff-home.server";
+import { myPhoto } from "@/lib/staff-photos.server";
 import { approvalQueues, requestStage } from "@/lib/staffHome";
 
 const PENDING_FILTER =
@@ -21,7 +22,8 @@ export const Route = createFileRoute("/api/public/staff-home")({
         handler: async ({ supabase, userId }) => {
           const employee = await requireActiveStaff(supabase, userId);
 
-          const [admin, finance, balanceCheck, christmasGifts, mine] = await Promise.all([
+          const [photo, admin, finance, balanceCheck, christmasGifts, mine] = await Promise.all([
+            myPhoto(supabase, userId),
             supabase.rpc("is_current_user_admin"),
             supabase.rpc("can_approve_finance"),
             balanceCheckStatus(supabase),
@@ -101,7 +103,7 @@ export const Route = createFileRoute("/api/public/staff-home")({
           }
 
           return {
-            staff: { name: employee.name || employee.email, department: employee.department ?? null },
+            staff: { name: employee.name || employee.email, department: employee.department ?? null, photo },
             balanceCheck,
             approvalQueues: queues,
             christmasGifts,

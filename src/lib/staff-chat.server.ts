@@ -26,6 +26,7 @@ import type {
 } from "./api-schemas/chat";
 import { pushToPeople } from "./push.server";
 import { requireActiveStaff } from "./staff-home.server";
+import { photoLinks, staffPhotos } from "./staff-photos.server";
 import {
   callFinish,
   callIsOver,
@@ -61,6 +62,7 @@ const STUN: IceServer[] = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun.c
 const stamp = (value: string) => new Date(value).toISOString();
 
 interface Person {
+  photo?: string | null;
   userId: string;
   name: string;
   department: string;
@@ -76,7 +78,7 @@ async function directory(supabase: Client): Promise<Person[]> {
   for (const row of data ?? []) {
     if (!row.auth_user_id || seen.has(row.auth_user_id)) continue;
     seen.add(row.auth_user_id);
-    people.push({ userId: row.auth_user_id, name: (row.name ?? "").trim() || "Colleague", department: row.department ?? "", position: row.job_position ?? "" });
+    people.push({ userId: row.auth_user_id, name: (row.name ?? "").trim() || "Colleague", department: row.department ?? "", position: row.job_position ?? "", photo: row.avatar_url ?? null });
   }
   return people.sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -154,7 +156,8 @@ export async function chatDesk(supabase: Client, userId: string): Promise<z.infe
     for (const result of found) if (result.data?.[0]?.conversation_id) newest.set(result.data[0].conversation_id, result.data[0]);
   }
 
-  const seen = await presence(supabase, memberRows.map((row) => row.user_id).filter((id): id is string => !!id && id !== userId));
+  const otherIds = memberRows.map((row) => row.user_id).filter((id): id is string => !!id && id !== userId);
+  const [seen, photoOf] = await Promise.all([presence(supabase, otherIds), staffPhotos(supabase, otherIds)]);
 
   const unread = new Map<string, number>();
   for (const row of unreadRows.data ?? []) if (row.conversation_id) unread.set(row.conversation_id, (unread.get(row.conversation_id) ?? 0) + 1);
@@ -178,6 +181,7 @@ export async function chatDesk(supabase: Client, userId: string): Promise<z.infe
       lastAt: last ? stamp(last.created_at) : null,
       unread: unread.get(row.id) ?? 0,
       online: !group && people.some((member) => member.user_id !== userId && seen.get(member.user_id ?? "")?.online),
+      photo: group ? null : (photoOf.get(people.find((member) => member.user_id !== userId)?.user_id ?? "") ?? null),
       sort: last ? Date.parse(last.created_at) : Date.parse(row.updated_at),
     };
   });
@@ -243,12 +247,14 @@ export async function chatThread(supabase: Client, userId: string, id: string): 
   const group = conversation.type === "group";
   const otherNames = others.map((person) => nameOf.get(person) ?? "Colleague");
   const seen = group ? null : (await presence(supabase, others)).get(others[0] ?? "");
+  const photoOf = await staffPhotos(supabase, others);
   return {
     id,
     title: conversationTitle(conversation.type, conversation.name, otherNames),
     status: group ? `${people.length} members: ${["You", ...otherNames].join(", ")}`.slice(0, 120) : (seen?.label ?? "last seen a while ago"),
     online: seen?.online ?? false,
-    members: others.map((person) => ({ userId: person, name: nameOf.get(person) ?? "Colleague" })),
+    members: others.map((person) => ({ userId: person, name: nameOf.get(person) ?? "Colleague", photo: photoOf.get(person) ?? null })),
+    photo: group ? null : (photoOf.get(others[0] ?? "") ?? null),
     group,
     otherUserId: !group && others.length === 1 ? (others[0] ?? null) : null,
     messages: rows.map((row) => toMessage(row, userId, nameOf)),
@@ -298,7 +304,12 @@ export async function chatPeople(supabase: Client, userId: string, search?: stri
   await requireActiveStaff(supabase, userId);
   const wanted = (search ?? "").trim().toLowerCase();
   const people = (await directory(supabase)).filter((person) => person.userId !== userId);
-  return { people: wanted ? people.filter((person) => `${person.name} ${person.department} ${person.position}`.toLowerCase().includes(wanted)) : people };
+  const shown = wanted ? people.filter((person) => `${person.name} ${person.department} ${person.position}`.toLowerCase().includes(wanted)) : people;
+  const links = await photoLinks(
+    supabase,
+    shown.map((person) => person.photo),
+  );
+  return { people: shown.map((person) => ({ userId: person.userId, name: person.name, department: person.department, position: person.position, photo: person.photo ? (links.get(person.photo) ?? null) : null })) };
 }
 
 /** The private conversation between two people, created when they have none. A group they share is never used. */

@@ -1,9 +1,17 @@
 import { Redirect, Stack, useFocusEffect, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, RefreshControl, SectionList, View } from "react-native";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  RefreshControl,
+  SectionList,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { PhotoChanger } from "@/components/settings/PhotoChanger";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
@@ -13,11 +21,24 @@ import { readable } from "@/lib/layout";
 import { useStaffSession } from "@/lib/staff-session";
 import { brand, space, useThemeColors } from "@/lib/theme";
 
-type Tool = NonNullable<GetMySettingsOutput["systemSettings"]>[number]["items"][number];
-type State = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; desk: GetMySettingsOutput };
+type Tool = NonNullable<
+  GetMySettingsOutput["systemSettings"]
+>[number]["items"][number];
+type State =
+  | { kind: "loading" }
+  | { kind: "error"; message: string }
+  | { kind: "ready"; desk: GetMySettingsOutput };
 
 // Controls that already have a screen in the app open there; the rest open their website control.
-const PHONE_SCREENS: Record<string, "/it-maintenance" | "/it-accounts" | "/treasury" | "/suppliers" | "/quality" | "/approvals"> = {
+const PHONE_SCREENS: Record<
+  string,
+  | "/it-maintenance"
+  | "/it-accounts"
+  | "/treasury"
+  | "/suppliers"
+  | "/quality"
+  | "/approvals"
+> = {
   "tool:maintenance": "/it-maintenance",
   "tool:accounts": "/it-accounts",
   "tool:permissions": "/it-accounts",
@@ -45,7 +66,11 @@ export default function SettingsScreen() {
         setState({ kind: "ready", desk: await getMySettings() });
       } catch (error) {
         if (signedOut(error)) return void recheckSession();
-        if (!quiet) setState({ kind: "error", message: failureWords(error, "load your settings", "Settings") });
+        if (!quiet)
+          setState({
+            kind: "error",
+            message: failureWords(error, "load your settings", "Settings"),
+          });
       }
     },
     [recheckSession],
@@ -70,7 +95,16 @@ export default function SettingsScreen() {
   const profile = desk?.profile;
   const term = search.trim().toLowerCase();
   const sections = (desk?.systemSettings ?? [])
-    .map((section) => ({ title: section.title, data: section.items.filter((item) => !term || `${item.title} ${item.keywords} ${section.title}`.toLowerCase().includes(term)) }))
+    .map((section) => ({
+      title: section.title,
+      data: section.items.filter(
+        (item) =>
+          !term ||
+          `${item.title} ${item.keywords} ${section.title}`
+            .toLowerCase()
+            .includes(term),
+      ),
+    }))
     .filter((section) => section.data.length > 0);
 
   const open = async (tool: Tool) => {
@@ -78,7 +112,10 @@ export default function SettingsScreen() {
     const screen = PHONE_SCREENS[tool.key] ?? null;
     if (screen) return router.push(screen);
     try {
-      await WebBrowser.openBrowserAsync(tool.url, { toolbarColor: brand.emerald, controlsColor: brand.gold });
+      await WebBrowser.openBrowserAsync(tool.url, {
+        toolbarColor: brand.emerald,
+        controlsColor: brand.gold,
+      });
     } catch {
       setOpenFailed(`We could not open ${tool.title}. Try again.`);
     }
@@ -103,35 +140,85 @@ export default function SettingsScreen() {
       {profile ? (
         <View className="rounded-card bg-card p-inset">
           <Text variant="caption">My profile</Text>
-          <Text className="mt-inline font-display text-foreground" style={{ fontSize: 26, lineHeight: 34 }}>
+          <View className="mt-stack">
+            <PhotoChanger
+              name={profile.name}
+              photo={profile.photo ?? null}
+              onSignedOut={() => void recheckSession()}
+              onSaved={(photo) =>
+                setState((now) =>
+                  now.kind === "ready"
+                    ? {
+                        kind: "ready",
+                        desk: {
+                          ...now.desk,
+                          profile: { ...now.desk.profile, photo },
+                        },
+                      }
+                    : now,
+                )
+              }
+            />
+          </View>
+          <Text
+            className="mt-item font-display text-foreground"
+            style={{ fontSize: 26, lineHeight: 34 }}
+          >
             {profile.name}
           </Text>
-          <Text variant="caption">{[profile.position, profile.department, profile.staffNumber].filter(Boolean).join(" · ") || profile.role}</Text>
+          <Text variant="caption">
+            {[profile.position, profile.department, profile.staffNumber]
+              .filter(Boolean)
+              .join(" · ") || profile.role}
+          </Text>
           <Line label="Email" value={profile.email} />
           <Line label="Phone" value={profile.phone ?? "Not saved"} />
           <Line label="Address" value={profile.address ?? "Not saved"} />
-          <Line label="Emergency contact" value={profile.emergencyContact ?? "Not saved"} />
-          <Button variant="tinted" className="mt-item min-h-[48px]" onPress={() => router.push("/settings-profile")}>
+          <Line
+            label="Emergency contact"
+            value={profile.emergencyContact ?? "Not saved"}
+          />
+          <Button
+            variant="tinted"
+            className="mt-item min-h-[48px]"
+            onPress={() => router.push("/settings-profile")}
+          >
             Edit my contact details
           </Button>
           <Text variant="caption" className="mt-stack">
-            Your name, photo, password and fingerprint or face sign-in are changed on the website.
+            Your name, password and fingerprint or face sign-in are changed on
+            the website.
           </Text>
         </View>
       ) : null}
       {desk?.systemSettings ? (
         <View className="gap-stack">
           <Text className="mt-stack font-body-semibold">System Settings</Text>
-          <Input accessibilityLabel="Search settings" placeholder="Search settings" value={search} onChangeText={setSearch} autoCapitalize="none" autoCorrect={false} returnKeyType="search" />
+          <Input
+            accessibilityLabel="Search settings"
+            placeholder="Search settings"
+            value={search}
+            onChangeText={setSearch}
+            autoCapitalize="none"
+            autoCorrect={false}
+            returnKeyType="search"
+          />
           {openFailed ? (
-            <View accessibilityRole="alert" className="rounded-card bg-card p-inset">
+            <View
+              accessibilityRole="alert"
+              className="rounded-card bg-card p-inset"
+            >
               <Text>{openFailed}</Text>
             </View>
           ) : null}
           {sections.length === 0 ? (
             <View className="rounded-card bg-card p-inset">
               <Text>No setting matches that search.</Text>
-              <Button variant="ghost" className="mt-stack" onPress={() => setSearch("")}>
+              <Button
+                variant="ghost"
+                className="mt-stack"
+                onPress={() => setSearch("")}
+              >
                 Clear search
               </Button>
             </View>
@@ -142,9 +229,18 @@ export default function SettingsScreen() {
   );
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+    >
       <View className="flex-1 bg-background">
-        <Stack.Screen options={{ headerShown: true, title: "Settings", headerBackTitle: "Back" }} />
+        <Stack.Screen
+          options={{
+            headerShown: true,
+            title: "Settings",
+            headerBackTitle: "Back",
+          }}
+        />
         <SectionList
           sections={sections}
           keyExtractor={(item) => item.key}
@@ -165,7 +261,9 @@ export default function SettingsScreen() {
           ListFooterComponent={
             desk?.systemSettings ? (
               <Text variant="caption" className="mt-group">
-                Controls without a screen in the app yet open on the website; the first time, sign in there once. The advanced tools are on the website only.
+                Controls without a screen in the app yet open on the website;
+                the first time, sign in there once. The advanced tools are on
+                the website only.
               </Text>
             ) : undefined
           }
@@ -175,11 +273,26 @@ export default function SettingsScreen() {
             </Text>
           )}
           ItemSeparatorComponent={Gap}
-          contentContainerStyle={[readable, { paddingTop: space.margin, paddingBottom: insets.bottom + space.group, paddingLeft: insets.left + space.margin, paddingRight: insets.right + space.margin }]}
+          contentContainerStyle={[
+            readable,
+            {
+              paddingTop: space.margin,
+              paddingBottom: insets.bottom + space.group,
+              paddingLeft: insets.left + space.margin,
+              paddingRight: insets.right + space.margin,
+            },
+          ]}
           renderItem={({ item }) => (
-            <Pressable accessibilityRole="button" accessibilityLabel={item.title} onPress={() => void open(item)} className="min-h-[52px] flex-row items-center gap-item rounded-card bg-card px-4 py-3 active:bg-secondary">
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={item.title}
+              onPress={() => void open(item)}
+              className="min-h-[52px] flex-row items-center gap-item rounded-card bg-card px-4 py-3 active:bg-secondary"
+            >
               <Text className="flex-1 font-body-medium">{item.title}</Text>
-              <Text variant="caption">{PHONE_SCREENS[item.key] ? "In the app" : "Website"}</Text>
+              <Text variant="caption">
+                {PHONE_SCREENS[item.key] ? "In the app" : "Website"}
+              </Text>
             </Pressable>
           )}
         />
@@ -195,7 +308,7 @@ function Gap() {
 function Line({ label, value }: { label: string; value: string }) {
   return (
     <View className="mt-stack flex-row items-start gap-item">
-      <Text variant="caption" className="min-w-[120px]">
+      <Text variant="caption" className="min-w-[96px]">
         {label}
       </Text>
       <Text className="flex-1 text-right">{value}</Text>

@@ -2212,6 +2212,16 @@
                 },
                 "online": {
                   "type": "boolean"
+                },
+                "photo": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -2320,6 +2330,16 @@
                 },
                 "name": {
                   "type": "string"
+                },
+                "photo": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -2328,6 +2348,16 @@
               ],
               "additionalProperties": false
             }
+          },
+          "photo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "messages": {
             "type": "array",
@@ -6271,6 +6301,16 @@
                     "type": "null"
                   }
                 ]
+              },
+              "photo": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               }
             },
             "required": [
@@ -8070,6 +8110,16 @@
                     "type": "null"
                   }
                 ]
+              },
+              "photo": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               }
             },
             "required": [
@@ -9793,6 +9843,16 @@
                 },
                 "position": {
                   "type": "string"
+                },
+                "photo": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -12414,6 +12474,55 @@
       }
     },
     {
+      "name": "saveMyPhoto",
+      "method": "PUT",
+      "path": "/api/public/my-photo",
+      "file": "src/routes/api/public/my-photo.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "path"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "photo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "ok",
+          "message",
+          "photo"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "sendChatAttachment",
       "method": "PUT",
       "path": "/api/public/chat-attachment",
@@ -13475,6 +13584,71 @@
       }
     },
     {
+      "name": "startMyPhoto",
+      "method": "POST",
+      "path": "/api/public/my-photo",
+      "file": "src/routes/api/public/my-photo.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "mime": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "bytes": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "mime",
+          "bytes"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "uploadUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "ok",
+          "message",
+          "uploadUrl",
+          "path"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "startQualityAssessment",
       "method": "GET",
       "path": "/api/public/quality-assessment",
@@ -14066,6 +14240,16 @@
                     "type": "null"
                   }
                 ]
+              },
+              "photo": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               }
             },
             "required": [
@@ -14224,7 +14408,7 @@
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/approvals.ts": "sha256:a806fcd0c6292166f0589a78f85572d9d9db574c8eb8c1bacc7d052138d42d5b",
-    "src/lib/api-schemas/chat.ts": "sha256:64bb5e73ad3c6e278de432f29da37a921aa795801b6f4846b93e583c5486f906",
+    "src/lib/api-schemas/chat.ts": "sha256:acbe14a8a0c5bab921955919a5665dc0131d3e2d284b94d909a974bbc7641717",
     "src/lib/api-schemas/christmas-gifts.ts": "sha256:ea5a2b57676523153ec7e49417554ea55f7d1cc4aefaac66af1b857b84a3d950",
     "src/lib/api-schemas/dashboard.ts": "sha256:96fa2ca1c3c5cc29186cd20313c5f6dfe455daef79369142a555699929d3cdc6",
     "src/lib/api-schemas/dispatch.ts": "sha256:0a9df3bb04f7f13b1cac7243f2f696885e9cff173bac46899f1c73bb46901c32",
@@ -14241,8 +14425,8 @@
     "src/lib/api-schemas/review.ts": "sha256:475a4eb84fc6d58904738c64d78f0090237f706624dea33c21756230fc037c4c",
     "src/lib/api-schemas/sales.ts": "sha256:c2411d96861539c2b6a97a6e20398d25cfd3c5de5d05dbcfbe548851c9842e42",
     "src/lib/api-schemas/sampling.ts": "sha256:4236204a92cf99d98b05cea5d91b94544be97b544a323d37cd2db343b231d705",
-    "src/lib/api-schemas/settings.ts": "sha256:eeb99d285d721ea9002462f7f69f2c9c72cc6f1ab044d03c2284d2cf95238219",
-    "src/lib/api-schemas/staff-home.ts": "sha256:cdfd7457e83d666aba0dcadc58ed081083ac0c1b4e91fdd86d4aff91afca56f8",
+    "src/lib/api-schemas/settings.ts": "sha256:32be6164ba9f4e36c74b370f365369b8e2a8d9f835f308d5a2a434c74f345bfc",
+    "src/lib/api-schemas/staff-home.ts": "sha256:ffd0c082ab91eac3cbc9095ac28493f6a7f1c5933b94a8aebda2066d77711ff9",
     "src/lib/api-schemas/staff-menu.ts": "sha256:7c266959266439f61a62fe88387be00d1d7077ed50970bd9cd5115c8f8316a6b",
     "src/lib/api-schemas/staff-session.ts": "sha256:cbf415585764bb2b8a22b6c238a5bc35bd77743cdbfb279822e7b221542a9c4b",
     "src/lib/api-schemas/store.ts": "sha256:18f8ead40b0e5bd9abff063ef186380e811a37d46c1cded2f9988bd5553a94c3",
@@ -14324,15 +14508,17 @@
     "src/lib/samplingOrders.ts": "sha256:d053804e50225ca651abd173f9506f2494ed9ccf0eb935f626ef0cf6f77c90ff",
     "src/lib/scans.server.ts": "sha256:87e7bedbab8c46c4ec9a5947deac04d1d9c380ff0940ec41b6abec32afdb26c4",
     "src/lib/sendMoney.ts": "sha256:da44f90090237691a47c76746ca7f3177406ad09e546e6d78dea7b1c9fbfcfdb",
-    "src/lib/settings.server.ts": "sha256:0a1b335569b707ee91ba4cc1ebb0f31b1bddca288c8802e01bb368ae55263d33",
+    "src/lib/settings.server.ts": "sha256:78843600227d4e4e91a4bfe4e9ccc4dc3ffeed83c73bb5e0cb76b801e2582390",
     "src/lib/settingsList.ts": "sha256:3f326eb124703a334f92a30ee91b4c11892da1a24a135244b37e03cb5857a756",
-    "src/lib/staff-chat.server.ts": "sha256:3e2132dd7290b788d5d241d929dd38f63796db85acf3d3192db83df555e879b0",
+    "src/lib/staff-chat.server.ts": "sha256:8059a02e7586518432519d160243cc5f3adaa26e513b5cd4cc0c1293585c6e71",
     "src/lib/staff-home.server.ts": "sha256:28a287cdd8d9ef9d16a3b757dccc4fd4aa9ed52fd68b8313cb85ce1ecb5f2382",
+    "src/lib/staff-photos.server.ts": "sha256:0f218401fce3a03db1d34ded0834374e31bee5bfb6e7502d4ca9c5936eecf6db",
     "src/lib/staff-session.server.ts": "sha256:fda8b8bb29efe057df41ad37b9c35b0f360a700b9139722f8e4f4eab1667ff8b",
     "src/lib/staffAccess.ts": "sha256:781a8b5ecb7f1effaf696d8827875ce79591d9bcaca7ce0b8d836ccc56c83070",
     "src/lib/staffChat.ts": "sha256:ed619dfff1d8d5ed68c5b6a776c7d6e09912d944b7a157c3b0b4039671774597",
     "src/lib/staffHome.ts": "sha256:90d96570cfc08b9f269e60d325b6cd8c1645e6463174b4da4d9e168c326224e9",
     "src/lib/staffMenu.ts": "sha256:3afa1807eeb8f31e227dde14da62e27fce600244e87914345959a1f7761a1df6",
+    "src/lib/staffPhoto.ts": "sha256:360204ad48b21b6b2a4f9e1a4ac582106b2dbf8a5a6efa7cc416afdc46393e9c",
     "src/lib/store-delivery.server.ts": "sha256:c68fb197932d699722922f7b77a357e1b83c69edf7f9710b8d716594bcd61452",
     "src/lib/storeDeliveries.ts": "sha256:863e946f4abb304b45cd92ce34b9f08ba40101f10dc3678f7f878883b4a9ed3a",
     "src/lib/storeDeliveryRules.ts": "sha256:cce688d767058d3aa1c0fbcb6028c6878d3bb016a267432f75347b37fac33450",
@@ -14396,6 +14582,7 @@
     "src/routes/api/public/milling-hulling.ts": "sha256:073fbb299b6876f90db83718f7613d7c4329743dc3d9d686c4fa98b9babf5baa",
     "src/routes/api/public/milling-payment.ts": "sha256:692873ffee2841795016ff59656812457f4a5b7cebf30eed743c67a11237fc8d",
     "src/routes/api/public/my-loans.ts": "sha256:6a398a2660d10cb3323e1381b50e17d1c44ecbda5d6744af2dc267ec54e31314",
+    "src/routes/api/public/my-photo.ts": "sha256:15d639f000fed25d8f34ffdd3e4d301eb1b0827a77a3639a22bb10b0e240fc1d",
     "src/routes/api/public/my-settings.ts": "sha256:189b5376a18635670ba26c4d983d501f5f0ee3440a445bb94f0e943479cda41a",
     "src/routes/api/public/overdraft.ts": "sha256:d42c609963aefa279aff5ce129af7a79f817f8977c2ea0c42785a12879385fd4",
     "src/routes/api/public/payment-tracker.ts": "sha256:d3eb83e187ce80e9b3d2abaee262b74251a275d2f29b6a393e09cedaa7abcbc7",
@@ -14422,7 +14609,7 @@
     "src/routes/api/public/sign-in-code.ts": "sha256:3538c91b724f9271f5c8375dab71c9f605562e211282a7aea54d2a406aa67973",
     "src/routes/api/public/sign-in-code.verify.ts": "sha256:9dd689f07440882c82d0b69431e6ec516e5ebbde6994b25904c5859c2cba1bc4",
     "src/routes/api/public/sign-in-email.ts": "sha256:34df886a98c49d28330dd0c6a22f02d59a070d55afde877e845912af97121fa8",
-    "src/routes/api/public/staff-home.ts": "sha256:1e36b70c0e94946735f31919dffe90eaab9df06a2f56fbc20c7418833fdb5408",
+    "src/routes/api/public/staff-home.ts": "sha256:515962787b42763f0938cface9693b08824ed3e3222fb39debc46d5a78162298",
     "src/routes/api/public/staff-menu.ts": "sha256:deb3784b7b1f764b21a04ae99b292849c04cad15653d00fe74dee19a02f20deb",
     "src/routes/api/public/staff-session.ts": "sha256:322bda1da8ba84bc155e4e28471abf10fa0271c9a798454081d87eaac0f98a7d",
     "src/routes/api/public/store-deliveries.ts": "sha256:64956e426bb65a9a6242b5783707e4a62c67c3073b1cb465dc4c62b1b430cdb0",

@@ -322,3 +322,9 @@
 - [x] Procurement: vendor accounts with totals, requests and outside payments, and details of any chosen record.
 - [ ] First look with a real administrator and a real Procurement sign-in after publishing — not possible from here (practice records only).
 - [ ] Still on the website: printing or emailing statements, date and type filters, adding a vendor, attaching a vendor to a request.
+
+# Profile photos (21 Dec 2026)
+- [x] Phone: photos in the chat list, conversations, the people picker and the home greeting; Settings lets each person take or choose a new photo.
+- [x] Website Settings photo upload now saves for every staff member (it used a write only HR and administrators are allowed).
+- [ ] First real photo change from a phone and from an ordinary staff sign-in on the website — not possible from here (practice records only; the phone camera cannot be tried in the preview).
+- [ ] Photos on call screens and beside each message in group chats are not done yet.

@@ -551,6 +551,7 @@ export interface GetChatDeskOutput {
     lastAt: string | null;
     unread: number;
     online?: boolean;
+    photo?: string | null;
   }[];
 }
 export function getChatDesk(): Promise<GetChatDeskOutput> {
@@ -577,7 +578,9 @@ export interface GetChatThreadOutput {
   members?: {
     userId: string;
     name: string;
+    photo?: string | null;
   }[];
+  photo?: string | null;
   messages: {
     id: string;
     mine: boolean;
@@ -1405,6 +1408,7 @@ export interface GetMySettingsOutput {
     phone: string | null;
     address: string | null;
     emergencyContact: string | null;
+    photo?: string | null;
   };
   systemSettings:
     | {
@@ -1752,6 +1756,7 @@ export interface GetStaffHomeOutput {
   staff: {
     name: string;
     department: string | null;
+    photo?: string | null;
   };
   balanceCheck: {
     nextFee: number;
@@ -2074,6 +2079,7 @@ export interface ListChatPeopleOutput {
     name: string;
     department: string;
     position: string;
+    photo?: string | null;
   }[];
 }
 export function listChatPeople(input: ListChatPeopleInput = {}): Promise<ListChatPeopleOutput> {
@@ -2663,6 +2669,18 @@ export function saveDailyProcurementReport(input: SaveDailyProcurementReportInpu
   return api.post<SaveDailyProcurementReportOutput>(`/api/public/procurement-report`, input);
 }
 
+export interface SaveMyPhotoInput {
+  path: string;
+}
+export interface SaveMyPhotoOutput {
+  ok: boolean;
+  message: string;
+  photo: string | null;
+}
+export function saveMyPhoto(input: SaveMyPhotoInput): Promise<SaveMyPhotoOutput> {
+  return api.put<SaveMyPhotoOutput>(`/api/public/my-photo`, input);
+}
+
 export interface SendChatAttachmentInput {
   id: string;
   path: string;
@@ -2909,6 +2927,20 @@ export function startMyDeposit(input: StartMyDepositInput): Promise<StartMyDepos
   return api.post<StartMyDepositOutput>(`/api/public/vault-deposit`, input);
 }
 
+export interface StartMyPhotoInput {
+  mime: string;
+  bytes: number;
+}
+export interface StartMyPhotoOutput {
+  ok: boolean;
+  message: string;
+  uploadUrl: string | null;
+  path: string | null;
+}
+export function startMyPhoto(input: StartMyPhotoInput): Promise<StartMyPhotoOutput> {
+  return api.post<StartMyPhotoOutput>(`/api/public/my-photo`, input);
+}
+
 export interface StartQualityAssessmentInput {
   deliveryId: string;
 }
@@ -3044,6 +3076,7 @@ export interface UpdateMyProfileOutput {
     phone: string | null;
     address: string | null;
     emergencyContact: string | null;
+    photo?: string | null;
   };
 }
 export function updateMyProfile(input: UpdateMyProfileInput = {}): Promise<UpdateMyProfileOutput> {

@@ -3,7 +3,7 @@ import { z } from "zod/v4";
 const timestamp = z.iso.datetime({ offset: true });
 
 export const StaffHomeOutput = z.object({
-  staff: z.object({ name: z.string(), department: z.string().nullable() }),
+  staff: z.object({ name: z.string(), department: z.string().nullable(), photo: z.string().nullable().optional() }),
   // What the next look at the balance costs; the first look each day is free.
   balanceCheck: z.object({ nextFee: z.number(), shownToday: z.boolean() }),
   // Queues waiting for this person's decision; empty for staff who approve nothing.

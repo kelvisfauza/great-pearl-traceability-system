@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { Avatar } from "@/components/chat/Avatar";
 import { CoffeeArt } from "@/components/ui/BrandBanner";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
@@ -251,14 +252,32 @@ export function StaffHome({
 
   const header = (
     <View>
-      <Text variant="caption">{staff.department || "Great Agro Coffee"}</Text>
-      <Text
-        accessibilityRole="header"
-        className="mt-inline font-display text-foreground"
-        style={{ fontSize: 32, lineHeight: 38 }}
-      >
-        Hello, {firstName}
-      </Text>
+      <View className="flex-row items-center gap-item">
+        <View className="flex-1">
+          <Text variant="caption">
+            {staff.department || "Great Agro Coffee"}
+          </Text>
+          <Text
+            accessibilityRole="header"
+            className="mt-inline font-display text-foreground"
+            style={{ fontSize: 32, lineHeight: 38 }}
+          >
+            Hello, {firstName}
+          </Text>
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="My profile and photo"
+          onPress={() => router.push("/settings")}
+          className="active:opacity-70"
+        >
+          <Avatar
+            name={staff.name}
+            photo={data?.staff.photo ?? null}
+            size={56}
+          />
+        </Pressable>
+      </View>
 
       {!deviceApproved ? (
         <View className="mt-item rounded-card bg-card p-inset">

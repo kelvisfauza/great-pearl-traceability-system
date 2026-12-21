@@ -30,6 +30,8 @@ export const ChatDeskOutput = z.object({
       unread: z.number(),
       // The other person in a private chat is using the system right now.
       online: z.boolean().optional(),
+      // The other person's profile photo in a private conversation.
+      photo: z.string().nullable().optional(),
     }),
   ),
 });
@@ -45,7 +47,8 @@ export const ChatThreadOutput = z.object({
   status: z.string().optional(),
   online: z.boolean().optional(),
   // Everyone else in the conversation, for starting a group call.
-  members: z.array(z.object({ userId: z.uuid(), name: z.string() })).optional(),
+  members: z.array(z.object({ userId: z.uuid(), name: z.string(), photo: z.string().nullable().optional() })).optional(),
+  photo: z.string().nullable().optional(),
   messages: z.array(Message),
   // True when older messages exist than the ones listed.
   older: z.boolean(),
@@ -56,7 +59,7 @@ export const SendMessageOutput = z.object({ ok: z.boolean(), message: z.string()
 
 export const ChatPeopleInput = z.object({ search: z.string().trim().max(80).optional() });
 export const ChatPeopleOutput = z.object({
-  people: z.array(z.object({ userId: z.uuid(), name: z.string(), department: z.string(), position: z.string() })),
+  people: z.array(z.object({ userId: z.uuid(), name: z.string(), department: z.string(), position: z.string(), photo: z.string().nullable().optional() })),
 });
 
 export const OpenChatInput = z.object({ userId: z.uuid() });

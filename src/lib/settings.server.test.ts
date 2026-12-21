@@ -28,7 +28,7 @@ describe("phone Settings", () => {
   it("saves only the changed contact details through the own-profile routine", async () => {
     const db = fake({});
     expect((await updateMyProfile(db.client, ME, { phone: "+256772004165" })).ok).toBe(true);
-    expect(db.rpcs.at(-1)).toEqual({ name: "update_own_employee_profile", args: { _phone: "0772004165" } });
+    expect(db.rpcs.filter((call) => call.name === "update_own_employee_profile")).toEqual([{ name: "update_own_employee_profile", args: { _phone: "0772004165" } }]);
   });
   it("saves nothing for a bad phone number and says when the save was refused", async () => {
     const db = fake({});

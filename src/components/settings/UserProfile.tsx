@@ -162,17 +162,16 @@ const UserProfile = ({ employee }: UserProfileProps) => {
         return;
       }
 
-      // Update employee record with new avatar URL using auth_user_id
-      const { error: updateError } = await supabase
-        .from('employees')
-        .update({ 
-          avatar_url: publicUrl,
-          updated_at: new Date().toISOString()
-        })
-        .eq('auth_user_id', employee.authUserId);
+      // Save through the own-profile routine: staff may not write the staff record directly, so a direct
+      // update saved nothing for anyone who is not HR or an administrator.
+      const { data: savedPhoto, error: updateError } = await supabase.rpc('update_own_employee_profile', { _avatar_url: publicUrl });
 
       if (updateError) {
         throw updateError;
+      }
+      if ((savedPhoto as { success?: boolean } | null)?.success !== true) {
+        await supabase.storage.from('profile_pictures').remove([fileName]);
+        throw new Error('Your photo could not be saved. Nothing was changed.');
       }
 
       // Update local state with the new avatar URL
