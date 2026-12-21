@@ -316,3 +316,9 @@
 - [ ] Phone Approvals: loan requests (review, revision, payment) still on the website — next, then Lunch Allowances. Edit requests, prepayments, part payments, bank payment and handing a request to another approver stay on the website.
 - [x] Loans in phone Approvals (Fauza, 21 Dec): administrators see loan requests with the amount going to the wallet, the repayments, guarantors and signed terms; approve (after confirming the amount) or reject with a reason. Approval saves the loan, its installments and the wallet credit together through a new saved routine, so a loan is never approved without its money or paid twice; the same guarantor, signed-terms and own-loan checks apply. 25 checks pass on a practice database, 30 rule and decision tests pass against stand-ins, and it was tried in the phone preview with practice requests only — no real loan was decided (none was waiting on 21 Dec).
 - [ ] First real loan approval from the phone — an administrator to approve one after publishing and confirm the wallet credit and installments; not possible from here. Changing terms, counter offers and the signed agreement PDF stay on the website.
+
+# Phone Treasury statements and vendor accounts (21 Dec 2026)
+- [x] Treasury: staff statements (search staff, saved balance, money in and out, every transaction with older ones on request) and details of any chosen transaction or account movement.
+- [x] Procurement: vendor accounts with totals, requests and outside payments, and details of any chosen record.
+- [ ] First look with a real administrator and a real Procurement sign-in after publishing — not possible from here (practice records only).
+- [ ] Still on the website: printing or emailing statements, date and type filters, adding a vendor, attaching a vendor to a request.

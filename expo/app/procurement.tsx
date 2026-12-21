@@ -1,8 +1,22 @@
-import { Redirect, Stack, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import {
+  Redirect,
+  Stack,
+  useFocusEffect,
+  useLocalSearchParams,
+  useRouter,
+} from "expo-router";
 import { SymbolView } from "expo-symbols";
 import * as WebBrowser from "expo-web-browser";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FlatList, KeyboardAvoidingView, Linking, Platform, Pressable, RefreshControl, View } from "react-native";
+import {
+  FlatList,
+  KeyboardAvoidingView,
+  Linking,
+  Platform,
+  Pressable,
+  RefreshControl,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/ui/Button";
@@ -29,15 +43,34 @@ type Desk = GetProcurementDeskOutput;
 type FollowUp = Desk["followUps"]["groups"][number]["items"][number];
 type Supplier = ListProcurementSuppliersOutput["suppliers"][number];
 type Tab = "followUps" | "suppliers";
-type State = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; desk: Desk };
-type Found = { kind: "loading" } | { kind: "error" } | { kind: "ready"; list: ListProcurementSuppliersOutput };
+type State =
+  | { kind: "loading" }
+  | { kind: "error"; message: string }
+  | { kind: "ready"; desk: Desk };
+type Found =
+  | { kind: "loading" }
+  | { kind: "error" }
+  | { kind: "ready"; list: ListProcurementSuppliersOutput };
 type Row =
   | { kind: "group"; key: string; name: string; count: number }
-  | { kind: "followUp"; key: string; item: FollowUp; first: boolean; last: boolean }
+  | {
+      kind: "followUp";
+      key: string;
+      item: FollowUp;
+      first: boolean;
+      last: boolean;
+    }
   | { kind: "more"; key: string; hidden: number }
-  | { kind: "supplier"; key: string; supplier: Supplier; first: boolean; last: boolean };
+  | {
+      kind: "supplier";
+      key: string;
+      supplier: Supplier;
+      first: boolean;
+      last: boolean;
+    };
 
-const typeName = (type: string) => (type ? type.charAt(0).toUpperCase() + type.slice(1) : "Coffee");
+const typeName = (type: string) =>
+  type ? type.charAt(0).toUpperCase() + type.slice(1) : "Coffee";
 
 export default function ProcurementScreen() {
   const { phase, retry: recheckSession } = useStaffSession();
@@ -60,7 +93,8 @@ export default function ProcurementScreen() {
       try {
         setState({ kind: "ready", desk: await getProcurementDesk() });
       } catch (error) {
-        if (error instanceof ApiError && error.status === 401) return void recheckSession();
+        if (error instanceof ApiError && error.status === 401)
+          return void recheckSession();
         if (quiet) return;
         setState({
           kind: "error",
@@ -81,12 +115,15 @@ export default function ProcurementScreen() {
       const mine = ++request.current;
       if (!quiet) setFound({ kind: "loading" });
       try {
-        const list = await listProcurementSuppliers(text.trim() ? { search: text.trim() } : {});
+        const list = await listProcurementSuppliers(
+          text.trim() ? { search: text.trim() } : {},
+        );
         // A slower answer to an earlier search never replaces a newer one.
         if (mine === request.current) setFound({ kind: "ready", list });
       } catch (error) {
         if (mine !== request.current) return;
-        if (error instanceof ApiError && error.status === 401) return void recheckSession();
+        if (error instanceof ApiError && error.status === 401)
+          return void recheckSession();
         if (!quiet) setFound({ kind: "error" });
       }
     },
@@ -123,7 +160,9 @@ export default function ProcurementScreen() {
   const call = useCallback(
     (name: string, phone: string) => {
       void Linking.openURL(`tel:${phone.replace(/[^\d+]/g, "")}`).catch(() =>
-        toast.show({ message: `This device could not start a call to ${name}. Their number is ${phone}.` }),
+        toast.show({
+          message: `This device could not start a call to ${name}. Their number is ${phone}.`,
+        }),
       );
     },
     [toast],
@@ -136,18 +175,29 @@ export default function ProcurementScreen() {
   const rows: Row[] = [];
   if (desk && tab === "followUps") {
     for (const group of desk.followUps.groups) {
-      rows.push({ kind: "group", key: `g-${group.name}`, name: group.name, count: group.count });
+      rows.push({
+        kind: "group",
+        key: `g-${group.name}`,
+        name: group.name,
+        count: group.count,
+      });
       group.items.forEach((item, index) =>
         rows.push({
           kind: "followUp",
           key: item.id,
           item,
           first: index === 0,
-          last: index === group.items.length - 1 && group.count === group.items.length,
+          last:
+            index === group.items.length - 1 &&
+            group.count === group.items.length,
         }),
       );
       if (group.count > group.items.length)
-        rows.push({ kind: "more", key: `m-${group.name}`, hidden: group.count - group.items.length });
+        rows.push({
+          kind: "more",
+          key: `m-${group.name}`,
+          hidden: group.count - group.items.length,
+        });
     }
   }
   if (desk && tab === "suppliers" && found.kind === "ready") {
@@ -177,8 +227,10 @@ export default function ProcurementScreen() {
             {kg(week.kilograms)}
           </Text>
           <Text variant="caption" className="mt-inline">
-            {shortDay(week.start)} to {shortDay(week.lastDay)}: {week.deliveries}{" "}
-            {week.deliveries === 1 ? "delivery" : "deliveries"}, {week.bags} bags
+            {shortDay(week.start)} to {shortDay(week.lastDay)}:{" "}
+            {week.deliveries}{" "}
+            {week.deliveries === 1 ? "delivery" : "deliveries"}, {week.bags}{" "}
+            bags
           </Text>
           {week.types.map((type) => (
             <Text key={type.coffeeType} variant="caption">
@@ -202,9 +254,15 @@ export default function ProcurementScreen() {
             </Text>
           ) : (
             desk.referencePrices.map((price) => (
-              <View key={price.grade} className="mt-stack flex-row items-center justify-between gap-item">
+              <View
+                key={price.grade}
+                className="mt-stack flex-row items-center justify-between gap-item"
+              >
                 <Text className="flex-1">{price.grade}</Text>
-                <Text className="font-body-medium" style={{ fontVariant: ["tabular-nums"] }}>
+                <Text
+                  className="font-body-medium"
+                  style={{ fontVariant: ["tabular-nums"] }}
+                >
                   {ugx(price.pricePerKg)} per kg
                 </Text>
               </View>
@@ -212,7 +270,8 @@ export default function ProcurementScreen() {
           )}
           {desk.referencePricesUpdatedAt && desk.referencePrices.length > 0 ? (
             <Text variant="caption" className="mt-stack">
-              Last updated {dayLabel(desk.referencePricesUpdatedAt.slice(0, 10))}
+              Last updated{" "}
+              {dayLabel(desk.referencePricesUpdatedAt.slice(0, 10))}
             </Text>
           ) : null}
         </View>
@@ -225,7 +284,9 @@ export default function ProcurementScreen() {
           className="mb-item min-h-[52px] justify-center rounded-card bg-card px-inset py-stack active:bg-secondary"
         >
           <Text className="font-body-medium">Clearance confirmations</Text>
-          <Text variant="caption">Confirm Store clearances against a contract or as a spot sale</Text>
+          <Text variant="caption">
+            Confirm Store clearances against a contract or as a spot sale
+          </Text>
         </Pressable>
       ) : null}
       {desk ? (
@@ -233,15 +294,44 @@ export default function ProcurementScreen() {
           accessibilityRole="button"
           accessibilityLabel={`Daily report, ${desk.reportFiledToday ? "filed today" : "not filed today"}`}
           onPress={() => router.push("/procurement-report")}
-          className="mb-group min-h-[52px] flex-row items-center gap-item rounded-card bg-card px-inset py-stack active:bg-secondary"
+          className="mb-item min-h-[52px] flex-row items-center gap-item rounded-card bg-card px-inset py-stack active:bg-secondary"
         >
           <View className="flex-1">
             <Text className="font-body-medium">Daily report</Text>
-            <Text variant="caption" className={desk.reportFiledToday ? undefined : "text-destructive"}>
-              {desk.reportFiledToday ? "Filed today. Tap to change it." : "Not filed today. Due every working day."}
+            <Text
+              variant="caption"
+              className={desk.reportFiledToday ? undefined : "text-destructive"}
+            >
+              {desk.reportFiledToday
+                ? "Filed today. Tap to change it."
+                : "Not filed today. Due every working day."}
             </Text>
           </View>
-          <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={colors.mutedForeground} />
+          <SymbolView
+            {...symbolProps("chevron.right")}
+            size={16}
+            tintColor={colors.mutedForeground}
+          />
+        </Pressable>
+      ) : null}
+      {desk ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Vendor accounts"
+          onPress={() => router.push("/vendors")}
+          className="mb-group min-h-[52px] flex-row items-center gap-item rounded-card bg-card px-inset py-stack active:bg-secondary"
+        >
+          <View className="flex-1">
+            <Text className="font-body-medium">Vendor accounts</Text>
+            <Text variant="caption">
+              Service providers, with their requests and payments.
+            </Text>
+          </View>
+          <SymbolView
+            {...symbolProps("chevron.right")}
+            size={16}
+            tintColor={colors.mutedForeground}
+          />
         </Pressable>
       ) : null}
       {desk ? (
@@ -251,7 +341,10 @@ export default function ProcurementScreen() {
             value={tab}
             onChange={setTab}
             options={[
-              { value: "followUps", label: `Follow up (${desk.followUps.total})` },
+              {
+                value: "followUps",
+                label: `Follow up (${desk.followUps.total})`,
+              },
               { value: "suppliers", label: `Suppliers (${desk.suppliers})` },
             ]}
           />
@@ -259,7 +352,8 @@ export default function ProcurementScreen() {
       ) : null}
       {desk && tab === "followUps" && desk.followUps.total > 0 ? (
         <Text variant="caption" className="mb-item">
-          {desk.followUps.urgent} urgent, {desk.followUps.followUp} to follow up, {desk.followUps.info} for information
+          {desk.followUps.urgent} urgent, {desk.followUps.followUp} to follow
+          up, {desk.followUps.info} for information
         </Text>
       ) : null}
       {desk && tab === "suppliers" ? (
@@ -274,7 +368,8 @@ export default function ProcurementScreen() {
           className="mb-item"
         />
       ) : null}
-      {state.kind === "loading" || (desk && tab === "suppliers" && found.kind === "loading") ? (
+      {state.kind === "loading" ||
+      (desk && tab === "suppliers" && found.kind === "loading") ? (
         <View accessibilityLabel="Loading Procurement" className="gap-stack">
           {[0, 1, 2, 3, 4].map((i) => (
             <View key={i} className="min-h-[76px] rounded-card bg-muted" />
@@ -291,8 +386,14 @@ export default function ProcurementScreen() {
       ) : null}
       {desk && tab === "suppliers" && found.kind === "error" ? (
         <View className="rounded-card bg-card p-inset">
-          <Text>We could not load the suppliers. Check your connection and try again.</Text>
-          <Button className="mt-item" onPress={() => void loadSuppliers(search, false)}>
+          <Text>
+            We could not load the suppliers. Check your connection and try
+            again.
+          </Text>
+          <Button
+            className="mt-item"
+            onPress={() => void loadSuppliers(search, false)}
+          >
             Try again
           </Button>
         </View>
@@ -303,15 +404,34 @@ export default function ProcurementScreen() {
   const settled = desk && (tab === "followUps" || found.kind === "ready");
   const empty =
     tab === "followUps"
-      ? { title: "Nothing to follow up", detail: "Overdue bookings, quiet suppliers and contracts at risk appear here." }
+      ? {
+          title: "Nothing to follow up",
+          detail:
+            "Overdue bookings, quiet suppliers and contracts at risk appear here.",
+        }
       : words
-        ? { title: "No supplier matches that search", detail: "Try another part of the name, or the supplier's code." }
-        : { title: "No suppliers registered yet", detail: "Suppliers appear here once they are registered." };
+        ? {
+            title: "No supplier matches that search",
+            detail: "Try another part of the name, or the supplier's code.",
+          }
+        : {
+            title: "No suppliers registered yet",
+            detail: "Suppliers appear here once they are registered.",
+          };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+    >
       <View className="flex-1 bg-background">
-        <Stack.Screen options={{ headerShown: true, title: "Procurement", headerBackTitle: "Back" }} />
+        <Stack.Screen
+          options={{
+            headerShown: true,
+            title: "Procurement",
+            headerBackTitle: "Back",
+          }}
+        />
         <FlatList
           data={rows}
           keyExtractor={(row) => row.key}
@@ -323,9 +443,10 @@ export default function ProcurementScreen() {
               tintColor={colors.primary}
               onRefresh={() => {
                 setRefreshing(true);
-                void Promise.all([load(true), opened.current ? loadSuppliers(search, true) : undefined]).finally(() =>
-                  setRefreshing(false),
-                );
+                void Promise.all([
+                  load(true),
+                  opened.current ? loadSuppliers(search, true) : undefined,
+                ]).finally(() => setRefreshing(false));
               }}
             />
           }
@@ -349,16 +470,18 @@ export default function ProcurementScreen() {
                     : canText
                       ? "Call a supplier or send them a reminder text from a follow-up. "
                       : "Call a supplier from a follow-up. Reminder texts are sent by administrators, HR and Finance. "}
-                  Meal plans, clearance confirmations, contracts and the other reports are on the website.
+                  Meal plans, clearance confirmations, contracts and the other
+                  reports are on the website.
                 </Text>
                 {url ? (
                   <Button
                     variant="tinted"
                     className="mt-item min-h-[48px]"
                     onPress={() =>
-                      void WebBrowser.openBrowserAsync(url, { toolbarColor: brand.emerald, controlsColor: brand.gold }).catch(
-                        () => undefined,
-                      )
+                      void WebBrowser.openBrowserAsync(url, {
+                        toolbarColor: brand.emerald,
+                        controlsColor: brand.gold,
+                      }).catch(() => undefined)
                     }
                   >
                     Open Procurement on the website
@@ -379,7 +502,10 @@ export default function ProcurementScreen() {
           renderItem={({ item: row }) => {
             if (row.kind === "group")
               return (
-                <Text accessibilityRole="header" className="mb-stack mt-item font-body-semibold">
+                <Text
+                  accessibilityRole="header"
+                  className="mb-stack mt-item font-body-semibold"
+                >
                   {row.name} ({row.count})
                 </Text>
               );
@@ -405,7 +531,10 @@ export default function ProcurementScreen() {
                   <Text variant="caption" className="mt-inline">
                     {item.detail}
                   </Text>
-                  <Text variant="caption" className={item.urgent ? "text-destructive" : undefined}>
+                  <Text
+                    variant="caption"
+                    className={item.urgent ? "text-destructive" : undefined}
+                  >
                     {item.label}
                     {phone ? `, ${phone}` : ""}
                   </Text>
@@ -417,7 +546,11 @@ export default function ProcurementScreen() {
                         onPress={() => call(item.title, phone)}
                         className="min-h-[44px] flex-1 flex-row items-center justify-center gap-inline rounded-control bg-input px-4 active:bg-secondary"
                       >
-                        <SymbolView {...symbolProps("phone.fill")} size={16} tintColor={colors.primary} />
+                        <SymbolView
+                          {...symbolProps("phone.fill")}
+                          size={16}
+                          tintColor={colors.primary}
+                        />
                         <Text className="font-body-medium">Call</Text>
                       </Pressable>
                       {canText && supplierId && reminder ? (
@@ -427,12 +560,20 @@ export default function ProcurementScreen() {
                           onPress={() =>
                             router.push({
                               pathname: "/procurement-reminder",
-                              params: { followUpId: item.id, supplierId, name: item.title, phone, message: reminder },
+                              params: {
+                                followUpId: item.id,
+                                supplierId,
+                                name: item.title,
+                                phone,
+                                message: reminder,
+                              },
                             })
                           }
                           className="min-h-[44px] flex-1 items-center justify-center rounded-control bg-input px-4 active:bg-secondary"
                         >
-                          <Text className="font-body-medium">{texted ? "Reminder sent" : "Send reminder"}</Text>
+                          <Text className="font-body-medium">
+                            {texted ? "Reminder sent" : "Send reminder"}
+                          </Text>
                         </Pressable>
                       ) : null}
                     </View>
@@ -448,14 +589,26 @@ export default function ProcurementScreen() {
                   <Text numberOfLines={1} className="font-body-medium">
                     {supplier.name}
                   </Text>
-                  <Text variant="caption" numberOfLines={1} className="mt-inline">
-                    {[supplier.code, supplier.origin].filter(Boolean).join(", ") || "No code or origin on file"}
+                  <Text
+                    variant="caption"
+                    numberOfLines={1}
+                    className="mt-inline"
+                  >
+                    {[supplier.code, supplier.origin]
+                      .filter(Boolean)
+                      .join(", ") || "No code or origin on file"}
                   </Text>
                   <Text variant="caption" numberOfLines={1}>
                     {supplier.phone ?? "No phone number on file"}
                   </Text>
                 </View>
-                {supplier.phone ? <SymbolView {...symbolProps("phone.fill")} size={18} tintColor={colors.primary} /> : null}
+                {supplier.phone ? (
+                  <SymbolView
+                    {...symbolProps("phone.fill")}
+                    size={18}
+                    tintColor={colors.primary}
+                  />
+                ) : null}
               </>
             );
             return supplier.phone ? (

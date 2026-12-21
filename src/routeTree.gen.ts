@@ -217,6 +217,8 @@ import { Route as ApiPublicTreasuryRouteImport } from './routes/api/public/treas
 import { Route as ApiPublicTreasuryFundRouteImport } from './routes/api/public/treasury-fund'
 import { Route as ApiPublicTreasuryMoveRouteImport } from './routes/api/public/treasury-move'
 import { Route as ApiPublicTreasuryMovementsRouteImport } from './routes/api/public/treasury-movements'
+import { Route as ApiPublicTreasuryStaffRouteImport } from './routes/api/public/treasury-staff'
+import { Route as ApiPublicTreasuryStatementRouteImport } from './routes/api/public/treasury-statement'
 import { Route as ApiPublicVaultRouteImport } from './routes/api/public/vault'
 import { Route as ApiPublicVaultDepositRouteImport } from './routes/api/public/vault-deposit'
 import { Route as ApiPublicVaultPinRouteImport } from './routes/api/public/vault-pin'
@@ -226,6 +228,8 @@ import { Route as ApiPublicVaultSendRouteImport } from './routes/api/public/vaul
 import { Route as ApiPublicVaultSendRecipientsRouteImport } from './routes/api/public/vault-send-recipients'
 import { Route as ApiPublicVaultWithdrawalRouteImport } from './routes/api/public/vault-withdrawal'
 import { Route as ApiPublicVaultWithdrawalCodeRouteImport } from './routes/api/public/vault-withdrawal-code'
+import { Route as ApiPublicVendorAccountRouteImport } from './routes/api/public/vendor-account'
+import { Route as ApiPublicVendorsRouteImport } from './routes/api/public/vendors'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicWalletRouteImport } from './routes/api/public/wallet'
 import { Route as V2HrIndexRouteImport } from './routes/v2/hr/index'
@@ -1302,6 +1306,17 @@ const ApiPublicTreasuryMovementsRoute =
     path: '/api/public/treasury-movements',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicTreasuryStaffRoute = ApiPublicTreasuryStaffRouteImport.update({
+  id: '/api/public/treasury-staff',
+  path: '/api/public/treasury-staff',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicTreasuryStatementRoute =
+  ApiPublicTreasuryStatementRouteImport.update({
+    id: '/api/public/treasury-statement',
+    path: '/api/public/treasury-statement',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicVaultRoute = ApiPublicVaultRouteImport.update({
   id: '/api/public/vault',
   path: '/api/public/vault',
@@ -1351,6 +1366,16 @@ const ApiPublicVaultWithdrawalCodeRoute =
     path: '/api/public/vault-withdrawal-code',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicVendorAccountRoute = ApiPublicVendorAccountRouteImport.update({
+  id: '/api/public/vendor-account',
+  path: '/api/public/vendor-account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicVendorsRoute = ApiPublicVendorsRouteImport.update({
+  id: '/api/public/vendors',
+  path: '/api/public/vendors',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
   id: '/api/public/version',
   path: '/api/public/version',
@@ -1647,6 +1672,8 @@ export interface FileRoutesByFullPath {
   '/api/public/treasury-fund': typeof ApiPublicTreasuryFundRoute
   '/api/public/treasury-move': typeof ApiPublicTreasuryMoveRoute
   '/api/public/treasury-movements': typeof ApiPublicTreasuryMovementsRoute
+  '/api/public/treasury-staff': typeof ApiPublicTreasuryStaffRoute
+  '/api/public/treasury-statement': typeof ApiPublicTreasuryStatementRoute
   '/api/public/vault': typeof ApiPublicVaultRoute
   '/api/public/vault-deposit': typeof ApiPublicVaultDepositRoute
   '/api/public/vault-pin': typeof ApiPublicVaultPinRoute
@@ -1656,6 +1683,8 @@ export interface FileRoutesByFullPath {
   '/api/public/vault-send-recipients': typeof ApiPublicVaultSendRecipientsRoute
   '/api/public/vault-withdrawal': typeof ApiPublicVaultWithdrawalRoute
   '/api/public/vault-withdrawal-code': typeof ApiPublicVaultWithdrawalCodeRoute
+  '/api/public/vendor-account': typeof ApiPublicVendorAccountRoute
+  '/api/public/vendors': typeof ApiPublicVendorsRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/wallet': typeof ApiPublicWalletRoute
   '/v2/hr/absence-appeals': typeof V2HrAbsenceAppealsRoute
@@ -1883,6 +1912,8 @@ export interface FileRoutesByTo {
   '/api/public/treasury-fund': typeof ApiPublicTreasuryFundRoute
   '/api/public/treasury-move': typeof ApiPublicTreasuryMoveRoute
   '/api/public/treasury-movements': typeof ApiPublicTreasuryMovementsRoute
+  '/api/public/treasury-staff': typeof ApiPublicTreasuryStaffRoute
+  '/api/public/treasury-statement': typeof ApiPublicTreasuryStatementRoute
   '/api/public/vault': typeof ApiPublicVaultRoute
   '/api/public/vault-deposit': typeof ApiPublicVaultDepositRoute
   '/api/public/vault-pin': typeof ApiPublicVaultPinRoute
@@ -1892,6 +1923,8 @@ export interface FileRoutesByTo {
   '/api/public/vault-send-recipients': typeof ApiPublicVaultSendRecipientsRoute
   '/api/public/vault-withdrawal': typeof ApiPublicVaultWithdrawalRoute
   '/api/public/vault-withdrawal-code': typeof ApiPublicVaultWithdrawalCodeRoute
+  '/api/public/vendor-account': typeof ApiPublicVendorAccountRoute
+  '/api/public/vendors': typeof ApiPublicVendorsRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/wallet': typeof ApiPublicWalletRoute
   '/v2/hr/absence-appeals': typeof V2HrAbsenceAppealsRoute
@@ -2120,6 +2153,8 @@ export interface FileRoutesById {
   '/api/public/treasury-fund': typeof ApiPublicTreasuryFundRoute
   '/api/public/treasury-move': typeof ApiPublicTreasuryMoveRoute
   '/api/public/treasury-movements': typeof ApiPublicTreasuryMovementsRoute
+  '/api/public/treasury-staff': typeof ApiPublicTreasuryStaffRoute
+  '/api/public/treasury-statement': typeof ApiPublicTreasuryStatementRoute
   '/api/public/vault': typeof ApiPublicVaultRoute
   '/api/public/vault-deposit': typeof ApiPublicVaultDepositRoute
   '/api/public/vault-pin': typeof ApiPublicVaultPinRoute
@@ -2129,6 +2164,8 @@ export interface FileRoutesById {
   '/api/public/vault-send-recipients': typeof ApiPublicVaultSendRecipientsRoute
   '/api/public/vault-withdrawal': typeof ApiPublicVaultWithdrawalRoute
   '/api/public/vault-withdrawal-code': typeof ApiPublicVaultWithdrawalCodeRoute
+  '/api/public/vendor-account': typeof ApiPublicVendorAccountRoute
+  '/api/public/vendors': typeof ApiPublicVendorsRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/wallet': typeof ApiPublicWalletRoute
   '/v2/hr/absence-appeals': typeof V2HrAbsenceAppealsRoute
@@ -2358,6 +2395,8 @@ export interface FileRouteTypes {
     | '/api/public/treasury-fund'
     | '/api/public/treasury-move'
     | '/api/public/treasury-movements'
+    | '/api/public/treasury-staff'
+    | '/api/public/treasury-statement'
     | '/api/public/vault'
     | '/api/public/vault-deposit'
     | '/api/public/vault-pin'
@@ -2367,6 +2406,8 @@ export interface FileRouteTypes {
     | '/api/public/vault-send-recipients'
     | '/api/public/vault-withdrawal'
     | '/api/public/vault-withdrawal-code'
+    | '/api/public/vendor-account'
+    | '/api/public/vendors'
     | '/api/public/version'
     | '/api/public/wallet'
     | '/v2/hr/absence-appeals'
@@ -2594,6 +2635,8 @@ export interface FileRouteTypes {
     | '/api/public/treasury-fund'
     | '/api/public/treasury-move'
     | '/api/public/treasury-movements'
+    | '/api/public/treasury-staff'
+    | '/api/public/treasury-statement'
     | '/api/public/vault'
     | '/api/public/vault-deposit'
     | '/api/public/vault-pin'
@@ -2603,6 +2646,8 @@ export interface FileRouteTypes {
     | '/api/public/vault-send-recipients'
     | '/api/public/vault-withdrawal'
     | '/api/public/vault-withdrawal-code'
+    | '/api/public/vendor-account'
+    | '/api/public/vendors'
     | '/api/public/version'
     | '/api/public/wallet'
     | '/v2/hr/absence-appeals'
@@ -2830,6 +2875,8 @@ export interface FileRouteTypes {
     | '/api/public/treasury-fund'
     | '/api/public/treasury-move'
     | '/api/public/treasury-movements'
+    | '/api/public/treasury-staff'
+    | '/api/public/treasury-statement'
     | '/api/public/vault'
     | '/api/public/vault-deposit'
     | '/api/public/vault-pin'
@@ -2839,6 +2886,8 @@ export interface FileRouteTypes {
     | '/api/public/vault-send-recipients'
     | '/api/public/vault-withdrawal'
     | '/api/public/vault-withdrawal-code'
+    | '/api/public/vendor-account'
+    | '/api/public/vendors'
     | '/api/public/version'
     | '/api/public/wallet'
     | '/v2/hr/absence-appeals'
@@ -3067,6 +3116,8 @@ export interface RootRouteChildren {
   ApiPublicTreasuryFundRoute: typeof ApiPublicTreasuryFundRoute
   ApiPublicTreasuryMoveRoute: typeof ApiPublicTreasuryMoveRoute
   ApiPublicTreasuryMovementsRoute: typeof ApiPublicTreasuryMovementsRoute
+  ApiPublicTreasuryStaffRoute: typeof ApiPublicTreasuryStaffRoute
+  ApiPublicTreasuryStatementRoute: typeof ApiPublicTreasuryStatementRoute
   ApiPublicVaultRoute: typeof ApiPublicVaultRoute
   ApiPublicVaultDepositRoute: typeof ApiPublicVaultDepositRoute
   ApiPublicVaultPinRoute: typeof ApiPublicVaultPinRoute
@@ -3076,6 +3127,8 @@ export interface RootRouteChildren {
   ApiPublicVaultSendRecipientsRoute: typeof ApiPublicVaultSendRecipientsRoute
   ApiPublicVaultWithdrawalRoute: typeof ApiPublicVaultWithdrawalRoute
   ApiPublicVaultWithdrawalCodeRoute: typeof ApiPublicVaultWithdrawalCodeRoute
+  ApiPublicVendorAccountRoute: typeof ApiPublicVendorAccountRoute
+  ApiPublicVendorsRoute: typeof ApiPublicVendorsRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ApiPublicWalletRoute: typeof ApiPublicWalletRoute
   V2HrAbsenceAppealsRoute: typeof V2HrAbsenceAppealsRoute
@@ -4550,6 +4603,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicTreasuryMovementsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/treasury-staff': {
+      id: '/api/public/treasury-staff'
+      path: '/api/public/treasury-staff'
+      fullPath: '/api/public/treasury-staff'
+      preLoaderRoute: typeof ApiPublicTreasuryStaffRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/treasury-statement': {
+      id: '/api/public/treasury-statement'
+      path: '/api/public/treasury-statement'
+      fullPath: '/api/public/treasury-statement'
+      preLoaderRoute: typeof ApiPublicTreasuryStatementRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/vault': {
       id: '/api/public/vault'
       path: '/api/public/vault'
@@ -4611,6 +4678,20 @@ declare module '@tanstack/react-router' {
       path: '/api/public/vault-withdrawal-code'
       fullPath: '/api/public/vault-withdrawal-code'
       preLoaderRoute: typeof ApiPublicVaultWithdrawalCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/vendor-account': {
+      id: '/api/public/vendor-account'
+      path: '/api/public/vendor-account'
+      fullPath: '/api/public/vendor-account'
+      preLoaderRoute: typeof ApiPublicVendorAccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/vendors': {
+      id: '/api/public/vendors'
+      path: '/api/public/vendors'
+      fullPath: '/api/public/vendors'
+      preLoaderRoute: typeof ApiPublicVendorsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/version': {
@@ -4977,6 +5058,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicTreasuryFundRoute: ApiPublicTreasuryFundRoute,
   ApiPublicTreasuryMoveRoute: ApiPublicTreasuryMoveRoute,
   ApiPublicTreasuryMovementsRoute: ApiPublicTreasuryMovementsRoute,
+  ApiPublicTreasuryStaffRoute: ApiPublicTreasuryStaffRoute,
+  ApiPublicTreasuryStatementRoute: ApiPublicTreasuryStatementRoute,
   ApiPublicVaultRoute: ApiPublicVaultRoute,
   ApiPublicVaultDepositRoute: ApiPublicVaultDepositRoute,
   ApiPublicVaultPinRoute: ApiPublicVaultPinRoute,
@@ -4986,6 +5069,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicVaultSendRecipientsRoute: ApiPublicVaultSendRecipientsRoute,
   ApiPublicVaultWithdrawalRoute: ApiPublicVaultWithdrawalRoute,
   ApiPublicVaultWithdrawalCodeRoute: ApiPublicVaultWithdrawalCodeRoute,
+  ApiPublicVendorAccountRoute: ApiPublicVendorAccountRoute,
+  ApiPublicVendorsRoute: ApiPublicVendorsRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   ApiPublicWalletRoute: ApiPublicWalletRoute,
   V2HrAbsenceAppealsRoute: V2HrAbsenceAppealsRoute,

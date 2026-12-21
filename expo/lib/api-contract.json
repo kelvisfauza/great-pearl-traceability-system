@@ -8685,6 +8685,9 @@
           "canSeeMovements": {
             "type": "boolean"
           },
+          "canSeeStatements": {
+            "type": "boolean"
+          },
           "accountTotal": {
             "type": "number"
           },
@@ -8880,6 +8883,25 @@
                     }
                   ]
                 },
+                "details": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
                 "at": {
                   "type": "string",
                   "format": "date-time",
@@ -8904,6 +8926,353 @@
         "required": [
           "account",
           "movements"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getTreasuryStatement",
+      "method": "GET",
+      "path": "/api/public/treasury-statement",
+      "file": "src/routes/api/public/treasury-statement.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "staff": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "skip": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          }
+        },
+        "required": [
+          "staff"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "department": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "walletAccount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "blocked": {
+            "type": "boolean"
+          },
+          "balance": {
+            "type": "number"
+          },
+          "moneyIn": {
+            "type": "number"
+          },
+          "moneyOut": {
+            "type": "number"
+          },
+          "count": {
+            "type": "number"
+          },
+          "more": {
+            "type": "boolean"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "moneyIn": {
+                  "type": "boolean"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "balanceAfter": {
+                  "type": "number"
+                },
+                "reference": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "details": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "at",
+                "title",
+                "type",
+                "moneyIn",
+                "amount",
+                "balanceAfter",
+                "reference",
+                "details"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "name",
+          "department",
+          "walletAccount",
+          "blocked",
+          "balance",
+          "moneyIn",
+          "moneyOut",
+          "count",
+          "more",
+          "lines"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getVendorAccount",
+      "method": "GET",
+      "path": "/api/public/vendor-account",
+      "file": "src/routes/api/public/vendor-account.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "vendor": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "vendor"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "vendor": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "number": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "phone": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "email": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "category": {
+                "type": "string"
+              },
+              "notes": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "number",
+              "name",
+              "phone",
+              "email",
+              "category",
+              "notes"
+            ],
+            "additionalProperties": false
+          },
+          "requested": {
+            "type": "number"
+          },
+          "approved": {
+            "type": "number"
+          },
+          "paid": {
+            "type": "number"
+          },
+          "outstanding": {
+            "type": "number"
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "request": {
+                  "type": "boolean"
+                },
+                "at": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reference": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "requested": {
+                  "type": "number"
+                },
+                "approved": {
+                  "type": "number"
+                },
+                "paid": {
+                  "type": "number"
+                },
+                "outstanding": {
+                  "type": "number"
+                },
+                "details": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "request",
+                "at",
+                "reference",
+                "kind",
+                "description",
+                "state",
+                "requested",
+                "approved",
+                "paid",
+                "outstanding",
+                "details"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "vendor",
+          "requested",
+          "approved",
+          "paid",
+          "outstanding",
+          "records"
         ],
         "additionalProperties": false
       }
@@ -10659,6 +11028,147 @@
         "required": [
           "total",
           "suppliers"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listTreasuryStaff",
+      "method": "GET",
+      "path": "/api/public/treasury-staff",
+      "file": "src/routes/api/public/treasury-staff.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "staff": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "department": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "walletAccount": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "blocked": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "department",
+                "walletAccount",
+                "blocked"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "staff"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listVendorAccounts",
+      "method": "GET",
+      "path": "/api/public/vendors",
+      "file": "src/routes/api/public/vendors.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "vendors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "number": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "phone": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "email": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "category": {
+                  "type": "string"
+                },
+                "notes": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "number",
+                "name",
+                "phone",
+                "email",
+                "category",
+                "notes"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "vendors"
         ],
         "additionalProperties": false
       }
@@ -13739,10 +14249,11 @@
     "src/lib/api-schemas/suppliers.ts": "sha256:8efb441265b6e33ec96e3ab9ef890fb355164e12d9168543ab30929565f75c63",
     "src/lib/api-schemas/tracker.ts": "sha256:5a1fa4f1c7a9538fab3a35cc82b6b05b233a707f809e194b5c1ea4180f5a8233",
     "src/lib/api-schemas/trade.ts": "sha256:d7c81ad26b3ef55477f38919888e7ec876178981080cd39355168cf4e7dd5f31",
-    "src/lib/api-schemas/treasury.ts": "sha256:b3324491fd59ccc1d1c0f8b130d1faba2a31e9e9557ea46fcf2343c8b1eb8b7f",
+    "src/lib/api-schemas/treasury.ts": "sha256:e4679f4a507dfa48c473cf0c3afde45439d938df85f4ad5fbe2551c4b6454224",
     "src/lib/api-schemas/vault-money.ts": "sha256:0dda883d9b24c2a91aa5f616ff466f4424265127351802999c3d919874f42f99",
     "src/lib/api-schemas/vault-services.ts": "sha256:a489c2dd4635867db9dcc23c80c2448d862939c2a62e369817d782d7fbce419c",
     "src/lib/api-schemas/vault.ts": "sha256:1bc742c3f35c7c3aa8021eed9c461ac252bfc798749f6e3ce7d4121fe276d753",
+    "src/lib/api-schemas/vendors.ts": "sha256:673b27d19ae7d2a6fc4f39829fd662806976a8b8aed2b4e5c8553dd1198c6516",
     "src/lib/approvalActionEmails.core.ts": "sha256:5957dcd5890deebcd85e0d23edec55e440ba48a3c12b4bce652ac54c022a4ab8",
     "src/lib/assessmentPayload.ts": "sha256:ca98c05a6f9ba311b2bdaf940628b1b43a6bfd12ce45a59fb82a59fb90f56178",
     "src/lib/assessmentPricing.ts": "sha256:7cc35f5784da77a4ab80dd44c05d03c37f151a22585fce69f6143397199c226f",
@@ -13831,13 +14342,16 @@
     "src/lib/trade.server.ts": "sha256:ce79f920430390563b161621dd783ed0473f9be76af04999b0785b738eeb5dda",
     "src/lib/trainee.ts": "sha256:4039bcf9982f38b422eb8794b753ab5a520d8ff7d193dcf19e604837c7a24917",
     "src/lib/transactionLabel.ts": "sha256:8fe2d46f2919eb91f367a3f31e21243d17edc699797080c67a81fcaf84fc414c",
-    "src/lib/treasury.server.ts": "sha256:c25f81497cf24a298b5a8143cb5ff47617fddf0b8612e394205b33c16f989dd0",
+    "src/lib/treasury.server.ts": "sha256:76f382a88e05ff9846ecfde0ee7e3a4aae65ab4210a8cd4da1bd9cdfc8556b83",
     "src/lib/treasuryMove.ts": "sha256:82646e0bce31eaf6edb093a7e0dafc623bb5826f846bfbe25a131657d3881efa",
     "src/lib/vault-money.server.ts": "sha256:8d6e0f5bb3f6aa2b108c330a00c11809afe0e0fb08fa0263cccf767983f1ff2e",
     "src/lib/vault-services.server.ts": "sha256:04c4e0f2c0b48298b5b07c8489b26b4033d7a641a0f5528d45575f676353813f",
     "src/lib/vault.server.ts": "sha256:dbeaf942a79a16cf991d8487a105018faaa64a3a2667986d22f6bbb2a8764882",
     "src/lib/vaultPin.ts": "sha256:a07a3ace77d9d445f004ce0ff1a842f0524b4c9916bbe96916392c03f5e98124",
+    "src/lib/vendorStatement.ts": "sha256:c16c925d9962486bfc596dbc008cede9a38d13337b0bf2414c2e7d723c730afa",
+    "src/lib/vendors.server.ts": "sha256:a39fecbb8b1691a3ff63b1bd922fe5bd6d4e4bcb1e116a47e34dec608bb7d88d",
     "src/lib/walletMoney.ts": "sha256:9b2faf8b6d6da90b40aa7fe0b915a789f9a06d13d7f7719b0f4605b0aefb7eb7",
+    "src/lib/walletStatement.ts": "sha256:431dc8c243debbb4d561a529024cd2b76cd47eca7d7fcabce44f1b424b5eb035",
     "src/lib/walletWithdrawalGuard.ts": "sha256:51b2fc1df76d106004797f62510acd90e5083115a63fb044603ec921ebf6123b",
     "src/lib/withdrawalApprovalRules.ts": "sha256:8f042170ce1fb4468894e8ed9c7801756e5786a673f065acc1e7a554f16db5d7",
     "src/lib/withdrawalServiceCharge.ts": "sha256:8afeafc9fc66cf7731506891f466cf97815b558a22cf142b1a807883d415160f",
@@ -13922,6 +14436,8 @@
     "src/routes/api/public/treasury-fund.ts": "sha256:913c741bcdc457f006254fd7618c488a5b864688121efae1bad2c5cfe2fb5089",
     "src/routes/api/public/treasury-move.ts": "sha256:a30cc6220cfe51e7fc731622379752d99c8002eea0bc01dca17640dbc36b9e77",
     "src/routes/api/public/treasury-movements.ts": "sha256:b836b9933aadb0a52a93e9a937f9c98e771ab5eb10841b038f04258fbe74101f",
+    "src/routes/api/public/treasury-staff.ts": "sha256:ce0937cd0bd754b0e418689678c3db3aa3543665e23464f1a94bb8c9270a03cc",
+    "src/routes/api/public/treasury-statement.ts": "sha256:77ffd89cf8a017e1015369d6504b9cd9d3ef050616907480ffef01b8cd901f14",
     "src/routes/api/public/treasury.ts": "sha256:3869573c149929b7e26529fe27a685fde35868e6d2a3ccb8e50dfcd738e63997",
     "src/routes/api/public/vault-deposit.ts": "sha256:bc8dd103af18e21f057138b7cbd98abe842235f0e398ac0ba6c8404011da6230",
     "src/routes/api/public/vault-pin-recovery.ts": "sha256:c95200c46bc6de58782fa483541131bdb42f35da497134228550d5fa51661db3",
@@ -13932,6 +14448,8 @@
     "src/routes/api/public/vault-withdrawal-code.ts": "sha256:c67078144114c110c1b1d67cbe9939fdccd66137d58c35ed9851eb57f75985a8",
     "src/routes/api/public/vault-withdrawal.ts": "sha256:8151ba464a8ddacd552544ac25acc5616e04ffdff984278f85365a197b01b2ba",
     "src/routes/api/public/vault.ts": "sha256:daa57826391e465389407a1fa8ff8d161beb271c9213092588e2147a1f598d12",
+    "src/routes/api/public/vendor-account.ts": "sha256:067965ecfeb777ba77cc845af6627fe5665c276daa63491fa6b9e764f51be8fe",
+    "src/routes/api/public/vendors.ts": "sha256:f5c1b3443414191e0060ad88f1914613a9a2e0850d1aad9fc09a692794971aff",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
     "src/routes/api/public/wallet.ts": "sha256:398482122180e391c05259b4379db5666016d91c46ca7bad773f86557ea6374e",
     "src/types/granularPermissions.ts": "sha256:df84614f3e5c78aef09e7f7b4ad66cb2e6e0ef63423412b5f1d2d76aa8d53043",
