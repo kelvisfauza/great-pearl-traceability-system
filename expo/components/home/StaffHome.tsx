@@ -1,6 +1,15 @@
 import { useFocusEffect, useRouter } from "expo-router";
+import { SymbolView } from "expo-symbols";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, AppState, FlatList, Platform, Pressable, RefreshControl, View } from "react-native";
+import {
+  ActivityIndicator,
+  AppState,
+  FlatList,
+  Platform,
+  Pressable,
+  RefreshControl,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/ui/Button";
@@ -21,11 +30,15 @@ import { readable } from "@/lib/layout";
 import { useNotificationPermission } from "@/lib/os/notifications";
 import { BackendUnavailableError } from "@/lib/lovable-api";
 import { useStaffSession, type Staff } from "@/lib/staff-session";
+import { symbolProps } from "@/lib/symbols";
 import { brand, space, useThemeColors } from "@/lib/theme";
 
 type Transaction = GetMyWalletOutput["transactions"][number];
 
-type HomeState = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; data: GetStaffHomeOutput };
+type HomeState =
+  | { kind: "loading" }
+  | { kind: "error"; message: string }
+  | { kind: "ready"; data: GetStaffHomeOutput };
 type WalletState =
   | { kind: "hidden" }
   | { kind: "loading" }
@@ -33,18 +46,68 @@ type WalletState =
   | { kind: "shown"; data: GetMyWalletOutput; feeCharged: number };
 
 function problem(error: unknown, what: string): string {
-  if (error instanceof BackendUnavailableError) return "Your records are not available in this preview.";
+  if (error instanceof BackendUnavailableError)
+    return "Your records are not available in this preview.";
   return `We could not load ${what}. Check your connection and try again.`;
 }
 
-function SectionTitle({ children, detail }: { children: string; detail?: string }) {
+function SectionTitle({
+  children,
+  detail,
+}: {
+  children: string;
+  detail?: string;
+}) {
   return (
     <View className="mb-stack mt-group flex-row items-baseline justify-between">
-      <Text accessibilityRole="header" className="flex-1 font-body-semibold text-lg">
+      <Text
+        accessibilityRole="header"
+        className="flex-1 font-body-semibold text-lg"
+      >
         {children}
       </Text>
       {detail ? <Text variant="caption">{detail}</Text> : null}
     </View>
+  );
+}
+
+/** One of the home page's shortcuts: an icon, a name and one line on what is behind it. */
+function Shortcut(props: {
+  icon: Parameters<typeof symbolProps>[0];
+  label: string;
+  detail: string;
+  accessibilityLabel?: string;
+  badge?: number;
+  onPress: () => void;
+}) {
+  const colors = useThemeColors();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={props.accessibilityLabel ?? props.label}
+      onPress={props.onPress}
+      style={{ flexGrow: 1, flexBasis: "45%" }}
+      className="min-h-[104px] rounded-card bg-card p-inset active:opacity-70"
+    >
+      <View className="flex-row items-center justify-between">
+        <SymbolView
+          {...symbolProps(props.icon)}
+          size={24}
+          tintColor={colors.primary}
+        />
+        {props.badge ? (
+          <View className="min-w-[24px] items-center rounded-full bg-primary px-2 py-[2px]">
+            <Text className="text-xs font-body-semibold text-primary-foreground">
+              {props.badge > 99 ? "99+" : props.badge}
+            </Text>
+          </View>
+        ) : null}
+      </View>
+      <Text className="mt-item font-body-semibold">{props.label}</Text>
+      <Text variant="caption" className="mt-inline">
+        {props.detail}
+      </Text>
+    </Pressable>
   );
 }
 
@@ -58,7 +121,13 @@ function Skeleton({ rows }: { rows: number }) {
   );
 }
 
-export function StaffHome({ staff, deviceApproved }: { staff: Staff; deviceApproved: boolean }) {
+export function StaffHome({
+  staff,
+  deviceApproved,
+}: {
+  staff: Staff;
+  deviceApproved: boolean;
+}) {
   const { signOut, retry: recheckSession } = useStaffSession();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -75,7 +144,10 @@ export function StaffHome({ staff, deviceApproved }: { staff: Staff; deviceAppro
   // An account disabled or signed out elsewhere is sent back through the sign-in checks.
   const refused = useCallback(
     (error: unknown) => {
-      if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
+      if (
+        error instanceof ApiError &&
+        (error.status === 401 || error.status === 403)
+      ) {
         void recheckSession();
         return true;
       }
@@ -92,7 +164,11 @@ export function StaffHome({ staff, deviceApproved }: { staff: Staff; deviceAppro
       } catch (error) {
         if (refused(error)) return;
         // A background refresh that fails keeps what is already on screen.
-        if (!quiet) setHome({ kind: "error", message: problem(error, "your approvals and requests") });
+        if (!quiet)
+          setHome({
+            kind: "error",
+            message: problem(error, "your approvals and requests"),
+          });
       }
     },
     [refused],
@@ -103,9 +179,14 @@ export function StaffHome({ staff, deviceApproved }: { staff: Staff; deviceAppro
     const current = walletRef.current;
     if (current.kind !== "shown") return;
     try {
-      setWallet({ kind: "shown", data: await getMyWallet(), feeCharged: current.feeCharged });
+      setWallet({
+        kind: "shown",
+        data: await getMyWallet(),
+        feeCharged: current.feeCharged,
+      });
     } catch (error) {
-      if (error instanceof ApiError && error.status === 403) setWallet({ kind: "hidden" });
+      if (error instanceof ApiError && error.status === 403)
+        setWallet({ kind: "hidden" });
     }
   }, []);
 
@@ -161,12 +242,15 @@ export function StaffHome({ staff, deviceApproved }: { staff: Staff; deviceAppro
 
   const data = home.kind === "ready" ? home.data : null;
   const nextFee = data?.balanceCheck.nextFee ?? null;
-  const waiting = data ? data.approvalQueues.reduce((sum, queue) => sum + queue.count, 0) : 0;
-  const transactions: Transaction[] = wallet.kind === "shown" ? wallet.data.transactions : [];
+  const waiting = data
+    ? data.approvalQueues.reduce((sum, queue) => sum + queue.count, 0)
+    : 0;
+  const transactions: Transaction[] =
+    wallet.kind === "shown" ? wallet.data.transactions : [];
 
   const header = (
     <View>
-      <Text variant="caption">{[staff.department, "Great Agro Coffee"].filter(Boolean).join(" · ")}</Text>
+      <Text variant="caption">{staff.department || "Great Agro Coffee"}</Text>
       <Text
         accessibilityRole="header"
         className="mt-inline font-display text-foreground"
@@ -175,7 +259,50 @@ export function StaffHome({ staff, deviceApproved }: { staff: Staff; deviceAppro
         Hello, {firstName}
       </Text>
 
-      <View className="mt-margin overflow-hidden rounded-hero border border-brand-gold/30 bg-brand-emerald p-margin">
+      {!deviceApproved ? (
+        <View className="mt-item rounded-card bg-card p-inset">
+          <Text className="font-body-semibold">
+            This phone is waiting for approval
+          </Text>
+          <Text variant="caption" className="mt-inline">
+            Open the link in the email we sent you, or ask an administrator to
+            approve it. Until then you will be asked for a code each time you
+            sign in.
+          </Text>
+        </View>
+      ) : null}
+      {data && waiting > 0 ? (
+        <>
+          <SectionTitle detail={`${waiting} waiting`}>
+            Waiting for your approval
+          </SectionTitle>
+          <View className="rounded-card bg-card px-inset">
+            {data.approvalQueues
+              .filter((queue) => queue.count > 0)
+              .map((queue, index) => (
+                <View
+                  key={queue.key}
+                  className={`min-h-[52px] flex-row items-center gap-item py-item ${index > 0 ? "border-t-hairline border-border" : ""}`}
+                >
+                  <Text className="flex-1">{queue.label}</Text>
+                  <View className="min-w-[32px] items-center rounded-control bg-primary px-2 py-1">
+                    <Text className="font-body-semibold text-sm text-primary-foreground">
+                      {queue.count}
+                    </Text>
+                  </View>
+                </View>
+              ))}
+          </View>
+          <Button
+            className="mt-item min-h-[48px]"
+            onPress={() => router.push("/approvals")}
+          >
+            Review requests
+          </Button>
+        </>
+      ) : null}
+
+      <View className="mt-group overflow-hidden rounded-hero border border-brand-gold/30 bg-brand-emerald p-margin">
         <Text className="text-sm text-brand-gold">Wallet balance</Text>
         {wallet.kind === "shown" ? (
           <>
@@ -188,11 +315,14 @@ export function StaffHome({ staff, deviceApproved }: { staff: Staff; deviceAppro
             </Text>
             <Text className="mt-stack text-sm text-brand-cream/80">
               Available {ugx(wallet.data.available)}
-              {wallet.data.pendingWithdrawals > 0 ? ` · ${ugx(wallet.data.pendingWithdrawals)} held for withdrawals` : ""}
+              {wallet.data.pendingWithdrawals > 0
+                ? ` · ${ugx(wallet.data.pendingWithdrawals)} held for withdrawals`
+                : ""}
             </Text>
             {wallet.feeCharged > 0 ? (
               <Text className="mt-inline text-sm text-brand-cream/80">
-                A balance-check fee of {ugx(wallet.feeCharged)} was taken for this look.
+                A balance-check fee of {ugx(wallet.feeCharged)} was taken for
+                this look.
               </Text>
             ) : null}
             <Pressable
@@ -200,7 +330,9 @@ export function StaffHome({ staff, deviceApproved }: { staff: Staff; deviceAppro
               onPress={() => setWallet({ kind: "hidden" })}
               className="mt-item min-h-[44px] items-center justify-center self-start rounded-control bg-brand-cream/10 px-4 active:bg-brand-cream/20"
             >
-              <Text className="font-body-medium text-brand-cream">Hide balance</Text>
+              <Text className="font-body-medium text-brand-cream">
+                Hide balance
+              </Text>
             </Pressable>
           </>
         ) : (
@@ -232,7 +364,9 @@ export function StaffHome({ staff, deviceApproved }: { staff: Staff; deviceAppro
                 <ActivityIndicator color={brand.deep} />
               ) : (
                 <Text className="font-body-semibold text-brand-deep">
-                  {nextFee !== null && nextFee > 0 ? `Show balance · ${ugx(nextFee)}` : "Show balance"}
+                  {nextFee !== null && nextFee > 0
+                    ? `Show balance · ${ugx(nextFee)}`
+                    : "Show balance"}
                 </Text>
               )}
             </Pressable>
@@ -240,36 +374,54 @@ export function StaffHome({ staff, deviceApproved }: { staff: Staff; deviceAppro
         )}
       </View>
 
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={unread > 0 ? `Messages and calls, ${unread} unread` : "Messages and calls"}
-        onPress={() => router.push("/messages")}
-        className="mt-item min-h-[72px] justify-center rounded-card bg-card px-inset py-item active:opacity-70"
-      >
-        <View className="flex-row items-center gap-stack">
-          <Text className="flex-1 font-body-semibold">Messages and calls</Text>
-          {unread > 0 ? (
-            <View className="min-w-[24px] items-center rounded-full bg-primary px-2 py-[2px]">
-              <Text className="text-xs font-body-semibold text-primary-foreground">{unread > 99 ? "99+" : unread}</Text>
-            </View>
-          ) : null}
-        </View>
-        <Text variant="caption" className="mt-inline">
-          {unread > 0 ? `${unread} unread` : "Chat, voice and video call your colleagues"}
-        </Text>
-      </Pressable>
-
-      <Button variant="tinted" className="mt-item min-h-[48px]" onPress={() => router.push("/departments")}>
-        Departments
-      </Button>
+      <SectionTitle>Shortcuts</SectionTitle>
+      <View className="flex-row flex-wrap gap-item">
+        <Shortcut
+          icon="message"
+          label="Messages and calls"
+          accessibilityLabel={
+            unread > 0
+              ? `Messages and calls, ${unread} unread`
+              : "Messages and calls"
+          }
+          detail={unread > 0 ? `${unread} unread` : "Chat, voice and video"}
+          badge={unread}
+          onPress={() => router.push("/messages")}
+        />
+        <Shortcut
+          icon="square.grid.2x2"
+          label="Departments"
+          detail="Every page you can open"
+          onPress={() => router.push("/departments")}
+        />
+        {data && data.approvalQueues.length > 0 ? (
+          <Shortcut
+            icon="checklist"
+            label="Approvals"
+            accessibilityLabel={
+              waiting > 0 ? `Approvals, ${waiting} waiting` : "Approvals"
+            }
+            detail={
+              waiting > 0 ? `${waiting} waiting for you` : "Nothing is waiting"
+            }
+            badge={waiting}
+            onPress={() => router.push("/approvals")}
+          />
+        ) : null}
+      </View>
 
       {data?.christmasGifts ? (
         <View className="mt-item rounded-card bg-card p-inset">
-          <Text className="font-body-semibold">Christmas gifts and vouchers</Text>
+          <Text className="font-body-semibold">
+            Christmas gifts and vouchers
+          </Text>
           <Text variant="caption" className="mt-inline">
             {giftWorkText(data.christmasGifts)}
           </Text>
-          <Button className="mt-item min-h-[48px]" onPress={() => router.push("/christmas-gifts")}>
+          <Button
+            className="mt-item min-h-[48px]"
+            onPress={() => router.push("/christmas-gifts")}
+          >
             Open Christmas Gifts
           </Button>
         </View>
@@ -292,40 +444,20 @@ export function StaffHome({ staff, deviceApproved }: { staff: Staff; deviceAppro
 
       {data && data.approvalQueues.length > 0 ? (
         <>
-          <SectionTitle detail={waiting > 0 ? `${waiting} waiting` : undefined}>Waiting for your approval</SectionTitle>
-          <View className="rounded-card bg-card px-inset">
-            {waiting === 0 ? (
-              <Text variant="caption" className="py-inset">
-                Nothing is waiting for your decision.
-              </Text>
-            ) : (
-              data.approvalQueues
-                .filter((queue) => queue.count > 0)
-                .map((queue, index) => (
-                  <View
-                    key={queue.key}
-                    className={`min-h-[52px] flex-row items-center gap-item py-item ${index > 0 ? "border-t-hairline border-border" : ""}`}
-                  >
-                    <Text className="flex-1">{queue.label}</Text>
-                    <View className="min-w-[32px] items-center rounded-control bg-primary px-2 py-1">
-                      <Text className="font-body-semibold text-sm text-primary-foreground">{queue.count}</Text>
-                    </View>
-                  </View>
-                ))
-            )}
-          </View>
-          {waiting > 0 ? (
-            <Button className="mt-item min-h-[48px]" onPress={() => router.push("/approvals")}>
-              Review requests
-            </Button>
-          ) : null}
           {Platform.OS !== "web" && notifications.state === "undetermined" ? (
             <View className="mt-item rounded-card bg-card p-inset">
-              <Text className="font-body-semibold">Sound an alert for new requests</Text>
-              <Text variant="caption" className="mt-inline">
-                This phone can play a sound and show a notification when a request is waiting for you.
+              <Text className="font-body-semibold">
+                Sound an alert for new requests
               </Text>
-              <Button variant="tinted" className="mt-item min-h-[48px]" onPress={() => void notifications.ask()}>
+              <Text variant="caption" className="mt-inline">
+                This phone can play a sound and show a notification when a
+                request is waiting for you.
+              </Text>
+              <Button
+                variant="tinted"
+                className="mt-item min-h-[48px]"
+                onPress={() => void notifications.ask()}
+              >
                 Turn on alerts
               </Button>
             </View>
@@ -334,9 +466,14 @@ export function StaffHome({ staff, deviceApproved }: { staff: Staff; deviceAppro
             <View className="mt-item rounded-card bg-card p-inset">
               <Text className="font-body-semibold">Alerts are turned off</Text>
               <Text variant="caption" className="mt-inline">
-                Notifications for this app are off in your phone settings, so new requests appear without a sound.
+                Notifications for this app are off in your phone settings, so
+                new requests appear without a sound.
               </Text>
-              <Button variant="tinted" className="mt-item min-h-[48px]" onPress={() => void notifications.openSettings()}>
+              <Button
+                variant="tinted"
+                className="mt-item min-h-[48px]"
+                onPress={() => void notifications.openSettings()}
+              >
                 Open phone settings
               </Button>
             </View>
@@ -364,7 +501,11 @@ export function StaffHome({ staff, deviceApproved }: { staff: Staff; deviceAppro
                       {request.stage} · {ugandaTime(request.createdAt)}
                     </Text>
                   </View>
-                  {request.amount !== null ? <Text className="font-body-medium">{ugx(request.amount)}</Text> : null}
+                  {request.amount !== null ? (
+                    <Text className="font-body-medium">
+                      {ugx(request.amount)}
+                    </Text>
+                  ) : null}
                 </View>
               ))
             )}
@@ -375,7 +516,9 @@ export function StaffHome({ staff, deviceApproved }: { staff: Staff; deviceAppro
       <SectionTitle>Recent transactions</SectionTitle>
       {wallet.kind !== "shown" ? (
         <View className="rounded-card bg-card p-inset">
-          <Text variant="caption">Show your balance to see your latest wallet transactions.</Text>
+          <Text variant="caption">
+            Show your balance to see your latest wallet transactions.
+          </Text>
         </View>
       ) : transactions.length === 0 ? (
         <View className="rounded-card bg-card p-inset">
@@ -387,21 +530,18 @@ export function StaffHome({ staff, deviceApproved }: { staff: Staff; deviceAppro
 
   const footer = (
     <View className="mt-group">
-      {!deviceApproved ? (
-        <View className="mb-inset rounded-card bg-card p-inset">
-          <Text className="font-body-semibold">This phone is waiting for approval</Text>
-          <Text variant="caption" className="mt-inline">
-            Open the link in the email we sent you, or ask an administrator to approve it. Until then you will be asked
-            for a code each time you sign in.
-          </Text>
-        </View>
-      ) : null}
       <Text variant="caption" className="mb-item">
         Signed in as {staff.email}
       </Text>
       <Button variant="tinted" onPress={() => void signOut()}>
         Sign out
       </Button>
+      <Text variant="caption" className="mt-group text-center">
+        Great Agro Coffee
+      </Text>
+      <Text variant="caption" className="mt-inline text-center">
+        A member of Hello YEDA COFFEE COMPANY LIMITED
+      </Text>
     </View>
   );
 
@@ -412,7 +552,13 @@ export function StaffHome({ staff, deviceApproved }: { staff: Staff; deviceAppro
         keyExtractor={(item) => item.id}
         ListHeaderComponent={header}
         ListFooterComponent={footer}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void onRefresh()} tintColor={colors.primary} />}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => void onRefresh()}
+            tintColor={colors.primary}
+          />
+        }
         contentContainerStyle={[
           readable,
           {
@@ -435,7 +581,9 @@ export function StaffHome({ staff, deviceApproved }: { staff: Staff; deviceAppro
                   {ugandaTime(item.createdAt)}
                 </Text>
               </View>
-              <Text className={`font-body-semibold ${credit ? "text-primary" : "text-destructive"}`}>
+              <Text
+                className={`font-body-semibold ${credit ? "text-primary" : "text-destructive"}`}
+              >
                 {credit ? "+" : "−"}
                 {ugx(Math.abs(item.amount)).replace("UGX ", "")}
               </Text>
