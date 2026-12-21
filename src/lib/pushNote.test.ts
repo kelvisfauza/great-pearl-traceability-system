@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { pushMessage, pushWords, tokenIsStale } from "./pushNote";
+import { pushMessage, pushWords, ringChannelFor, tokenIsStale } from "./pushNote";
 
 describe("what a closed phone is told", () => {
   it("rings on the ringing channel with Answer and Decline, and gives up after 45 seconds", () => {
@@ -30,5 +30,14 @@ describe("what a closed phone is told", () => {
     expect(tokenIsStale(400, '{"error":{"status":"INVALID_ARGUMENT"}}')).toBe(true);
     expect(tokenIsStale(429, "quota")).toBe(false);
     expect(tokenIsStale(503, "UNAVAILABLE")).toBe(false);
+  });
+
+  it("rings an updated phone on the louder ringtone and an older phone on the one it has", () => {
+    const note = { kind: "call", callId: "c1", from: "Alex", video: false, group: false } as const;
+    expect(pushMessage("phone-1", note, "calls-loud").message.data).toMatchObject({ channelId: "calls-loud" });
+    expect(pushMessage("phone-1", note).message.data).toMatchObject({ channelId: "ring" });
+    expect(ringChannelFor(null)).toBe("ring");
+    // A name the server does not know never reaches a phone: a ring on a channel the phone lacks would be silent.
+    expect(ringChannelFor("made-up")).toBe("ring");
   });
 });

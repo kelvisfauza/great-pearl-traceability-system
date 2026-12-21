@@ -2,6 +2,7 @@ import {
   Redirect,
   Stack,
   useFocusEffect,
+  useIsFocused,
   useLocalSearchParams,
   useRouter,
 } from "expo-router";
@@ -15,6 +16,7 @@ import { IconButton } from "@/components/chat/IconButton";
 import { Button } from "@/components/ui/Button";
 import { PinnedBar } from "@/components/ui/PinnedBar";
 import { Text } from "@/components/ui/Text";
+import { useDoorbell } from "@/lib/doorbell";
 import {
   getCallDesk,
   getChatDesk,
@@ -104,6 +106,14 @@ export default function MessagesScreen() {
       return () => clearInterval(timer);
     }, [inCall, loadCalls, loadChats, ready, tab]),
   );
+  // A new message moves its chat to the top at once; a finished call joins the list at once.
+  const isFocused = useIsFocused();
+  useDoorbell("messages_changed", () => {
+    if (ready && isFocused && tab === "chats") void loadChats(true);
+  });
+  useDoorbell("call_sessions_changed", () => {
+    if (ready && isFocused && tab === "calls" && !inCall) void loadCalls(true);
+  });
 
   if (!ready) return <Redirect href="/" />;
   const state = tab === "chats" ? chats : history;

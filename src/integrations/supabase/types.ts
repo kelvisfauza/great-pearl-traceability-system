@@ -3065,6 +3065,7 @@ export type Database = {
           created_at: string
           id: string
           platform: string
+          ring_channel: string | null
           token: string
           updated_at: string
           user_id: string
@@ -3075,6 +3076,7 @@ export type Database = {
           created_at?: string
           id?: string
           platform: string
+          ring_channel?: string | null
           token: string
           updated_at?: string
           user_id: string
@@ -3084,6 +3086,7 @@ export type Database = {
           created_at?: string
           id?: string
           platform?: string
+          ring_channel?: string | null
           token?: string
           updated_at?: string
           user_id?: string
@@ -21875,6 +21878,10 @@ export type Database = {
       revoke_grn_prints: {
         Args: { p_lot_ids: string[]; p_reason: string }
         Returns: number
+      }
+      ring_doorbell: {
+        Args: { _event: string; _users: string[] }
+        Returns: undefined
       }
       scan_system_red_flags: { Args: Record<PropertyKey, never>; Returns: Json }
       secure_wallet_withdrawal: {

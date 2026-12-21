@@ -224,30 +224,30 @@ async function conversationFor(supabase: Client, userId: string, id: string) {
 }
 
 export async function chatThread(supabase: Client, userId: string, id: string): Promise<z.infer<typeof ChatThreadOutput>> {
-  await requireActiveStaff(supabase, userId);
-  const { conversation, people } = await conversationFor(supabase, userId, id);
-  const { data, error } = await supabase
-    .from("messages")
-    .select(MESSAGE_COLUMNS)
-    .eq("conversation_id", id)
-    .order("created_at", { ascending: false })
-    .limit(THREAD_SIZE + 1);
+  // The checks and the messages are asked for together: a chat is opened and refreshed often, so every wait counts.
+  // Nothing is returned unless the account and membership checks pass; the messages read is itself limited to members.
+  const [, { conversation, people }, { data, error }] = await Promise.all([
+    requireActiveStaff(supabase, userId),
+    conversationFor(supabase, userId, id),
+    supabase.from("messages").select(MESSAGE_COLUMNS).eq("conversation_id", id).order("created_at", { ascending: false }).limit(THREAD_SIZE + 1),
+  ]);
   if (error) throw error;
   const rows = (data ?? []).slice(0, THREAD_SIZE).reverse();
-  const nameOf = await names(supabase, people);
   const others = people.filter((person) => person !== userId);
+  const group = conversation.type === "group";
 
   // Opening the conversation reads it, as on the website.
   const now = new Date().toISOString();
-  if (rows.some((row) => row.sender_id !== userId && !row.read_at)) {
-    await supabase.from("messages").update({ read_at: now }).eq("conversation_id", id).neq("sender_id", userId).is("read_at", null);
-  }
-  await supabase.from("conversation_participants").update({ last_read_at: now }).eq("conversation_id", id).eq("user_id", userId);
-
-  const group = conversation.type === "group";
+  const unread = rows.some((row) => row.sender_id !== userId && !row.read_at);
+  const [nameOf, seenBy, photoOf] = await Promise.all([
+    names(supabase, people),
+    group ? null : presence(supabase, others),
+    staffPhotos(supabase, others),
+    unread ? supabase.from("messages").update({ read_at: now }).eq("conversation_id", id).neq("sender_id", userId).is("read_at", null) : null,
+    supabase.from("conversation_participants").update({ last_read_at: now }).eq("conversation_id", id).eq("user_id", userId),
+  ]);
   const otherNames = others.map((person) => nameOf.get(person) ?? "Colleague");
-  const seen = group ? null : (await presence(supabase, others)).get(others[0] ?? "");
-  const photoOf = await staffPhotos(supabase, others);
+  const seen = seenBy?.get(others[0] ?? "") ?? null;
   return {
     id,
     title: conversationTitle(conversation.type, conversation.name, otherNames),
@@ -276,11 +276,22 @@ async function textFirstUnread(supabase: Client, conversationId: string, sent: {
   }
 }
 
+/**
+ * What follows a saved message: the first-unread text, the chat's place in the list and the alert to closed phones.
+ * They run together, not one after another, so the sender waits for the slowest of them only; none can fail the send.
+ */
+async function afterMessage(supabase: Client, conversationId: string, saved: { id: string; created_at: string }, senderName: string, others: string[]) {
+  await Promise.allSettled([
+    textFirstUnread(supabase, conversationId, saved, senderName, others),
+    supabase.from("conversations").update({ updated_at: new Date().toISOString() }).eq("id", conversationId),
+    pushToPeople(others, { kind: "message", conversationId, from: senderName }),
+  ]);
+}
+
 export async function sendChatMessage(supabase: Client, userId: string, entry: { id: string; text: string }): Promise<z.infer<typeof SendMessageOutput>> {
-  const me = await requireActiveStaff(supabase, userId);
   const problem = messageProblem(entry.text);
+  const [me, { people }] = await Promise.all([requireActiveStaff(supabase, userId), conversationFor(supabase, userId, entry.id)]);
   if (problem) return { ok: false, message: problem, sent: null };
-  const { people } = await conversationFor(supabase, userId, entry.id);
 
   const { data: saved, error } = await supabase
     .from("messages")
@@ -290,13 +301,7 @@ export async function sendChatMessage(supabase: Client, userId: string, entry: {
   if (error) throw error;
 
   // The message is saved; a text or an ordering update that fails never turns it into a failure.
-  try {
-    await textFirstUnread(supabase, entry.id, saved, me.name, people.filter((person) => person !== userId));
-    await supabase.from("conversations").update({ updated_at: new Date().toISOString() }).eq("id", entry.id);
-    await pushToPeople(people.filter((person) => person !== userId), { kind: "message", conversationId: entry.id, from: me.name });
-  } catch {
-    // Nothing to undo.
-  }
+  await afterMessage(supabase, entry.id, saved, me.name, people.filter((person) => person !== userId));
   return { ok: true, message: "Sent.", sent: toMessage(saved, userId, new Map([[userId, me.name]])) };
 }
 
@@ -399,13 +404,7 @@ export async function finishChatAttachment(
     .select(MESSAGE_COLUMNS)
     .single();
   if (error) throw error;
-  try {
-    await textFirstUnread(supabase, entry.id, saved, me.name, people.filter((person) => person !== userId));
-    await supabase.from("conversations").update({ updated_at: new Date().toISOString() }).eq("id", entry.id);
-    await pushToPeople(people.filter((person) => person !== userId), { kind: "message", conversationId: entry.id, from: me.name });
-  } catch {
-    // The message is saved.
-  }
+  await afterMessage(supabase, entry.id, saved, me.name, people.filter((person) => person !== userId));
   return { ok: true, message: "Sent.", sent: toMessage(saved, userId, new Map([[userId, me.name]])) };
 }
 
@@ -486,12 +485,14 @@ export async function incomingCall(supabase: Client, userId: string, now: Date =
 
 export async function placeCall(supabase: Client, userId: string, other: string, now: Date = new Date(), video = false): Promise<z.infer<typeof PlaceCallOutput>> {
   const kind = video ? "video" : "audio";
-  const me = await requireActiveStaff(supabase, userId);
-  const person = await colleague(supabase, userId, other);
-  const none = { callId: null, me: userId, name: person.name, iceServers: [] };
-
   const since = new Date(now.getTime() - RING_WINDOW_MS).toISOString();
-  const { data: ringing, error: busyError } = await supabase.from("call_sessions").select("id").or(`caller_id.eq.${userId},callee_id.eq.${userId}`).eq("status", "ringing").gte("started_at", since).limit(1);
+  // The three checks are asked for together, so the colleague's phone starts ringing sooner; all must pass before anything is saved.
+  const [me, person, { data: ringing, error: busyError }] = await Promise.all([
+    requireActiveStaff(supabase, userId),
+    colleague(supabase, userId, other),
+    supabase.from("call_sessions").select("id").or(`caller_id.eq.${userId},callee_id.eq.${userId}`).eq("status", "ringing").gte("started_at", since).limit(1),
+  ]);
+  const none = { callId: null, me: userId, name: person.name, iceServers: [] };
   if (busyError) throw busyError;
   if (ringing && ringing.length > 0) return { ok: false, message: "You already have a call ringing. Finish it first.", ...none };
 
@@ -499,9 +500,13 @@ export async function placeCall(supabase: Client, userId: string, other: string,
   if (error) throw error;
 
   // Rings a phone whose app is closed, where push delivery is set up; the call goes ahead without it.
-  await supabase.functions.invoke("send-call-push", { body: { callId: saved.id, conversationId: null, callerName: me.name, callerId: userId, kind, calleeUserIds: [other] } }).catch(() => undefined);
-  await pushToPeople([other], { kind: "call", callId: saved.id, from: me.name, video, group: false });
-  return { ok: true, message: "Calling.", callId: saved.id, me: userId, name: person.name, iceServers: await iceServers(supabase) };
+  // Both rings and the connection details are fetched together rather than in turn.
+  const [, , servers] = await Promise.all([
+    supabase.functions.invoke("send-call-push", { body: { callId: saved.id, conversationId: null, callerName: me.name, callerId: userId, kind, calleeUserIds: [other] } }).catch(() => undefined),
+    pushToPeople([other], { kind: "call", callId: saved.id, from: me.name, video, group: false }),
+    iceServers(supabase),
+  ]);
+  return { ok: true, message: "Calling.", callId: saved.id, me: userId, name: person.name, iceServers: servers };
 }
 
 async function callRow(supabase: Client, userId: string, id: string) {
@@ -601,12 +606,15 @@ export async function startGroupCall(
     await supabase.from("group_calls").update({ status: "ended", ended_at: new Date().toISOString() }).eq("id", call.id);
     return { ok: false, message: "The people chosen could not be invited. Try again.", ...none };
   }
-  await supabase.from("group_calls").update({ status: "active" }).eq("id", call.id);
-  await supabase.functions
-    .invoke("send-call-push", { body: { callId: call.id, conversationId: entry.conversationId ?? null, callerName: me.name, callerId: userId, kind: type, calleeUserIds: people.map((person) => person.userId) } })
-    .catch(() => undefined);
-  await pushToPeople(people.map((person) => person.userId), { kind: "call", callId: call.id, from: me.name, video: entry.video, group: true });
-  return { ok: true, message: "Calling.", callId: call.id, me: userId, myName: me.name, title: title ?? "Group call", video: entry.video, iceServers: await iceServers(supabase), people };
+  const [, , , servers] = await Promise.all([
+    supabase.from("group_calls").update({ status: "active" }).eq("id", call.id),
+    supabase.functions
+      .invoke("send-call-push", { body: { callId: call.id, conversationId: entry.conversationId ?? null, callerName: me.name, callerId: userId, kind: type, calleeUserIds: people.map((person) => person.userId) } })
+      .catch(() => undefined),
+    pushToPeople(people.map((person) => person.userId), { kind: "call", callId: call.id, from: me.name, video: entry.video, group: true }),
+    iceServers(supabase),
+  ]);
+  return { ok: true, message: "Calling.", callId: call.id, me: userId, myName: me.name, title: title ?? "Group call", video: entry.video, iceServers: servers, people };
 }
 
 async function groupCallRow(supabase: Client, id: string) {

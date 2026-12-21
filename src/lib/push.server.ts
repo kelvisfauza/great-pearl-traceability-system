@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database } from "@/integrations/supabase/types";
 
-import { pushMessage, tokenIsStale, type PushNote } from "./pushNote";
+import { pushMessage, ringChannelFor, tokenIsStale, type PushNote } from "./pushNote";
 import { requireActiveStaff } from "./staff-home.server";
 
 type Client = SupabaseClient<Database>;
@@ -13,12 +13,14 @@ const APP = "expo";
 const SEND_TIMEOUT_MS = 5000;
 
 /** Saves this phone's push address for the signed-in person, and takes it away from anyone who used the phone before. */
-export async function registerPushDevice(supabase: Client, userId: string, entry: { token: string; platform: "android" | "ios" }): Promise<{ ok: boolean }> {
+export async function registerPushDevice(supabase: Client, userId: string, entry: { token: string; platform: "android" | "ios"; ringChannel?: string | undefined }): Promise<{ ok: boolean }> {
   await requireActiveStaff(supabase, userId);
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   // One phone rings for one person: the last to sign in on it.
   await supabaseAdmin.from("device_tokens").delete().eq("token", entry.token).neq("user_id", userId);
-  const { error } = await supabase.from("device_tokens").upsert({ user_id: userId, token: entry.token, platform: entry.platform, app: APP }, { onConflict: "user_id,token" });
+  // ring_channel: which ringtone this installed app has, so an updated app rings with the louder one.
+  const row = { user_id: userId, token: entry.token, platform: entry.platform, app: APP, ring_channel: ringChannelFor(entry.ringChannel) };
+  const { error } = await supabase.from("device_tokens").upsert(row as never, { onConflict: "user_id,token" });
   if (error) throw error;
   return { ok: true };
 }
@@ -42,15 +44,16 @@ export async function pushToPeople(userIds: string[], note: PushNote): Promise<{
   let sent = 0;
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: phones, error } = await supabaseAdmin.from("device_tokens").select("token").in("user_id", people).eq("app", APP);
-    if (error || !phones) return { sent: 0 };
+    const found = await supabaseAdmin.from("device_tokens").select("*").in("user_id", people).eq("app", APP);
+    const phones = found.data as { token: string; ring_channel?: string | null }[] | null;
+    if (found.error || !phones) return { sent: 0 };
     await Promise.all(
-      phones.map(async ({ token }) => {
+      phones.map(async ({ token, ring_channel }) => {
         try {
           const response = await fetch(`${GATEWAY_URL}/v1/projects/_/messages:send`, {
             method: "POST",
             headers: { Authorization: `Bearer ${lovableKey}`, "X-Connection-Api-Key": connectionKey, "Content-Type": "application/json" },
-            body: JSON.stringify(pushMessage(token, note)),
+            body: JSON.stringify(pushMessage(token, note, ringChannelFor(ring_channel))),
             signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
           });
           if (response.ok) {

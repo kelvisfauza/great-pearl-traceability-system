@@ -6,6 +6,7 @@ import { useToast } from "@/components/ui/Toast";
 import { alerts } from "@/lib/alerts";
 import { getChatSummary } from "@/lib/api.gen";
 import { unreadAlert } from "@/lib/call-signal";
+import { useDoorbell } from "@/lib/doorbell";
 import type { Planned } from "@/lib/os/notifications";
 import { useStaffSession } from "@/lib/staff-session";
 
@@ -28,6 +29,8 @@ export function ChatAlerts() {
   const open = useCallback(() => router.push("/messages"), [router]);
   alerts.useSchedule(planned, { scope: "messages" });
   alerts.useAction("message", open);
+  const checkNow = useRef<() => void>(() => undefined);
+  useDoorbell("messages_changed", () => checkNow.current());
 
   useEffect(() => {
     seen.current = null;
@@ -50,10 +53,12 @@ export function ChatAlerts() {
       setPlanned([{ id: "unread", kind: "message", title: message, body: "Open Messages to read.", at: new Date(Date.now() + 1500) }]);
     };
     void check();
+    checkNow.current = () => void check();
     const timer = setInterval(() => void check(), CHECK_EVERY);
     const subscription = AppState.addEventListener("change", (state) => state === "active" && void check());
     return () => {
       stopped = true;
+      checkNow.current = () => undefined;
       clearInterval(timer);
       subscription.remove();
     };

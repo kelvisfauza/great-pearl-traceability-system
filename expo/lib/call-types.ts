@@ -53,4 +53,6 @@ export interface Rtc {
   setSpeaker(on: boolean): void;
   /** Starts or stops the "ring ring" the caller hears while waiting for an answer. Quiet where the device cannot play it. */
   ringback(on: boolean): void;
+  /** Starts or stops the loud ringtone for a call coming in while the app is open. */
+  ringtone(on: boolean): void;
 }

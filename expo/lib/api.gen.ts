@@ -2540,6 +2540,7 @@ export function recoverMyVaultPin(): Promise<RecoverMyVaultPinOutput> {
 export interface RegisterPushDeviceInput {
   token: string;
   platform: "android" | "ios";
+  ringChannel?: string;
 }
 export interface RegisterPushDeviceOutput {
   ok: boolean;

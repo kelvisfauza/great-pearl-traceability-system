@@ -7,6 +7,7 @@ import { answerCall, finishCall, getCallState, getGroupCallState, getIncomingCal
 import { CallLink } from "@/lib/call-link";
 import { callLine, type CallPhase, RING_FOR_MS, ringsBack } from "@/lib/call-signal";
 import type { IceServer, StreamLike } from "@/lib/call-types";
+import { useDoorbell } from "@/lib/doorbell";
 import { failureWords } from "@/lib/failure";
 import { GroupLink } from "@/lib/group-link";
 import { impact } from "@/lib/haptics";
@@ -109,7 +110,24 @@ export function CallProvider({ children }: { children: ReactNode }) {
 
   const say = useCallback((message: string) => toast.show({ message, symbol: "phone" }), [toast]);
 
+  // What each watcher below does at its next look; the doorbell runs them at once when something changes.
+  const lookNow = useRef<() => void>(() => undefined);
+  const checkIncoming = useRef<() => void>(() => undefined);
+  const checkActive = useRef<() => void>(() => undefined);
+  const checkGroup = useRef<() => void>(() => undefined);
+  useDoorbell("call_sessions_changed", () => {
+    lookNow.current();
+    checkIncoming.current();
+    checkActive.current();
+  });
+  useDoorbell("group_call_participants_changed", () => {
+    lookNow.current();
+    checkIncoming.current();
+    checkGroup.current();
+  });
+
   const stopRinging = useCallback(() => {
+    rtc?.ringtone(false);
     Vibration.cancel();
     setPlanned([]);
   }, []);
@@ -504,6 +522,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
         handled.current.add(next.id);
         setIncoming(next);
         impact();
+        rtc?.ringtone(true);
         Vibration.vibrate([0, 700, 1300], true);
         setPlanned([{ id: next.id, kind: "call", title: `${next.name} is calling`, body: next.group ? "Group call. Open to join." : "Open to answer.", at: new Date(Date.now() + 1000) }]);
       } catch {
@@ -511,10 +530,12 @@ export function CallProvider({ children }: { children: ReactNode }) {
       }
     };
     void look();
+    lookNow.current = () => void look();
     const timer = setInterval(() => void look(), LOOK_EVERY);
     const subscription = AppState.addEventListener("change", (state) => state === "active" && void look());
     return () => {
       stopped = true;
+      lookNow.current = () => undefined;
       clearInterval(timer);
       subscription.remove();
     };
@@ -526,7 +547,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!incomingId) return;
     const started = Date.now();
-    const timer = setInterval(async () => {
+    const check = async () => {
       try {
         const gone = incomingGroup ? (await getGroupCallState({ id: incomingId })).over || Date.now() - started > GROUP_RING_FOR : (await getCallState({ id: incomingId })).status !== "ringing";
         if (!gone || incomingRef.current?.id !== incomingId) return;
@@ -537,15 +558,20 @@ export function CallProvider({ children }: { children: ReactNode }) {
       } catch {
         // Checked again at the next turn.
       }
-    }, WATCH_EVERY);
-    return () => clearInterval(timer);
+    };
+    checkIncoming.current = () => void check();
+    const timer = setInterval(() => void check(), WATCH_EVERY);
+    return () => {
+      clearInterval(timer);
+      checkIncoming.current = () => undefined;
+    };
   }, [incomingGroup, incomingId, say, stopRinging]);
 
   // Follows the saved record of the call in progress, in case the other side's goodbye never arrives.
   const activeId = active?.id || null;
   useEffect(() => {
     if (!activeId) return;
-    const timer = setInterval(async () => {
+    const check = async () => {
       try {
         const state = await getCallState({ id: activeId });
         const current = activeRef.current;
@@ -555,8 +581,13 @@ export function CallProvider({ children }: { children: ReactNode }) {
       } catch {
         // Checked again at the next turn.
       }
-    }, WATCH_EVERY);
-    return () => clearInterval(timer);
+    };
+    checkActive.current = () => void check();
+    const timer = setInterval(() => void check(), WATCH_EVERY);
+    return () => {
+      clearInterval(timer);
+      checkActive.current = () => undefined;
+    };
   }, [activeId, over]);
 
   // The ringing tone stops the moment the colleague answers.
@@ -590,8 +621,12 @@ export function CallProvider({ children }: { children: ReactNode }) {
       }
     };
     void watch();
+    checkGroup.current = () => void watch();
     const timer = setInterval(() => void watch(), GROUP_WATCH_EVERY);
-    return () => clearInterval(timer);
+    return () => {
+      clearInterval(timer);
+      checkGroup.current = () => undefined;
+    };
   }, [groupId, leaveGroup]);
 
   // Signing out never leaves a call or a ring behind.
@@ -607,7 +642,13 @@ export function CallProvider({ children }: { children: ReactNode }) {
     stopRinging();
     setIncoming(null);
   }, [ready, clear, close, leaveGroup, stopRinging]);
-  useEffect(() => () => Vibration.cancel(), []);
+  useEffect(
+    () => () => {
+      rtc?.ringtone(false);
+      Vibration.cancel();
+    },
+    [],
+  );
 
   const value = useMemo(() => ({ startCall, startGroupCall, available: !!rtc, inCall: !!active || !!group || !!incoming }), [startCall, startGroupCall, active, group, incoming]);
   const video = group ? group.video : (active?.video ?? false);

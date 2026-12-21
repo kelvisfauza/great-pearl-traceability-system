@@ -11988,6 +11988,11 @@
               "android",
               "ios"
             ]
+          },
+          "ringChannel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
           }
         },
         "required": [
@@ -14420,7 +14425,7 @@
     "src/lib/api-schemas/lunch.ts": "sha256:ae24df679659276aa0302a181254ca5c17cd50afd1390dc314330581074fbeed",
     "src/lib/api-schemas/milling.ts": "sha256:ef1fd8224c3cc25b3be0de52333a39736b67bfcaeffb90c65684a8395807e546",
     "src/lib/api-schemas/procurement.ts": "sha256:10ce854569a052cb46bfea60eee0298cde4fddb52c18bcd383a406c81d7bbcfd",
-    "src/lib/api-schemas/push.ts": "sha256:8e8ef04387857567a5679b14958f6332d71461d9793d4367ad203d9383ec72bb",
+    "src/lib/api-schemas/push.ts": "sha256:f8bd352cda8e36b6d5df6bd411f2eaf7788868c50371c5daf8d8f4d58983a82f",
     "src/lib/api-schemas/quality.ts": "sha256:dbdf2ebae4ba210e328e08a23b4e8eeb7e2bfc2fa37c837c193b709ff920e177",
     "src/lib/api-schemas/review.ts": "sha256:475a4eb84fc6d58904738c64d78f0090237f706624dea33c21756230fc037c4c",
     "src/lib/api-schemas/sales.ts": "sha256:c2411d96861539c2b6a97a6e20398d25cfd3c5de5d05dbcfbe548851c9842e42",
@@ -14491,8 +14496,8 @@
     "src/lib/procurementReminder.ts": "sha256:eb26c9eb8145b11a94dea2c47d33e7dfda46b04a1bdaaf8c21112794c53e9fb6",
     "src/lib/procurementReport.ts": "sha256:2221a89a597995cf941d23024ae9431dbbe7d8c0270669e0ec611e8b2bca855e",
     "src/lib/procurementReviewQueue.ts": "sha256:5baed41ee90fff8397d35a71b5f852ade54afc2f188713b1379d3a86146ca93e",
-    "src/lib/push.server.ts": "sha256:a3f37c243df67abac0208d7338b1a6d80dc42421c276c362dc91c0d26c922a29",
-    "src/lib/pushNote.ts": "sha256:3b516414d1133f6c94b16919b6d9558250ebb343839037a686840eef32b9979f",
+    "src/lib/push.server.ts": "sha256:c2112a0c46e846a1d2da20be0ddae8978ab901bc7ec7fa138b0b1feeee9d44b5",
+    "src/lib/pushNote.ts": "sha256:5bc0f8400c459216061bef5f8998b723eff1984bb47f7ccfdef91d0c2877ca15",
     "src/lib/quality-approval.server.ts": "sha256:9ef58ea9cbdf5e0686e3e6ed2eb0a4a1f461e5d24dc4d5683278a05a7c8366e2",
     "src/lib/quality-assessment.server.ts": "sha256:5894b902daced9529732c183f71b08f813e526c3ed08cdcad11cfbb8db733f23",
     "src/lib/quality-desk.server.ts": "sha256:e15f58ad369d2ef236415b99f43524a84e86990de350132266d3fa6ef154dd25",
@@ -14510,7 +14515,7 @@
     "src/lib/sendMoney.ts": "sha256:da44f90090237691a47c76746ca7f3177406ad09e546e6d78dea7b1c9fbfcfdb",
     "src/lib/settings.server.ts": "sha256:78843600227d4e4e91a4bfe4e9ccc4dc3ffeed83c73bb5e0cb76b801e2582390",
     "src/lib/settingsList.ts": "sha256:3f326eb124703a334f92a30ee91b4c11892da1a24a135244b37e03cb5857a756",
-    "src/lib/staff-chat.server.ts": "sha256:8059a02e7586518432519d160243cc5f3adaa26e513b5cd4cc0c1293585c6e71",
+    "src/lib/staff-chat.server.ts": "sha256:ba36a8e95936c5df5b13ce9c73c3a509da1c14941663625f0bfdaccb8315e967",
     "src/lib/staff-home.server.ts": "sha256:28a287cdd8d9ef9d16a3b757dccc4fd4aa9ed52fd68b8313cb85ce1ecb5f2382",
     "src/lib/staff-photos.server.ts": "sha256:039552493e44751d39f5730cfbf633510cba0cfd4cd51ee8b735c2a8b6e0d449",
     "src/lib/staff-session.server.ts": "sha256:fda8b8bb29efe057df41ad37b9c35b0f360a700b9139722f8e4f4eab1667ff8b",

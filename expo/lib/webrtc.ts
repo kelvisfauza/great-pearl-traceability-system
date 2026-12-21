@@ -31,6 +31,7 @@ export const rtc: Rtc | null = WebRTC
           InCall.start({ media: speaker ? "video" : "audio" });
           InCall.setForceSpeakerphoneOn(speaker);
         } else {
+          InCall.stopRingtone();
           InCall.stopRingback();
           InCall.setForceSpeakerphoneOn(false);
           InCall.stop();
@@ -45,6 +46,17 @@ export const rtc: Rtc | null = WebRTC
           else InCall.stopRingback();
         } catch {
           // A missing tone never stops the call itself.
+        }
+      },
+      // The ringtone packed with the app (assets/incallmanager_ringtone.mp3), at the phone's ring volume and
+      // quiet when the phone is on silent. An Android app from before it was packed plays the phone's own ringtone.
+      ringtone: (on) => {
+        if (!InCall) return;
+        try {
+          if (on) InCall.startRingtone("_BUNDLE_", [], "default", 0);
+          else InCall.stopRingtone();
+        } catch {
+          // A missing ringtone never stops the call itself; the phone still vibrates.
         }
       },
     }

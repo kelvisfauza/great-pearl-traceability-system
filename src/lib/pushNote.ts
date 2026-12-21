@@ -5,6 +5,14 @@ export type PushNote =
 
 /** The phone's ringing channel and its ordinary message channel; the phone app creates both under these names. */
 export const RING_CHANNEL = "ring";
+/** The louder ringtone's channel, made by phone apps from 21 Dec 2026 on. Android never lets a channel's sound change, so it is a new one. */
+export const LOUD_RING_CHANNEL = "calls-loud";
+const RING_CHANNELS = [RING_CHANNEL, LOUD_RING_CHANNEL];
+
+/** The channel a phone said it has; an older app that said nothing keeps the first one, so it still rings. */
+export function ringChannelFor(saved: string | null | undefined): string {
+  return saved && RING_CHANNELS.includes(saved) ? saved : RING_CHANNEL;
+}
 export const MESSAGE_CHANNEL = "message";
 /** A ring that arrives after the call stopped ringing is worse than none. */
 export const CALL_PUSH_TTL = "45s";
@@ -27,7 +35,7 @@ export const CALL_CATEGORY = "call";
  * categoryId, and `body` holding what the app gets back): only then does Android show Answer and Decline on it,
  * also when the app is closed. A message goes as an ordinary notification.
  */
-export function pushMessage(token: string, note: PushNote) {
+export function pushMessage(token: string, note: PushNote, ringChannel: string = RING_CHANNEL) {
   if (note.kind === "call") {
     const words = pushWords(note);
     return {
@@ -36,7 +44,7 @@ export function pushMessage(token: string, note: PushNote) {
         data: {
           title: words.title,
           message: words.body,
-          channelId: RING_CHANNEL,
+          channelId: ringChannelFor(ringChannel),
           categoryId: CALL_CATEGORY,
           // One alert per call: a second ring replaces the first instead of stacking.
           tag: `call-${note.callId}`,

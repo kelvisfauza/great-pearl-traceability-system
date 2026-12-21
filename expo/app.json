@@ -39,7 +39,8 @@
         "expo-notifications",
         {
           "sounds": [
-            "./assets/ring.wav",
+            "./assets/call_ringtone.wav",
+            "./assets/incallmanager_ringtone.mp3",
             "./assets/incallmanager_ringback.mp3"
           ]
         }

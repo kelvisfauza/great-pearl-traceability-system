@@ -4,6 +4,7 @@ import {
   Redirect,
   Stack,
   useFocusEffect,
+  useIsFocused,
   useLocalSearchParams,
   useRouter,
 } from "expo-router";
@@ -27,6 +28,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
+import { useDoorbell } from "@/lib/doorbell";
 import {
   getChatAttachment,
   getChatThread,
@@ -105,6 +107,11 @@ export default function MessageThreadScreen() {
       return () => clearInterval(timer);
     }, [load, ready]),
   );
+  // A message arriving, or one of yours being read, shows at once instead of at the next look.
+  const isFocused = useIsFocused();
+  useDoorbell("messages_changed", () => {
+    if (ready && isFocused) void load(true);
+  });
 
   const thread = state.kind === "ready" ? state.thread : null;
   // Newest first, for a list that grows upward from the message box.
@@ -138,7 +145,10 @@ export default function MessageThreadScreen() {
     try {
       const result = await sendChatMessage({ id, text });
       if (!result.ok) throw new Error(result.message);
-      await load(true);
+      // The saved message takes its place straight away; the full refresh follows without being waited for.
+      const sent = result.sent;
+      if (sent) setState((now) => (now.kind === "ready" && !now.thread.messages.some((message) => message.id === sent.id) ? { kind: "ready", thread: { ...now.thread, messages: [...now.thread.messages, sent] } } : now));
+      void load(true);
     } catch (error) {
       setDraft(text);
       if (signedOut(error)) return void recheckSession();
