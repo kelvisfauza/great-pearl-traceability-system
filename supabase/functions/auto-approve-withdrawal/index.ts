@@ -4,7 +4,7 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3";
 import { requireStaff } from "../_shared/internal-auth.ts";
 import { gosenteWithdrawFee } from "../_shared/gosentepay-fees.ts";
-import { availableForCurrentRequest, evaluateWithdrawalAutoApproval, TRANSFER_CATEGORIES, POINTS_ENTRY_TYPES } from "../_shared/withdrawal-auto-approval.ts";
+import { availableForCurrentRequest, evaluateWithdrawalAutoApproval, TRANSFER_CATEGORIES, isUnconfirmedPoints } from "../_shared/withdrawal-auto-approval.ts";
 
 const reply = (body: Record<string, unknown>) =>
   new Response(JSON.stringify(body), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
@@ -50,7 +50,7 @@ Deno.serve(async (req) => {
     const [{ data: fee }, { data: bal }, { data: credits }, { data: today }, { data: gp }, { data: emp }] = await Promise.all([
       db.rpc("withdrawal_service_charge", { p_amount: amount }),
       db.rpc("get_user_balance_safe", { user_email: email }),
-      db.from("ledger_entries").select("amount, source_category, entry_type, created_at").eq("user_id", userId).gte("created_at", since).order("created_at", { ascending: true }).limit(2000),
+      db.from("ledger_entries").select("amount, source_category, entry_type, created_at, metadata").eq("user_id", userId).gte("created_at", since).order("created_at", { ascending: true }).limit(2000),
       db.from("approval_requests").select("id, status, admin_approved_by, finance_approved_by, details").eq("type", "Withdrawal Request").ilike("requestedby", email).gte("created_at", dayStart).neq("id", requestId),
       db.from("gosentepay_balance").select("balance").limit(1).maybeSingle(),
       db.from("employees").select("name, phone, wallet_frozen, wallet_locked_amount, status, disabled").ilike("email", email).maybeSingle(),
@@ -92,7 +92,7 @@ Deno.serve(async (req) => {
       walletBalance: Number((bal as any)?.[0]?.wallet_balance || 0),
       availableBalance,
       recentTransferIn: credit(c => TRANSFER_CATEGORIES.includes(c.source_category)),
-      recentUnconfirmedPoints: credit(c => POINTS_ENTRY_TYPES.includes(c.entry_type)),
+      recentUnconfirmedPoints: credit(isUnconfirmedPoints),
       otherWithdrawalsToday: otherToday,
       automaticWithdrawalsToday: automaticToday,
       payoutBalance: Number((gp as any)?.balance || 0), payoutFee: gosenteWithdrawFee(amount),

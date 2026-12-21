@@ -5,6 +5,14 @@ export const POINTS_CATEGORIES = ['SYSTEM_AWARD', 'LOYALTY', 'LOYALTY_REWARD', '
 export const WORK_ACTIVITY_DAYS = 3; // must have signed in or attended within this many days
 export const POINTS_ENTRY_TYPES = ['LOYALTY_REWARD', 'BONUS'];
 
+// Points and rewards are unconfirmed until someone has approved them. A Christmas gift is assessed by one
+// administrator, approved by another and paid from a treasury account before it reaches the wallet, so it is confirmed.
+export function isUnconfirmedPoints(c: { entry_type?: string | null; metadata?: Record<string, unknown> | null }): boolean {
+  if (!POINTS_ENTRY_TYPES.includes(String(c.entry_type || ''))) return false;
+  const m = c.metadata || {};
+  return !(m['type'] === 'christmas_wallet_gift' && !!m['treasury_account'] && !!m['gift_award_id']);
+}
+
 export interface WithdrawalAutoInput {
   amount: number;
   fee: number;

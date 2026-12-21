@@ -1,5 +1,5 @@
 import { assertEquals } from 'jsr:@std/assert';
-import { availableForCurrentRequest, evaluateWithdrawalAutoApproval as ev } from './withdrawal-auto-approval.ts';
+import { availableForCurrentRequest, evaluateWithdrawalAutoApproval as ev, isUnconfirmedPoints } from './withdrawal-auto-approval.ts';
 const base = { amount: 20000, fee: 1600, channel: 'MOBILE_MONEY', walletBalance: 50000, availableBalance: 50000, recentTransferIn: 0, recentUnconfirmedPoints: 0, otherWithdrawalsToday: 0, automaticWithdrawalsToday: 0, payoutBalance: 100000, payoutFee: 1600, walletFrozen: false };
 Deno.test('clean small withdrawal is approved', () => assertEquals(ev(base).decision, 'approve'));
 Deno.test('current request is not counted twice against its own balance', () => {
@@ -46,3 +46,11 @@ Deno.test('locked wallet money is not paid automatically', () => {
 });
 Deno.test('unlocked part that covers amount and charge is still approved', () =>
   assertEquals(ev({ ...base, walletBalance: 50000, availableBalance: 50000, lockedAmount: 20000 }).decision, 'approve'));
+Deno.test('an approved Christmas gift counts as confirmed money', () =>
+  assertEquals(isUnconfirmedPoints({ entry_type: 'BONUS', metadata: { type: 'christmas_wallet_gift', treasury_account: 'general', gift_award_id: 'g1' } }), false));
+Deno.test('other bonuses and loyalty rewards stay unconfirmed', () => {
+  assertEquals(isUnconfirmedPoints({ entry_type: 'BONUS', metadata: { description: 'Bonus' } }), true);
+  assertEquals(isUnconfirmedPoints({ entry_type: 'LOYALTY_REWARD', metadata: null }), true);
+  assertEquals(isUnconfirmedPoints({ entry_type: 'BONUS', metadata: { type: 'christmas_wallet_gift' } }), true);
+  assertEquals(isUnconfirmedPoints({ entry_type: 'DEPOSIT', metadata: null }), false);
+});
