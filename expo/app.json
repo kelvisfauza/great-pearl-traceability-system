@@ -34,7 +34,12 @@
       "expo-web-browser",
       "expo-image",
       "expo-font",
-      "expo-secure-store",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": "Great Agro Coffee uses Face ID so you can sign in and confirm approvals without typing your password."
+        }
+      ],
       [
         "expo-notifications",
         {

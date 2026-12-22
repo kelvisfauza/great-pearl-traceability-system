@@ -9,7 +9,7 @@ import { useStaffSession } from "@/lib/staff-session";
 import { useThemeColors } from "@/lib/theme";
 
 export function SignInForm({ notice }: { notice: string | null }) {
-  const { signIn } = useStaffSession();
+  const { signIn, quick } = useStaffSession();
   const colors = useThemeColors();
   const passwordRef = useRef<TextInputInstance>(null);
   const [email, setEmail] = useState("");
@@ -28,6 +28,15 @@ export function SignInForm({ notice }: { notice: string | null }) {
     if (problem) setError(problem);
   }
 
+  async function withFingerprint() {
+    if (busy) return;
+    setError(null);
+    setBusy(true);
+    const problem = await quick.signIn().catch(() => "Sign-in did not go through. Please try again.");
+    setBusy(false);
+    if (problem) setError(problem);
+  }
+
   return (
     <AuthShell>
       <Text variant="title">Staff sign-in</Text>
@@ -38,6 +47,17 @@ export function SignInForm({ notice }: { notice: string | null }) {
       {message ? (
         <View accessibilityLiveRegion="polite" className="mt-inset rounded-control bg-destructive/10 p-item">
           <Text className="text-[15px] leading-[21px] text-destructive">{message}</Text>
+        </View>
+      ) : null}
+
+      {quick.readyFor && !busy ? (
+        <View className="mt-inset">
+          <Button className="min-h-[48px]" onPress={() => void withFingerprint()}>
+            Sign in with fingerprint or face
+          </Button>
+          <Text variant="caption" className="mt-inline">
+            For {quick.readyFor}. Or use your password below.
+          </Text>
         </View>
       ) : null}
 

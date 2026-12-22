@@ -4,6 +4,7 @@ import { ActivityIndicator, StyleSheet, View } from "react-native";
 
 import { AuthShell } from "@/components/auth/AuthShell";
 import { CodeForm } from "@/components/auth/CodeForm";
+import { QuickSignInOffer } from "@/components/auth/QuickSignInOffer";
 import { StaffHome } from "@/components/home/StaffHome";
 import { SignInForm } from "@/components/auth/SignInForm";
 import { Button } from "@/components/ui/Button";
@@ -12,8 +13,9 @@ import { useStaffSession } from "@/lib/staff-session";
 import { brand } from "@/lib/theme";
 
 export default function HomeScreen() {
-  const { phase, retry, signOut } = useStaffSession();
+  const { phase, retry, signOut, quick } = useStaffSession();
 
+  if (phase.kind === "ready" && quick.offered) return <QuickSignInOffer />;
   if (phase.kind === "ready") return <StaffHome staff={phase.staff} deviceApproved={phase.deviceApproved} />;
   if (phase.kind === "code") return <CodeForm staff={phase.staff} sentToPhone={phase.sentToPhone} />;
   if (phase.kind === "signedOut") return <SignInForm notice={phase.notice} />;

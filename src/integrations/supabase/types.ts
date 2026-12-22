@@ -10651,6 +10651,37 @@ export type Database = {
         }
         Relationships: []
       }
+      phone_approval_prompts: {
+        Row: {
+          created_at: string
+          expires_at: string
+          id: string
+          opened_at: string | null
+          ref: string
+          title: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          opened_at?: string | null
+          ref: string
+          title?: string | null
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          opened_at?: string | null
+          ref?: string
+          title?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       price_approval_requests: {
         Row: {
           arabica_buying_price: number

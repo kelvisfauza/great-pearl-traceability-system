@@ -13,6 +13,7 @@ import { loadApprovals, removeApproval, useApprovals } from "@/lib/approvals-sto
 import { ugandaTime, ugx } from "@/lib/format";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
+import { confirmOnPhone } from "@/lib/quick-signin";
 import { useStaffSession } from "@/lib/staff-session";
 import { space, useThemeColors } from "@/lib/theme";
 
@@ -82,6 +83,14 @@ export default function ApprovalScreen() {
     setBusy(decision);
     setProblem(null);
     try {
+      // With fingerprint sign-in on, an approval or a release of money is confirmed the same way first.
+      if (decision === "approve" && phase.kind === "ready") {
+        const confirmed = await confirmOnPhone(phase.staff.email, paying ? "Confirm to release this money" : "Confirm this approval");
+        if (confirmed === "cancelled") {
+          setProblem("Confirm with your fingerprint or face to approve this request.");
+          return;
+        }
+      }
       const result = await decidePendingApproval({
         ref: item.ref,
         decision,

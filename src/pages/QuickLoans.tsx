@@ -1,3 +1,4 @@
+import { finishOnPhone } from '@/lib/phoneHandoff';
 import { evaluationGuarantorEmails } from '@/lib/loanRequest';
 import { escapeHtml, escapeStrings } from "@/lib/escapeHtml";
 import { riskCoverFee, riskCoverRate } from '@/lib/loanRiskCover';
@@ -870,6 +871,8 @@ const QuickLoans = ({ approvalDesk = false }: { approvalDesk?: boolean }) => {
     if (!employee || submitting) return;
     setSubmitting(true);
     try {
+      // A loan is approved, and its money released, from the approver's phone: sent there, nothing decided here.
+      if (approve && await finishOnPhone([`loan:${loanId}`])) return;
       const { data: loan, error: readError } = await supabase.from('loans').select('*').eq('id', loanId).single();
       if (readError) throw readError;
       if (!loan) throw new Error('Loan not found. Refresh the queue.');

@@ -1,3 +1,4 @@
+import { finishOnPhone, phoneRefs } from '@/lib/phoneHandoff';
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -169,6 +170,8 @@ export const useFinanceApprovals = () => {
     documentRef?: string,
   ) => {
     try {
+      // Approvals and releases are finished on the approver's phone: sent there, nothing decided here.
+      if (approve && await finishOnPhone(phoneRefs(requestId))) return 'phone' as const;
       // POLICY: Check self-approval and SoD before proceeding
       const sodCheck = await checkExpenseRequestEligibility(requestId);
       if (!sodCheck.canApprove) {

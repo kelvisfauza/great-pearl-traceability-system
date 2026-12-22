@@ -1,3 +1,4 @@
+import { finishOnPhone, phoneRefs } from '@/lib/phoneHandoff';
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -219,6 +220,7 @@ export const WithdrawalRequestsManager: React.FC = () => {
     }
     setRetrying(request.id);
     try {
+      if (await finishOnPhone(phoneRefs(request.id))) return;
       const result = await releasePayout(request);
       if (result.success) {
         toast({ title: 'Payout Sent!', description: `UGX ${request.amount.toLocaleString()} sent to ${request.phone_number}. Ref: ${result.ref}` });
@@ -243,6 +245,7 @@ export const WithdrawalRequestsManager: React.FC = () => {
     if (!cashRequest) return;
     setProcessing(cashRequest.id);
     try {
+      if (await finishOnPhone(phoneRefs(cashRequest.id))) return;
       const result = await releasePayout(cashRequest, 'cash');
       if (!result.success) throw new Error(result.error);
       toast({
@@ -292,6 +295,8 @@ export const WithdrawalRequestsManager: React.FC = () => {
 
     setProcessing(selectedRequest.id);
     try {
+      // Money is released from the approver's phone: the request is sent there and nothing is released here.
+      if (await finishOnPhone(phoneRefs(selectedRequest.id))) return;
       const now = new Date().toISOString();
       const channel = (selectedRequest as any).channel || (selectedRequest as any).payment_channel || 'MOBILE_MONEY';
       const isCash = channel === 'CASH';

@@ -12813,6 +12813,58 @@
       }
     },
     {
+      "name": "sendApprovalToPhone",
+      "method": "POST",
+      "path": "/api/public/approval-prompt",
+      "file": "src/routes/api/public/approval-prompt.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "refs": {
+            "minItems": 1,
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 160
+          }
+        },
+        "required": [
+          "refs"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "sent",
+              "open_app",
+              "website"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "sendChatAttachment",
       "method": "PUT",
       "path": "/api/public/chat-attachment",
@@ -14380,6 +14432,54 @@
       }
     },
     {
+      "name": "takeApprovalPrompt",
+      "method": "POST",
+      "path": "/api/public/approval-prompt/take",
+      "file": "src/routes/api/public/approval-prompt.take.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "ref": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "ref",
+                  "title"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "updateItError",
       "method": "PATCH",
       "path": "/api/public/it-problems",
@@ -14734,6 +14834,7 @@
     "src/integrations/supabase/client.server.ts": "sha256:56ec7f9ac40ccdf96d8aba4f7fe33a586590ac63420b81e6cd5dc1e4777ee28e",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
+    "src/lib/api-schemas/approval-prompt.ts": "sha256:41122dcd828cf90d90891c4be1049845ede090a6bf8d320d1987701564ef794a",
     "src/lib/api-schemas/approvals.ts": "sha256:afd91e7a87e4fd0e525d99c447fef6ad7c6566b87325496d4f38f0d4a9f676bc",
     "src/lib/api-schemas/chat.ts": "sha256:ff0d6395fe51b77fa8b34085e5ea4e88a5468d1bd0be3ff87b77cba3fb5bd364",
     "src/lib/api-schemas/christmas-gifts.ts": "sha256:ea5a2b57676523153ec7e49417554ea55f7d1cc4aefaac66af1b857b84a3d950",
@@ -14766,7 +14867,9 @@
     "src/lib/api-schemas/vault-services.ts": "sha256:a489c2dd4635867db9dcc23c80c2448d862939c2a62e369817d782d7fbce419c",
     "src/lib/api-schemas/vault.ts": "sha256:1bc742c3f35c7c3aa8021eed9c461ac252bfc798749f6e3ce7d4121fe276d753",
     "src/lib/api-schemas/vendors.ts": "sha256:673b27d19ae7d2a6fc4f39829fd662806976a8b8aed2b4e5c8553dd1198c6516",
+    "src/lib/approval-prompt.server.ts": "sha256:2461ad6ed6bff0a69480aa89ffc887e895873b38e5597b9e0d370e6cd0d97f48",
     "src/lib/approvalActionEmails.core.ts": "sha256:5957dcd5890deebcd85e0d23edec55e440ba48a3c12b4bce652ac54c022a4ab8",
+    "src/lib/approvalPrompt.ts": "sha256:20ac406da519ab2a745d83368d4aa2b5ffad193f31c69b54e7ab2fa593167cec",
     "src/lib/assessmentPayload.ts": "sha256:ca98c05a6f9ba311b2bdaf940628b1b43a6bfd12ce45a59fb82a59fb90f56178",
     "src/lib/assessmentPricing.ts": "sha256:7cc35f5784da77a4ab80dd44c05d03c37f151a22585fce69f6143397199c226f",
     "src/lib/christmas-gifts.server.ts": "sha256:7daf172e0fdfa366eacbdcbf85adc40984aa8d60e0aa543200f63eb05bb206a4",
@@ -14824,7 +14927,7 @@
     "src/lib/procurementReport.ts": "sha256:2221a89a597995cf941d23024ae9431dbbe7d8c0270669e0ec611e8b2bca855e",
     "src/lib/procurementReviewQueue.ts": "sha256:5baed41ee90fff8397d35a71b5f852ade54afc2f188713b1379d3a86146ca93e",
     "src/lib/push.server.ts": "sha256:b7da57f4e1b8394b1f2c3ed07da90786fd1271def63a4dd42712de4d0e3418d5",
-    "src/lib/pushNote.ts": "sha256:5bc0f8400c459216061bef5f8998b723eff1984bb47f7ccfdef91d0c2877ca15",
+    "src/lib/pushNote.ts": "sha256:46509ce96494b566f74cbc6091ee9f6aa9e398ddd3ed7065ffdbfc70342cbe2b",
     "src/lib/quality-approval.server.ts": "sha256:9ef58ea9cbdf5e0686e3e6ed2eb0a4a1f461e5d24dc4d5683278a05a7c8366e2",
     "src/lib/quality-assessment.server.ts": "sha256:5894b902daced9529732c183f71b08f813e526c3ed08cdcad11cfbb8db733f23",
     "src/lib/quality-desk.server.ts": "sha256:e15f58ad369d2ef236415b99f43524a84e86990de350132266d3fa6ef154dd25",
@@ -14873,6 +14976,8 @@
     "src/lib/walletWithdrawalGuard.ts": "sha256:51b2fc1df76d106004797f62510acd90e5083115a63fb044603ec921ebf6123b",
     "src/lib/withdrawalApprovalRules.ts": "sha256:8f042170ce1fb4468894e8ed9c7801756e5786a673f065acc1e7a554f16db5d7",
     "src/lib/withdrawalServiceCharge.ts": "sha256:8afeafc9fc66cf7731506891f466cf97815b558a22cf142b1a807883d415160f",
+    "src/routes/api/public/approval-prompt.take.ts": "sha256:d77345d0be9fb6db2e71d063120c475e128893864a1a47f937f075b87187d445",
+    "src/routes/api/public/approval-prompt.ts": "sha256:f297afdf09971b7d99e2925cd82ca886ffac346566372b189706a93eedeed7c5",
     "src/routes/api/public/approvals.ts": "sha256:b12872ae9fe93c36591a85243fb0cc8742693cdb51cd7bb5b4a268c817117112",
     "src/routes/api/public/call-incoming.ts": "sha256:969ad664018b178454f92d9607f852ec435d8003744c8f930f60202e08317c25",
     "src/routes/api/public/call-reach.ts": "sha256:15e0cf9e653409249ee9bee2b1568e70f44ca857803508c6ae9f00e102fd964f",

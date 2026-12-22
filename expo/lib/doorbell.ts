@@ -7,9 +7,9 @@ import { supabase } from "../integrations/supabase/client";
  * for the news at once instead of waiting for its next look. A nudge carries no data, and one that is missed
  * costs nothing: every screen still looks by itself on a timer and when the app comes forward.
  */
-export type DoorbellEvent = "messages_changed" | "call_sessions_changed" | "group_call_participants_changed";
+export type DoorbellEvent = "messages_changed" | "call_sessions_changed" | "group_call_participants_changed" | "approval_prompts_changed";
 // Installed apps listen for these names: add a new one beside them, never rename one.
-const EVENTS: DoorbellEvent[] = ["messages_changed", "call_sessions_changed", "group_call_participants_changed"];
+const EVENTS: DoorbellEvent[] = ["messages_changed", "call_sessions_changed", "group_call_participants_changed", "approval_prompts_changed"];
 const listeners = new Map<DoorbellEvent, Set<() => void>>();
 
 function ring(event: DoorbellEvent) {

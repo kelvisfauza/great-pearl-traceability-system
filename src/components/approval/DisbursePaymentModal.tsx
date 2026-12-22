@@ -1,3 +1,4 @@
+import { finishOnPhone, phoneRefs } from '@/lib/phoneHandoff';
 import React, { useEffect, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -49,6 +50,11 @@ export const DisbursePaymentModal: React.FC<Props> = ({ target, onClose, onDone,
     }
     setSending(true);
     try {
+      // Money is released from the approver's phone: the request is sent there and this window closes.
+      if (await finishOnPhone(phoneRefs(target.requestId), target.title)) {
+        onClose();
+        return;
+      }
       if (onBeforeSend) {
         const okToSend = await onBeforeSend();
         if (!okToSend) return;

@@ -331,3 +331,10 @@
 
 - [x] Loan insurance: use the system's own score (higher = safer) for the risk cover fee; the written analysis only supplies reasons (Fauza, 22 Dec 2026)
 - [x] Ben (Kamugisha Ben) loan 683b51ba: collected 10% insurance, UGX 25,000, wallet -> Loan Insurance Reserve
+
+# Fingerprint sign-in and phone-only approvals (Fauza, 22 Dec 2026)
+- [x] Phone: fingerprint or face sign-in offered with Skip after a password sign-in on an approved phone; button on the sign-in screen; on/off in Settings; confirms each approval. Rule tests pass; cannot be tried in the phone preview (no fingerprint there).
+- [x] Website approve and release buttons (Admin Requests, Finance approvals and payments, withdrawals release, loan approval) send the request to the phone and stop; the phone opens the approval screen by itself. Tried in the phone preview with a practice request.
+- [ ] First real fingerprint sign-in and first website-to-phone approval on a real phone — needs the app rebuilt and installed, and the website published; owner to try.
+- [ ] Still approving on the website: buying prices, the older expense approval screens (ApprovalRequests, AdminExpenseRequestsManager), leave, per diem and other kinds the phone does not list.
+- [ ] The website buttons are closed, but the saved approval checks themselves do not yet refuse a decision that did not come from the phone — offer to Fauza.

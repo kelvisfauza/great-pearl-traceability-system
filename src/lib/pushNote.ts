@@ -1,7 +1,9 @@
 /** What a closed phone is told: a colleague is calling, or a colleague wrote. Never the words of a message. */
 export type PushNote =
   | { kind: "call"; callId: string; from: string; video: boolean; group: boolean }
-  | { kind: "message"; conversationId: string; from: string };
+  | { kind: "message"; conversationId: string; from: string }
+  // An approval the person started on the website, to finish on this phone.
+  | { kind: "approval"; ref: string; title: string };
 
 /** The phone's ringing channel and its ordinary message channel; the phone app creates both under these names. */
 export const RING_CHANNEL = "ring";
@@ -19,6 +21,7 @@ export const CALL_PUSH_TTL = "45s";
 export const MESSAGE_PUSH_TTL = "86400s";
 
 export function pushWords(note: PushNote): { title: string; body: string } {
+  if (note.kind === "approval") return { title: "Finish your approval", body: `${note.title.trim() || "A request"} is waiting. Open to approve it here.` };
   const from = note.from.trim() || "A colleague";
   if (note.kind === "message") return { title: from, body: "Sent you a message. Open the app to read it." };
   if (note.group) return { title: "Group call", body: `${from} is calling you${note.video ? " on video" : ""}.` };
@@ -51,6 +54,16 @@ export function pushMessage(token: string, note: PushNote, ringChannel: string =
           body: JSON.stringify({ type: "call", callId: note.callId, name: note.from, video: note.video, group: note.group, lov: { kind: CALL_CATEGORY, id: note.callId } }),
         },
         android: { priority: "HIGH", ttl: CALL_PUSH_TTL },
+      },
+    };
+  }
+  if (note.kind === "approval") {
+    return {
+      message: {
+        token,
+        notification: pushWords(note),
+        data: { type: "approval", ref: note.ref },
+        android: { priority: "HIGH", ttl: "600s", notification: { channel_id: MESSAGE_CHANNEL, tag: "approval-prompt" } },
       },
     };
   }

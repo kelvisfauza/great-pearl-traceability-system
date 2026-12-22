@@ -1,3 +1,4 @@
+import { finishOnPhone, phoneRefs } from '@/lib/phoneHandoff';
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -391,9 +392,15 @@ export const useUnifiedApprovalRequests = () => {
     status: 'Approved' | 'Rejected',
     rejectionReason?: string,
     rejectionComments?: string
-  ): Promise<boolean | { blocked: true; reason: string }> => {
+  ): Promise<boolean | 'phone' | { blocked: true; reason: string }> => {
     try {
       console.log('Updating unified request status:', request.id, status);
+
+      // Approvals are finished on the approver's phone: the request is sent there and nothing is decided here.
+      if (status === 'Approved' && (request.source === 'supabase' || request.type === 'deletion')) {
+        const refs = request.type === 'deletion' ? [`deletion:${request.id}`] : phoneRefs(request.id);
+        if (await finishOnPhone(refs, request.title)) return 'phone';
+      }
 
       // Deletion requests live in their own table; approving fires the
       // execute_approved_deletion trigger which removes the record and logs it.

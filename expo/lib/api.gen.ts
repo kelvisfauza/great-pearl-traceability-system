@@ -2744,6 +2744,22 @@ export function saveMyPhoto(input: SaveMyPhotoInput): Promise<SaveMyPhotoOutput>
   return api.put<SaveMyPhotoOutput>(`/api/public/my-photo`, input);
 }
 
+export interface SendApprovalToPhoneInput {
+  /**
+   * @minItems 1
+   * @maxItems 3
+   */
+  refs: string[];
+  title?: string;
+}
+export interface SendApprovalToPhoneOutput {
+  state: "sent" | "open_app" | "website" | "__unknown__";
+  message: string;
+}
+export function sendApprovalToPhone(input: SendApprovalToPhoneInput): Promise<SendApprovalToPhoneOutput> {
+  return api.post<SendApprovalToPhoneOutput>(`/api/public/approval-prompt`, input).then((data) => _knownEnums(data, {"props":{"state":{"enum":["sent","open_app","website"]}}}) as SendApprovalToPhoneOutput);
+}
+
 export interface SendChatAttachmentInput {
   id: string;
   path: string;
@@ -3107,6 +3123,16 @@ export interface SubmitPriceRequestOutput {
 }
 export function submitPriceRequest(input: SubmitPriceRequestInput): Promise<SubmitPriceRequestOutput> {
   return api.post<SubmitPriceRequestOutput>(`/api/public/trade-prices`, input);
+}
+
+export interface TakeApprovalPromptOutput {
+  prompt: {
+    ref: string;
+    title: string | null;
+  } | null;
+}
+export function takeApprovalPrompt(): Promise<TakeApprovalPromptOutput> {
+  return api.post<TakeApprovalPromptOutput>(`/api/public/approval-prompt/take`);
 }
 
 export interface UpdateItErrorInput {

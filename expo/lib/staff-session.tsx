@@ -14,6 +14,8 @@ import {
 import { deviceDetails, getDeviceId } from "@/lib/device";
 import { BackendUnavailableError, UpdateRequiredError } from "@/lib/lovable-api";
 import { forgetThisPhone } from "@/lib/push";
+import { phoneCanConfirm, quickSignInOwner, quickSignInSkippedBy, readQuickSignIn, skipQuickSignIn, turnOffQuickSignIn, turnOnQuickSignIn } from "@/lib/quick-signin";
+import { offerQuickSignIn, quickSignInReady } from "@/lib/quick-signin-rules";
 import { signIn as passwordSignIn, signOut as endSession } from "@/lib/supabase-auth";
 
 // Remembers that this account already passed the code on this phone, so reopening the app does not ask again.
@@ -43,6 +45,19 @@ interface StaffSessionValue {
   submitCode: (code: string) => Promise<string | null>;
   signOut: () => Promise<void>;
   retry: () => Promise<void>;
+  /** Fingerprint or face sign-in on this phone. */
+  quick: {
+    /** True right after a password sign-in on an approved phone, until the person turns it on or skips. */
+    offered: boolean;
+    /** The email it is on for, when the sign-in screen can use it; otherwise null. */
+    readyFor: string | null;
+    /** Signs in with the fingerprint or face; resolves with a message when it did not go through. */
+    signIn: () => Promise<string | null>;
+    /** Resolves false when the phone did not save it. */
+    turnOn: () => Promise<boolean>;
+    skip: () => Promise<void>;
+    turnOff: () => Promise<void>;
+  };
 }
 
 const StaffSessionContext = createContext<StaffSessionValue | null>(null);
@@ -72,13 +87,35 @@ function failureMessage(error: unknown): string {
 }
 
 export function StaffSessionProvider({ children }: { children: ReactNode }) {
-  const [phase, setPhase] = useState<StaffPhase>({ kind: "loading" });
+  const [phase, showPhase] = useState<StaffPhase>({ kind: "loading" });
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
+  // Also kept at once, so code that runs straight after a check reads the phase it just set.
+  const setPhase = useCallback((next: StaffPhase | ((current: StaffPhase) => StaffPhase)) => {
+    showPhase((current) => {
+      const value = typeof next === "function" ? next(current) : next;
+      phaseRef.current = value;
+      return value;
+    });
+  }, []);
   // While a sign-in or check is in flight, sign-out events it causes itself must not reset the screen.
   const busy = useRef(false);
+  // What the person just typed, held in memory only until they turn fingerprint sign-in on or skip it.
+  const held = useRef<{ email: string; password: string } | null>(null);
+  const [offered, setOffered] = useState(false);
+  const [readyFor, setReadyFor] = useState<string | null>(null);
+
+  const refreshQuick = useCallback(async () => {
+    const owner = await quickSignInOwner();
+    setReadyFor(quickSignInReady(owner, phoneCanConfirm()) ? owner : null);
+  }, []);
+  useEffect(() => {
+    void refreshQuick();
+  }, [refreshQuick]);
 
   const leave = useCallback(async (notice: string | null) => {
+    held.current = null;
+    setOffered(false);
     await AsyncStorage.removeItem(VERIFIED_KEY).catch(() => undefined);
     // While the session still stands: this phone stops ringing for the person leaving.
     await forgetThisPhone();
@@ -125,6 +162,9 @@ export function StaffSessionProvider({ children }: { children: ReactNode }) {
 
       const blocked = BLOCKED[result.access];
       if (blocked) {
+        // A disabled account or rejected phone loses its fingerprint sign-in with it.
+        await turnOffQuickSignIn();
+        await refreshQuick();
         await leave(blocked);
         return blocked;
       }
@@ -151,7 +191,7 @@ export function StaffSessionProvider({ children }: { children: ReactNode }) {
       else setPhase({ kind: "unavailable", message });
       return message;
     },
-    [leave, requestCode],
+    [leave, requestCode, refreshQuick],
   );
 
   useEffect(() => {
@@ -182,8 +222,8 @@ export function StaffSessionProvider({ children }: { children: ReactNode }) {
     };
   }, [check]);
 
-  const signIn = useCallback(
-    async (typedEmail: string, password: string): Promise<string | null> => {
+  const signInWith = useCallback(
+    async (typedEmail: string, password: string, viaFingerprint: boolean): Promise<string | null> => {
       const typed = typedEmail.trim().toLowerCase();
       if (!typed || !password) return "Enter your email and password.";
       busy.current = true;
@@ -211,13 +251,67 @@ export function StaffSessionProvider({ children }: { children: ReactNode }) {
           await leave(message);
           return message;
         }
-        return await check(true);
+        const problem = await check(true);
+        if (problem || viaFingerprint) return problem;
+        // Signed in with the password on an approved phone: offer the fingerprint for next time.
+        const now = phaseRef.current;
+        const offer = offerQuickSignIn({
+          deviceApproved: now.kind === "ready" && now.deviceApproved,
+          phoneCanConfirm: phoneCanConfirm(),
+          owner: await quickSignInOwner(),
+          email,
+          skippedBy: await quickSignInSkippedBy(),
+        });
+        held.current = offer ? { email, password } : null;
+        setOffered(offer);
+        return null;
       } finally {
         busy.current = false;
       }
     },
     [check, leave],
   );
+
+  const signIn = useCallback((email: string, password: string) => signInWith(email, password, false), [signInWith]);
+
+  const quickSignIn = useCallback(async (): Promise<string | null> => {
+    const saved = await readQuickSignIn("Sign in to Great Agro Coffee");
+    if (saved.kind === "cancelled") return "Your fingerprint or face was not confirmed. Try again, or use your password.";
+    if (saved.kind === "gone") {
+      await turnOffQuickSignIn();
+      await refreshQuick();
+      return "Fingerprint sign-in is no longer set up on this phone. Sign in with your password to turn it on again.";
+    }
+    const problem = await signInWith(saved.email, saved.password, true);
+    if (problem === "Invalid email or password.") {
+      await turnOffQuickSignIn();
+      await refreshQuick();
+      return "Your password has changed. Sign in with your new password to turn fingerprint sign-in on again.";
+    }
+    return problem;
+  }, [refreshQuick, signInWith]);
+
+  const turnOnQuick = useCallback(async (): Promise<boolean> => {
+    const kept = held.current;
+    if (!kept) return false;
+    if (!(await turnOnQuickSignIn(kept.email, kept.password))) return false;
+    held.current = null;
+    setOffered(false);
+    await refreshQuick();
+    return true;
+  }, [refreshQuick]);
+
+  const skipQuick = useCallback(async () => {
+    const kept = held.current;
+    held.current = null;
+    setOffered(false);
+    if (kept) await skipQuickSignIn(kept.email);
+  }, []);
+
+  const turnOffQuick = useCallback(async () => {
+    await turnOffQuickSignIn();
+    await refreshQuick();
+  }, [refreshQuick]);
 
   const resendCode = useCallback(async (): Promise<string | null> => {
     const current = phaseRef.current;
@@ -259,8 +353,16 @@ export function StaffSessionProvider({ children }: { children: ReactNode }) {
   }, [check]);
 
   const value = useMemo(
-    () => ({ phase, signIn, resendCode, submitCode, signOut, retry }),
-    [phase, signIn, resendCode, submitCode, signOut, retry],
+    () => ({
+      phase,
+      signIn,
+      resendCode,
+      submitCode,
+      signOut,
+      retry,
+      quick: { offered, readyFor, signIn: quickSignIn, turnOn: turnOnQuick, skip: skipQuick, turnOff: turnOffQuick },
+    }),
+    [phase, signIn, resendCode, submitCode, signOut, retry, offered, readyFor, quickSignIn, turnOnQuick, skipQuick, turnOffQuick],
   );
   return <StaffSessionContext.Provider value={value}>{children}</StaffSessionContext.Provider>;
 }

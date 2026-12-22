@@ -138,6 +138,7 @@ import { Route as V3TradeRouteImport } from './routes/v3/trade'
 import { Route as VerifyIndexRouteImport } from './routes/verify/index'
 import { Route as VerifyCodeRouteImport } from './routes/verify/$code'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable/oauth/consent'
+import { Route as ApiPublicApprovalPromptRouteImport } from './routes/api/public/approval-prompt'
 import { Route as ApiPublicApprovalsRouteImport } from './routes/api/public/approvals'
 import { Route as ApiPublicCallIncomingRouteImport } from './routes/api/public/call-incoming'
 import { Route as ApiPublicCallReachRouteImport } from './routes/api/public/call-reach'
@@ -247,6 +248,7 @@ import { Route as V2HrPerDiemRouteImport } from './routes/v2/hr/per-diem'
 import { Route as V2HrSalaryAdvancesRouteImport } from './routes/v2/hr/salary-advances'
 import { Route as V2HrTimeDeductionsRouteImport } from './routes/v2/hr/time-deductions'
 import { Route as V2QualityIndexRouteImport } from './routes/v2/quality/index'
+import { Route as ApiPublicApprovalPromptTakeRouteImport } from './routes/api/public/approval-prompt.take'
 import { Route as ApiPublicItAccountsIdRouteImport } from './routes/api/public/it-accounts.$id'
 import { Route as ApiPublicSignInCodeVerifyRouteImport } from './routes/api/public/sign-in-code.verify'
 import { Route as ApiPublicSuppliersIdRouteImport } from './routes/api/public/suppliers.$id'
@@ -898,6 +900,11 @@ const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
   path: '/.lovable/oauth/consent',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicApprovalPromptRoute = ApiPublicApprovalPromptRouteImport.update({
+  id: '/api/public/approval-prompt',
+  path: '/api/public/approval-prompt',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicApprovalsRoute = ApiPublicApprovalsRouteImport.update({
   id: '/api/public/approvals',
   path: '/api/public/approvals',
@@ -1466,6 +1473,12 @@ const V2QualityIndexRoute = V2QualityIndexRouteImport.update({
   path: '/v2/quality/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicApprovalPromptTakeRoute =
+  ApiPublicApprovalPromptTakeRouteImport.update({
+    id: '/take',
+    path: '/take',
+    getParentRoute: () => ApiPublicApprovalPromptRoute,
+  } as any)
 const ApiPublicItAccountsIdRoute = ApiPublicItAccountsIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -1618,6 +1631,7 @@ export interface FileRoutesByFullPath {
   '/v3/': typeof V3IndexRoute
   '/verify/': typeof VerifyIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/api/public/approval-prompt': typeof ApiPublicApprovalPromptRouteWithChildren
   '/api/public/approvals': typeof ApiPublicApprovalsRoute
   '/api/public/call-incoming': typeof ApiPublicCallIncomingRoute
   '/api/public/call-reach': typeof ApiPublicCallReachRoute
@@ -1727,6 +1741,7 @@ export interface FileRoutesByFullPath {
   '/v2/hr/time-deductions': typeof V2HrTimeDeductionsRoute
   '/v2/hr/': typeof V2HrIndexRoute
   '/v2/quality/': typeof V2QualityIndexRoute
+  '/api/public/approval-prompt/take': typeof ApiPublicApprovalPromptTakeRoute
   '/api/public/it-accounts/$id': typeof ApiPublicItAccountsIdRoute
   '/api/public/sign-in-code/verify': typeof ApiPublicSignInCodeVerifyRoute
   '/api/public/suppliers/$id': typeof ApiPublicSuppliersIdRoute
@@ -1862,6 +1877,7 @@ export interface FileRoutesByTo {
   '/v3': typeof V3IndexRoute
   '/verify': typeof VerifyIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/api/public/approval-prompt': typeof ApiPublicApprovalPromptRouteWithChildren
   '/api/public/approvals': typeof ApiPublicApprovalsRoute
   '/api/public/call-incoming': typeof ApiPublicCallIncomingRoute
   '/api/public/call-reach': typeof ApiPublicCallReachRoute
@@ -1971,6 +1987,7 @@ export interface FileRoutesByTo {
   '/v2/hr/time-deductions': typeof V2HrTimeDeductionsRoute
   '/v2/hr': typeof V2HrIndexRoute
   '/v2/quality': typeof V2QualityIndexRoute
+  '/api/public/approval-prompt/take': typeof ApiPublicApprovalPromptTakeRoute
   '/api/public/it-accounts/$id': typeof ApiPublicItAccountsIdRoute
   '/api/public/sign-in-code/verify': typeof ApiPublicSignInCodeVerifyRoute
   '/api/public/suppliers/$id': typeof ApiPublicSuppliersIdRoute
@@ -2107,6 +2124,7 @@ export interface FileRoutesById {
   '/v3/': typeof V3IndexRoute
   '/verify/': typeof VerifyIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/api/public/approval-prompt': typeof ApiPublicApprovalPromptRouteWithChildren
   '/api/public/approvals': typeof ApiPublicApprovalsRoute
   '/api/public/call-incoming': typeof ApiPublicCallIncomingRoute
   '/api/public/call-reach': typeof ApiPublicCallReachRoute
@@ -2216,6 +2234,7 @@ export interface FileRoutesById {
   '/v2/hr/time-deductions': typeof V2HrTimeDeductionsRoute
   '/v2/hr/': typeof V2HrIndexRoute
   '/v2/quality/': typeof V2QualityIndexRoute
+  '/api/public/approval-prompt/take': typeof ApiPublicApprovalPromptTakeRoute
   '/api/public/it-accounts/$id': typeof ApiPublicItAccountsIdRoute
   '/api/public/sign-in-code/verify': typeof ApiPublicSignInCodeVerifyRoute
   '/api/public/suppliers/$id': typeof ApiPublicSuppliersIdRoute
@@ -2353,6 +2372,7 @@ export interface FileRouteTypes {
     | '/v3/'
     | '/verify/'
     | '/.lovable/oauth/consent'
+    | '/api/public/approval-prompt'
     | '/api/public/approvals'
     | '/api/public/call-incoming'
     | '/api/public/call-reach'
@@ -2462,6 +2482,7 @@ export interface FileRouteTypes {
     | '/v2/hr/time-deductions'
     | '/v2/hr/'
     | '/v2/quality/'
+    | '/api/public/approval-prompt/take'
     | '/api/public/it-accounts/$id'
     | '/api/public/sign-in-code/verify'
     | '/api/public/suppliers/$id'
@@ -2597,6 +2618,7 @@ export interface FileRouteTypes {
     | '/v3'
     | '/verify'
     | '/.lovable/oauth/consent'
+    | '/api/public/approval-prompt'
     | '/api/public/approvals'
     | '/api/public/call-incoming'
     | '/api/public/call-reach'
@@ -2706,6 +2728,7 @@ export interface FileRouteTypes {
     | '/v2/hr/time-deductions'
     | '/v2/hr'
     | '/v2/quality'
+    | '/api/public/approval-prompt/take'
     | '/api/public/it-accounts/$id'
     | '/api/public/sign-in-code/verify'
     | '/api/public/suppliers/$id'
@@ -2841,6 +2864,7 @@ export interface FileRouteTypes {
     | '/v3/'
     | '/verify/'
     | '/.lovable/oauth/consent'
+    | '/api/public/approval-prompt'
     | '/api/public/approvals'
     | '/api/public/call-incoming'
     | '/api/public/call-reach'
@@ -2950,6 +2974,7 @@ export interface FileRouteTypes {
     | '/v2/hr/time-deductions'
     | '/v2/hr/'
     | '/v2/quality/'
+    | '/api/public/approval-prompt/take'
     | '/api/public/it-accounts/$id'
     | '/api/public/sign-in-code/verify'
     | '/api/public/suppliers/$id'
@@ -3086,6 +3111,7 @@ export interface RootRouteChildren {
   V3IndexRoute: typeof V3IndexRoute
   VerifyIndexRoute: typeof VerifyIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
+  ApiPublicApprovalPromptRoute: typeof ApiPublicApprovalPromptRouteWithChildren
   ApiPublicApprovalsRoute: typeof ApiPublicApprovalsRoute
   ApiPublicCallIncomingRoute: typeof ApiPublicCallIncomingRoute
   ApiPublicCallReachRoute: typeof ApiPublicCallReachRoute
@@ -4103,6 +4129,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DotlovableOauthConsentRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/approval-prompt': {
+      id: '/api/public/approval-prompt'
+      path: '/api/public/approval-prompt'
+      fullPath: '/api/public/approval-prompt'
+      preLoaderRoute: typeof ApiPublicApprovalPromptRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/approvals': {
       id: '/api/public/approvals'
       path: '/api/public/approvals'
@@ -4866,6 +4899,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof V2QualityIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/approval-prompt/take': {
+      id: '/api/public/approval-prompt/take'
+      path: '/take'
+      fullPath: '/api/public/approval-prompt/take'
+      preLoaderRoute: typeof ApiPublicApprovalPromptTakeRouteImport
+      parentRoute: typeof ApiPublicApprovalPromptRoute
+    }
     '/api/public/it-accounts/$id': {
       id: '/api/public/it-accounts/$id'
       path: '/$id'
@@ -4896,6 +4936,20 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface ApiPublicApprovalPromptRouteChildren {
+  ApiPublicApprovalPromptTakeRoute: typeof ApiPublicApprovalPromptTakeRoute
+}
+
+const ApiPublicApprovalPromptRouteChildren: ApiPublicApprovalPromptRouteChildren =
+  {
+    ApiPublicApprovalPromptTakeRoute: ApiPublicApprovalPromptTakeRoute,
+  }
+
+const ApiPublicApprovalPromptRouteWithChildren =
+  ApiPublicApprovalPromptRoute._addFileChildren(
+    ApiPublicApprovalPromptRouteChildren,
+  )
 
 interface ApiPublicItAccountsRouteChildren {
   ApiPublicItAccountsIdRoute: typeof ApiPublicItAccountsIdRoute
@@ -5060,6 +5114,7 @@ const rootRouteChildren: RootRouteChildren = {
   V3IndexRoute: V3IndexRoute,
   VerifyIndexRoute: VerifyIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
+  ApiPublicApprovalPromptRoute: ApiPublicApprovalPromptRouteWithChildren,
   ApiPublicApprovalsRoute: ApiPublicApprovalsRoute,
   ApiPublicCallIncomingRoute: ApiPublicCallIncomingRoute,
   ApiPublicCallReachRoute: ApiPublicCallReachRoute,

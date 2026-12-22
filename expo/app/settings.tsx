@@ -12,6 +12,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { PhotoChanger } from "@/components/settings/PhotoChanger";
+import { QuickSignInCard } from "@/components/settings/QuickSignInCard";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
@@ -123,6 +124,7 @@ export default function SettingsScreen() {
 
   const header = (
     <View className="gap-item">
+      <QuickSignInCard />
       {state.kind === "loading" ? (
         <View accessibilityLabel="Loading your settings" className="gap-item">
           <View className="min-h-[200px] rounded-card bg-muted" />

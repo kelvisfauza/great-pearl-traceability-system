@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { useEffect, useRef } from "react";
 import { Platform } from "react-native";
 
+import { openSentApproval } from "@/components/home/ApprovalPrompt";
 import { useToast } from "@/components/ui/Toast";
 import { lockCallAllowed, openLockCallSetting } from "@/lib/lock-call";
 import { useNotificationPermission } from "@/lib/os/notifications";
@@ -52,6 +53,12 @@ export function PushDevice() {
     const open = (response: Notifications.NotificationResponse | null) => {
       if (!response || opened.current === response.notification.request.identifier) return;
       const data = response.notification.request.content.data as Record<string, unknown> | null;
+      // An approval started on the website: its screen opens here to finish it.
+      if (data?.["type"] === "approval" && typeof data["ref"] === "string") {
+        opened.current = response.notification.request.identifier;
+        openSentApproval(router, data["ref"]);
+        return;
+      }
       if (data?.["type"] !== "message" || typeof data["conversationId"] !== "string") return;
       opened.current = response.notification.request.identifier;
       router.push({ pathname: "/message-thread", params: { id: data["conversationId"] } });
