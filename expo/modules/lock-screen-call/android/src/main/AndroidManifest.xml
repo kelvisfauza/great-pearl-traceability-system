@@ -1,0 +1,16 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Lets an incoming call open its screen over the lock screen, as phone and messaging apps do. -->
+  <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+
+  <application>
+    <!-- Receives the call alert first (the notifications module's own service has priority -1), hands it on
+         unchanged, then opens the call screen when the phone is locked. -->
+    <service
+      android:name=".CallScreenMessagingService"
+      android:exported="false">
+      <intent-filter android:priority="1">
+        <action android:name="com.google.firebase.MESSAGING_EVENT" />
+      </intent-filter>
+    </service>
+  </application>
+</manifest>

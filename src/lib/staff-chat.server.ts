@@ -11,6 +11,7 @@ import type {
   AnswerCallOutput,
   AttachmentLinkOutput,
   CallDeskOutput,
+  CallReachOutput,
   CallStateOutput,
   ChatDeskOutput,
   ChatPeopleOutput,
@@ -44,8 +45,11 @@ import {
   lastSeenLabel,
   messageProblem,
   messageText,
+  offlineCallWords,
   RING_WINDOW_MS,
+  asCallReach,
   type CallOutcome,
+  type CallReach,
 } from "./staffChat";
 
 type Client = SupabaseClient<Database>;
@@ -483,18 +487,58 @@ export async function incomingCall(supabase: Client, userId: string, now: Date =
   return { call: { id: row.id, callerId: row.caller_id, name, video: row.call_type === "video" }, group: null };
 }
 
-export async function placeCall(supabase: Client, userId: string, other: string, now: Date = new Date(), video = false): Promise<z.infer<typeof PlaceCallOutput>> {
+/**
+ * Whether a colleague can be rung at all. Asked with the server's own key, because nobody may read a colleague's
+ * devices; it answers one word. A failed read is null, and the call then goes ahead as before.
+ */
+export async function callReach(other: string): Promise<CallReach | null> {
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await supabaseAdmin.rpc("staff_call_reach" as never, { _user_id: other } as never);
+    return error ? null : asCallReach(data);
+  } catch {
+    return null;
+  }
+}
+
+/** For the website's caller: the same answer, with the words to show when the colleague is offline. */
+export async function callReachFor(supabase: Client, userId: string, other: string): Promise<z.infer<typeof CallReachOutput>> {
+  const [, person, reach] = await Promise.all([requireActiveStaff(supabase, userId), colleague(supabase, userId, other), callReach(other)]);
+  return { reach, message: reach === "offline" ? offlineCallWords(person.name) : null };
+}
+
+export async function placeCall(
+  supabase: Client,
+  userId: string,
+  other: string,
+  now: Date = new Date(),
+  video = false,
+  reachOf: (other: string) => Promise<CallReach | null> = callReach,
+): Promise<z.infer<typeof PlaceCallOutput>> {
   const kind = video ? "video" : "audio";
   const since = new Date(now.getTime() - RING_WINDOW_MS).toISOString();
   // The three checks are asked for together, so the colleague's phone starts ringing sooner; all must pass before anything is saved.
-  const [me, person, { data: ringing, error: busyError }] = await Promise.all([
+  const [me, person, { data: ringing, error: busyError }, reach] = await Promise.all([
     requireActiveStaff(supabase, userId),
     colleague(supabase, userId, other),
     supabase.from("call_sessions").select("id").or(`caller_id.eq.${userId},callee_id.eq.${userId}`).eq("status", "ringing").gte("started_at", since).limit(1),
+    reachOf(other),
   ]);
   const none = { callId: null, me: userId, name: person.name, iceServers: [] };
   if (busyError) throw busyError;
   if (ringing && ringing.length > 0) return { ok: false, message: "You already have a call ringing. Finish it first.", ...none };
+
+  // Signed in nowhere: nothing can ring, so the caller is told at once instead of waiting through a ring.
+  // The try is still written down as a missed call, so the colleague sees it when they are back.
+  if (reach === "offline") {
+    try {
+      const tried = await supabase.from("call_sessions").insert({ caller_id: userId, callee_id: other, call_type: kind, status: "missed", caller_name: me.name, ended_at: now.toISOString() }).select(CALL_COLUMNS).single();
+      if (!tried.error && tried.data) await noteCall(supabase, userId, tried.data);
+    } catch {
+      // The caller is told either way.
+    }
+    return { ok: false, offline: true, message: offlineCallWords(person.name), ...none };
+  }
 
   const { data: saved, error } = await supabase.from("call_sessions").insert({ caller_id: userId, callee_id: other, call_type: kind, status: "ringing", caller_name: me.name }).select("id").single();
   if (error) throw error;
@@ -506,7 +550,7 @@ export async function placeCall(supabase: Client, userId: string, other: string,
     pushToPeople([other], { kind: "call", callId: saved.id, from: me.name, video, group: false }),
     iceServers(supabase),
   ]);
-  return { ok: true, message: "Calling.", callId: saved.id, me: userId, name: person.name, iceServers: servers };
+  return { ok: true, message: "Calling.", callId: saved.id, me: userId, name: person.name, iceServers: servers, ...(reach ? { reach } : {}) };
 }
 
 async function callRow(supabase: Client, userId: string, id: string) {

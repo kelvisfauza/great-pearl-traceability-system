@@ -37,6 +37,9 @@ export const ApprovalItem = z.object({
   // Set for a loan request: approving puts this amount in the borrower's wallet at once, so the phone
   // shows it and asks once more, then sends it back with the decision.
   loan: z.object({ receives: z.number(), borrower: z.string() }).nullable().default(null),
+  // Words the phone shows before the approval is sent, with a second tap to confirm: set when approving sets
+  // something off at once that cannot be taken back, such as texting new prices to every supplier.
+  confirm: z.string().nullable().default(null),
   facts: z.array(z.object({ label: z.string(), value: z.string() })),
 });
 

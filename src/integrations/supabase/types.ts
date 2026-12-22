@@ -10666,6 +10666,8 @@ export type Database = {
           kyarumba_ordinary: number | null
           kyarumba_sorted: number | null
           kyarumba_undergrades: number | null
+          notify_claimed_at: string | null
+          notify_summary: Json | null
           notify_suppliers: boolean | null
           parchment_premium: number | null
           parchment_price: number | null
@@ -10708,6 +10710,8 @@ export type Database = {
           kyarumba_ordinary?: number | null
           kyarumba_sorted?: number | null
           kyarumba_undergrades?: number | null
+          notify_claimed_at?: string | null
+          notify_summary?: Json | null
           notify_suppliers?: boolean | null
           parchment_premium?: number | null
           parchment_price?: number | null
@@ -10749,6 +10753,8 @@ export type Database = {
           kyarumba_ordinary?: number | null
           kyarumba_sorted?: number | null
           kyarumba_undergrades?: number | null
+          notify_claimed_at?: string | null
+          notify_summary?: Json | null
           notify_suppliers?: boolean | null
           parchment_premium?: number | null
           parchment_price?: number | null
@@ -21953,6 +21959,7 @@ export type Database = {
         }
         Returns: Json
       }
+      staff_call_reach: { Args: { _user_id: string }; Returns: string }
       submit_legacy_store_clearance: {
         Args: { p: Json }
         Returns: {

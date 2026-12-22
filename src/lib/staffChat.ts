@@ -169,3 +169,14 @@ export function groupCallProblem(me: string, others: string[]): string | null {
   if (unique.size + 1 > GROUP_CALL_LIMIT) return `A group call can have at most ${GROUP_CALL_LIMIT} people.`;
   return null;
 }
+
+// ---- Reaching a colleague ----
+
+/** Whether a colleague can be rung right now: using the system, signed in on a phone that rings while closed, or neither. */
+export type CallReach = "online" | "phone" | "offline";
+export const asCallReach = (value: unknown): CallReach | null => (value === "online" || value === "phone" || value === "offline" ? value : null);
+
+/** What the caller is told instead of a ring that nobody could hear. */
+export function offlineCallWords(name: string): string {
+  return `${name.trim() || "This colleague"} is offline: not signed in on any phone or computer right now, so the call cannot ring. They will see that you tried to call.`;
+}

@@ -97,3 +97,9 @@ export function unreadAlert(seen: number | null, unread: number): string | null 
   if (unread <= 0 || (seen !== null && unread <= seen)) return null;
   return unread === 1 ? "You have 1 unread message" : `You have ${unread} unread messages`;
 }
+
+/** What the caller is told when nobody picked up. A phone rung while its app was closed may never have got the ring. */
+export function noAnswerLine(name: string, reach: string | null | undefined): string {
+  if (reach === "phone") return `${name} did not answer. Their phone may be off or without internet. Please try again later.`;
+  return `${name} did not answer. Please try again later.`;
+}

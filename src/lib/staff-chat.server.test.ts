@@ -143,15 +143,29 @@ describe("phone group calls", () => {
 describe("phone voice calls", () => {
   it("starts a voice call as the caller and returns the relay addresses", async () => {
     const db = fake();
-    const placed = await placeCall(db.client, ME, ALEX);
+    const placed = await placeCall(db.client, ME, ALEX, new Date(), false, async () => "online");
     expect(placed).toMatchObject({ ok: true, callId: CALL, name: "Alex Practice" });
     expect(placed.iceServers.at(-1)).toEqual({ urls: ["turn:relay.example:3478"], username: "u", credential: "c" });
     expect(db.inserts[0]).toEqual({ table: "call_sessions", value: { caller_id: ME, callee_id: ALEX, call_type: "audio", status: "ringing", caller_name: "Practice Me" } });
   });
 
+  it("tells the caller a colleague is offline instead of ringing, and notes the try as a missed call", async () => {
+    const db = fake();
+    const placed = await placeCall(db.client, ME, ALEX, new Date("2026-12-22T19:00:00Z"), false, async () => "offline");
+    expect(placed).toMatchObject({ ok: false, offline: true, callId: null });
+    expect(placed.message).toMatch(/Alex Practice is offline/);
+    expect(db.inserts[0]).toMatchObject({ table: "call_sessions", value: { status: "missed", callee_id: ALEX } });
+    expect(db.inserts.some((entry) => entry.table === "call_sessions" && (entry.value as { status?: string }).status === "ringing")).toBe(false);
+  });
+
+  it("rings a colleague who is signed in on a phone, and says how they are reached", async () => {
+    const placed = await placeCall(fake().client, ME, ALEX, new Date(), false, async () => "phone");
+    expect(placed).toMatchObject({ ok: true, callId: CALL, reach: "phone" });
+  });
+
   it("does not start a second call while one is ringing, or a call to oneself", async () => {
     const db = fake({ ringing: true });
-    expect(await placeCall(db.client, ME, ALEX)).toMatchObject({ ok: false, callId: null });
+    expect(await placeCall(db.client, ME, ALEX, new Date(), false, async () => "online")).toMatchObject({ ok: false, callId: null });
     expect(db.inserts).toHaveLength(0);
     await expect(placeCall(fake().client, ME, ME)).rejects.toMatchObject({ status: 400 });
   });

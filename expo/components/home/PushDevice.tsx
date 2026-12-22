@@ -1,8 +1,11 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Notifications from "expo-notifications";
 import { useRouter } from "expo-router";
 import { useEffect, useRef } from "react";
 import { Platform } from "react-native";
 
+import { useToast } from "@/components/ui/Toast";
+import { lockCallAllowed, openLockCallSetting } from "@/lib/lock-call";
 import { useNotificationPermission } from "@/lib/os/notifications";
 import { registerThisPhone, watchPushAddress } from "@/lib/push";
 import { useStaffSession } from "@/lib/staff-session";
@@ -12,18 +15,37 @@ import { useStaffSession } from "@/lib/staff-session";
  * notifications, the phone's push address is saved for them. A tap on a message alert opens that conversation;
  * a tap on a ringing call opens the app, where the call is waiting to be answered.
  */
+const LOCK_ASKED_KEY = "lock-call-asked";
+const LOCK_ASK_TIMES = 3;
+
 export function PushDevice() {
   const { phase } = useStaffSession();
   const { allowed } = useNotificationPermission();
   const router = useRouter();
   const ready = phase.kind === "ready";
   const opened = useRef<string | null>(null);
+  const askedForLockScreen = useRef(false);
+  const toast = useToast();
 
   useEffect(() => {
     if (!ready || !allowed) return;
     void registerThisPhone();
     return watchPushAddress();
   }, [ready, allowed]);
+
+  // Newer Android phones ask before an app may open a screen over the lock. Without it a call on a locked
+  // phone shows only as an alert, so the person is pointed to the setting, a few times at most.
+  useEffect(() => {
+    if (!ready || !allowed || askedForLockScreen.current) return;
+    askedForLockScreen.current = true;
+    void (async () => {
+      if ((await lockCallAllowed()) !== false) return;
+      const asked = Number(await AsyncStorage.getItem(LOCK_ASKED_KEY).catch(() => null)) || 0;
+      if (asked >= LOCK_ASK_TIMES) return;
+      await AsyncStorage.setItem(LOCK_ASKED_KEY, String(asked + 1)).catch(() => undefined);
+      toast.show({ message: "Allow full-screen alerts so a call shows on your locked phone.", symbol: "phone", action: { label: "Allow", onPress: openLockCallSetting }, duration: 9000 });
+    })();
+  }, [ready, allowed, toast]);
 
   useEffect(() => {
     if (!ready || Platform.OS === "web") return;

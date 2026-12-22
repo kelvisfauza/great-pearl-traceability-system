@@ -1,0 +1,37 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.lockscreencall'
+version = '1.0.0'
+
+android {
+  namespace "expo.modules.lockscreencall"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+  lintOptions {
+    abortOnError false
+  }
+}
+
+// The call alert is received by the notifications module's own service, which this module extends. That module
+// is linked either as a project (built from source) or as its prebuilt library, so both are handled; it is only
+// needed to compile, because the app always ships it.
+def notificationsProject = findProject(':expo-notifications')
+def notificationsVersion = new groovy.json.JsonSlurper()
+  .parse(new File(rootProject.projectDir, '../node_modules/expo-notifications/package.json')).version
+
+dependencies {
+  implementation 'androidx.core:core:1.13.1'
+  compileOnly 'com.google.firebase:firebase-messaging:25.0.1'
+  // A push message's own parent type lives here; needed only to compile.
+  compileOnly 'com.google.android.gms:play-services-basement:18.3.0'
+  if (notificationsProject != null) {
+    compileOnly notificationsProject
+  } else {
+    compileOnly "host.exp.exponent:expo.modules.notifications:${notificationsVersion}"
+  }
+}

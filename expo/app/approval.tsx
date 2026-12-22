@@ -16,7 +16,7 @@ import { readable } from "@/lib/layout";
 import { useStaffSession } from "@/lib/staff-session";
 import { space, useThemeColors } from "@/lib/theme";
 
-type Step = "view" | "reject" | "confirmApprove" | "confirmLoan" | "pay";
+type Step = "view" | "reject" | "confirmApprove" | "confirmLoan" | "confirmNotice" | "pay";
 type Provider = "gosente" | "yo" | "cash";
 const PROVIDERS: readonly { value: Provider; label: string }[] = [
   { value: "gosente", label: "GosentePay" },
@@ -98,7 +98,7 @@ export default function ApprovalScreen() {
         return;
       }
       success();
-      toast.show({ message: result.message, duration: paying || item.loan ? 9000 : 4000 });
+      toast.show({ message: result.message, duration: paying || item.loan || item.confirm ? 9000 : 4000 });
       removeApproval(item.ref);
       if (router.canGoBack()) router.back();
       else router.replace("/approvals");
@@ -350,6 +350,28 @@ export default function ApprovalScreen() {
                   </Pressable>
                 </View>
               </>
+            ) : step === "confirmNotice" && item.confirm ? (
+              <>
+                <Text className="mb-item">{item.confirm}</Text>
+                <View className="flex-row gap-item">
+                  <Button variant="ghost" className="min-h-[48px] flex-1" disabled={busy !== null} onPress={() => setStep("view")}>
+                    Cancel
+                  </Button>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Yes, ${item.approveLabel.toLowerCase()}`}
+                    disabled={busy !== null}
+                    onPress={() => void decide("approve")}
+                    className="min-h-[48px] flex-1 items-center justify-center rounded-control bg-primary px-4 active:bg-primary/90"
+                  >
+                    {busy === "approve" ? (
+                      <ActivityIndicator color={colors.primaryForeground} />
+                    ) : (
+                      <Text className="text-center font-body-semibold text-primary-foreground">Yes, approve</Text>
+                    )}
+                  </Pressable>
+                </View>
+              </>
             ) : step === "confirmApprove" ? (
               <>
                 <Text className="mb-item">Approving removes this record for good. This cannot be undone.</Text>
@@ -403,6 +425,7 @@ export default function ApprovalScreen() {
                       if (item.pay) setStep("pay");
                       else if (item.loan) setStep("confirmLoan");
                       else if (item.approveIsPermanent) setStep("confirmApprove");
+                      else if (item.confirm) setStep("confirmNotice");
                       else void decide("approve");
                     }}
                     className="min-h-[48px] flex-1 items-center justify-center rounded-control bg-primary px-4 active:bg-primary/90"

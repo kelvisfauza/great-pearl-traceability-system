@@ -140,6 +140,7 @@ import { Route as VerifyCodeRouteImport } from './routes/verify/$code'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable/oauth/consent'
 import { Route as ApiPublicApprovalsRouteImport } from './routes/api/public/approvals'
 import { Route as ApiPublicCallIncomingRouteImport } from './routes/api/public/call-incoming'
+import { Route as ApiPublicCallReachRouteImport } from './routes/api/public/call-reach'
 import { Route as ApiPublicCallStateRouteImport } from './routes/api/public/call-state'
 import { Route as ApiPublicCallsRouteImport } from './routes/api/public/calls'
 import { Route as ApiPublicChatRouteImport } from './routes/api/public/chat'
@@ -907,6 +908,11 @@ const ApiPublicCallIncomingRoute = ApiPublicCallIncomingRouteImport.update({
   path: '/api/public/call-incoming',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCallReachRoute = ApiPublicCallReachRouteImport.update({
+  id: '/api/public/call-reach',
+  path: '/api/public/call-reach',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicCallStateRoute = ApiPublicCallStateRouteImport.update({
   id: '/api/public/call-state',
   path: '/api/public/call-state',
@@ -1614,6 +1620,7 @@ export interface FileRoutesByFullPath {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/approvals': typeof ApiPublicApprovalsRoute
   '/api/public/call-incoming': typeof ApiPublicCallIncomingRoute
+  '/api/public/call-reach': typeof ApiPublicCallReachRoute
   '/api/public/call-state': typeof ApiPublicCallStateRoute
   '/api/public/calls': typeof ApiPublicCallsRoute
   '/api/public/chat': typeof ApiPublicChatRoute
@@ -1857,6 +1864,7 @@ export interface FileRoutesByTo {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/approvals': typeof ApiPublicApprovalsRoute
   '/api/public/call-incoming': typeof ApiPublicCallIncomingRoute
+  '/api/public/call-reach': typeof ApiPublicCallReachRoute
   '/api/public/call-state': typeof ApiPublicCallStateRoute
   '/api/public/calls': typeof ApiPublicCallsRoute
   '/api/public/chat': typeof ApiPublicChatRoute
@@ -2101,6 +2109,7 @@ export interface FileRoutesById {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/approvals': typeof ApiPublicApprovalsRoute
   '/api/public/call-incoming': typeof ApiPublicCallIncomingRoute
+  '/api/public/call-reach': typeof ApiPublicCallReachRoute
   '/api/public/call-state': typeof ApiPublicCallStateRoute
   '/api/public/calls': typeof ApiPublicCallsRoute
   '/api/public/chat': typeof ApiPublicChatRoute
@@ -2346,6 +2355,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/api/public/approvals'
     | '/api/public/call-incoming'
+    | '/api/public/call-reach'
     | '/api/public/call-state'
     | '/api/public/calls'
     | '/api/public/chat'
@@ -2589,6 +2599,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/api/public/approvals'
     | '/api/public/call-incoming'
+    | '/api/public/call-reach'
     | '/api/public/call-state'
     | '/api/public/calls'
     | '/api/public/chat'
@@ -2832,6 +2843,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/api/public/approvals'
     | '/api/public/call-incoming'
+    | '/api/public/call-reach'
     | '/api/public/call-state'
     | '/api/public/calls'
     | '/api/public/chat'
@@ -3076,6 +3088,7 @@ export interface RootRouteChildren {
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiPublicApprovalsRoute: typeof ApiPublicApprovalsRoute
   ApiPublicCallIncomingRoute: typeof ApiPublicCallIncomingRoute
+  ApiPublicCallReachRoute: typeof ApiPublicCallReachRoute
   ApiPublicCallStateRoute: typeof ApiPublicCallStateRoute
   ApiPublicCallsRoute: typeof ApiPublicCallsRoute
   ApiPublicChatRoute: typeof ApiPublicChatRoute
@@ -4104,6 +4117,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicCallIncomingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/call-reach': {
+      id: '/api/public/call-reach'
+      path: '/api/public/call-reach'
+      fullPath: '/api/public/call-reach'
+      preLoaderRoute: typeof ApiPublicCallReachRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/call-state': {
       id: '/api/public/call-state'
       path: '/api/public/call-state'
@@ -5042,6 +5062,7 @@ const rootRouteChildren: RootRouteChildren = {
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiPublicApprovalsRoute: ApiPublicApprovalsRoute,
   ApiPublicCallIncomingRoute: ApiPublicCallIncomingRoute,
+  ApiPublicCallReachRoute: ApiPublicCallReachRoute,
   ApiPublicCallStateRoute: ApiPublicCallStateRoute,
   ApiPublicCallsRoute: ApiPublicCallsRoute,
   ApiPublicChatRoute: ApiPublicChatRoute,

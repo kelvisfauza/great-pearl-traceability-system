@@ -715,6 +715,26 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
       toast({ title: 'Already in a call', variant: 'destructive' });
       return;
     }
+    // A colleague signed in nowhere cannot be rung: say so now instead of ringing for 30 seconds.
+    // A check that fails lets the call go ahead as before.
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session?.access_token) {
+        const answer = await fetch('/api/public/call-reach', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+          body: JSON.stringify({ userId: calleeAuthId }),
+          signal: AbortSignal.timeout(4000),
+        });
+        const found = answer.ok ? await answer.json() as { reach?: string | null; message?: string | null } : null;
+        if (found?.reach === 'offline') {
+          toast({ title: `${calleeName || 'This colleague'} is offline`, description: found.message ?? 'They are not signed in right now, so the call cannot ring.' });
+          return;
+        }
+      }
+    } catch (e) {
+      console.warn('[call] reach check failed', e);
+    }
     const localStream = await acquireLocalStream(type);
     if (!localStream) return;
     const { data, error } = await supabase

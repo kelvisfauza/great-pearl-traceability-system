@@ -528,6 +528,17 @@ export function getCallDesk(): Promise<GetCallDeskOutput> {
   return api.get<GetCallDeskOutput>(`/api/public/calls`);
 }
 
+export interface GetCallReachInput {
+  userId: string;
+}
+export interface GetCallReachOutput {
+  reach: ("online" | "phone" | "offline" | "__unknown__") | null;
+  message: string | null;
+}
+export function getCallReach(input: GetCallReachInput): Promise<GetCallReachOutput> {
+  return api.post<GetCallReachOutput>(`/api/public/call-reach`, input).then((data) => _knownEnums(data, {"props":{"reach":{"anyOf":{"string":{"enum":["online","phone","offline"]}}}}}) as GetCallReachOutput);
+}
+
 export interface GetCallStateInput {
   id: string;
 }
@@ -2243,6 +2254,7 @@ export interface ListPendingApprovalsOutput {
       receives: number;
       borrower: string;
     } | null;
+    confirm: string | null;
     facts: {
       label: string;
       value: string;
@@ -2481,9 +2493,11 @@ export interface PlaceCallOutput {
     username?: string;
     credential?: string;
   }[];
+  offline?: boolean;
+  reach?: "online" | "phone" | "__unknown__";
 }
 export function placeCall(input: PlaceCallInput): Promise<PlaceCallOutput> {
-  return api.post<PlaceCallOutput>(`/api/public/calls`, input);
+  return api.post<PlaceCallOutput>(`/api/public/calls`, input).then((data) => _knownEnums(data, {"props":{"reach":{"enum":["online","phone"]}}}) as PlaceCallOutput);
 }
 
 export interface ReceiveLabSampleInput {

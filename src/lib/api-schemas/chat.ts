@@ -96,7 +96,14 @@ export const PlaceCallOutput = z.object({
   me: z.uuid(),
   name: z.string(),
   iceServers: z.array(IceServer),
+  // True when nothing was rung because the colleague is signed in nowhere; message says so.
+  offline: z.boolean().optional(),
+  // How the colleague is being reached: "online" in the system now, "phone" rung while its app is closed.
+  reach: z.enum(["online", "phone"]).optional(),
 });
+
+export const CallReachInput = z.object({ userId: z.uuid() });
+export const CallReachOutput = z.object({ reach: z.enum(["online", "phone", "offline"]).nullable(), message: z.string().nullable() });
 
 export const CallIdInput = z.object({ id: z.uuid() });
 export const AnswerCallOutput = z.object({ ok: z.boolean(), message: z.string(), me: z.uuid(), iceServers: z.array(IceServer) });

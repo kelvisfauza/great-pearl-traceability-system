@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
-import { callClock, callLine, chatTime, RING_FOR_MS, ringsBack, readCandidate, readDescription, signalPayload, unreadAlert } from "./call-signal";
+import { callClock, callLine, chatTime, noAnswerLine, RING_FOR_MS, ringsBack, readCandidate, readDescription, signalPayload, unreadAlert } from "./call-signal";
 
 describe("connecting a call with the website", () => {
   it("reads an offer the way the website sends it", () => {
@@ -68,5 +68,13 @@ describe("waiting for a colleague to answer", () => {
     expect(ringsBack("connecting", true)).toBe(false);
     expect(ringsBack("talking", true)).toBe(false);
     expect(ringsBack("ringing", false)).toBe(false);
+  });
+});
+
+describe("when nobody answers", () => {
+  it("says the phone may be off when the colleague was only reachable on a closed phone", () => {
+    expect(noAnswerLine("Alex", "phone")).toBe("Alex did not answer. Their phone may be off or without internet. Please try again later.");
+    expect(noAnswerLine("Alex", "online")).toBe("Alex did not answer. Please try again later.");
+    expect(noAnswerLine("Alex", undefined)).toBe("Alex did not answer. Please try again later.");
   });
 });

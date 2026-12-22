@@ -1,0 +1,7 @@
+{
+  "name": "lock-screen-call",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Opens the app's call screen over the lock screen when a call arrives on a locked Android phone.",
+  "main": "index.ts"
+}

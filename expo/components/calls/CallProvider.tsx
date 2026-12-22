@@ -5,12 +5,13 @@ import { useToast } from "@/components/ui/Toast";
 import { alerts } from "@/lib/alerts";
 import { answerCall, finishCall, getCallState, getGroupCallState, getIncomingCall, joinGroupCall, leaveGroupCall, placeCall, startGroupCall as startGroupCallOnServer } from "@/lib/api.gen";
 import { CallLink } from "@/lib/call-link";
-import { callLine, type CallPhase, RING_FOR_MS, ringsBack } from "@/lib/call-signal";
+import { callLine, type CallPhase, noAnswerLine, RING_FOR_MS, ringsBack } from "@/lib/call-signal";
 import type { IceServer, StreamLike } from "@/lib/call-types";
 import { useDoorbell } from "@/lib/doorbell";
 import { failureWords } from "@/lib/failure";
 import { GroupLink } from "@/lib/group-link";
 import { impact } from "@/lib/haptics";
+import { showOverLock } from "@/lib/lock-call";
 import type { NotificationEvent, Planned } from "@/lib/os/notifications";
 import { useStaffSession } from "@/lib/staff-session";
 import { rtc } from "@/lib/webrtc";
@@ -107,6 +108,15 @@ export function CallProvider({ children }: { children: ReactNode }) {
   const busy = () => !!activeRef.current || !!groupRef.current || !!incomingRef.current;
 
   alerts.useSchedule(planned, { scope: "calls" });
+
+  // On a locked Android phone the call screen shows over the lock only while a call rings or is in progress;
+  // the moment there is none, the lock is back. Null means the phone may have opened it itself for a call.
+  const overLock = useRef<boolean | null>(null);
+  const lockScreen = useCallback((on: boolean) => {
+    if (overLock.current === on) return;
+    overLock.current = on;
+    showOverLock(on);
+  }, []);
 
   const say = useCallback((message: string) => toast.show({ message, symbol: "phone" }), [toast]);
 
@@ -248,7 +258,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
           link.current?.close(true);
           close(id, "missed");
           clear();
-          say(`${person.name} did not answer. Please try again later.`);
+          say(noAnswerLine(person.name, placed.reach));
         }, RING_FOR_MS);
         await connect({ id, me: placed.me, peer: person.userId, name: person.name, caller: true, iceServers: placed.iceServers }, stream);
       })();
@@ -518,6 +528,8 @@ export function CallProvider({ children }: { children: ReactNode }) {
           : found.group
             ? { group: true, id: found.group.id, from: found.group.hostId, name: found.group.name, title: found.group.title, video: found.group.video }
             : null;
+        // Nothing is ringing and no call is on: a phone opened over its lock for a call gets the lock back.
+        if (!stopped && !next && !busy()) lockScreen(false);
         if (stopped || !next || handled.current.has(next.id) || busy()) return;
         handled.current.add(next.id);
         setIncoming(next);
@@ -532,14 +544,27 @@ export function CallProvider({ children }: { children: ReactNode }) {
     void look();
     lookNow.current = () => void look();
     const timer = setInterval(() => void look(), LOOK_EVERY);
-    const subscription = AppState.addEventListener("change", (state) => state === "active" && void look());
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state !== "active") return;
+      // The phone may have brought the app up over the lock for a call while it was away.
+      overLock.current = null;
+      void look();
+    });
     return () => {
       stopped = true;
       lookNow.current = () => undefined;
       clearInterval(timer);
       subscription.remove();
     };
-  }, [ready, email]);
+  }, [ready, email, lockScreen]);
+
+  const onCall = !!incoming || !!active || !!group;
+  const settled = phase.kind !== "loading";
+  useEffect(() => {
+    if (onCall) lockScreen(true);
+    // The call is over, or nobody is signed in to take one.
+    else if (overLock.current === true || (settled && !ready)) lockScreen(false);
+  }, [onCall, ready, settled, lockScreen]);
 
   // Stops ringing when the caller gives up before this person answers.
   const incomingId = incoming?.id ?? null;

@@ -4,12 +4,22 @@ import { compactLegacyPriceSms } from '../_shared/compact-price-sms.ts'
 import { requireInternalOrAdmin } from "../_shared/internal-auth.ts";
 import { registeredPhone } from '../_shared/message-policy.ts';
 import { z } from 'npm:zod@3';
+import { announceApprovedPrices } from './announce.ts';
 
 // One-off / on-demand resender for failed price_update SMS.
 // Sends directly via YoolaSMS using LOCAL Uganda format (07XXXXXXXX),
 // which is the format the account accepts (+256 is rejected as international).
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
+
+  let body: Record<string, unknown> = {}
+  try { body = await req.json() } catch { /* no body */ }
+  // Announcing prices an administrator approved a moment ago (the phone's approval): its own stricter checks.
+  if ('announceRequestId' in body) {
+    const announce = z.object({ announceRequestId: z.string().uuid() }).strict().safeParse(body);
+    if (!announce.success) return new Response(JSON.stringify({ ok: false, error: 'Choose an approved price request.' }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    return announceApprovedPrices(req, announce.data.announceRequestId, corsHeaders);
+  }
 
   const accessDenied = await requireInternalOrAdmin(req, corsHeaders);
   if (accessDenied) return accessDenied;
@@ -26,8 +36,6 @@ Deno.serve(async (req) => {
       })
     }
 
-    let body: Record<string, unknown> = {}
-    try { body = await req.json() } catch { /* no body */ }
     const parsed = z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), dry_run: z.boolean().optional() }).strict().safeParse(body);
     if (!parsed.success) return new Response(JSON.stringify({ ok: false, error: 'Choose a valid date and dry-run option.' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     const day = typeof body.date === 'string' ? body.date : new Date().toISOString().slice(0, 10)

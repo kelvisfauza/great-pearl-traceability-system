@@ -66,7 +66,7 @@ export const Route = createFileRoute("/api/public/staff-home")({
             if (providers.error) throw providers.error;
 
             const head = { count: "exact", head: true } as const;
-            const [loans, instant, edits, deletions] = who.isAdmin
+            const [loans, instant, edits, deletions, prices] = who.isAdmin
               ? await Promise.all([
                   supabase.from("loans").select("id", head).eq("status", "pending_admin"),
                   supabase
@@ -76,9 +76,10 @@ export const Route = createFileRoute("/api/public/staff-home")({
                     .eq("payment_provider", "gosente"),
                   supabase.from("edit_requests").select("id", head).eq("status", "pending"),
                   supabase.from("deletion_requests").select("id", head).eq("status", "pending"),
+                  supabase.from("price_approval_requests").select("id", head).eq("status", "pending"),
                 ])
-              : [null, null, null, null];
-            for (const result of [loans, instant, edits, deletions]) {
+              : [null, null, null, null, null];
+            for (const result of [loans, instant, edits, deletions, prices]) {
               if (result?.error) throw result.error;
             }
 
@@ -97,6 +98,7 @@ export const Route = createFileRoute("/api/public/staff-home")({
                 instant: instant?.count ?? 0,
                 edits: edits?.count ?? 0,
                 deletions: deletions?.count ?? 0,
+                prices: prices?.count ?? 0,
               },
               today,
             );

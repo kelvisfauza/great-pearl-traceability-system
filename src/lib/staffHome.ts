@@ -20,6 +20,8 @@ export interface QueueCounts {
   instant: number;
   edits: number;
   deletions: number;
+  /** Buying-price requests waiting for an administrator. */
+  prices?: number;
 }
 
 export interface ApprovalQueue {
@@ -48,6 +50,7 @@ export function approvalQueues(
       { key: "edits", label: "Edit requests", count: counts.edits },
       { key: "deletions", label: "Deletion requests", count: counts.deletions },
       { key: "leave", label: "Leave requests", count: calculated.leave },
+      { key: "prices", label: "Buying prices awaiting approval", count: counts.prices ?? 0 },
     );
   }
   if (who.canApproveFinance) {

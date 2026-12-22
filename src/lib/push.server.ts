@@ -29,6 +29,10 @@ export async function registerPushDevice(supabase: Client, userId: string, entry
 export async function forgetPushDevice(supabase: Client, userId: string, token: string): Promise<{ ok: boolean }> {
   const { error } = await supabase.from("device_tokens").delete().eq("user_id", userId).eq("token", token);
   if (error) throw error;
+  // Signed out here: colleagues who call are told the person is offline, unless they are still on another device,
+  // whose next sign of life shows them online again.
+  const now = new Date().toISOString();
+  await supabase.from("user_presence").update({ status: "offline", last_seen: now, updated_at: now }).eq("user_id", userId);
   return { ok: true };
 }
 
