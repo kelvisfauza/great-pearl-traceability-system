@@ -512,6 +512,7 @@ export default function VaultScreen() {
 
   const shortcuts = info
     ? [
+        { label: "Invest & Earn", detail: "Grow your money, see it and take it out", href: "/vault-invest" as const },
         { label: "Loans", detail: "See what you owe and your installments", href: "/vault-loans" as const },
         { label: "Salary advance", detail: "Request an advance or repay it", href: "/vault-advance" as const },
         { label: "Overdraft", detail: "Turn it on and see what you owe", href: "/vault-overdraft" as const },

@@ -253,6 +253,17 @@ export function createLunchList(input: CreateLunchListInput): Promise<CreateLunc
   return api.post<CreateLunchListOutput>(`/api/public/lunch`, input);
 }
 
+export interface CreateMyInvestmentInput {
+  amount: number;
+}
+export interface CreateMyInvestmentOutput {
+  ok: boolean;
+  message: string;
+}
+export function createMyInvestment(input: CreateMyInvestmentInput): Promise<CreateMyInvestmentOutput> {
+  return api.post<CreateMyInvestmentOutput>(`/api/public/investments`, input);
+}
+
 export interface CreateQualityAssessmentInput {
   deliveryId: string;
   referencePrice: number;
@@ -1255,6 +1266,43 @@ export interface GetMillingRightsOutput {
 }
 export function getMillingRights(): Promise<GetMillingRightsOutput> {
   return api.get<GetMillingRightsOutput>(`/api/public/milling-hulling`);
+}
+
+export interface GetMyInvestmentsOutput {
+  available: number;
+  minimum: number;
+  rate: number;
+  months: number;
+  earlyPenalty: number;
+  totalInvested: number;
+  expectedReturn: number;
+  investments: {
+    id: string;
+    amount: number;
+    rate: number;
+    startedOn: string;
+    maturesOn: string;
+    state: string;
+    stateLabel: string;
+    active: boolean;
+    daysLeft: number;
+    progress: number;
+    payoutAtMaturity: number;
+    earlyExit: {
+      days: number;
+      interest: number;
+      penalty: number;
+      payout: number;
+    } | null;
+    paid: {
+      amount: number;
+      interest: number;
+      at: string | null;
+    } | null;
+  }[];
+}
+export function getMyInvestments(): Promise<GetMyInvestmentsOutput> {
+  return api.get<GetMyInvestmentsOutput>(`/api/public/investments`);
 }
 
 export interface GetMyLeaveOutput {
@@ -3113,4 +3161,15 @@ export interface VerifySignInCodeOutput {
 }
 export function verifySignInCode(input: VerifySignInCodeInput): Promise<VerifySignInCodeOutput> {
   return api.post<VerifySignInCodeOutput>(`/api/public/sign-in-code/verify`, input);
+}
+
+export interface WithdrawMyInvestmentEarlyInput {
+  investmentId: string;
+}
+export interface WithdrawMyInvestmentEarlyOutput {
+  ok: boolean;
+  message: string;
+}
+export function withdrawMyInvestmentEarly(input: WithdrawMyInvestmentEarlyInput): Promise<WithdrawMyInvestmentEarlyOutput> {
+  return api.post<WithdrawMyInvestmentEarlyOutput>(`/api/public/investment-early-exit`, input);
 }

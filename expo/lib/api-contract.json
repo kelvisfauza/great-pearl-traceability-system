@@ -882,6 +882,44 @@
       }
     },
     {
+      "name": "createMyInvestment",
+      "method": "POST",
+      "path": "/api/public/investments",
+      "file": "src/routes/api/public/investments.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 100000000
+          }
+        },
+        "required": [
+          "amount"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "createQualityAssessment",
       "method": "POST",
       "path": "/api/public/quality-assessment",
@@ -5570,6 +5608,174 @@
         "required": [
           "canRecord",
           "canRecordPayments"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getMyInvestments",
+      "method": "GET",
+      "path": "/api/public/investments",
+      "file": "src/routes/api/public/investments.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "number"
+          },
+          "minimum": {
+            "type": "number"
+          },
+          "rate": {
+            "type": "number"
+          },
+          "months": {
+            "type": "number"
+          },
+          "earlyPenalty": {
+            "type": "number"
+          },
+          "totalInvested": {
+            "type": "number"
+          },
+          "expectedReturn": {
+            "type": "number"
+          },
+          "investments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "rate": {
+                  "type": "number"
+                },
+                "startedOn": {
+                  "type": "string"
+                },
+                "maturesOn": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "stateLabel": {
+                  "type": "string"
+                },
+                "active": {
+                  "type": "boolean"
+                },
+                "daysLeft": {
+                  "type": "number"
+                },
+                "progress": {
+                  "type": "number"
+                },
+                "payoutAtMaturity": {
+                  "type": "number"
+                },
+                "earlyExit": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "days": {
+                          "type": "number"
+                        },
+                        "interest": {
+                          "type": "number"
+                        },
+                        "penalty": {
+                          "type": "number"
+                        },
+                        "payout": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "days",
+                        "interest",
+                        "penalty",
+                        "payout"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "paid": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "amount": {
+                          "type": "number"
+                        },
+                        "interest": {
+                          "type": "number"
+                        },
+                        "at": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "amount",
+                        "interest",
+                        "at"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "amount",
+                "rate",
+                "startedOn",
+                "maturesOn",
+                "state",
+                "stateLabel",
+                "active",
+                "daysLeft",
+                "progress",
+                "payoutAtMaturity",
+                "earlyExit",
+                "paid"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "available",
+          "minimum",
+          "rate",
+          "months",
+          "earlyPenalty",
+          "totalInvested",
+          "expectedReturn",
+          "investments"
         ],
         "additionalProperties": false
       }
@@ -14405,6 +14611,43 @@
         ],
         "additionalProperties": false
       }
+    },
+    {
+      "name": "withdrawMyInvestmentEarly",
+      "method": "POST",
+      "path": "/api/public/investment-early-exit",
+      "file": "src/routes/api/public/investment-early-exit.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "investmentId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          }
+        },
+        "required": [
+          "investmentId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "message"
+        ],
+        "additionalProperties": false
+      }
     }
   ],
   "sources": {
@@ -14419,6 +14662,7 @@
     "src/lib/api-schemas/dispatch.ts": "sha256:0a9df3bb04f7f13b1cac7243f2f696885e9cff173bac46899f1c73bb46901c32",
     "src/lib/api-schemas/eudr.ts": "sha256:5a0fbb665cf210316328df13b751e3c40b904b13f037b2f29d0e1a6525a71e34",
     "src/lib/api-schemas/inventory.ts": "sha256:3855275105df58fde3a0b047b6c237bcb62e6c746a79c4c561745584bfd9b518",
+    "src/lib/api-schemas/invest.ts": "sha256:b46b9ad553a7fc9448bed1a510766dfd74ed3b9fbb3a577028d57377eba80a17",
     "src/lib/api-schemas/it.ts": "sha256:c0dd6abd12250ddeba2d89a54285a1447ae2f6d87d4bdcaf38bc05a4b745ec2d",
     "src/lib/api-schemas/leave.ts": "sha256:536b5041838e4509061496c0f6318f837a0431ad6cd8c41c9ea0076ed1339947",
     "src/lib/api-schemas/loan-request.ts": "sha256:585cc1cdbe9a94ec45b11ca6d6c795c8ebc88f339762220ab593455b618d960d",
@@ -14459,6 +14703,8 @@
     "src/lib/eudrSummary.ts": "sha256:a08a1c1354c9bcfed026ff8962f18e2cec744e8bcab29f088b303286708bce54",
     "src/lib/inventory-stock.server.ts": "sha256:644078117ce0d60b447d156b1d4b0289d764fc272f51c4b9b3ab71b0ffb3ddf5",
     "src/lib/inventoryStock.ts": "sha256:ae70b2d92debb423556358728459197d1ff8849e5027e8a84cdf986666d0c839",
+    "src/lib/invest.server.ts": "sha256:5cb243899a6b165eb238551b09319d557ab3a3e4e4114aa5dfa3cf7856b1563a",
+    "src/lib/investEarn.ts": "sha256:bf71e5110248599580c91997e346133456cb0b759bdb5655f27cbf3f1030b6da",
     "src/lib/it-desk.server.ts": "sha256:45b12cc785adb9c748b11907c2886db7d962a03eccb2ecee629401113953202c",
     "src/lib/itDesk.ts": "sha256:5f0be1d2b416976ad3f83fa2fd06d3abea2f77df8b2e62c52440f64dda1c5960",
     "src/lib/lab-samples.server.ts": "sha256:c30e1ec6205c8ed9e03c314736f18332bf8b2185558527c10387a113d57af06e",
@@ -14567,6 +14813,8 @@
     "src/routes/api/public/group-call.ts": "sha256:b7d6ae519447dfff4beb2ab8aef3724370890f9474a60c6091b899c434b955b6",
     "src/routes/api/public/inventory-batch.ts": "sha256:e8bd2049492dbe860f26117556776a6605e1e9a73f6d4e2528c7c0c7287e4113",
     "src/routes/api/public/inventory-stock.ts": "sha256:c6536a75afe3f8bb07e6b0e31c01b26e94d2aa90e2f247aa0cbcd69f3e00a358",
+    "src/routes/api/public/investment-early-exit.ts": "sha256:d7458a0b2bac5a75c06a46db5d1e51f62e19f1d08928f3f28e898b2530c8c121",
+    "src/routes/api/public/investments.ts": "sha256:81b8cbbc622fba0ffb36de31e37144d99a56fecfd6f4bbb5c583fd6a8e9fff72",
     "src/routes/api/public/it-accounts.$id.ts": "sha256:680c250b8e58cb9fc2d5970eb20aa391c855d518651894c0f4d9896ab88afc5e",
     "src/routes/api/public/it-accounts.ts": "sha256:15cb7ed9828342bc782e9cb8ded44ed7a09bb2515c54f20a2c95a32007db2b6a",
     "src/routes/api/public/it-desk.ts": "sha256:a70f0b0d2c2c14d82bd2db5c156a1611b92e3b2b8735a046d1ffec488025e7d7",

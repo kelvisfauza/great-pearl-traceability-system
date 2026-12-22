@@ -159,6 +159,8 @@ import { Route as ApiPublicEudrDocumentRouteImport } from './routes/api/public/e
 import { Route as ApiPublicGroupCallRouteImport } from './routes/api/public/group-call'
 import { Route as ApiPublicInventoryBatchRouteImport } from './routes/api/public/inventory-batch'
 import { Route as ApiPublicInventoryStockRouteImport } from './routes/api/public/inventory-stock'
+import { Route as ApiPublicInvestmentEarlyExitRouteImport } from './routes/api/public/investment-early-exit'
+import { Route as ApiPublicInvestmentsRouteImport } from './routes/api/public/investments'
 import { Route as ApiPublicItAccountsRouteImport } from './routes/api/public/it-accounts'
 import { Route as ApiPublicItDeskRouteImport } from './routes/api/public/it-desk'
 import { Route as ApiPublicItPeopleRouteImport } from './routes/api/public/it-people'
@@ -1002,6 +1004,17 @@ const ApiPublicInventoryStockRoute = ApiPublicInventoryStockRouteImport.update({
   path: '/api/public/inventory-stock',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicInvestmentEarlyExitRoute =
+  ApiPublicInvestmentEarlyExitRouteImport.update({
+    id: '/api/public/investment-early-exit',
+    path: '/api/public/investment-early-exit',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicInvestmentsRoute = ApiPublicInvestmentsRouteImport.update({
+  id: '/api/public/investments',
+  path: '/api/public/investments',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicItAccountsRoute = ApiPublicItAccountsRouteImport.update({
   id: '/api/public/it-accounts',
   path: '/api/public/it-accounts',
@@ -1620,6 +1633,8 @@ export interface FileRoutesByFullPath {
   '/api/public/group-call': typeof ApiPublicGroupCallRoute
   '/api/public/inventory-batch': typeof ApiPublicInventoryBatchRoute
   '/api/public/inventory-stock': typeof ApiPublicInventoryStockRoute
+  '/api/public/investment-early-exit': typeof ApiPublicInvestmentEarlyExitRoute
+  '/api/public/investments': typeof ApiPublicInvestmentsRoute
   '/api/public/it-accounts': typeof ApiPublicItAccountsRouteWithChildren
   '/api/public/it-desk': typeof ApiPublicItDeskRoute
   '/api/public/it-people': typeof ApiPublicItPeopleRoute
@@ -1861,6 +1876,8 @@ export interface FileRoutesByTo {
   '/api/public/group-call': typeof ApiPublicGroupCallRoute
   '/api/public/inventory-batch': typeof ApiPublicInventoryBatchRoute
   '/api/public/inventory-stock': typeof ApiPublicInventoryStockRoute
+  '/api/public/investment-early-exit': typeof ApiPublicInvestmentEarlyExitRoute
+  '/api/public/investments': typeof ApiPublicInvestmentsRoute
   '/api/public/it-accounts': typeof ApiPublicItAccountsRouteWithChildren
   '/api/public/it-desk': typeof ApiPublicItDeskRoute
   '/api/public/it-people': typeof ApiPublicItPeopleRoute
@@ -2103,6 +2120,8 @@ export interface FileRoutesById {
   '/api/public/group-call': typeof ApiPublicGroupCallRoute
   '/api/public/inventory-batch': typeof ApiPublicInventoryBatchRoute
   '/api/public/inventory-stock': typeof ApiPublicInventoryStockRoute
+  '/api/public/investment-early-exit': typeof ApiPublicInvestmentEarlyExitRoute
+  '/api/public/investments': typeof ApiPublicInvestmentsRoute
   '/api/public/it-accounts': typeof ApiPublicItAccountsRouteWithChildren
   '/api/public/it-desk': typeof ApiPublicItDeskRoute
   '/api/public/it-people': typeof ApiPublicItPeopleRoute
@@ -2346,6 +2365,8 @@ export interface FileRouteTypes {
     | '/api/public/group-call'
     | '/api/public/inventory-batch'
     | '/api/public/inventory-stock'
+    | '/api/public/investment-early-exit'
+    | '/api/public/investments'
     | '/api/public/it-accounts'
     | '/api/public/it-desk'
     | '/api/public/it-people'
@@ -2587,6 +2608,8 @@ export interface FileRouteTypes {
     | '/api/public/group-call'
     | '/api/public/inventory-batch'
     | '/api/public/inventory-stock'
+    | '/api/public/investment-early-exit'
+    | '/api/public/investments'
     | '/api/public/it-accounts'
     | '/api/public/it-desk'
     | '/api/public/it-people'
@@ -2828,6 +2851,8 @@ export interface FileRouteTypes {
     | '/api/public/group-call'
     | '/api/public/inventory-batch'
     | '/api/public/inventory-stock'
+    | '/api/public/investment-early-exit'
+    | '/api/public/investments'
     | '/api/public/it-accounts'
     | '/api/public/it-desk'
     | '/api/public/it-people'
@@ -3070,6 +3095,8 @@ export interface RootRouteChildren {
   ApiPublicGroupCallRoute: typeof ApiPublicGroupCallRoute
   ApiPublicInventoryBatchRoute: typeof ApiPublicInventoryBatchRoute
   ApiPublicInventoryStockRoute: typeof ApiPublicInventoryStockRoute
+  ApiPublicInvestmentEarlyExitRoute: typeof ApiPublicInvestmentEarlyExitRoute
+  ApiPublicInvestmentsRoute: typeof ApiPublicInvestmentsRoute
   ApiPublicItAccountsRoute: typeof ApiPublicItAccountsRouteWithChildren
   ApiPublicItDeskRoute: typeof ApiPublicItDeskRoute
   ApiPublicItPeopleRoute: typeof ApiPublicItPeopleRoute
@@ -4210,6 +4237,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicInventoryStockRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/investment-early-exit': {
+      id: '/api/public/investment-early-exit'
+      path: '/api/public/investment-early-exit'
+      fullPath: '/api/public/investment-early-exit'
+      preLoaderRoute: typeof ApiPublicInvestmentEarlyExitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/investments': {
+      id: '/api/public/investments'
+      path: '/api/public/investments'
+      fullPath: '/api/public/investments'
+      preLoaderRoute: typeof ApiPublicInvestmentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/it-accounts': {
       id: '/api/public/it-accounts'
       path: '/api/public/it-accounts'
@@ -5020,6 +5061,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicGroupCallRoute: ApiPublicGroupCallRoute,
   ApiPublicInventoryBatchRoute: ApiPublicInventoryBatchRoute,
   ApiPublicInventoryStockRoute: ApiPublicInventoryStockRoute,
+  ApiPublicInvestmentEarlyExitRoute: ApiPublicInvestmentEarlyExitRoute,
+  ApiPublicInvestmentsRoute: ApiPublicInvestmentsRoute,
   ApiPublicItAccountsRoute: ApiPublicItAccountsRouteWithChildren,
   ApiPublicItDeskRoute: ApiPublicItDeskRoute,
   ApiPublicItPeopleRoute: ApiPublicItPeopleRoute,
