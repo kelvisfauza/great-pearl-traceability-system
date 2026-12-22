@@ -328,3 +328,6 @@
 - [x] Website Settings photo upload now saves for every staff member (it used a write only HR and administrators are allowed).
 - [ ] First real photo change from a phone and from an ordinary staff sign-in on the website — not possible from here (practice records only; the phone camera cannot be tried in the preview).
 - [ ] Photos on call screens and beside each message in group chats are not done yet.
+
+- [x] Loan insurance: use the system's own score (higher = safer) for the risk cover fee; the written analysis only supplies reasons (Fauza, 22 Dec 2026)
+- [x] Ben (Kamugisha Ben) loan 683b51ba: collected 10% insurance, UGX 25,000, wallet -> Loan Insurance Reserve

@@ -548,7 +548,7 @@ serve(async (req) => {
     let recommendedAmount = fallbackAmount;
     let recommendedType = requested_loan_type || (recommendedAmount > salary ? "long_term" : "quick");
     let recommendedDuration = Number(requested_duration) || (recommendedAmount > salary ? 3 : 1);
-    let riskScore = Math.max(
+    const riskScore = Math.max(
       5,
       80
         - defaulted * 30
@@ -675,11 +675,10 @@ Return only JSON via the tool call.`;
                     recommended_amount: { type: "number" },
                     recommended_loan_type: { type: "string", enum: ["quick", "long_term"] },
                     recommended_duration_months: { type: "integer", minimum: 1, maximum: 8 },
-                    risk_score: { type: "integer", minimum: 0, maximum: 100 },
                     factors: { type: "array", items: { type: "string" }, maxItems: 5 },
                     summary: { type: "string" },
                   },
-                  required: ["decision", "recommended_amount", "recommended_loan_type", "recommended_duration_months", "risk_score", "factors", "summary"],
+                  required: ["decision", "recommended_amount", "recommended_loan_type", "recommended_duration_months", "factors", "summary"],
                   additionalProperties: false,
                 },
               },
@@ -697,7 +696,8 @@ Return only JSON via the tool call.`;
             recommendedAmount = Math.min(Number(args.recommended_amount || 0), maxLimit);
             recommendedType = args.recommended_loan_type;
             recommendedDuration = args.recommended_duration_months;
-            riskScore = args.risk_score;
+            // The score stays the system's own (higher = safer): it sets the risk cover fee, so the
+            // written analysis may explain the decision but never replace the score.
             factors = [args.summary, ...(args.factors || [])].filter(Boolean).slice(0, 6);
           }
         } else {
