@@ -1,3 +1,4 @@
+import { evaluationGuarantorEmails } from '@/lib/loanRequest';
 import { escapeHtml, escapeStrings } from "@/lib/escapeHtml";
 import { riskCoverFee, riskCoverRate } from '@/lib/loanRiskCover';
 import { assessTopUp } from '@/lib/loanTopUpRules';
@@ -575,15 +576,7 @@ const QuickLoans = ({ approvalDesk = false }: { approvalDesk?: boolean }) => {
 
       if (error) throw error;
 
-      // Mark evaluation as used (fee charged via loan principal)
-      try {
-        await (supabase as any).from('loan_evaluations').update({
-          fee_charged: true,
-          fee_charged_at: new Date().toISOString(),
-          fee_charge_method: 'loan_principal',
-          applied_loan_id: (insertedLoan as any)?.id,
-        }).eq('id', evaluation.id);
-      } catch (e) { console.warn('eval update', e); }
+      // The evaluation is attached to the loan by the database when the loan is saved.
 
       if (needsGuarantor) {
         // Send SMS to guarantor with approval code (primary channel)
@@ -703,17 +696,18 @@ const QuickLoans = ({ approvalDesk = false }: { approvalDesk?: boolean }) => {
     }
     setEvaluating(true);
     try {
-      const gEmails = [
+      // A borrower's own check never carries guarantor details; only Admin, HR or Finance reviews do.
+      const gEmails = evaluationGuarantorEmails(isAdmin(), [
         employees.find(e => e.id === guarantorId)?.email,
         employees.find(e => e.id === guarantor2Id)?.email,
-      ].filter(Boolean);
+      ]);
       const { data, error } = await supabase.functions.invoke('loan-evaluation', {
         body: {
           employee_email: employee.email,
           requested_amount: requested,
           requested_loan_type: loanType,
           requested_duration: months,
-          guarantor_emails: gEmails,
+          ...(gEmails.length ? { guarantor_emails: gEmails } : {}),
         },
       });
       if (error) throw error;

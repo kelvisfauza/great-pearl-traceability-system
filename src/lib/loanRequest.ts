@@ -143,3 +143,7 @@ export const frequencyLabel = (frequency: RepaymentFrequency) => (frequency === 
 
 /** The electronic signature is the borrower's saved name, typed in full. */
 export const signatureMatches = (signature: string, name: string) => signature.trim().toLowerCase() === name.trim().toLowerCase() && name.trim() !== "";
+
+/** Guarantor details go into an evaluation only for an Admin, HR or Finance review; a borrower's own check never carries them. */
+export const evaluationGuarantorEmails = (reviewer: boolean, emails: (string | null | undefined)[]): string[] =>
+  reviewer ? emails.filter((email): email is string => Boolean(email)) : [];

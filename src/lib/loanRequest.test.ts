@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { loanBlocker, loanEvaluationProblem, loanFigures, loanShapeProblem, signatureMatches } from "./loanRequest";
+import { evaluationGuarantorEmails, loanBlocker, loanEvaluationProblem, loanFigures, loanShapeProblem, signatureMatches } from "./loanRequest";
 
 const now = new Date("2026-12-19T08:00:00Z");
 const evaluation = { decision: "approve", maxLimit: 900_000, recommended: 600_000, validUntil: "2026-12-26T08:00:00Z" };
@@ -60,5 +60,14 @@ describe("what may be asked for", () => {
     expect(signatureMatches("  practice person ", "Practice Person")).toBe(true);
     expect(signatureMatches("Practice", "Practice Person")).toBe(false);
     expect(signatureMatches("", "")).toBe(false);
+  });
+});
+
+describe("evaluationGuarantorEmails", () => {
+  it("sends no guarantor details with a borrower's own check", () => {
+    expect(evaluationGuarantorEmails(false, ["a@example.com", "b@example.com"])).toEqual([]);
+  });
+  it("keeps the chosen guarantors for an Admin, HR or Finance review", () => {
+    expect(evaluationGuarantorEmails(true, ["a@example.com", undefined, "b@example.com"])).toEqual(["a@example.com", "b@example.com"]);
   });
 });
