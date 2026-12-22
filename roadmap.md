@@ -338,3 +338,10 @@
 - [ ] First real fingerprint sign-in and first website-to-phone approval on a real phone — needs the app rebuilt and installed, and the website published; owner to try.
 - [ ] Still approving on the website: buying prices, the older expense approval screens (ApprovalRequests, AdminExpenseRequestsManager), leave, per diem and other kinds the phone does not list.
 - [ ] The website buttons are closed, but the saved approval checks themselves do not yet refuse a decision that did not come from the phone — offer to Fauza.
+
+# Fast calls and locked phones (Fauza, 22 Dec 2026)
+- [x] Placing and answering a call no longer wait for the connection details or for the closed-phone alert; the website no longer waits on its offline check. Rule tests pass; tried in the phone preview with a practice call.
+- [x] A last-moment answer is connected instead of cut off at 30 seconds; an answered call that never connects closes after 25 seconds.
+- [x] Calls from the website now ring closed and locked phones with the app's own call alert.
+- [x] Settings in the app shows whether calls may open on the locked phone, with the way to allow it.
+- [ ] Real calls between two phones, and to a locked phone — needs the website published and the app rebuilt and installed; owner to try. Two Android phones still have the older app without the locked-phone screen.

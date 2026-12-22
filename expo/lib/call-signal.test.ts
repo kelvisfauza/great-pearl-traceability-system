@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
-import { callClock, callLine, chatTime, noAnswerLine, RING_FOR_MS, ringsBack, readCandidate, readDescription, signalPayload, unreadAlert } from "./call-signal";
+import { callClock, callLine, ringTimeUp, SERVERS_RENEW_MS, SERVERS_USABLE_MS, serversDue, serversUsable, chatTime, noAnswerLine, RING_FOR_MS, ringsBack, readCandidate, readDescription, signalPayload, unreadAlert } from "./call-signal";
 
 describe("connecting a call with the website", () => {
   it("reads an offer the way the website sends it", () => {
@@ -76,5 +76,33 @@ describe("when nobody answers", () => {
     expect(noAnswerLine("Alex", "phone")).toBe("Alex did not answer. Their phone may be off or without internet. Please try again later.");
     expect(noAnswerLine("Alex", "online")).toBe("Alex did not answer. Please try again later.");
     expect(noAnswerLine("Alex", undefined)).toBe("Alex did not answer. Please try again later.");
+  });
+});
+
+describe("fast calls", () => {
+  const NOW = 1_800_000_000_000;
+
+  it("connects a colleague who answered just as the ringing time ran out", () => {
+    expect(ringTimeUp("active")).toBe("connect");
+  });
+
+  it("counts a call nobody answered as missed", () => {
+    expect(ringTimeUp("ringing")).toBe("missed");
+    expect(ringTimeUp("declined")).toBe("missed");
+    expect(ringTimeUp(null)).toBe("missed");
+  });
+
+  it("uses the connection details the phone holds only while they are recent", () => {
+    expect(serversUsable(null, NOW)).toBe(false);
+    expect(serversUsable(NOW - 60_000, NOW)).toBe(true);
+    expect(serversUsable(NOW - SERVERS_USABLE_MS, NOW)).toBe(false);
+    // A phone whose clock was set back does not trust what it holds.
+    expect(serversUsable(NOW + 60_000, NOW)).toBe(false);
+  });
+
+  it("fetches the connection details again once they are due", () => {
+    expect(serversDue(null, NOW)).toBe(true);
+    expect(serversDue(NOW - 60_000, NOW)).toBe(false);
+    expect(serversDue(NOW - SERVERS_RENEW_MS, NOW)).toBe(true);
   });
 });

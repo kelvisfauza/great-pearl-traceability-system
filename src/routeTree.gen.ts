@@ -142,6 +142,8 @@ import { Route as ApiPublicApprovalPromptRouteImport } from './routes/api/public
 import { Route as ApiPublicApprovalsRouteImport } from './routes/api/public/approvals'
 import { Route as ApiPublicCallIncomingRouteImport } from './routes/api/public/call-incoming'
 import { Route as ApiPublicCallReachRouteImport } from './routes/api/public/call-reach'
+import { Route as ApiPublicCallRingRouteImport } from './routes/api/public/call-ring'
+import { Route as ApiPublicCallServersRouteImport } from './routes/api/public/call-servers'
 import { Route as ApiPublicCallStateRouteImport } from './routes/api/public/call-state'
 import { Route as ApiPublicCallsRouteImport } from './routes/api/public/calls'
 import { Route as ApiPublicChatRouteImport } from './routes/api/public/chat'
@@ -920,6 +922,16 @@ const ApiPublicCallReachRoute = ApiPublicCallReachRouteImport.update({
   path: '/api/public/call-reach',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCallRingRoute = ApiPublicCallRingRouteImport.update({
+  id: '/api/public/call-ring',
+  path: '/api/public/call-ring',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicCallServersRoute = ApiPublicCallServersRouteImport.update({
+  id: '/api/public/call-servers',
+  path: '/api/public/call-servers',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicCallStateRoute = ApiPublicCallStateRouteImport.update({
   id: '/api/public/call-state',
   path: '/api/public/call-state',
@@ -1635,6 +1647,8 @@ export interface FileRoutesByFullPath {
   '/api/public/approvals': typeof ApiPublicApprovalsRoute
   '/api/public/call-incoming': typeof ApiPublicCallIncomingRoute
   '/api/public/call-reach': typeof ApiPublicCallReachRoute
+  '/api/public/call-ring': typeof ApiPublicCallRingRoute
+  '/api/public/call-servers': typeof ApiPublicCallServersRoute
   '/api/public/call-state': typeof ApiPublicCallStateRoute
   '/api/public/calls': typeof ApiPublicCallsRoute
   '/api/public/chat': typeof ApiPublicChatRoute
@@ -1881,6 +1895,8 @@ export interface FileRoutesByTo {
   '/api/public/approvals': typeof ApiPublicApprovalsRoute
   '/api/public/call-incoming': typeof ApiPublicCallIncomingRoute
   '/api/public/call-reach': typeof ApiPublicCallReachRoute
+  '/api/public/call-ring': typeof ApiPublicCallRingRoute
+  '/api/public/call-servers': typeof ApiPublicCallServersRoute
   '/api/public/call-state': typeof ApiPublicCallStateRoute
   '/api/public/calls': typeof ApiPublicCallsRoute
   '/api/public/chat': typeof ApiPublicChatRoute
@@ -2128,6 +2144,8 @@ export interface FileRoutesById {
   '/api/public/approvals': typeof ApiPublicApprovalsRoute
   '/api/public/call-incoming': typeof ApiPublicCallIncomingRoute
   '/api/public/call-reach': typeof ApiPublicCallReachRoute
+  '/api/public/call-ring': typeof ApiPublicCallRingRoute
+  '/api/public/call-servers': typeof ApiPublicCallServersRoute
   '/api/public/call-state': typeof ApiPublicCallStateRoute
   '/api/public/calls': typeof ApiPublicCallsRoute
   '/api/public/chat': typeof ApiPublicChatRoute
@@ -2376,6 +2394,8 @@ export interface FileRouteTypes {
     | '/api/public/approvals'
     | '/api/public/call-incoming'
     | '/api/public/call-reach'
+    | '/api/public/call-ring'
+    | '/api/public/call-servers'
     | '/api/public/call-state'
     | '/api/public/calls'
     | '/api/public/chat'
@@ -2622,6 +2642,8 @@ export interface FileRouteTypes {
     | '/api/public/approvals'
     | '/api/public/call-incoming'
     | '/api/public/call-reach'
+    | '/api/public/call-ring'
+    | '/api/public/call-servers'
     | '/api/public/call-state'
     | '/api/public/calls'
     | '/api/public/chat'
@@ -2868,6 +2890,8 @@ export interface FileRouteTypes {
     | '/api/public/approvals'
     | '/api/public/call-incoming'
     | '/api/public/call-reach'
+    | '/api/public/call-ring'
+    | '/api/public/call-servers'
     | '/api/public/call-state'
     | '/api/public/calls'
     | '/api/public/chat'
@@ -3115,6 +3139,8 @@ export interface RootRouteChildren {
   ApiPublicApprovalsRoute: typeof ApiPublicApprovalsRoute
   ApiPublicCallIncomingRoute: typeof ApiPublicCallIncomingRoute
   ApiPublicCallReachRoute: typeof ApiPublicCallReachRoute
+  ApiPublicCallRingRoute: typeof ApiPublicCallRingRoute
+  ApiPublicCallServersRoute: typeof ApiPublicCallServersRoute
   ApiPublicCallStateRoute: typeof ApiPublicCallStateRoute
   ApiPublicCallsRoute: typeof ApiPublicCallsRoute
   ApiPublicChatRoute: typeof ApiPublicChatRoute
@@ -4157,6 +4183,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicCallReachRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/call-ring': {
+      id: '/api/public/call-ring'
+      path: '/api/public/call-ring'
+      fullPath: '/api/public/call-ring'
+      preLoaderRoute: typeof ApiPublicCallRingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/call-servers': {
+      id: '/api/public/call-servers'
+      path: '/api/public/call-servers'
+      fullPath: '/api/public/call-servers'
+      preLoaderRoute: typeof ApiPublicCallServersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/call-state': {
       id: '/api/public/call-state'
       path: '/api/public/call-state'
@@ -5118,6 +5158,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicApprovalsRoute: ApiPublicApprovalsRoute,
   ApiPublicCallIncomingRoute: ApiPublicCallIncomingRoute,
   ApiPublicCallReachRoute: ApiPublicCallReachRoute,
+  ApiPublicCallRingRoute: ApiPublicCallRingRoute,
+  ApiPublicCallServersRoute: ApiPublicCallServersRoute,
   ApiPublicCallStateRoute: ApiPublicCallStateRoute,
   ApiPublicCallsRoute: ApiPublicCallsRoute,
   ApiPublicChatRoute: ApiPublicChatRoute,

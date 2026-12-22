@@ -5,7 +5,8 @@ import { useToast } from "@/components/ui/Toast";
 import { alerts } from "@/lib/alerts";
 import { answerCall, finishCall, getCallState, getGroupCallState, getIncomingCall, joinGroupCall, leaveGroupCall, placeCall, startGroupCall as startGroupCallOnServer } from "@/lib/api.gen";
 import { CallLink } from "@/lib/call-link";
-import { callLine, type CallPhase, noAnswerLine, RING_FOR_MS, ringsBack } from "@/lib/call-signal";
+import { dropCallServers, heldCallServers, warmCallServers } from "@/lib/call-servers";
+import { callLine, type CallPhase, CONNECT_FOR_MS, noAnswerLine, RING_FOR_MS, ringsBack, ringTimeUp, SERVERS_RENEW_MS } from "@/lib/call-signal";
 import type { IceServer, StreamLike } from "@/lib/call-types";
 import { useDoorbell } from "@/lib/doorbell";
 import { failureWords } from "@/lib/failure";
@@ -231,9 +232,11 @@ export function CallProvider({ children }: { children: ReactNode }) {
         // The caller hears the ringing tone from here until the call is answered or given up.
         began(stream, video);
         rtc?.ringback(true);
+        // The connection details are already on the phone where it could fetch them ahead, so the call is sent at once.
+        const held = heldCallServers();
         let placed: Awaited<ReturnType<typeof placeCall>>;
         try {
-          placed = await placeCall({ userId: person.userId, video });
+          placed = await placeCall({ userId: person.userId, video, ...(held ? { ownServers: true } : {}) });
         } catch (error) {
           stopStream(stream);
           if (mine === turn.current) clear();
@@ -253,14 +256,23 @@ export function CallProvider({ children }: { children: ReactNode }) {
         // The call is saved and the colleague's phone has been told: it is ringing there now.
         setActive((now) => (now ? { ...now, id, video, phase: "ringing" } : now));
         ringTimer.current = setTimeout(() => {
-          const current = activeRef.current;
-          if (!current || current.id !== id || current.phase === "talking" || current.phase === "connecting") return;
-          link.current?.close(true);
-          close(id, "missed");
-          clear();
-          say(noAnswerLine(person.name, placed.reach));
+          const unanswered = () => {
+            const current = activeRef.current;
+            return !!current && current.id === id && current.phase !== "talking" && current.phase !== "connecting";
+          };
+          if (!unanswered()) return;
+          void (async () => {
+            // A colleague who answered in the last moment is connected, not cut off: the saved call is asked once.
+            const state = await getCallState({ id }).catch(() => null);
+            if (!unanswered()) return;
+            if (ringTimeUp(state?.status ?? null) === "connect") return setActive((now) => (now && now.id === id ? { ...now, phase: "connecting" } : now));
+            link.current?.close(true);
+            close(id, "missed");
+            clear();
+            say(noAnswerLine(person.name, placed.reach));
+          })();
         }, RING_FOR_MS);
-        await connect({ id, me: placed.me, peer: person.userId, name: person.name, caller: true, iceServers: placed.iceServers }, stream);
+        await connect({ id, me: placed.me, peer: person.userId, name: person.name, caller: true, iceServers: held ?? placed.iceServers }, stream);
       })();
     },
     [began, clear, close, connect, say],
@@ -403,7 +415,8 @@ export function CallProvider({ children }: { children: ReactNode }) {
       }
       const { stream, video } = media;
       try {
-        const answered = await answerCall({ id: call.id });
+        const held = heldCallServers();
+        const answered = await answerCall({ id: call.id, ...(held ? { ownServers: true } : {}) });
         if (!answered.ok) throw new Error(answered.message);
         if (mine !== turn.current) {
           stopStream(stream);
@@ -411,7 +424,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
         }
         began(stream, video);
         setActive((now) => (now ? { ...now, video } : now));
-        await connect({ id: call.id, me: answered.me, peer: call.from, name: call.name, caller: false, iceServers: answered.iceServers }, stream);
+        await connect({ id: call.id, me: answered.me, peer: call.from, name: call.name, caller: false, iceServers: held ?? answered.iceServers }, stream);
       } catch (error) {
         stopStream(stream);
         if (mine === turn.current) clear();
@@ -614,6 +627,32 @@ export function CallProvider({ children }: { children: ReactNode }) {
       checkActive.current = () => undefined;
     };
   }, [activeId, over]);
+
+  // An answered call that never connects is given up, so nobody is left looking at Connecting.
+  // For the person answering, the time counts from when their microphone is open.
+  const connectingId = active && active.phase === "connecting" && local ? active.id : null;
+  useEffect(() => {
+    if (!connectingId) return;
+    const timer = setTimeout(() => over("The call could not connect. Check your network and try again.", true), CONNECT_FOR_MS);
+    return () => clearTimeout(timer);
+  }, [connectingId, over]);
+
+  // The connection details are fetched ahead and renewed while the app is open, so no call waits for them.
+  useEffect(() => {
+    if (!ready) return dropCallServers();
+    if (!rtc) return;
+    warmCallServers();
+    const timer = setInterval(() => {
+      if (AppState.currentState === "active") warmCallServers();
+    }, SERVERS_RENEW_MS);
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") warmCallServers();
+    });
+    return () => {
+      clearInterval(timer);
+      subscription.remove();
+    };
+  }, [ready, email]);
 
   // The ringing tone stops the moment the colleague answers.
   const waiting = !!active && ringsBack(active.phase, active.outgoing);

@@ -51,7 +51,24 @@ const ICE_CONFIG: RTCConfiguration = {
 };
 
 let cachedIce: { servers: RTCIceServer[]; at: number } | null = null;
+// The connection details last a day. A recent set is used straight away, so a call does not wait to fetch them.
+const ICE_FRESH_MS = 20 * 60_000;
+const ICE_USABLE_MS = 6 * 60 * 60_000;
+let iceFetch: Promise<RTCConfiguration> | null = null;
 async function getIceConfig(): Promise<RTCConfiguration> {
+  const age = cachedIce ? Date.now() - cachedIce.at : Infinity;
+  if (cachedIce && age < ICE_USABLE_MS) {
+    // Older than twenty minutes: still good for this call, and renewed behind it for the next one.
+    if (age >= ICE_FRESH_MS) void fetchIceConfig();
+    return { iceServers: cachedIce.servers, iceCandidatePoolSize: 4 };
+  }
+  return fetchIceConfig();
+}
+function fetchIceConfig(): Promise<RTCConfiguration> {
+  iceFetch ??= loadIceConfig().finally(() => { iceFetch = null; });
+  return iceFetch;
+}
+async function loadIceConfig(): Promise<RTCConfiguration> {
   try {
     const { data } = await supabase.functions.invoke('get-ice-servers');
     const turn = (data?.iceServers ?? []) as RTCIceServer[];
@@ -390,6 +407,8 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
   // we can pop up an incoming-call notification even when the tab is in
   // the background — e.g. the user is watching a movie on YouTube.
   useEffect(() => { ensureNotificationPermission(); }, []);
+  // Fetched once at sign-in, so the first call does not wait for the connection details.
+  useEffect(() => { if (myId) void getIceConfig(); }, [myId]);
 
   const cleanup = useCallback(() => {
     try { pcRef.current?.close(); } catch {}
@@ -716,26 +735,29 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
       return;
     }
     // A colleague signed in nowhere cannot be rung: say so now instead of ringing for 30 seconds.
-    // A check that fails lets the call go ahead as before.
-    try {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (session?.access_token) {
+    // It is asked while the microphone opens, so it adds no wait; a check that fails or is slow lets the call go ahead.
+    const reachCheck = (async (): Promise<{ reach?: string | null; message?: string | null } | null> => {
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session?.access_token) return null;
         const answer = await fetch('/api/public/call-reach', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
           body: JSON.stringify({ userId: calleeAuthId }),
-          signal: AbortSignal.timeout(4000),
+          signal: AbortSignal.timeout(2000),
         });
-        const found = answer.ok ? await answer.json() as { reach?: string | null; message?: string | null } : null;
-        if (found?.reach === 'offline') {
-          toast({ title: `${calleeName || 'This colleague'} is offline`, description: found.message ?? 'They are not signed in right now, so the call cannot ring.' });
-          return;
-        }
+        return answer.ok ? await answer.json() as { reach?: string | null; message?: string | null } : null;
+      } catch (e) {
+        console.warn('[call] reach check failed', e);
+        return null;
       }
-    } catch (e) {
-      console.warn('[call] reach check failed', e);
+    })();
+    const [found, localStream] = await Promise.all([reachCheck, acquireLocalStream(type)]);
+    if (found?.reach === 'offline') {
+      localStream?.getTracks().forEach(t => t.stop());
+      toast({ title: `${calleeName || 'This colleague'} is offline`, description: found.message ?? 'They are not signed in right now, so the call cannot ring.' });
+      return;
     }
-    const localStream = await acquireLocalStream(type);
     if (!localStream) return;
     const { data, error } = await supabase
       .from('call_sessions')
@@ -768,6 +790,22 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
       return;
     }
     joinChannel(row.id);
+
+    // Rings the colleague's phone app when it is closed or the phone is locked. Nothing here waits for it.
+    void (async () => {
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session?.access_token) return;
+        await fetch('/api/public/call-ring', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+          body: JSON.stringify({ id: row.id }),
+          signal: AbortSignal.timeout(8000),
+        });
+      } catch (e) {
+        console.warn('[call] phone ring failed', e);
+      }
+    })();
 
     // Fire-and-forget push notification to callee (mobile/Flutter background ringing)
     try {

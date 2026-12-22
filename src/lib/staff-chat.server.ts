@@ -12,6 +12,7 @@ import type {
   AttachmentLinkOutput,
   CallDeskOutput,
   CallReachOutput,
+  CallServersOutput,
   CallStateOutput,
   ChatDeskOutput,
   ChatPeopleOutput,
@@ -22,6 +23,7 @@ import type {
   IncomingCallOutput,
   OpenChatOutput,
   PlaceCallOutput,
+  RingCallOutput,
   SendMessageOutput,
   StartAttachmentOutput,
 } from "./api-schemas/chat";
@@ -436,7 +438,12 @@ export async function chatAttachmentLink(supabase: Client, userId: string, messa
 
 const CALL_COLUMNS = "id, caller_id, callee_id, call_type, status, started_at, answered_at, ended_at, caller_name";
 
+// The connection details last a day; they are kept for a while so that a call does not wait on fetching them again.
+const RELAY_KEPT_MS = 30 * 60_000;
+let relayKept: { servers: IceServer[]; at: number } | null = null;
+
 async function iceServers(supabase: Client): Promise<IceServer[]> {
+  if (relayKept && Date.now() - relayKept.at < RELAY_KEPT_MS) return relayKept.servers;
   try {
     const { data } = await supabase.functions.invoke("get-ice-servers");
     const relay = Array.isArray(data?.iceServers) ? (data.iceServers as { urls?: unknown; username?: unknown; credential?: unknown }[]) : [];
@@ -447,11 +454,41 @@ async function iceServers(supabase: Client): Promise<IceServer[]> {
         ...(typeof server.credential === "string" ? { credential: server.credential } : {}),
       }))
       .filter((server) => server.urls.length > 0);
-    return [...STUN, ...servers];
+    const all = [...STUN, ...servers];
+    if (servers.length > 0) relayKept = { servers: all, at: Date.now() };
+    return all;
   } catch {
     // Without the relay a call can still connect on an open network.
-    return STUN;
+    return relayKept?.servers ?? STUN;
   }
+}
+
+/** The connection details a phone keeps ready, so placing or answering a call does not wait for them. */
+export async function callServers(supabase: Client, userId: string): Promise<z.infer<typeof CallServersOutput>> {
+  await requireActiveStaff(supabase, userId);
+  return { iceServers: await iceServers(supabase) };
+}
+
+const RING_HEAD_START_MS = 600;
+
+/** How a call is placed or answered quickly: the phone has its connection details, and alerts leave after the answer. */
+export interface CallHaste {
+  /** The phone already holds the connection details, so none are fetched or returned. */
+  ownServers?: boolean;
+  /** Runs work after the caller has been answered. Without it the work is waited for, as before. */
+  later?: ((work: Promise<unknown>) => void) | undefined;
+}
+
+/**
+ * Rings the colleague's closed phone for a call the website placed. Only the caller of a call that is still
+ * ringing may ask, and the colleague is read from the saved call, never from the request.
+ */
+export async function ringCallPhones(supabase: Client, userId: string, id: string): Promise<z.infer<typeof RingCallOutput>> {
+  const row = await callRow(supabase, userId, id);
+  if (row.caller_id !== userId || row.status !== "ringing") return { ok: false };
+  const name = row.caller_name?.trim() || (await names(supabase, [userId])).get(userId) || "A colleague";
+  await pushToPeople([row.callee_id], { kind: "call", callId: row.id, from: name, video: row.call_type === "video", group: false });
+  return { ok: true };
 }
 
 export async function callDesk(supabase: Client, userId: string): Promise<z.infer<typeof CallDeskOutput>> {
@@ -514,6 +551,7 @@ export async function placeCall(
   now: Date = new Date(),
   video = false,
   reachOf: (other: string) => Promise<CallReach | null> = callReach,
+  haste: CallHaste = {},
 ): Promise<z.infer<typeof PlaceCallOutput>> {
   const kind = video ? "video" : "audio";
   const since = new Date(now.getTime() - RING_WINDOW_MS).toISOString();
@@ -544,12 +582,15 @@ export async function placeCall(
   if (error) throw error;
 
   // Rings a phone whose app is closed, where push delivery is set up; the call goes ahead without it.
-  // Both rings and the connection details are fetched together rather than in turn.
-  const [, , servers] = await Promise.all([
-    supabase.functions.invoke("send-call-push", { body: { callId: saved.id, conversationId: null, callerName: me.name, callerId: userId, kind, calleeUserIds: [other] } }).catch(() => undefined),
+  // The caller is not kept waiting for the rings to leave where the server can send them after answering.
+  const rings = Promise.allSettled([
+    supabase.functions.invoke("send-call-push", { body: { callId: saved.id, conversationId: null, callerName: me.name, callerId: userId, kind, calleeUserIds: [other] } }),
     pushToPeople([other], { kind: "call", callId: saved.id, from: me.name, video, group: false }),
-    iceServers(supabase),
   ]);
+  if (haste.later) haste.later(rings);
+  // Even then the rings get a short head start, so they are on their way before the caller is answered.
+  const sent = haste.later ? Promise.race([rings, new Promise((done) => setTimeout(done, RING_HEAD_START_MS))]) : rings;
+  const [servers] = await Promise.all([haste.ownServers ? Promise.resolve<IceServer[]>([]) : iceServers(supabase), sent]);
   return { ok: true, message: "Calling.", callId: saved.id, me: userId, name: person.name, iceServers: servers, ...(reach ? { reach } : {}) };
 }
 
@@ -560,16 +601,15 @@ async function callRow(supabase: Client, userId: string, id: string) {
   return data;
 }
 
-export async function answerCall(supabase: Client, userId: string, id: string): Promise<z.infer<typeof AnswerCallOutput>> {
-  await requireActiveStaff(supabase, userId);
-  const row = await callRow(supabase, userId, id);
+export async function answerCall(supabase: Client, userId: string, id: string, ownServers = false): Promise<z.infer<typeof AnswerCallOutput>> {
+  const [, row] = await Promise.all([requireActiveStaff(supabase, userId), callRow(supabase, userId, id)]);
   const refused = (message: string) => ({ ok: false, message, me: userId, iceServers: [] });
   if (row.callee_id !== userId) return refused("Only the person being called can answer.");
   // Saved only while it still rings, so a call the caller gave up on is never brought back.
   const { data: answered, error } = await supabase.from("call_sessions").update({ status: "active", answered_at: new Date().toISOString() }).eq("id", id).eq("status", "ringing").select("id");
   if (error) throw error;
   if (!answered || answered.length === 0) return refused("This call has already ended.");
-  return { ok: true, message: "Answered.", me: userId, iceServers: await iceServers(supabase) };
+  return { ok: true, message: "Answered.", me: userId, iceServers: ownServers ? [] : await iceServers(supabase) };
 }
 
 export async function callState(supabase: Client, userId: string, id: string): Promise<z.infer<typeof CallStateOutput>> {

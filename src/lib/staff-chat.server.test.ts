@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { answerCall, finishCall, finishChatAttachment, joinGroupCall, placeCall, sendChatMessage, startChatAttachment, startGroupCall } from "./staff-chat.server";
+import { answerCall, finishCall, finishChatAttachment, joinGroupCall, placeCall, ringCallPhones, sendChatMessage, startChatAttachment, startGroupCall } from "./staff-chat.server";
 
 const ME = "11111111-1111-4111-8111-111111111111";
 const ALEX = "22222222-2222-4222-8222-222222222222";
@@ -168,6 +168,30 @@ describe("phone voice calls", () => {
     expect(await placeCall(db.client, ME, ALEX, new Date(), false, async () => "online")).toMatchObject({ ok: false, callId: null });
     expect(db.inserts).toHaveLength(0);
     await expect(placeCall(fake().client, ME, ME)).rejects.toMatchObject({ status: 400 });
+  });
+
+  it("sends the call at once when the phone holds its own connection details, and rings the closed phone after answering", async () => {
+    const db = fake();
+    const after: Promise<unknown>[] = [];
+    const placed = await placeCall(db.client, ME, ALEX, new Date(), false, async () => "phone", { ownServers: true, later: (work) => void after.push(work) });
+    expect(placed).toMatchObject({ ok: true, callId: CALL, iceServers: [] });
+    expect(db.invoked).not.toContain("get-ice-servers");
+    // The ring is handed over to finish by itself, and it does leave.
+    expect(after).toHaveLength(1);
+    await after[0];
+    expect(db.invoked).toContain("send-call-push");
+  });
+
+  it("answers without fetching connection details the phone already holds", async () => {
+    const db = fake({ call: { caller_id: ALEX, callee_id: ME } });
+    expect(await answerCall(db.client, ME, CALL, true)).toMatchObject({ ok: true, iceServers: [] });
+    expect(db.invoked).not.toContain("get-ice-servers");
+  });
+
+  it("rings a closed phone for a website call only for its caller, and only while it rings", async () => {
+    expect(await ringCallPhones(fake({ call: {} }).client, ME, CALL)).toEqual({ ok: true });
+    expect(await ringCallPhones(fake({ call: { caller_id: ALEX, callee_id: ME } }).client, ME, CALL)).toEqual({ ok: false });
+    expect(await ringCallPhones(fake({ call: { status: "ended" } }).client, ME, CALL)).toEqual({ ok: false });
   });
 
   it("answers only a call that still rings for this person", async () => {

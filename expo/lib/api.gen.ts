@@ -66,6 +66,7 @@ export function addSalesCustomer(input: AddSalesCustomerInput): Promise<AddSales
 
 export interface AnswerCallInput {
   id: string;
+  ownServers?: boolean;
 }
 export interface AnswerCallOutput {
   ok: boolean;
@@ -537,6 +538,17 @@ export interface GetCallReachOutput {
 }
 export function getCallReach(input: GetCallReachInput): Promise<GetCallReachOutput> {
   return api.post<GetCallReachOutput>(`/api/public/call-reach`, input).then((data) => _knownEnums(data, {"props":{"reach":{"anyOf":{"string":{"enum":["online","phone","offline"]}}}}}) as GetCallReachOutput);
+}
+
+export interface GetCallServersOutput {
+  iceServers: {
+    urls: string[];
+    username?: string;
+    credential?: string;
+  }[];
+}
+export function getCallServers(): Promise<GetCallServersOutput> {
+  return api.get<GetCallServersOutput>(`/api/public/call-servers`);
 }
 
 export interface GetCallStateInput {
@@ -2481,6 +2493,7 @@ export function openScan(input: OpenScanInput): Promise<OpenScanOutput> {
 export interface PlaceCallInput {
   userId: string;
   video?: boolean;
+  ownServers?: boolean;
 }
 export interface PlaceCallOutput {
   ok: boolean;
@@ -2710,6 +2723,16 @@ export interface ResolveSignInEmailOutput {
 }
 export function resolveSignInEmail(input: ResolveSignInEmailInput): Promise<ResolveSignInEmailOutput> {
   return api.get<ResolveSignInEmailOutput>(`/api/public/sign-in-email` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface RingCallPhonesInput {
+  id: string;
+}
+export interface RingCallPhonesOutput {
+  ok: boolean;
+}
+export function ringCallPhones(input: RingCallPhonesInput): Promise<RingCallPhonesOutput> {
+  return api.post<RingCallPhonesOutput>(`/api/public/call-ring`, input);
 }
 
 export interface SaveDailyProcurementReportInput {

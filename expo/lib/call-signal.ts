@@ -64,6 +64,26 @@ export function signalPayload(event: string, body: { description?: SessionDescri
 /** How long a colleague's phone rings before the call hangs up by itself as unanswered. */
 export const RING_FOR_MS = 30_000;
 
+/** An answered call that has not connected within this time is given up, instead of saying Connecting for ever. */
+export const CONNECT_FOR_MS = 25_000;
+
+// The connection details for calls last a day. The phone fetches them ahead of time, renews them while the
+// app is open, and stops trusting a set it has held for too long.
+export const SERVERS_RENEW_MS = 20 * 60_000;
+export const SERVERS_USABLE_MS = 6 * 60 * 60_000;
+/** Whether details fetched at `at` may still be used for a call placed or answered at `now`. */
+export const serversUsable = (at: number | null, now: number) => at !== null && now >= at && now - at < SERVERS_USABLE_MS;
+/** Whether it is time to fetch them again. */
+export const serversDue = (at: number | null, now: number) => at === null || now < at || now - at >= SERVERS_RENEW_MS;
+
+/**
+ * What the caller does when the ringing time is up. A colleague who answered in the last moment is connected,
+ * never cut off: only a call that is still unanswered counts as missed.
+ */
+export function ringTimeUp(savedStatus: string | null): "connect" | "missed" {
+  return savedStatus === "active" ? "connect" : "missed";
+}
+
 export type CallPhase = "calling" | "ringing" | "connecting" | "talking";
 
 /** The words under the name: Calling while the call is sent, Ringing once it has gone through, then Connecting. */

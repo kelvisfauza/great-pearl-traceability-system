@@ -88,7 +88,8 @@ export const IncomingCallOutput = z.object({
   group: z.object({ id: z.uuid(), hostId: z.uuid(), name: z.string(), title: z.string().nullable(), video: z.boolean() }).nullable().optional(),
 });
 
-export const PlaceCallInput = z.object({ userId: z.uuid(), video: z.boolean().optional() });
+// ownServers: the phone already holds the connection details (getCallServers), so the call does not wait for them.
+export const PlaceCallInput = z.object({ userId: z.uuid(), video: z.boolean().optional(), ownServers: z.boolean().optional() });
 export const PlaceCallOutput = z.object({
   ok: z.boolean(),
   message: z.string(),
@@ -106,6 +107,9 @@ export const CallReachInput = z.object({ userId: z.uuid() });
 export const CallReachOutput = z.object({ reach: z.enum(["online", "phone", "offline"]).nullable(), message: z.string().nullable() });
 
 export const CallIdInput = z.object({ id: z.uuid() });
+export const AnswerCallInput = z.object({ id: z.uuid(), ownServers: z.boolean().optional() });
+export const CallServersOutput = z.object({ iceServers: z.array(IceServer) });
+export const RingCallOutput = z.object({ ok: z.boolean() });
 export const AnswerCallOutput = z.object({ ok: z.boolean(), message: z.string(), me: z.uuid(), iceServers: z.array(IceServer) });
 export const CallStateOutput = z.object({ status: z.string(), over: z.boolean() });
 

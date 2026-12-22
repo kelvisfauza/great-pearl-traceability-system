@@ -132,6 +132,9 @@
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "ownServers": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -2163,6 +2166,48 @@
         "required": [
           "reach",
           "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getCallServers",
+      "method": "GET",
+      "path": "/api/public/call-servers",
+      "file": "src/routes/api/public/call-servers.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "iceServers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "urls": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "username": {
+                  "type": "string"
+                },
+                "credential": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "urls"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "iceServers"
         ],
         "additionalProperties": false
       }
@@ -11763,6 +11808,9 @@
           },
           "video": {
             "type": "boolean"
+          },
+          "ownServers": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -12680,6 +12728,40 @@
         },
         "required": [
           "email"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ringCallPhones",
+      "method": "POST",
+      "path": "/api/public/call-ring",
+      "file": "src/routes/api/public/call-ring.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
         ],
         "additionalProperties": false
       }
@@ -14832,11 +14914,12 @@
   "sources": {
     "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
     "src/integrations/supabase/client.server.ts": "sha256:56ec7f9ac40ccdf96d8aba4f7fe33a586590ac63420b81e6cd5dc1e4777ee28e",
+    "src/lib/after-answer.server.ts": "sha256:cce422e46ccfeb1639a16fee94788cbaa8deb59bb4a4d80bbb1a750de31d335c",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/approval-prompt.ts": "sha256:41122dcd828cf90d90891c4be1049845ede090a6bf8d320d1987701564ef794a",
     "src/lib/api-schemas/approvals.ts": "sha256:afd91e7a87e4fd0e525d99c447fef6ad7c6566b87325496d4f38f0d4a9f676bc",
-    "src/lib/api-schemas/chat.ts": "sha256:ff0d6395fe51b77fa8b34085e5ea4e88a5468d1bd0be3ff87b77cba3fb5bd364",
+    "src/lib/api-schemas/chat.ts": "sha256:3b5099d845dc2814cf4ecc81808fa770afd8767157223bd601e14f69493229a7",
     "src/lib/api-schemas/christmas-gifts.ts": "sha256:ea5a2b57676523153ec7e49417554ea55f7d1cc4aefaac66af1b857b84a3d950",
     "src/lib/api-schemas/dashboard.ts": "sha256:96fa2ca1c3c5cc29186cd20313c5f6dfe455daef79369142a555699929d3cdc6",
     "src/lib/api-schemas/dispatch.ts": "sha256:0a9df3bb04f7f13b1cac7243f2f696885e9cff173bac46899f1c73bb46901c32",
@@ -14945,7 +15028,7 @@
     "src/lib/sendMoney.ts": "sha256:da44f90090237691a47c76746ca7f3177406ad09e546e6d78dea7b1c9fbfcfdb",
     "src/lib/settings.server.ts": "sha256:78843600227d4e4e91a4bfe4e9ccc4dc3ffeed83c73bb5e0cb76b801e2582390",
     "src/lib/settingsList.ts": "sha256:3f326eb124703a334f92a30ee91b4c11892da1a24a135244b37e03cb5857a756",
-    "src/lib/staff-chat.server.ts": "sha256:1289f48dd915a714fb082cbd26e49806b560d7f0d612b229a83cfc23d0519a95",
+    "src/lib/staff-chat.server.ts": "sha256:8cb597b89e9df424afc3b878bb572b2cbf38af77bda69b9d8c9807c3066c0a63",
     "src/lib/staff-home.server.ts": "sha256:28a287cdd8d9ef9d16a3b757dccc4fd4aa9ed52fd68b8313cb85ce1ecb5f2382",
     "src/lib/staff-photos.server.ts": "sha256:039552493e44751d39f5730cfbf633510cba0cfd4cd51ee8b735c2a8b6e0d449",
     "src/lib/staff-session.server.ts": "sha256:fda8b8bb29efe057df41ad37b9c35b0f360a700b9139722f8e4f4eab1667ff8b",
@@ -14979,10 +15062,12 @@
     "src/routes/api/public/approval-prompt.take.ts": "sha256:d77345d0be9fb6db2e71d063120c475e128893864a1a47f937f075b87187d445",
     "src/routes/api/public/approval-prompt.ts": "sha256:f297afdf09971b7d99e2925cd82ca886ffac346566372b189706a93eedeed7c5",
     "src/routes/api/public/approvals.ts": "sha256:b12872ae9fe93c36591a85243fb0cc8742693cdb51cd7bb5b4a268c817117112",
-    "src/routes/api/public/call-incoming.ts": "sha256:969ad664018b178454f92d9607f852ec435d8003744c8f930f60202e08317c25",
+    "src/routes/api/public/call-incoming.ts": "sha256:1dd50d8c0e2556c1c750cb309788ce7664fb9373e8dff42bcd65277aa2244642",
     "src/routes/api/public/call-reach.ts": "sha256:15e0cf9e653409249ee9bee2b1568e70f44ca857803508c6ae9f00e102fd964f",
+    "src/routes/api/public/call-ring.ts": "sha256:fcbe951ea570fa35c3afa33d388084c9f22a7ea48c7a09d4d4b4513c3adf5a8f",
+    "src/routes/api/public/call-servers.ts": "sha256:e65ab7848c765607a99324f9b30fc6c7f849bbf3de203c014a9359ed30dd0856",
     "src/routes/api/public/call-state.ts": "sha256:0af143f7b1957091273d73f020fab6326344eed3864852b95970d1354b8e24a7",
-    "src/routes/api/public/calls.ts": "sha256:ad757f64579f79ef8589410524d3c9975526a6bdbebaca9905eff33925dc3187",
+    "src/routes/api/public/calls.ts": "sha256:561741b00a771d146c4a8d9d9d3dbcc22e49c6e2a76ce437160ad0de763f1436",
     "src/routes/api/public/chat-attachment.ts": "sha256:0ea96933bd3a848ff5ff2870bb3e830f742cc74c5efbad00c6dd314539113c70",
     "src/routes/api/public/chat-people.ts": "sha256:506268b8bc60b2d575b4fa0dff7a4c008e00a4596c3fd7ac1b1d2de581abec37",
     "src/routes/api/public/chat-summary.ts": "sha256:1c0c740bbbf18b47c7396c3498a38ec479a9031bf9ee1f0463a4a15199789473",
