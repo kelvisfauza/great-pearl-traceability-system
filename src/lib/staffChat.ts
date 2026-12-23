@@ -155,6 +155,14 @@ export function lastSeenLabel(status: string | null | undefined, lastSeen: strin
   return { online: false, label: `last seen ${at.toLocaleDateString("en-GB", { timeZone: zone, day: "numeric", month: "short", year: "numeric" })}` };
 }
 
+/**
+ * Signed in on a phone that can still be rung but not using the system right now: that is away, not offline.
+ * Someone online stays online; someone with no such phone keeps their last-seen line.
+ */
+export function withAway(seen: { online: boolean; label: string }, canRingPhone: boolean): { online: boolean; label: string } {
+  return !seen.online && canRingPhone ? { online: false, label: "away" } : seen;
+}
+
 // ---- Group calls ----
 
 /** The most people in one group call, the caller included; the website's own limit. */

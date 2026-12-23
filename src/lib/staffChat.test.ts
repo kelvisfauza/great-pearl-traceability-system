@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { callFinish, callLogLabel, callLogOutcome, callSeconds, callStateLabel, conversationTitle, messageProblem, messageText, MESSAGE_MAX, ATTACHMENT_MAX_BYTES, attachmentPath, attachmentPathOf, attachmentProblem, groupCallProblem, GROUP_CALL_LIMIT, lastSeenLabel } from "./staffChat";
+import { callFinish, callLogLabel, callLogOutcome, callSeconds, callStateLabel, conversationTitle, messageProblem, messageText, MESSAGE_MAX, ATTACHMENT_MAX_BYTES, attachmentPath, attachmentPathOf, attachmentProblem, groupCallProblem, GROUP_CALL_LIMIT, lastSeenLabel, withAway } from "./staffChat";
 
 const call = (over: Partial<{ status: string; answered_at: string | null; ended_at: string | null }> = {}) => ({ caller_id: "me", callee_id: "alex", status: "ringing", answered_at: null, ended_at: null, ...over });
 
@@ -95,5 +95,16 @@ describe("group calls", () => {
     expect(groupCallProblem("me", ["a", "a", "b"])).toBeNull();
     expect(groupCallProblem("me", Array.from({ length: GROUP_CALL_LIMIT - 1 }, (_, i) => `p${i}`))).toBeNull();
     expect(groupCallProblem("me", Array.from({ length: GROUP_CALL_LIMIT }, (_, i) => `p${i}`))).toBe("A group call can have at most 8 people.");
+  });
+});
+
+describe("away", () => {
+  const lastSeen = { online: false, label: "last seen today at 13:20" };
+  it("shows a colleague signed in on a phone that can ring as away, not offline", () => {
+    expect(withAway(lastSeen, true)).toEqual({ online: false, label: "away" });
+  });
+  it("keeps online as online and a colleague with no such phone on their last-seen line", () => {
+    expect(withAway({ online: true, label: "online" }, true)).toEqual({ online: true, label: "online" });
+    expect(withAway(lastSeen, false)).toEqual(lastSeen);
   });
 });

@@ -83,6 +83,7 @@ export function pushMessage(token: string, note: PushNote, ringChannel: string =
 
 /** Firebase's answer for a phone that uninstalled the app or was given a new address: forget it, never retry. */
 export function tokenIsStale(status: number, body: string): boolean {
-  if (status === 404) return true;
-  return status === 400 && /UNREGISTERED|INVALID_ARGUMENT|registration token/i.test(body);
+  if (status === 404 || /UNREGISTERED/.test(body)) return true;
+  // A 400 can also mean the alert itself was refused; only one that names the phone's address forgets the phone.
+  return status === 400 && /registration token/i.test(body);
 }

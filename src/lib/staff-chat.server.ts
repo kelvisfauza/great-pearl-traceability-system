@@ -48,6 +48,7 @@ import {
   messageProblem,
   messageText,
   offlineCallWords,
+  withAway,
   RING_WINDOW_MS,
   asCallReach,
   type CallOutcome,
@@ -108,7 +109,25 @@ async function presence(supabase: Client, userIds: string[], now: Date = new Dat
   const { data, error } = await supabase.rpc("get_chat_presence", { _user_ids: unique });
   if (error) return found;
   for (const row of data ?? []) if (row.user_id) found.set(row.user_id, lastSeenLabel(row.status, row.last_seen, now));
+  // Not using the system now, but signed in on a phone that a call or message still reaches: away, not offline.
+  const quiet = [...found].filter(([, seen]) => !seen.online).map(([id]) => id);
+  const ringable = await signedInPhones(quiet);
+  for (const id of quiet) found.set(id, withAway(found.get(id)!, ringable.has(id)));
   return found;
+}
+
+/** Which of these people are signed in on a phone that can be rung. Read with the server's own key; a failed read names nobody. */
+async function signedInPhones(userIds: string[]): Promise<Set<string>> {
+  const phones = new Set<string>();
+  if (userIds.length === 0) return phones;
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await supabaseAdmin.from("device_tokens").select("user_id").in("user_id", userIds);
+    if (!error) for (const row of data ?? []) if (row.user_id) phones.add(row.user_id);
+  } catch {
+    // The last-seen line is shown instead.
+  }
+  return phones;
 }
 
 /** Shows the caller as using the system, so colleagues see them online and their last-seen time is true. */

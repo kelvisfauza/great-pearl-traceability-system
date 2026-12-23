@@ -30,6 +30,13 @@ internal object CallScreen {
   private const val ID = 7301
   private const val ALERT_FOR_MS = 45_000L
   private const val UNCLAIMED_FOR_MS = 60_000L
+  // How long the ringing alert is waited for before the app is brought up.
+  private const val ALERT_WAIT_MS = 3_000L
+  private const val ALERT_LOOK_EVERY_MS = 100L
+
+  /** True while the app's own screen is in front; it then shows and rings the call itself. */
+  @Volatile
+  var inFront = false
 
   private val main = Handler(Looper.getMainLooper())
   private var shown = WeakReference<Activity>(null)
@@ -47,6 +54,32 @@ internal object CallScreen {
     val keyguard = context.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
     val power = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
     return keyguard?.isKeyguardLocked == true || power?.isInteractive == false
+  }
+
+  /**
+   * Waits until the ringing alert for this call is showing. The notifications module posts it a moment after
+   * the push arrives, and only while the app is not in front: bringing the app up before that would leave the
+   * locked phone silent until the app had started and found the call. Called off the main thread.
+   */
+  fun waitForAlert(context: Context, tag: String?): Boolean {
+    val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return false
+    if (tag == null) return false
+    val until = System.currentTimeMillis() + ALERT_WAIT_MS
+    while (System.currentTimeMillis() < until) {
+      if (inFront) return false
+      val showing = try {
+        manager.activeNotifications.any { it.tag == tag }
+      } catch (failure: Throwable) {
+        false
+      }
+      if (showing) return true
+      try {
+        Thread.sleep(ALERT_LOOK_EVERY_MS)
+      } catch (stopped: InterruptedException) {
+        return false
+      }
+    }
+    return false
   }
 
   /** Whether the phone lets this app open a screen over the lock (a setting on Android 14 and newer). */

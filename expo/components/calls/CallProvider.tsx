@@ -546,6 +546,8 @@ export function CallProvider({ children }: { children: ReactNode }) {
         if (stopped || !next || handled.current.has(next.id) || busy()) return;
         handled.current.add(next.id);
         setIncoming(next);
+        // The app rings from here, so the alert that rang the closed or locked phone is taken down: one ring, not two.
+        void alerts.done(next.id, "calls").catch(() => undefined);
         impact();
         rtc?.ringtone(true);
         Vibration.vibrate([0, 700, 1300], true);

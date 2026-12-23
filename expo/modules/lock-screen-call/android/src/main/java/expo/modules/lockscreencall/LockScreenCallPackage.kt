@@ -19,6 +19,11 @@ class LockScreenCallPackage : Package {
 
         override fun onResume(activity: Activity) {
           CallScreen.remember(activity)
+          CallScreen.inFront = true
+        }
+
+        override fun onPause(activity: Activity) {
+          CallScreen.inFront = false
         }
 
         override fun onNewIntent(intent: Intent?): Boolean {

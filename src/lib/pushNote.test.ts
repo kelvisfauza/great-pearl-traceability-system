@@ -27,7 +27,9 @@ describe("what a closed phone is told", () => {
 
   it("forgets a phone Firebase no longer knows, and keeps one after a passing failure", () => {
     expect(tokenIsStale(404, "")).toBe(true);
-    expect(tokenIsStale(400, '{"error":{"status":"INVALID_ARGUMENT"}}')).toBe(true);
+    expect(tokenIsStale(400, '{"error":{"status":"INVALID_ARGUMENT","message":"The registration token is not a valid FCM registration token"}}')).toBe(true);
+    // An alert Firebase refused for its own contents keeps the phone: forgetting it would show the person as offline.
+    expect(tokenIsStale(400, '{"error":{"status":"INVALID_ARGUMENT","message":"Invalid value at message.data"}}')).toBe(false);
     expect(tokenIsStale(429, "quota")).toBe(false);
     expect(tokenIsStale(503, "UNAVAILABLE")).toBe(false);
   });
