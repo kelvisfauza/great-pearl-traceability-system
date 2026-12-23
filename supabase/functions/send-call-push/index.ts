@@ -103,7 +103,9 @@ Deno.serve(async (req) => {
     const { data: tokens, error } = await supabase
       .from('device_tokens')
       .select('token, platform, user_id')
-      .in('user_id', body.calleeUserIds);
+      .in('user_id', body.calleeUserIds)
+      // The new phone app's addresses belong to its own sender; this one must never ring or remove them.
+      .or('app.is.null,app.neq.expo');
     if (error) throw error;
 
     if (!tokens || tokens.length === 0) {
@@ -157,7 +159,8 @@ Deno.serve(async (req) => {
           const txt = await res.text();
           failures.push({ token: t.token.slice(0, 16) + '…', error: txt });
           // Clean up dead tokens
-          if (res.status === 404 || /UNREGISTERED|INVALID_ARGUMENT/.test(txt)) {
+          // Only an address Firebase no longer knows; a refused message must not make its owner look offline.
+          if (res.status === 404 || /UNREGISTERED/.test(txt)) {
             await supabase.from('device_tokens').delete().eq('token', t.token);
           }
         }
