@@ -463,43 +463,39 @@ export function StaffHome({
         </View>
       ) : null}
 
-      {data && data.approvalQueues.length > 0 ? (
-        <>
-          {Platform.OS !== "web" && notifications.state === "undetermined" ? (
-            <View className="mt-item rounded-card bg-card p-inset">
-              <Text className="font-body-semibold">
-                Sound an alert for new requests
-              </Text>
-              <Text variant="caption" className="mt-inline">
-                This phone can play a sound and show a notification when a
-                request is waiting for you.
-              </Text>
-              <Button
-                variant="tinted"
-                className="mt-item min-h-[48px]"
-                onPress={() => void notifications.ask()}
-              >
-                Turn on alerts
-              </Button>
-            </View>
-          ) : null}
-          {Platform.OS !== "web" && notifications.state === "denied" ? (
-            <View className="mt-item rounded-card bg-card p-inset">
-              <Text className="font-body-semibold">Alerts are turned off</Text>
-              <Text variant="caption" className="mt-inline">
-                Notifications for this app are off in your phone settings, so
-                new requests appear without a sound.
-              </Text>
-              <Button
-                variant="tinted"
-                className="mt-item min-h-[48px]"
-                onPress={() => void notifications.openSettings()}
-              >
-                Open phone settings
-              </Button>
-            </View>
-          ) : null}
-        </>
+      {/* Everyone is asked, not only approvers: a phone that may not alert cannot ring for a call. */}
+      {Platform.OS !== "web" && notifications.state === "undetermined" ? (
+        <View className="mt-item rounded-card bg-card p-inset">
+          <Text className="font-body-semibold">Let this phone ring</Text>
+          <Text variant="caption" className="mt-inline">
+            Allow notifications so calls, messages and waiting requests ring
+            this phone while you are in another app or it is locked.
+          </Text>
+          <Button
+            variant="tinted"
+            className="mt-item min-h-[48px]"
+            onPress={() => void notifications.ask()}
+          >
+            Allow notifications
+          </Button>
+        </View>
+      ) : null}
+      {Platform.OS !== "web" && notifications.state === "denied" ? (
+        <View className="mt-item rounded-card bg-card p-inset">
+          <Text className="font-body-semibold">This phone cannot ring</Text>
+          <Text variant="caption" className="mt-inline">
+            Notifications for this app are off in your phone settings, so
+            colleagues who call are told you are offline when you are not in
+            the app.
+          </Text>
+          <Button
+            variant="tinted"
+            className="mt-item min-h-[48px]"
+            onPress={() => void notifications.openSettings()}
+          >
+            Open phone settings
+          </Button>
+        </View>
       ) : null}
 
       {data ? (

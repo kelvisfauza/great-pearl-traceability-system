@@ -2,7 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Notifications from "expo-notifications";
 import { useRouter } from "expo-router";
 import { useEffect, useRef } from "react";
-import { Platform } from "react-native";
+import { AppState, Platform } from "react-native";
 
 import { openSentApproval } from "@/components/home/ApprovalPrompt";
 import { useToast } from "@/components/ui/Toast";
@@ -21,17 +21,34 @@ const LOCK_ASK_TIMES = 3;
 
 export function PushDevice() {
   const { phase } = useStaffSession();
-  const { allowed } = useNotificationPermission();
+  const { allowed, state, ask } = useNotificationPermission();
+  const askedToRing = useRef(false);
   const router = useRouter();
   const ready = phase.kind === "ready";
   const opened = useRef<string | null>(null);
   const askedForLockScreen = useRef(false);
   const toast = useToast();
 
+  // Every signed-in person is asked once per run, not only approvers: without notifications the phone has no
+  // saved address, and colleagues who call are told the person is offline whenever the app is not in front.
+  useEffect(() => {
+    if (!ready || Platform.OS === "web" || state !== "undetermined" || askedToRing.current) return;
+    askedToRing.current = true;
+    void ask().catch(() => undefined);
+  }, [ready, state, ask]);
+
   useEffect(() => {
     if (!ready || !allowed) return;
     void registerThisPhone();
-    return watchPushAddress();
+    const stopWatching = watchPushAddress();
+    // Said again each time the app comes back to the front, in case the server no longer holds the address.
+    const front = AppState.addEventListener("change", (next) => {
+      if (next === "active") void registerThisPhone(true);
+    });
+    return () => {
+      front.remove();
+      stopWatching();
+    };
   }, [ready, allowed]);
 
   // Newer Android phones ask before an app may open a screen over the lock. Without it a call on a locked

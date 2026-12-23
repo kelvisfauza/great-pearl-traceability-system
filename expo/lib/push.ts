@@ -2,6 +2,7 @@ import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 
 import { forgetPushDevice, registerPushDevice } from "@/lib/api.gen";
+import { saveDue } from "@/lib/push-rules";
 
 /**
  * The channel a call from a closed app rings on; the phone tells the server it has it (src/lib/pushNote.ts).
@@ -30,22 +31,36 @@ async function ringChannel() {
   });
 }
 
-async function save(token: string) {
-  if (!token || token === saved) return;
-  await registerPushDevice({ token, platform: "android", ringChannel: RING_CHANNEL });
-  saved = token;
+let savedAt = 0;
+let saving: Promise<void> | null = null;
+
+async function save(token: string, again = false) {
+  if (!saveDue(token, saved, savedAt, Date.now(), again)) return;
+  if (saving) return saving;
+  saving = (async () => {
+    try {
+      await registerPushDevice({ token, platform: "android", ringChannel: RING_CHANNEL });
+      saved = token;
+      savedAt = Date.now();
+    } finally {
+      saving = null;
+    }
+  })();
+  return saving;
 }
 
 /**
  * Gives this phone's push address to the signed-in person, so a call or message reaches it while the app is
  * closed. Quietly does nothing where push is not available (the preview, or a build without the Firebase file).
+ * `again` says it once more when the app comes back to the front: the server forgets an address Firebase
+ * refuses, and a forgotten phone makes its owner look offline to callers until the address is saved again.
  */
-export async function registerThisPhone(): Promise<void> {
+export async function registerThisPhone(again = false): Promise<void> {
   if (!supported) return;
   try {
     await ringChannel();
     const { data } = await Notifications.getDevicePushTokenAsync();
-    if (typeof data === "string") await save(data);
+    if (typeof data === "string") await save(data, again);
   } catch (failure) {
     console.warn("push:", failure);
   }
@@ -65,5 +80,6 @@ export async function forgetThisPhone(): Promise<void> {
   const token = saved;
   if (!token) return;
   saved = null;
+  savedAt = 0;
   await forgetPushDevice({ token }).catch(() => undefined);
 }
