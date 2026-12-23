@@ -20780,6 +20780,10 @@ export type Database = {
         Args: { p_error?: string; p_reference: string; p_status: string }
         Returns: Json
       }
+      finance_decline_salary: {
+        Args: { p_payment_id: string; p_reason: string }
+        Returns: Json
+      }
       finance_release_salary: { Args: { p_payment_id: string }; Returns: Json }
       finish_settings_alert: {
         Args: { p_error?: string; p_id: string; p_sent: boolean }
