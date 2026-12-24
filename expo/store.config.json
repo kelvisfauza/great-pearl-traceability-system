@@ -30,5 +30,13 @@
         "fullDescription": "Great Agro Coffee is the staff app that keeps coffee operations and everyday work in one place. It helps teams record what comes in, check what is in stock, and follow each lot through to dispatch.\n\nStore and stock\nRecord supplier deliveries and see the coffee in stock, with the amount left in each batch. Review sampling orders and see what was delivered today. Prepare clearance forms, monitoring forms and dispatch reports, and keep documented coffee separate for EUDR compliance.\n\nProcurement\nSee the daily buying prices, local prices per kilogram and international market figures. Check what was bought this week, look through the supplier list, call a supplier straight from the app and send a text reminder. Procurement can review clearances, add observations and pass them on for administrator approval.\n\nQuality\nQuality staff can assess samples, confirm lab samples received and keep track of what is waiting for assessment. The Head of Quality approves or rejects assessments, with a reason recorded for every rejection.\n\nMilling and hulling\nLog kilograms hulled, the rate per kilogram, the charge and the amount paid, then see which customers still owe a balance. A payment tracker shows what remains outstanding.\n\nStaff services\nRequest leave and follow its status, keep your phone number, address and emergency contact up to date, and see how Christmas gift assessments are scored and approved.\n\nMoney vault\nEach staff member has a private wallet protected by a vault PIN. Check the balance, deposit and withdraw through MTN or Airtel mobile money in Uganda, send money to colleagues, use an overdraft where it is available, and request or repay loans with a guarantor. The vault closes by itself after five minutes of inactivity, and the balance can be hidden.\n\nAdministration\nAdministrators approve or reject requests, manage user accounts, see who is online, review errors and failed texts, switch maintenance mode on or off, and oversee treasury accounts and transfers.\n\nBuilt for the Great Agro Coffee team, it brings approvals, records and payments into a single, secure workspace."
       }
     }
+  },
+  "lovable": {
+    "appleAppRecord": {
+      "projectId": "0ab47c69-3f36-4407-b03c-de1f9684ac9a",
+      "bundleId": "app.p0ab47c693f364407b03cde1f9684ac9a",
+      "ascAppId": "6851625329",
+      "firstPushedAt": "2026-12-24T09:31:04Z"
+    }
   }
 }
