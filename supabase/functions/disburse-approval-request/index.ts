@@ -259,7 +259,7 @@ serve(async (req) => {
       const msg = success
         ? provider === "cash" || provider === "bank"
           ? `Dear ${recipientName}, your ${reqRow.type} of UGX ${amount.toLocaleString()} has been released by Finance as ${provider.toUpperCase()}. Ref: ${finalRef}. YEDA Coffee Company Limited.`
-          : `Dear ${recipientName}, your ${reqRow.type} of UGX ${amount.toLocaleString()} has been released by Finance to your Mobile Money ${phone} via ${provider === "gosente" ? "GosentePay" : "Yo Payments"}. Ref: ${finalRef}. YEDA Coffee Company Limited.`
+          : `Dear ${recipientName}, your ${reqRow.type} of UGX ${amount.toLocaleString()} has been released by Finance to your Mobile Money ${phone}. Ref: ${finalRef}. YEDA Coffee Company Limited.`
         : `Dear ${recipientName}, your approved ${reqRow.type} of UGX ${amount.toLocaleString()} could not be sent (${errorMessage.slice(0, 60)}). Finance will review the confirmed failure before any retry. YEDA Coffee Company Limited.`;
       try {
         await svc.functions.invoke("send-sms", {

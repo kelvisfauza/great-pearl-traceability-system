@@ -213,13 +213,13 @@ serve(async (req) => {
           if (!sent) detail = `GosentePay: ${String(g.body?.message || g.body?.data?.message || g.body?.error || g.status).slice(0, 200)}`;
         } catch (e) { detail = `GosentePay error: ${(e as Error).message}`; }
         if (sent) payoutReference = gRef;
-        payoutMessage = `sent to your mobile money (${cleanPhone}) via GosentePay`;
+        payoutMessage = `sent to your mobile money (${cleanPhone})`;
       } else {
         const yo = await yoPayout({ phone: cleanPhone, amount, narrative: `Overtime reward ${monthLabel} - ${review.employee_name}` });
         if (yo.success) { sent = true; payoutReference = yo.transactionRef || payoutReference; }
         else if (yo.statusMessage?.includes("StatusCode:-22")) { pendingYo = true; payoutReference = yo.transactionRef || payoutReference; }
         else detail = `Yo Payments: ${yo.errorMessage || yo.statusMessage}`;
-        payoutMessage = pendingYo ? `queued to your mobile money (${cleanPhone}) — pending Yo authorization` : `sent to your mobile money (${cleanPhone})`;
+        payoutMessage = pendingYo ? `queued to your mobile money (${cleanPhone}) - awaiting final release` : `sent to your mobile money (${cleanPhone})`;
       }
       if (sent) payoutStatus = "paid";
       else if (pendingYo) payoutStatus = "pending";

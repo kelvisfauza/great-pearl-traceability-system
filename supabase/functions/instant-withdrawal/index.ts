@@ -802,7 +802,7 @@ serve(async (req) => {
         ref,
         amount: numAmount,
         phone: cleanPhone,
-        message: `Withdrawal request UGX ${numAmount.toLocaleString()} submitted for admin approval via GosentePay. You'll be notified once processed.`,
+        message: `Withdrawal request UGX ${numAmount.toLocaleString()} submitted for admin approval. You'll be notified once processed.`,
       });
     }
 

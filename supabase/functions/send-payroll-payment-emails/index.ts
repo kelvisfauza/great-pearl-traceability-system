@@ -133,8 +133,18 @@ Deno.serve(async (req) => {
         if (!sendError && !/429|rate_limit|High demand/i.test(msg)) break
       }
       // Dedicated salary text, independent of email delivery.
+      // Claim the text before sending: the release wakes this sender from the database and from the
+      // Finance screen at once, and only the run that wins the claim may text (owner, 24 Dec 2026).
       let smsOk = !!payment.sms_sent
-      if (!smsOk || resend) {
+      let mayText = resend
+      if (!resend && !smsOk) {
+        const { data: claimed } = await supabase.from('employee_salary_payments')
+          .update({ sms_sent: true }).eq('id', payment.id).not('sms_sent', 'is', true).select('id')
+        mayText = (claimed || []).length > 0
+        if (!mayText) smsOk = true
+      }
+      if (mayText) {
+        smsOk = false
         const { data: emp } = await supabase.from('employees').select('phone').ilike('email', payment.employee_email).maybeSingle()
         if (emp?.phone) {
           const msg = `Great Agro Coffee: Your ${payment.payment_month || month} salary of UGX ${money(walletCredited)} has been credited to your wallet.${payslipUrl ? ` Payslip: ${payslipUrl}` : ''}`
@@ -143,9 +153,10 @@ Deno.serve(async (req) => {
             body: { phone: emp.phone, message: msg, userName: payment.employee_name, recipientEmail: payment.employee_email, messageType: 'tx:salary-credited', idempotency_key: `sms-${baseKey}` },
           })
           smsOk = !smsErr && smsRes?.ok !== false && smsRes?.success !== false
-          if (smsOk) await supabase.from('employee_salary_payments').update({ sms_sent: true }).eq('id', payment.id)
-          else console.error('salary sms failed', payment.id, smsErr?.message || smsRes?.error)
+          if (!smsOk) console.error('salary sms failed', payment.id, smsErr?.message || smsRes?.error)
         }
+        // Release the claim when nothing went out, so the notice can be sent later.
+        if (!smsOk && !resend) await supabase.from('employee_salary_payments').update({ sms_sent: false }).eq('id', payment.id)
       }
 
       let sendDetail = ''
