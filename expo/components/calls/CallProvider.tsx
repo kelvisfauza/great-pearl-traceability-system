@@ -1,5 +1,6 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { AppState, Modal, Vibration } from "react-native";
+import { AppState, Modal, Vibration, View } from "react-native";
+import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useToast } from "@/components/ui/Toast";
 import { alerts } from "@/lib/alerts";
@@ -17,7 +18,7 @@ import type { NotificationEvent, Planned } from "@/lib/os/notifications";
 import { useStaffSession } from "@/lib/staff-session";
 import { rtc } from "@/lib/webrtc";
 
-import { CallScreen, GroupCallScreen, type GroupPerson, RoundButton } from "./CallScreens";
+import { CallBar, CallScreen, GroupCallScreen, type GroupPerson, RoundButton } from "./CallScreens";
 
 // How often the open app looks for a call ringing for this person, and checks on the one in progress.
 const LOOK_EVERY = 4000;
@@ -91,6 +92,9 @@ export function CallProvider({ children }: { children: ReactNode }) {
   const [muted, setMuted] = useState(false);
   const [speaker, setSpeaker] = useState(false);
   const [camera, setCamera] = useState(true);
+  // A call in progress shrunk to the bar at the top, so the rest of the app can be used. The call itself carries on.
+  const [minimised, setMinimised] = useState(false);
+  const insets = useSafeAreaInsets();
   const [local, setLocal] = useState<StreamLike | null>(null);
   const [remote, setRemote] = useState<StreamLike | null>(null);
   const [planned, setPlanned] = useState<Planned<"call">[]>([]);
@@ -162,6 +166,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
     rtc?.session(false, false);
     setActive(null);
     setGroup(null);
+    setMinimised(false);
     setMuted(false);
     setSpeaker(false);
     setLocal(null);
@@ -728,10 +733,29 @@ export function CallProvider({ children }: { children: ReactNode }) {
     </>
   );
 
+  // Only a call this person is in can be minimised; one ringing in always shows in full.
+  const barred = minimised && !incoming && (!!active || !!group);
+  const minimise = () => setMinimised(true);
+  // The bar takes the status bar's space, so the screens under it must not leave that space a second time.
+  const screenInsets = useMemo(() => (barred ? { ...insets, top: 0 } : insets), [barred, insets]);
+
   return (
     <CallContext.Provider value={value}>
-      {children}
-      <Modal visible={!!incoming || !!active || !!group} animationType="slide" statusBarTranslucent onRequestClose={() => undefined}>
+      {barred ? (
+        <CallBar
+          name={group ? group.title : (active?.name ?? "")}
+          line={group ? (group.since ? null : "Calling") : active ? callLine(active.phase, active.video) : null}
+          since={group ? group.since : (active?.since ?? null)}
+          muted={muted}
+          topInset={insets.top}
+          onOpen={() => setMinimised(false)}
+        />
+      ) : null}
+      <SafeAreaInsetsContext.Provider value={screenInsets}>
+        <View style={{ flex: 1 }}>{children}</View>
+      </SafeAreaInsetsContext.Provider>
+      {/* Android's back button minimises a call in progress; it never dismisses one that is ringing in. */}
+      <Modal visible={!!incoming || ((!!active || !!group) && !minimised)} animationType="slide" statusBarTranslucent onRequestClose={() => (incoming ? undefined : minimise())}>
         {incoming ? (
           <CallScreen
             name={incoming.group && incoming.title ? incoming.title : incoming.name}
@@ -742,7 +766,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
             {rtc ? <RoundButton label={incoming.group ? "Join" : "Answer"} symbol="answer" tone="go" onPress={accept} /> : null}
           </CallScreen>
         ) : group ? (
-          <GroupCallScreen title={group.title} since={group.since} people={group.people} local={camera ? local : null}>
+          <GroupCallScreen title={group.title} since={group.since} people={group.people} local={camera ? local : null} onMinimise={minimise}>
             {controls}
           </GroupCallScreen>
         ) : active ? (
@@ -753,6 +777,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
             note={null}
             remote={active.video ? remote : null}
             local={active.video && camera ? local : null}
+            onMinimise={minimise}
           >
             {controls}
           </CallScreen>

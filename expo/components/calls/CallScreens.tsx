@@ -1,4 +1,5 @@
 import { LinearGradient } from "expo-linear-gradient";
+import { StatusBar } from "expo-status-bar";
 import { SymbolView } from "expo-symbols";
 import { type ReactNode, useEffect, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
@@ -45,6 +46,7 @@ export function CallScreen({
   note,
   remote = null,
   local = null,
+  onMinimise,
   children,
 }: {
   name: string;
@@ -53,6 +55,8 @@ export function CallScreen({
   note: string | null;
   remote?: StreamLike | null;
   local?: StreamLike | null;
+  /** Shrinks the call to the bar at the top, so the rest of the app can be used. Absent while a call is still ringing in. */
+  onMinimise?: () => void;
   children: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
@@ -69,6 +73,7 @@ export function CallScreen({
           <VideoView stream={local} mirror style={{ width: 104, height: 148 }} />
         </View>
       ) : null}
+      {onMinimise ? <MinimiseButton top={insets.top + space.stack} onPress={onMinimise} /> : null}
       <View className="flex-1 items-center">
         {picture ? null : (
           <View className="h-[112px] w-[112px] items-center justify-center rounded-full bg-brand-cream/15">
@@ -99,14 +104,15 @@ export interface GroupPerson {
 }
 
 /** A group call: one tile per person, showing their picture on a video call and whether they have joined. */
-export function GroupCallScreen({ title, since, people, local, children }: { title: string; since: number | null; people: GroupPerson[]; local: StreamLike | null; children: ReactNode }) {
+export function GroupCallScreen({ title, since, people, local, onMinimise, children }: { title: string; since: number | null; people: GroupPerson[]; local: StreamLike | null; onMinimise: () => void; children: ReactNode }) {
   const insets = useSafeAreaInsets();
   const clock = useClock(since);
   const inCall = people.filter((person) => person.joined).length;
   return (
     <View className="flex-1 bg-brand-emerald" style={{ paddingTop: insets.top + space.item, paddingBottom: insets.bottom + space.group }}>
       <LinearGradient colors={[brand.emerald, brand.deep]} style={StyleSheet.absoluteFill} />
-      <Text accessibilityRole="header" className="px-4 text-center font-display text-brand-cream" style={{ fontSize: 24, lineHeight: 30 }}>
+      <MinimiseButton top={insets.top + space.stack} onPress={onMinimise} />
+      <Text accessibilityRole="header" className="px-[60px] text-center font-display text-brand-cream" style={{ fontSize: 24, lineHeight: 30 }}>
         {title}
       </Text>
       <Text accessibilityLiveRegion="polite" className="mt-inline text-center text-brand-cream/80">
@@ -120,6 +126,46 @@ export function GroupCallScreen({ title, since, people, local, children }: { tit
       </ScrollView>
       <View className="flex-row flex-wrap items-start justify-evenly gap-y-item px-2">{children}</View>
     </View>
+  );
+}
+
+function MinimiseButton({ top, onPress }: { top: number; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Minimise call"
+      onPress={onPress}
+      className="absolute z-10 items-center justify-center rounded-full bg-brand-cream/15 active:opacity-70"
+      style={{ top, left: space.margin, width: 44, height: 44 }}
+    >
+      <SymbolView {...SYMBOLS.minimise} size={22} tintColor={brand.cream} />
+    </Pressable>
+  );
+}
+
+/**
+ * A minimised call: a bar across the top of every screen with who the call is with and how long it has run.
+ * Tapping it opens the call again. It takes the status bar's space, so screens below start right under it.
+ */
+export function CallBar({ name, line, since, muted, topInset, onOpen }: { name: string; line: string | null; since: number | null; muted: boolean; topInset: number; onOpen: () => void }) {
+  const clock = useClock(since);
+  const status = [line ?? clock, muted ? "Muted" : null].filter(Boolean).join(", ");
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`Call with ${name}${status ? `, ${status}` : ""}. Return to call`}
+      onPress={onOpen}
+      className="flex-row items-center gap-stack bg-brand-emerald active:opacity-80"
+      style={{ paddingTop: topInset, paddingHorizontal: space.margin, minHeight: topInset + 44 }}
+    >
+      <StatusBar style="light" />
+      <SymbolView {...SYMBOLS.answer} size={18} tintColor={brand.cream} />
+      <Text numberOfLines={1} className="flex-1 font-medium text-brand-cream">
+        {name}
+        {status ? `  ${status}` : ""}
+      </Text>
+      <Text className="text-brand-cream/80">Tap to return</Text>
+    </Pressable>
   );
 }
 
@@ -145,6 +191,7 @@ function Tile({ name, line, stream, mirror = false }: { name: string; line: stri
 
 const SYMBOLS = {
   answer: symbolProps("phone.fill"),
+  minimise: symbolProps("chevron.down"),
   decline: symbolProps("phone.down.fill", { android: "call_end" }),
   mute: symbolProps("mic"),
   muted: symbolProps("mic.slash"),
