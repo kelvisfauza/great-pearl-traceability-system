@@ -6,7 +6,7 @@ import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { SignedAvatarImage } from '@/components/ui/signed-avatar-image';
-import { Phone, PhoneOff, Video, VideoOff, Mic, MicOff, PhoneIncoming, UserPlus } from 'lucide-react';
+import { Phone, PhoneOff, Video, VideoOff, Mic, MicOff, PhoneIncoming, UserPlus, Minimize2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import EscalateCallDialog from '@/components/calls/EscalateCallDialog';
 import { ensureNotificationPermission, showCallNotification } from '@/lib/callNotifications';
@@ -295,6 +295,8 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
   // within the ring timeout window.
   const [unavailable, setUnavailable] = useState<string | null>(null);
   const [escalateOpen, setEscalateOpen] = useState(false);
+  // A call in progress shrunk to a small card, so the rest of the system can be used. The call itself carries on.
+  const [minimized, setMinimized] = useState(false);
 
   const localVideoRef = useRef<HTMLVideoElement | null>(null);
   const remoteVideoRef = useRef<HTMLVideoElement | null>(null);
@@ -434,6 +436,7 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
       readyRetryRef.current = null;
     }
     setActive(null);
+    setMinimized(false);
     setActivePeer(null);
     setIsInitiator(false);
     setMuted(false);
@@ -1183,7 +1186,10 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
       remoteVideoRef.current.srcObject = stream;
       remoteVideoRef.current.play().catch(() => {});
     }
-  }, [remoteStreamVersion, active, remoteHasVideo]);
+    // Opening a minimised call again draws the pictures afresh, so your own camera is attached again too.
+    const mine = localStreamRef.current;
+    if (mine && localVideoRef.current && localVideoRef.current.srcObject !== mine) localVideoRef.current.srcObject = mine;
+  }, [remoteStreamVersion, active, remoteHasVideo, minimized]);
 
   // Tick once a second to refresh the call duration display
   const [, setTick] = useState(0);
@@ -1235,24 +1241,53 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
       </Dialog>
 
       {/* Active call dialog */}
-      <Dialog open={!!active} onOpenChange={() => { /* prevent close via overlay */ }}>
+      {/* Hidden audio sink — always plays the remote stream so audio
+          works even when the video element is hidden (audio-only) and
+          while the call is minimised, so it lives outside the dialog.
+          Using <video> instead of <audio> forces loudspeaker output
+          on iOS/Android instead of the earpiece. */}
+      {active && (
+        <video
+          ref={remoteAudioRef}
+          autoPlay
+          playsInline
+          // muted attribute would silence it; we want it audible.
+          className="fixed w-0 h-0 opacity-0 pointer-events-none"
+        />
+      )}
+
+      {/* Minimised call: a small card that stays on every page */}
+      {active && minimized && (
+        <div className="fixed bottom-4 right-4 z-[100] w-72 max-w-[calc(100vw-2rem)] rounded-xl border bg-card shadow-2xl overflow-hidden animate-in slide-in-from-bottom">
+          <div className="flex items-center gap-2 px-3 py-2 bg-primary text-primary-foreground">
+            <Phone className="h-4 w-4 shrink-0" />
+            <p className="text-xs font-medium truncate min-w-0 flex-1">{activePeer?.name || 'Call'}</p>
+            <span className="text-xs font-mono tabular-nums shrink-0">
+              {isInitiator && active.status === 'ringing' ? 'Ringing…' : (formatDuration(answeredAtRef.current) || 'Connecting…')}
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-1 p-2 bg-background">
+            <Button size="sm" variant={muted ? 'destructive' : 'secondary'} onClick={toggleMute} className="h-9 w-9 p-0 rounded-full" aria-label={muted ? 'Unmute' : 'Mute'}>
+              {muted ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+            </Button>
+            <Button size="sm" variant="secondary" onClick={() => setMinimized(false)} className="h-9 px-3 rounded-full text-xs">
+              Open call
+            </Button>
+            <Button size="sm" variant="destructive" onClick={hangup} className="h-9 px-3 rounded-full text-xs">
+              <PhoneOff className="h-4 w-4 mr-1" /> Hang up
+            </Button>
+          </div>
+        </div>
+      )}
+
+      <Dialog open={!!active && !minimized} onOpenChange={(o) => { if (!o && active) setMinimized(true); }}>
         <DialogContent
+          hideCloseButton
           className="sm:max-w-3xl p-0 overflow-hidden bg-black text-white border-0"
           onPointerDownOutside={(e) => e.preventDefault()}
           onEscapeKeyDown={(e) => e.preventDefault()}
         >
           <div className="relative w-full aspect-video bg-neutral-900">
-            {/* Hidden audio sink — always plays the remote stream so audio
-                works even when the video element is hidden (audio-only).
-                Using <video> instead of <audio> forces loudspeaker output
-                on iOS/Android instead of the earpiece. */}
-            <video
-              ref={remoteAudioRef}
-              autoPlay
-              playsInline
-              // muted attribute would silence it; we want it audible.
-              className="absolute w-0 h-0 opacity-0 pointer-events-none"
-            />
 
             {/* Remote video / audio-only fallback */}
             <video
@@ -1328,6 +1363,15 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
               aria-label="Hang up"
             >
               <PhoneOff className="h-5 w-5" />
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => setMinimized(true)}
+              className="rounded-full h-12 w-12 p-0"
+              aria-label="Minimise call"
+              title="Minimise call to keep working"
+            >
+              <Minimize2 className="h-5 w-5" />
             </Button>
             <Button
               variant="secondary"
