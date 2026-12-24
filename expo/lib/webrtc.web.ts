@@ -77,3 +77,6 @@ export const rtc: Rtc | null =
         ringback,
         ringtone,
       };
+
+/** Only an iPhone has a call screen of its own that hands a call its sound. */
+export function systemCallAudio(_on: boolean): void {}

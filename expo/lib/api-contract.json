@@ -13028,6 +13028,10 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 40
+          },
+          "voipToken": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32,400}$"
           }
         },
         "required": [
@@ -16115,7 +16119,7 @@
     "src/lib/api-schemas/milling.ts": "sha256:ef1fd8224c3cc25b3be0de52333a39736b67bfcaeffb90c65684a8395807e546",
     "src/lib/api-schemas/notices.ts": "sha256:d6e4b9af4e7f3e323e9035d62fda84b17f38682f858193589793f4e3e281cd22",
     "src/lib/api-schemas/procurement.ts": "sha256:10ce854569a052cb46bfea60eee0298cde4fddb52c18bcd383a406c81d7bbcfd",
-    "src/lib/api-schemas/push.ts": "sha256:f8bd352cda8e36b6d5df6bd411f2eaf7788868c50371c5daf8d8f4d58983a82f",
+    "src/lib/api-schemas/push.ts": "sha256:cec5bd05b7be64ddfdd9159f18a4678d517aa2436e1dfa8f0dcbad484bb19845",
     "src/lib/api-schemas/quality.ts": "sha256:dbdf2ebae4ba210e328e08a23b4e8eeb7e2bfc2fa37c837c193b709ff920e177",
     "src/lib/api-schemas/review.ts": "sha256:475a4eb84fc6d58904738c64d78f0090237f706624dea33c21756230fc037c4c",
     "src/lib/api-schemas/sales.ts": "sha256:c2411d96861539c2b6a97a6e20398d25cfd3c5de5d05dbcfbe548851c9842e42",
@@ -16134,7 +16138,7 @@
     "src/lib/api-schemas/vault-services.ts": "sha256:a489c2dd4635867db9dcc23c80c2448d862939c2a62e369817d782d7fbce419c",
     "src/lib/api-schemas/vault.ts": "sha256:1bc742c3f35c7c3aa8021eed9c461ac252bfc798749f6e3ce7d4121fe276d753",
     "src/lib/api-schemas/vendors.ts": "sha256:673b27d19ae7d2a6fc4f39829fd662806976a8b8aed2b4e5c8553dd1198c6516",
-    "src/lib/apple-push.server.ts": "sha256:678ebcaecb8d41ebcc924cc7e2c939a889e055e3ca5cc5d6a4a51d73707bc25f",
+    "src/lib/apple-push.server.ts": "sha256:e95c11201715fedb0a129128163d6203fb5a63d4147b4bb9a3da63d7d3c62eba",
     "src/lib/approval-prompt.server.ts": "sha256:2461ad6ed6bff0a69480aa89ffc887e895873b38e5597b9e0d370e6cd0d97f48",
     "src/lib/approvalActionEmails.core.ts": "sha256:5957dcd5890deebcd85e0d23edec55e440ba48a3c12b4bce652ac54c022a4ab8",
     "src/lib/approvalPrompt.ts": "sha256:20ac406da519ab2a745d83368d4aa2b5ffad193f31c69b54e7ab2fa593167cec",
@@ -16197,8 +16201,8 @@
     "src/lib/procurementReminder.ts": "sha256:eb26c9eb8145b11a94dea2c47d33e7dfda46b04a1bdaaf8c21112794c53e9fb6",
     "src/lib/procurementReport.ts": "sha256:2221a89a597995cf941d23024ae9431dbbe7d8c0270669e0ec611e8b2bca855e",
     "src/lib/procurementReviewQueue.ts": "sha256:5baed41ee90fff8397d35a71b5f852ade54afc2f188713b1379d3a86146ca93e",
-    "src/lib/push.server.ts": "sha256:7a225902cabdb43178281de062375d136dc1ae7ba72747cc265b27320e3e5c07",
-    "src/lib/pushNote.ts": "sha256:18db543852d55a589f0fce8d74b3b25510518d2aa67515f57e7aadc70d460a8c",
+    "src/lib/push.server.ts": "sha256:3a50b30aedd658c4ffdb9e9d20be528608edf87245fe392a19c84f86bdb61996",
+    "src/lib/pushNote.ts": "sha256:51cce0289cfe5ad62ff1145df44f2e51b2c1f3e617934d36bd19443dc79b320b",
     "src/lib/quality-approval.server.ts": "sha256:9ef58ea9cbdf5e0686e3e6ed2eb0a4a1f461e5d24dc4d5683278a05a7c8366e2",
     "src/lib/quality-assessment.server.ts": "sha256:5894b902daced9529732c183f71b08f813e526c3ed08cdcad11cfbb8db733f23",
     "src/lib/quality-desk.server.ts": "sha256:990c31194461940b8261aaee02c46f7865881cf9ce711f1abe801237431d4e76",

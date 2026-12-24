@@ -3069,6 +3069,7 @@ export type Database = {
           token: string
           updated_at: string
           user_id: string
+          voip_token: string | null
         }
         ComputedFields: never
         Insert: {
@@ -3080,6 +3081,7 @@ export type Database = {
           token: string
           updated_at?: string
           user_id: string
+          voip_token?: string | null
         }
         Update: {
           app?: string | null
@@ -3090,6 +3092,7 @@ export type Database = {
           token?: string
           updated_at?: string
           user_id?: string
+          voip_token?: string | null
         }
         Relationships: []
       }

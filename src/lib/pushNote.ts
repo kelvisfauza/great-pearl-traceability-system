@@ -140,6 +140,42 @@ export interface ApplePush {
   expiresIn: number;
 }
 
+/** A call sent to an iPhone's calling address: the phone shows its own full-screen call screen instead of an alert. */
+export interface AppleCallPush {
+  payload: { aps: Record<string, never>; callId: string; name: string; video: boolean; group: boolean };
+  collapseId: "";
+  expiresIn: 0;
+  voip: true;
+}
+
+/**
+ * A call for an iPhone's own call screen, which rings over the lock screen and other apps. It goes to the phone's
+ * calling address and is tried once: a call screen that opens after the caller gave up is worse than none.
+ */
+export function appleCallPush(note: Extract<PushNote, { kind: "call" }>): AppleCallPush {
+  return {
+    payload: { aps: {}, callId: note.callId, name: note.from.trim() || "A colleague", video: note.video, group: note.group },
+    collapseId: "",
+    expiresIn: 0,
+    voip: true,
+  };
+}
+
+/** One saved iPhone: its alert address, and its calling address when the installed app has the call screen. */
+export interface SavedIphone {
+  token: string;
+  voip_token?: string | null | undefined;
+}
+
+/**
+ * Which iPhones get a call on their own call screen and which get the ringing alert: the call screen needs a
+ * calling address, which only apps from 24 Dec 2026 on save. Everything that is not a call is an alert.
+ */
+export function splitIphones(phones: SavedIphone[], note: PushNote): { callScreen: SavedIphone[]; alert: SavedIphone[] } {
+  if (note.kind !== "call") return { callScreen: [], alert: phones };
+  return { callScreen: phones.filter((phone) => !!phone.voip_token), alert: phones.filter((phone) => !phone.voip_token) };
+}
+
 /**
  * The same alerts for an iPhone. Apple draws them itself, so each carries its words; `body` is what the app
  * gets back when the alert or one of its buttons is tapped, and `category` names the buttons the app registered

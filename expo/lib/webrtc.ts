@@ -61,3 +61,17 @@ export const rtc: Rtc | null = WebRTC
       },
     }
   : null;
+
+/**
+ * The iPhone's own call screen switches a call's sound on and off (lib/callkit.ts); the calling module has to be
+ * told each time, or it never opens the microphone on a call answered from the lock screen.
+ */
+export function systemCallAudio(on: boolean): void {
+  if (Platform.OS !== "ios" || !WebRTC?.RTCAudioSession) return;
+  try {
+    if (on) WebRTC.RTCAudioSession.audioSessionDidActivate();
+    else WebRTC.RTCAudioSession.audioSessionDidDeactivate();
+  } catch {
+    // The call carries on; the sound is then the calling module's own to start.
+  }
+}

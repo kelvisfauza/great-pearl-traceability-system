@@ -17,6 +17,7 @@
       "requireFullScreen": true,
       "bundleIdentifier": "app.p0ab47c693f364407b03cde1f9684ac9a",
       "infoPlist": {
+        "UIBackgroundModes": ["voip", "audio"],
         "NSMicrophoneUsageDescription": "Great Agro Coffee uses the microphone so you can speak with colleagues on voice and video calls and record voice notes in chats.",
         "NSCameraUsageDescription": "Great Agro Coffee uses the camera so colleagues can see you on video calls and so you can photograph signed forms and sale documents to save them in the system.",
         "NSPhotoLibraryUsageDescription": "Great Agro Coffee opens your photos so you can send one to a colleague in a chat or attach one to a dispatch form or a sale."

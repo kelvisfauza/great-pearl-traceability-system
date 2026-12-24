@@ -7,6 +7,8 @@ import { alerts } from "@/lib/alerts";
 import { answerCall, finishCall, getCallState, getGroupCallState, getIncomingCall, joinGroupCall, leaveGroupCall, placeCall, startGroupCall as startGroupCallOnServer } from "@/lib/api.gen";
 import { CallLink } from "@/lib/call-link";
 import { dropCallServers, heldCallServers, warmCallServers } from "@/lib/call-servers";
+import { callScreenAnswered, callScreenBusy, callScreenEnd, callScreenSound, hasCallScreen, watchCallScreen } from "@/lib/callkit";
+import { type CallScreenAction, OWN_RING_AFTER_MS, whoRings } from "@/lib/callkit-rules";
 import { callLine, type CallPhase, CONNECT_FOR_MS, noAnswerLine, RING_FOR_MS, ringsBack, ringTimeUp, SERVERS_RENEW_MS } from "@/lib/call-signal";
 import type { IceServer, StreamLike } from "@/lib/call-types";
 import { useDoorbell } from "@/lib/doorbell";
@@ -15,6 +17,7 @@ import { GroupLink } from "@/lib/group-link";
 import { impact } from "@/lib/haptics";
 import { showOverLock } from "@/lib/lock-call";
 import type { NotificationEvent, Planned } from "@/lib/os/notifications";
+import { ringsOnCallScreen } from "@/lib/push";
 import { useStaffSession } from "@/lib/staff-session";
 import { rtc } from "@/lib/webrtc";
 
@@ -111,6 +114,14 @@ export function CallProvider({ children }: { children: ReactNode }) {
   const turn = useRef(0);
   const handled = useRef(new Set<string>());
   const busy = () => !!activeRef.current || !!groupRef.current || !!incomingRef.current;
+  // Calls the iPhone's own call screen is showing (lib/callkit.ts): it rings for them, so the app stays quiet,
+  // and it is told when such a call is over.
+  const onPhoneScreen = useRef(new Set<string>());
+  const ownRing = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const dropFromPhoneScreen = useCallback((id: string, reason: "remote" | "unanswered" | "failed") => {
+    onPhoneScreen.current.delete(id);
+    callScreenEnd(id, reason);
+  }, []);
 
   alerts.useSchedule(planned, { scope: "calls" });
 
@@ -126,7 +137,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
   const say = useCallback((message: string) => toast.show({ message, symbol: "phone" }), [toast]);
 
   // What each watcher below does at its next look; the doorbell runs them at once when something changes.
-  const lookNow = useRef<() => void>(() => undefined);
+  const lookNow = useRef<(fromPhoneScreen?: string) => void>(() => undefined);
   const checkIncoming = useRef<() => void>(() => undefined);
   const checkActive = useRef<() => void>(() => undefined);
   const checkGroup = useRef<() => void>(() => undefined);
@@ -142,6 +153,8 @@ export function CallProvider({ children }: { children: ReactNode }) {
   });
 
   const stopRinging = useCallback(() => {
+    if (ownRing.current) clearTimeout(ownRing.current);
+    ownRing.current = null;
     rtc?.ringtone(false);
     Vibration.cancel();
     setPlanned([]);
@@ -383,9 +396,14 @@ export function CallProvider({ children }: { children: ReactNode }) {
     stopRinging();
     setIncoming(null);
     const mine = ++turn.current;
+    // On an iPhone showing the call on its own call screen, that screen is told, and the microphone waits
+    // until the phone has handed the call its sound.
+    const phoneScreen = onPhoneScreen.current.has(call.id);
+    if (phoneScreen) callScreenAnswered(call.id);
     if (call.group) {
       setGroup({ id: call.id, title: call.title ?? `${call.name}'s group call`, video: call.video, since: null, people: [{ userId: call.from, name: call.name, joined: false, muted: false, stream: null }] });
       void (async () => {
+        if (phoneScreen) await callScreenSound();
         const media = await openMedia(call.video);
         if (!media) {
           void leaveGroupCall({ id: call.id, outcome: "declined" }).catch(() => undefined);
@@ -412,6 +430,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
     }
     setActive({ id: call.id, name: call.name, outgoing: false, video: call.video, phase: "connecting", since: null });
     void (async () => {
+      if (phoneScreen) await callScreenSound();
       const media = await openMedia(call.video);
       if (!media) {
         close(call.id, "declined");
@@ -447,6 +466,38 @@ export function CallProvider({ children }: { children: ReactNode }) {
     else close(call.id, "declined");
   }, [close, stopRinging]);
 
+  /** Answers the call with this number, also one the app is not showing yet. False when it could not be answered. */
+  const answerById = useCallback(
+    async (id: string): Promise<boolean> => {
+      if (activeRef.current?.id === id || groupRef.current?.id === id) return true;
+      if (incomingRef.current?.id !== id) {
+        if (activeRef.current || groupRef.current) return false;
+        try {
+          const found = await getIncomingCall();
+          const next: Incoming | null =
+            found.call?.id === id
+              ? { group: false, id, from: found.call.callerId, name: found.call.name, video: found.call.video }
+              : found.group?.id === id
+                ? { group: true, id, from: found.group.hostId, name: found.group.name, title: found.group.title, video: found.group.video }
+                : null;
+          if (!next) {
+            say("This call has already ended.");
+            return false;
+          }
+          handled.current.add(id);
+          incomingRef.current = next;
+          setIncoming(next);
+        } catch {
+          say("We could not answer the call. Check your connection.");
+          return false;
+        }
+      }
+      accept();
+      return true;
+    },
+    [accept, say],
+  );
+
   // Answer or Decline pressed on the ringing notification, also one that arrived while the app was closed.
   const alertWaiting = useRef<NotificationEvent | null>(null);
   const onCallAlert = useCallback(
@@ -464,27 +515,9 @@ export function CallProvider({ children }: { children: ReactNode }) {
         else close(id, "declined");
         return;
       }
-      if (!shown) {
-        if (activeRef.current || groupRef.current) return;
-        try {
-          const found = await getIncomingCall();
-          const next: Incoming | null =
-            found.call?.id === id
-              ? { group: false, id, from: found.call.callerId, name: found.call.name, video: found.call.video }
-              : found.group?.id === id
-                ? { group: true, id, from: found.group.hostId, name: found.group.name, title: found.group.title, video: found.group.video }
-                : null;
-          if (!next) return say("This call has already ended.");
-          handled.current.add(id);
-          incomingRef.current = next;
-          setIncoming(next);
-        } catch {
-          return say("We could not answer the call. Check your connection.");
-        }
-      }
-      accept();
+      await answerById(id);
     },
-    [accept, close, decline, ready, say],
+    [answerById, close, decline, ready],
   );
   alerts.useAction("call", (event) => void onCallAlert(event));
   useEffect(() => {
@@ -537,8 +570,16 @@ export function CallProvider({ children }: { children: ReactNode }) {
     handled.current = new Set();
     if (!ready) return;
     let stopped = false;
-    const look = async () => {
-      if (stopped || AppState.currentState !== "active" || busy()) return;
+    // `fromPhoneScreen` names a call the iPhone's own call screen is ringing for: it is looked up even while the
+    // app is in the background, so the app can stop that screen when the caller gives up.
+    const look = async (fromPhoneScreen?: string, triesLeft = 3) => {
+      if (stopped || (!fromPhoneScreen && AppState.currentState !== "active")) return;
+      const known = (id: string) => incomingRef.current?.id === id || activeRef.current?.id === id || groupRef.current?.id === id;
+      if (busy()) {
+        // On another call already: the one on the call screen is turned away.
+        if (fromPhoneScreen && !known(fromPhoneScreen)) dropFromPhoneScreen(fromPhoneScreen, "unanswered");
+        return;
+      }
       try {
         const found = await getIncomingCall();
         const next: Incoming | null = found.call
@@ -548,21 +589,36 @@ export function CallProvider({ children }: { children: ReactNode }) {
             : null;
         // Nothing is ringing and no call is on: a phone opened over its lock for a call gets the lock back.
         if (!stopped && !next && !busy()) lockScreen(false);
+        // The call on the phone's call screen is no longer ringing (the caller gave up before the app looked).
+        if (fromPhoneScreen && !known(fromPhoneScreen) && (next?.id !== fromPhoneScreen || handled.current.has(fromPhoneScreen))) dropFromPhoneScreen(fromPhoneScreen, "unanswered");
         if (stopped || !next || handled.current.has(next.id) || busy()) return;
         handled.current.add(next.id);
         setIncoming(next);
         // The app rings from here, so the alert that rang the closed or locked phone is taken down: one ring, not two.
         void alerts.done(next.id, "calls").catch(() => undefined);
-        impact();
-        rtc?.ringtone(true);
-        Vibration.vibrate([0, 700, 1300], true);
-        setPlanned([{ id: next.id, kind: "call", title: `${next.name} is calling`, body: next.group ? "Group call. Open to join." : "Open to answer.", at: new Date(Date.now() + 1000) }]);
+        const ring = () => {
+          impact();
+          rtc?.ringtone(true);
+          Vibration.vibrate([0, 700, 1300], true);
+          setPlanned([{ id: next.id, kind: "call", title: `${next.name} is calling`, body: next.group ? "Group call. Open to join." : "Open to answer.", at: new Date(Date.now() + 1000) }]);
+        };
+        // An iPhone rings on its own call screen; the app rings itself only when that screen does not come.
+        const who = whoRings(onPhoneScreen.current.has(next.id), hasCallScreen && ringsOnCallScreen());
+        if (who === "app") ring();
+        else if (who === "app-later") {
+          if (ownRing.current) clearTimeout(ownRing.current);
+          ownRing.current = setTimeout(() => {
+            ownRing.current = null;
+            if (incomingRef.current?.id === next.id && !onPhoneScreen.current.has(next.id)) ring();
+          }, OWN_RING_AFTER_MS);
+        }
       } catch {
-        // Looked for again at the next turn.
+        // Looked for again at the next turn; a call on the phone's call screen is asked about again shortly.
+        if (fromPhoneScreen && triesLeft > 0 && !stopped) setTimeout(() => void look(fromPhoneScreen, triesLeft - 1), 1500);
       }
     };
     void look();
-    lookNow.current = () => void look();
+    lookNow.current = (fromPhoneScreen) => void look(fromPhoneScreen);
     const timer = setInterval(() => void look(), LOOK_EVERY);
     const subscription = AppState.addEventListener("change", (state) => {
       if (state !== "active") return;
@@ -576,10 +632,79 @@ export function CallProvider({ children }: { children: ReactNode }) {
       clearInterval(timer);
       subscription.remove();
     };
-  }, [ready, email, lockScreen]);
+  }, [ready, email, lockScreen, dropFromPhoneScreen]);
 
   const onCall = !!incoming || !!active || !!group;
   const settled = phase.kind !== "loading";
+
+  // ---- The iPhone's own call screen ----
+
+  // What the person did on it. Until someone is signed in it is kept, since the phone starts the app for a call.
+  const screenWaiting = useRef<Exclude<CallScreenAction, { type: "audio" }>[]>([]);
+  const onPhoneAction = useRef<(action: Exclude<CallScreenAction, { type: "audio" }>) => void>(() => undefined);
+  onPhoneAction.current = (action) => {
+    const id = action.callId;
+    if (!ready) {
+      // Nobody is signed in to take it: the call screen closes.
+      if (settled) callScreenEnd(id, "failed");
+      else screenWaiting.current.push(action);
+      return;
+    }
+    const inIt = activeRef.current?.id === id || groupRef.current?.id === id;
+    if (action.type === "incoming") {
+      onPhoneScreen.current.add(id);
+      // Already answered in the app: the call screen stops ringing and shows the call in progress.
+      if (inIt) return callScreenAnswered(id);
+      // The app was ringing for it: the phone's own screen rings from here, one ring, not two.
+      if (incomingRef.current?.id === id) return stopRinging();
+      return lookNow.current(id);
+    }
+    if (action.type === "mute") {
+      if (!inIt) return;
+      setMuted(action.muted);
+      link.current?.setMuted(action.muted);
+      groupLink.current?.setMuted(action.muted);
+      return;
+    }
+    if (action.type === "answer") {
+      void answerById(id).then((answered) => {
+        if (!answered) dropFromPhoneScreen(id, "failed");
+      });
+      return;
+    }
+    // Declined while ringing, or hung up, on the call screen: it has closed itself.
+    onPhoneScreen.current.delete(id);
+    if (incomingRef.current?.id === id) return decline();
+    if (inIt) return hangUp();
+    handled.current.add(id);
+    if (action.group) void leaveGroupCall({ id, outcome: action.type === "decline" ? "declined" : "left" }).catch(() => undefined);
+    else close(id, action.type === "decline" ? "declined" : "ended");
+  };
+  useEffect(() => watchCallScreen((action) => onPhoneAction.current(action)), []);
+  useEffect(() => {
+    if (!settled) return;
+    const held = screenWaiting.current;
+    screenWaiting.current = [];
+    for (const action of held) onPhoneAction.current(action);
+    if (ready) return;
+    for (const id of onPhoneScreen.current) callScreenEnd(id, "failed");
+    onPhoneScreen.current.clear();
+  }, [ready, settled]);
+
+  // The call the app is showing is over (the caller gave up, it was declined or hung up here): its call screen closes.
+  const shownId = incoming?.id ?? (active?.id || group?.id || null);
+  useEffect(() => {
+    if (!shownId) return;
+    return () => {
+      if (onPhoneScreen.current.has(shownId)) dropFromPhoneScreen(shownId, "remote");
+    };
+  }, [shownId, dropFromPhoneScreen]);
+
+  // On a call the phone's call screen knows nothing about (one this person placed): another is turned away there.
+  const inOwnCall = !!active || !!group;
+  useEffect(() => {
+    callScreenBusy(inOwnCall && !(shownId && onPhoneScreen.current.has(shownId)));
+  }, [inOwnCall, shownId]);
   useEffect(() => {
     if (onCall) lockScreen(true);
     // The call is over, or nobody is signed in to take one.

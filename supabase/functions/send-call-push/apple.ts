@@ -17,7 +17,8 @@ export interface AppleRequest {
   check?: boolean;
   /** Only asks whether Apple can be reached from here; sends nothing to any phone. */
   probe?: boolean;
-  pushes?: { token: string; payload: Record<string, unknown>; collapseId?: string; expiresIn?: number }[];
+  /** `voip`: sent to the phone's calling address, which opens the iPhone's own full-screen call screen. */
+  pushes?: { token: string; payload: Record<string, unknown>; collapseId?: string; expiresIn?: number; voip?: boolean }[];
 }
 type Push = NonNullable<AppleRequest["pushes"]>[number];
 
@@ -50,9 +51,11 @@ async function providerToken(): Promise<string> {
 }
 
 async function sendTo(host: string, push: Push, bearer: string | null): Promise<{ status: number; reason: string }> {
+  const bundle = Deno.env.get("APNS_BUNDLE_ID")?.trim() || BUNDLE_ID;
   const headers: Record<string, string> = {
-    "apns-topic": Deno.env.get("APNS_BUNDLE_ID")?.trim() || BUNDLE_ID,
-    "apns-push-type": "alert",
+    // A call for the phone's own call screen travels on the app's calling topic.
+    "apns-topic": push.voip ? `${bundle}.voip` : bundle,
+    "apns-push-type": push.voip ? "voip" : "alert",
     "apns-priority": "10",
     "apns-expiration": String(push.expiresIn && push.expiresIn > 0 ? Math.floor(Date.now() / 1000) + push.expiresIn : 0),
     "content-type": "application/json",

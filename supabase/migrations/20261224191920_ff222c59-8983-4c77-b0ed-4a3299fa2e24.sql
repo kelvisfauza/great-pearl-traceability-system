@@ -1,0 +1,3 @@
+ALTER TABLE public.device_tokens ADD COLUMN IF NOT EXISTS voip_token text;
+COMMENT ON COLUMN public.device_tokens.voip_token IS 'An iPhone''s calling address (Apple PushKit): a call sent to it opens the phone''s own full-screen call screen. Null for Android and for iPhone apps from before 24 Dec 2026.';
+CREATE INDEX IF NOT EXISTS device_tokens_voip_token_idx ON public.device_tokens (voip_token) WHERE voip_token IS NOT NULL;

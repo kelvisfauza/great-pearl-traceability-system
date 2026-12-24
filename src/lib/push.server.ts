@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 
 import { applePushReady, sendApplePushes } from "./apple-push.server";
-import { applePush, appleTokenIsStale, pushMessage, ringChannelFor, tokenIsStale, type PushNote } from "./pushNote";
+import { appleCallPush, applePush, appleTokenIsStale, pushMessage, ringChannelFor, splitIphones, tokenIsStale, type PushNote } from "./pushNote";
 import { requireActiveStaff } from "./staff-home.server";
 
 type Client = SupabaseClient<Database>;
@@ -14,7 +14,7 @@ const APP = "expo";
 const SEND_TIMEOUT_MS = 5000;
 
 /** Saves this phone's push address for the signed-in person, and takes it away from anyone who used the phone before. */
-export async function registerPushDevice(supabase: Client, userId: string, entry: { token: string; platform: "android" | "ios"; ringChannel?: string | undefined }): Promise<{ ok: boolean }> {
+export async function registerPushDevice(supabase: Client, userId: string, entry: { token: string; platform: "android" | "ios"; ringChannel?: string | undefined; voipToken?: string | undefined }): Promise<{ ok: boolean }> {
   await requireActiveStaff(supabase, userId);
   // An iPhone is kept only once it can be rung: a saved phone makes its owner "away" to callers, who would
   // then wait through a ring that never reaches it. The phone asks again each time the app comes to the front.
@@ -22,8 +22,11 @@ export async function registerPushDevice(supabase: Client, userId: string, entry
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   // One phone rings for one person: the last to sign in on it.
   await supabaseAdmin.from("device_tokens").delete().eq("token", entry.token).neq("user_id", userId);
+  // An iPhone's calling address (it opens the phone's own call screen) follows the same rule.
+  const calling = entry.platform === "ios" && entry.voipToken ? entry.voipToken.toLowerCase() : null;
+  if (calling) await supabaseAdmin.from("device_tokens").update({ voip_token: null }).eq("voip_token", calling).neq("user_id", userId);
   // ring_channel: which ringtone this installed app has, so an updated app rings with the louder one.
-  const row = { user_id: userId, token: entry.token, platform: entry.platform, app: APP, ring_channel: ringChannelFor(entry.ringChannel) };
+  const row = { user_id: userId, token: entry.token, platform: entry.platform, app: APP, ring_channel: ringChannelFor(entry.ringChannel), voip_token: calling };
   const { error } = await supabase.from("device_tokens").upsert(row as never, { onConflict: "user_id,token" });
   if (error) throw error;
   return { ok: true };
@@ -53,13 +56,30 @@ export async function pushToPeople(userIds: string[], note: PushNote): Promise<{
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const found = await supabaseAdmin.from("device_tokens").select("*").in("user_id", people).eq("app", APP);
-    const phones = found.data as { token: string; platform?: string | null; ring_channel?: string | null }[] | null;
+    const phones = found.data as { token: string; platform?: string | null; ring_channel?: string | null; voip_token?: string | null }[] | null;
     if (found.error || !phones) return { sent: 0 };
     const forget = (token: string) => supabaseAdmin.from("device_tokens").delete().eq("token", token);
     // iPhones are reached through Apple, in one request for all of them; every other phone through Firebase.
-    const iphones = phones.filter((phone) => phone.platform === "ios").map((phone) => phone.token);
+    // A call goes to an iPhone's own call screen where the installed app has one, and as a ringing alert otherwise.
+    const iphones = splitIphones(phones.filter((phone) => phone.platform === "ios"), note);
     const apple = async () => {
-      for (const answer of await sendApplePushes(iphones, applePush(note))) {
+      const alertTo = iphones.alert.map((phone) => phone.token);
+      if (note.kind === "call" && iphones.callScreen.length > 0) {
+        const answers = await sendApplePushes(iphones.callScreen.map((phone) => phone.voip_token ?? ""), appleCallPush(note));
+        for (const phone of iphones.callScreen) {
+          const answer = answers.find((one) => one.token === phone.voip_token);
+          if (answer?.ok) {
+            sent += 1;
+            continue;
+          }
+          console.error(`iPhone call screen not reached [${answer?.status ?? 0}]: ${answer?.reason ?? "no answer"}`);
+          // A calling address Apple no longer knows is dropped; the phone itself stays saved and gets the alert.
+          if (answer && appleTokenIsStale(answer.status, answer.reason)) await supabaseAdmin.from("device_tokens").update({ voip_token: null }).eq("token", phone.token);
+          // The call screen could not be reached: the phone still rings, with the alert.
+          alertTo.push(phone.token);
+        }
+      }
+      for (const answer of await sendApplePushes(alertTo, applePush(note))) {
         if (answer.ok) sent += 1;
         else {
           console.error(`iPhone push not delivered [${answer.status}]: ${answer.reason}`);

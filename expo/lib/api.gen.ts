@@ -2749,6 +2749,7 @@ export interface RegisterPushDeviceInput {
   token: string;
   platform: "android" | "ios";
   ringChannel?: string;
+  voipToken?: string;
 }
 export interface RegisterPushDeviceOutput {
   ok: boolean;

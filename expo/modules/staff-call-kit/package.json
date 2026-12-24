@@ -1,0 +1,6 @@
+{
+  "name": "staff-call-kit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shows the iPhone's own full-screen call screen when a colleague calls, also on a locked phone or in another app."
+}

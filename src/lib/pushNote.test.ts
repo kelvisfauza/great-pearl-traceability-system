@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { alertPreview, applePush, appleTokenIsStale, pushMessage, pushWords, ringChannelFor, tokenIsStale } from "./pushNote";
+import { alertPreview, appleCallPush, applePush, appleTokenIsStale, pushMessage, pushWords, ringChannelFor, splitIphones, tokenIsStale } from "./pushNote";
 
 describe("what a closed phone is told", () => {
   it("rings on the ringing channel with Answer and Decline, and gives up after 45 seconds", () => {
@@ -85,5 +85,33 @@ describe("what a closed iPhone is told", () => {
     expect(appleTokenIsStale(400, "BadCollapseId")).toBe(false);
     expect(appleTokenIsStale(403, "InvalidProviderToken")).toBe(false);
     expect(appleTokenIsStale(0, "timeout")).toBe(false);
+  });
+});
+
+describe("a call on the iPhone's own call screen", () => {
+  const call = { kind: "call", callId: "c1", from: " Alex ", video: true, group: false } as const;
+
+  it("goes to the calling address with who is calling, and is tried once", () => {
+    const push = appleCallPush(call);
+    expect(push.voip).toBe(true);
+    expect(push.expiresIn).toBe(0);
+    expect(push.payload).toEqual({ aps: {}, callId: "c1", name: "Alex", video: true, group: false });
+  });
+
+  it("names a caller whose name is missing", () => {
+    expect(appleCallPush({ ...call, from: "" }).payload.name).toBe("A colleague");
+  });
+
+  it("uses the call screen only on iPhones that saved a calling address; the rest keep the ringing alert", () => {
+    const phones = [{ token: "a", voip_token: "v1" }, { token: "b", voip_token: null }, { token: "c" }];
+    const split = splitIphones(phones, call);
+    expect(split.callScreen.map((phone) => phone.token)).toEqual(["a"]);
+    expect(split.alert.map((phone) => phone.token)).toEqual(["b", "c"]);
+  });
+
+  it("never sends a message, a notification or a missed call to the call screen", () => {
+    const phones = [{ token: "a", voip_token: "v1" }];
+    expect(splitIphones(phones, { kind: "message", conversationId: "x", from: "Alex" })).toEqual({ callScreen: [], alert: phones });
+    expect(splitIphones(phones, { kind: "callOver", callId: "c1", from: "Alex" })).toEqual({ callScreen: [], alert: phones });
   });
 });

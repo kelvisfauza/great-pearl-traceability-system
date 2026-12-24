@@ -1,4 +1,4 @@
-import type { ApplePush } from "./pushNote";
+import type { AppleCallPush, ApplePush } from "./pushNote";
 
 /**
  * Rings and alerts iPhones through Apple's push service. The sending itself is done by the send-call-push
@@ -51,9 +51,9 @@ export async function applePushReady(): Promise<boolean> {
 }
 
 /** Sends one alert to each of these iPhones in one go. Never throws; an iPhone with no answer was not reached. */
-export async function sendApplePushes(addresses: string[], push: ApplePush): Promise<AppleAnswer[]> {
+export async function sendApplePushes(addresses: string[], push: ApplePush | AppleCallPush): Promise<AppleAnswer[]> {
   if (addresses.length === 0) return [];
-  const answer = await ask({ pushes: addresses.map((token) => ({ token, payload: push.payload, collapseId: push.collapseId, expiresIn: push.expiresIn })) });
+  const answer = await ask({ pushes: addresses.map((token) => ({ token, payload: push.payload, collapseId: push.collapseId, expiresIn: push.expiresIn, ...("voip" in push ? { voip: true } : {}) })) });
   if (answer?.configured === false) readyAt = 0;
   return answer?.results ?? [];
 }
