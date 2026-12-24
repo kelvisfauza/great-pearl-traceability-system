@@ -8,7 +8,7 @@ import { supabase } from "../../integrations/supabase/client";
 /** Keeps the doorbell open while a person is signed in, so new messages and calls show without waiting. */
 export function Doorbell() {
   const { phase } = useStaffSession();
-  const ready = phase.kind === "ready";
+  const ready = phase.kind === "ready" && !phase.staff.viewOnly;
   const email = phase.kind === "ready" ? phase.staff.email : null;
 
   useEffect(() => {

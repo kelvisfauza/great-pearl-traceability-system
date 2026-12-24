@@ -63,6 +63,7 @@ export const sampleStaff: Staff = {
   department: "Finance",
   role: "Manager",
   email: "amara.nsubuga@example.com",
+  viewOnly: false,
 };
 
 export const sampleUnread = 3;

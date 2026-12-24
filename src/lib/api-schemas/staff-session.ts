@@ -20,6 +20,8 @@ export const StaffSessionOutput = z.object({
   role: z.string().nullable(),
   email: z.string().nullable(),
   deviceApproved: z.boolean(),
+  // A sign-in that may only look at Dashboard, Inventory, Quality and Store.
+  viewOnly: z.boolean(),
 });
 
 export const SendSignInCodeOutput = z.object({ sent: z.boolean(), sentToPhone: z.boolean() });

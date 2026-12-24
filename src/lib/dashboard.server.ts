@@ -33,9 +33,10 @@ async function deliveries(supabase: Client, filter: { enteredFrom: string } | { 
   }
 }
 
-export async function dashboard(supabase: Client, userId: string, now = new Date()): Promise<z.infer<typeof DashboardOutput>> {
+export async function dashboard(supabase: Client, userId: string, now = new Date(), viewOnly = false): Promise<z.infer<typeof DashboardOutput>> {
   await requireActiveStaff(supabase, userId);
-  const [admin, reports, store, quality, finance] = await Promise.all([
+  // A view-only sign-in may read the Dashboard without the Reports permission; it can save nothing.
+  const [admin, reports, store, quality, finance] = viewOnly ? [false, true, true, false, false] : await Promise.all([
     supabase.rpc("is_current_user_admin").then(({ data, error }) => {
       if (error) throw error;
       return data === true;

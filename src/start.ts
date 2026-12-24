@@ -1,6 +1,7 @@
 import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/react-start";
 
 import { renderErrorPage } from "./lib/error-page";
+import { viewOnlyRefused } from "./lib/viewOnly";
 
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
   try {
@@ -15,6 +16,17 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
       headers: { "content-type": "text/html; charset=utf-8" },
     });
   }
+});
+
+// A view-only sign-in is refused everything outside its short list, before any handler runs.
+const viewOnlyMiddleware = createMiddleware().server(async ({ next, request }) => {
+  if (viewOnlyRefused(request.method, new URL(request.url).pathname, request.headers.get("Authorization"))) {
+    return Response.json(
+      { error: "This sign-in can only view Dashboard, Inventory, Quality and Store." },
+      { status: 403, headers: { "Access-Control-Allow-Origin": "*" } },
+    );
+  }
+  return next();
 });
 
 // Start installs this automatically when src/start.ts is absent; defining the
@@ -34,5 +46,5 @@ export const startInstance = createStart(() => ({
   // Pages render in the browser only, as they did before the move to TanStack Start:
   // sign-in state, location checks and offline queues all need the browser.
   defaultSsr: false,
-  requestMiddleware: [errorMiddleware, csrfMiddleware],
+  requestMiddleware: [errorMiddleware, viewOnlyMiddleware, csrfMiddleware],
 }));

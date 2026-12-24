@@ -33,7 +33,7 @@ export function ApprovalPrompt() {
   const { phase, quick } = useStaffSession();
   const router = useRouter();
   const toast = useToast();
-  const ready = phase.kind === "ready" && !quick.offered;
+  const ready = phase.kind === "ready" && !phase.staff.viewOnly && !quick.offered;
   const asking = useRef(false);
 
   const check = useCallback(async () => {

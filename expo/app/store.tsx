@@ -41,6 +41,8 @@ export default function StoreScreen() {
   // Store screenshots only: made-up records, with nobody signed in.
   const sample = useSampleData();
   const ready = phase.kind === "ready" || sample;
+  // A view-only sign-in sees the deliveries and none of the ways to add or send anything.
+  const viewOnly = phase.kind === "ready" && phase.staff.viewOnly;
 
   const load = useCallback(
     async (text: string, quiet: boolean) => {
@@ -142,7 +144,7 @@ export default function StoreScreen() {
           </Text>
         </View>
       ) : null}
-      {store.kind === "ready" ? (
+      {store.kind === "ready" && !viewOnly ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Dispatch and clearance"
@@ -153,7 +155,7 @@ export default function StoreScreen() {
           <Text variant="caption">Clearance forms, monitoring forms and dispatch reports</Text>
         </Pressable>
       ) : null}
-      {store.kind === "ready" ? (
+      {store.kind === "ready" && !viewOnly ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Sampling orders"
@@ -285,7 +287,7 @@ export default function StoreScreen() {
             );
           }}
         />
-        {store.kind === "ready" ? (
+        {store.kind === "ready" && !viewOnly ? (
           <View
             className="border-t-hairline border-border bg-background"
             style={{

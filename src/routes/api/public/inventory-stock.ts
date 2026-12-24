@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { apiGet, apiHandlers } from "@/lib/api-route";
+import { viewOnlyRequest } from "@/lib/viewOnly";
 import { InventoryStockInput, InventoryStockOutput } from "@/lib/api-schemas/inventory";
 import { inventoryStock, requireInventoryStaff } from "@/lib/inventory-stock.server";
 
@@ -13,8 +14,8 @@ export const Route = createFileRoute("/api/public/inventory-stock")({
         name: "getInventoryStock",
         input: InventoryStockInput,
         output: InventoryStockOutput,
-        handler: async ({ supabase, userId, input }) => {
-          await requireInventoryStaff(supabase, userId);
+        handler: async ({ supabase, userId, input, request }) => {
+          await requireInventoryStaff(supabase, userId, viewOnlyRequest(request));
           return inventoryStock(supabase, input.search);
         },
       }),

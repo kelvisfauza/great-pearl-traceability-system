@@ -57,6 +57,8 @@ export default function QualityScreen() {
   // Store screenshots only: made-up records, with nobody signed in.
   const sample = useSampleData();
   const ready = phase.kind === "ready" || sample;
+  // A view-only sign-in sees the queue and none of the ways to assess, receive or approve.
+  const viewOnly = phase.kind === "ready" && phase.staff.viewOnly;
 
   const load = useCallback(
     async (text: string, quiet: boolean) => {
@@ -150,7 +152,7 @@ export default function QualityScreen() {
           </Text>
         </View>
       ) : null}
-      {desk && desk.samplesToReceive != null ? (
+      {desk && desk.samplesToReceive != null && !viewOnly ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`Lab samples, ${desk.samplesToReceive} to receive`}
@@ -166,7 +168,7 @@ export default function QualityScreen() {
           <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={colors.mutedForeground} />
         </Pressable>
       ) : null}
-      {desk && desk.approvalsWaiting != null ? (
+      {desk && desk.approvalsWaiting != null && !viewOnly ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`Approve assessments, ${desk.approvalsWaiting} waiting`}
@@ -295,7 +297,8 @@ export default function QualityScreen() {
               return (
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={`Assess ${item.supplier}, ${kg(item.kilograms)}, ${waitLabel(item)}`}
+                  accessibilityLabel={`${viewOnly ? "Waiting" : "Assess"} ${item.supplier}, ${kg(item.kilograms)}, ${waitLabel(item)}`}
+                  disabled={viewOnly}
                   onPress={() => router.push({ pathname: "/quality-assess", params: { id: item.id } })}
                   className={`${shape} active:bg-secondary`}
                 >
@@ -314,7 +317,9 @@ export default function QualityScreen() {
                     <Text className="font-body-semibold">{kg(item.kilograms)}</Text>
                     <Text variant="caption">{item.bags} bags</Text>
                   </View>
-                  <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={colors.mutedForeground} />
+                  {viewOnly ? null : (
+                    <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={colors.mutedForeground} />
+                  )}
                 </Pressable>
               );
             }

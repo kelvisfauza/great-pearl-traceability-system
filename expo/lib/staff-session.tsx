@@ -26,6 +26,8 @@ export interface Staff {
   department: string | null;
   role: string | null;
   email: string;
+  /** A sign-in that may only look at Dashboard, Inventory, Quality and Store. */
+  viewOnly: boolean;
 }
 
 export type StaffPhase =
@@ -77,6 +79,8 @@ function staffOf(result: CheckStaffSessionOutput): Staff {
     department: result.department,
     role: result.role,
     email,
+    // An older backend does not send it.
+    viewOnly: result.viewOnly === true,
   };
 }
 

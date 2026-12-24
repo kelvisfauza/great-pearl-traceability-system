@@ -16,7 +16,7 @@ import { useStaffSession } from "@/lib/staff-session";
 export function PriceReminders() {
   const { phase } = useStaffSession();
   const router = useRouter();
-  const ready = phase.kind === "ready";
+  const ready = phase.kind === "ready" && !phase.staff.viewOnly;
   const email = phase.kind === "ready" ? phase.staff.email : null;
   const [planned, setPlanned] = useState<Planned<"prices">[]>([]);
 

@@ -25,7 +25,7 @@ export function PushDevice() {
   const { allowed, state, ask } = useNotificationPermission();
   const askedToRing = useRef(false);
   const router = useRouter();
-  const ready = phase.kind === "ready";
+  const ready = phase.kind === "ready" && !phase.staff.viewOnly;
   const opened = useRef<string | null>(null);
   const askedForLockScreen = useRef(false);
   const toast = useToast();

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { apiGet, apiHandlers, apiPost } from "@/lib/api-route";
+import { viewOnlyRequest } from "@/lib/viewOnly";
 import {
   NewDeliveryInput,
   NewDeliveryOutput,
@@ -30,8 +31,8 @@ export const Route = createFileRoute("/api/public/store-deliveries")({
         name: "listStoreDeliveries",
         input: StoreDeliveriesInput,
         output: StoreDeliveriesOutput,
-        handler: async ({ supabase, userId, input }) => {
-          await requireStoreStaff(supabase, userId);
+        handler: async ({ supabase, userId, input, request }) => {
+          await requireStoreStaff(supabase, userId, viewOnlyRequest(request));
 
           const today = kampalaDay();
 

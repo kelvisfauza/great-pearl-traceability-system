@@ -6,6 +6,7 @@ import { AuthShell } from "@/components/auth/AuthShell";
 import { CodeForm } from "@/components/auth/CodeForm";
 import { QuickSignInOffer } from "@/components/auth/QuickSignInOffer";
 import { StaffHome } from "@/components/home/StaffHome";
+import { ViewOnlyHome } from "@/components/home/ViewOnlyHome";
 import { SignInForm } from "@/components/auth/SignInForm";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
@@ -20,6 +21,7 @@ export default function HomeScreen() {
   // Store screenshots only: a made-up person and records, with nobody signed in.
   if (sample) return <StaffHome staff={sampleStaff} deviceApproved />;
 
+  if (phase.kind === "ready" && phase.staff.viewOnly) return <ViewOnlyHome staff={phase.staff} />;
   if (phase.kind === "ready" && quick.offered) return <QuickSignInOffer />;
   if (phase.kind === "ready") return <StaffHome staff={phase.staff} deviceApproved={phase.deviceApproved} />;
   if (phase.kind === "code") return <CodeForm staff={phase.staff} sentToPhone={phase.sentToPhone} />;

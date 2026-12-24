@@ -18,7 +18,7 @@ export function ChatAlerts() {
   const { phase } = useStaffSession();
   const router = useRouter();
   const toast = useToast();
-  const ready = phase.kind === "ready";
+  const ready = phase.kind === "ready" && !phase.staff.viewOnly;
   const email = phase.kind === "ready" ? phase.staff.email : null;
   const seen = useRef<number | null>(null);
   // Someone already reading their chats needs no alert laid over the message box.

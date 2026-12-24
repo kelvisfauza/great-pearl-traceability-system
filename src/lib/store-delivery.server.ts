@@ -65,8 +65,10 @@ export function toDelivery(row: DeliveryRow): Delivery {
 }
 
 /** The caller's staff record, refused unless they have Store access or are an administrator. */
-export async function requireStoreStaff(supabase: Client, userId: string) {
+export async function requireStoreStaff(supabase: Client, userId: string, viewOnly = false) {
   const employee = await requireActiveStaff(supabase, userId);
+  // A view-only sign-in may read this screen without the department permission; it can save nothing.
+  if (viewOnly) return employee;
   const [store, admin] = await Promise.all([
     supabase.rpc("user_has_permission", {
       permission_name: "Store Management",

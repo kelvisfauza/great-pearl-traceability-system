@@ -214,6 +214,7 @@ export interface CheckStaffSessionOutput {
   role: string | null;
   email: string | null;
   deviceApproved: boolean;
+  viewOnly: boolean;
 }
 export function checkStaffSession(input: CheckStaffSessionInput): Promise<CheckStaffSessionOutput> {
   return api.post<CheckStaffSessionOutput>(`/api/public/staff-session`, input).then((data) => _knownEnums(data, {"props":{"access":{"enum":["granted","code_required","disabled","no_staff_record","device_blocked"]}}}) as CheckStaffSessionOutput);

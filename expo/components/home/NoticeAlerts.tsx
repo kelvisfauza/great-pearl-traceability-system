@@ -20,7 +20,7 @@ export function NoticeAlerts() {
   const { phase } = useStaffSession();
   const router = useRouter();
   const toast = useToast();
-  const ready = phase.kind === "ready";
+  const ready = phase.kind === "ready" && !phase.staff.viewOnly;
   const email = phase.kind === "ready" ? phase.staff.email : null;
   const seen = useRef<string[] | null>(null);
   const pathname = usePathname();

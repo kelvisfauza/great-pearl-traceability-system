@@ -4,6 +4,7 @@ import { apiHandlers, apiPost } from "@/lib/api-route";
 import { StaffSessionInput, StaffSessionOutput } from "@/lib/api-schemas/staff-session";
 import { callStaffService, tokenEmail } from "@/lib/staff-session.server";
 import { staffAccess } from "@/lib/staffAccess";
+import { viewOnlyRequest } from "@/lib/viewOnly";
 
 const APP_URL = "https://greatpearlcoffeesystem.site";
 const APP_LABEL = "Great Agro Coffee phone app";
@@ -41,6 +42,37 @@ export const Route = createFileRoute("/api/public/staff-session")({
               role: null,
               email: null,
               deviceApproved: false,
+              viewOnly: false,
+            };
+          }
+
+          // A view-only sign-in has no phone or mailbox to receive a code, so it is let in without one;
+          // every request it then makes is held to the view-only list.
+          if (viewOnlyRequest(request)) {
+            if (input.freshSignIn) {
+              try {
+                await supabase.from("system_console_logs").insert({
+                  level: "info",
+                  source: "auth",
+                  message: `AUTH: LOGIN_SUCCESS ${email} (phone app, view only)`,
+                  user_id: userId,
+                  user_name: employee.name || email,
+                  user_department: employee.department || "Unknown",
+                  user_agent: `${APP_LABEL} ${osLabel(input.platform)}`,
+                  metadata: { event: "LOGIN_SUCCESS", email, role: employee.role ?? null, channel: "phone_app", view_only: true },
+                });
+              } catch {
+                // ignore
+              }
+            }
+            return {
+              access: "granted" as const,
+              name: employee.name ?? null,
+              department: employee.department ?? null,
+              role: employee.role ?? null,
+              email,
+              deviceApproved: true,
+              viewOnly: true,
             };
           }
 
@@ -175,6 +207,7 @@ export const Route = createFileRoute("/api/public/staff-session")({
             role: employee.role ?? null,
             email,
             deviceApproved: access === "granted",
+            viewOnly: false,
           };
         },
       }),

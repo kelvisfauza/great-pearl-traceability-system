@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { apiGet, apiHandlers } from "@/lib/api-route";
+import { viewOnlyRequest } from "@/lib/viewOnly";
 import { QualityDeskInput, QualityDeskOutput } from "@/lib/api-schemas/quality";
 import { samplesToReceiveCount } from "@/lib/lab-samples.server";
 import { approvalsWaitingCount } from "@/lib/quality-approval.server";
@@ -15,13 +16,15 @@ export const Route = createFileRoute("/api/public/quality-desk")({
         name: "getQualityDesk",
         input: QualityDeskInput,
         output: QualityDeskOutput,
-        handler: async ({ supabase, userId, input }) => {
-          await requireQualityStaff(supabase, userId);
+        handler: async ({ supabase, userId, input, request }) => {
+          const viewOnly = viewOnlyRequest(request);
+          await requireQualityStaff(supabase, userId, viewOnly);
+          // A view-only sign-in sees the queue and the finished assessments, not the work lists behind them.
           const [waiting, finished, approvalsWaiting, samplesToReceive] = await Promise.all([
             qualityWaiting(supabase),
             qualityAssessments(supabase, input.search),
-            approvalsWaitingCount(supabase, userId),
-            samplesToReceiveCount(supabase),
+            viewOnly ? null : approvalsWaitingCount(supabase, userId),
+            viewOnly ? 0 : samplesToReceiveCount(supabase),
           ]);
           return { waiting, ...finished, approvalsWaiting, samplesToReceive };
         },

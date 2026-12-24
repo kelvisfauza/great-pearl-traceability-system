@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { apiGet, apiHandlers } from "@/lib/api-route";
+import { viewOnlyRequest } from "@/lib/viewOnly";
 import { InventoryBatchInput, InventoryBatchOutput } from "@/lib/api-schemas/inventory";
 import { inventoryBatch, requireInventoryStaff } from "@/lib/inventory-stock.server";
 
@@ -12,8 +13,8 @@ export const Route = createFileRoute("/api/public/inventory-batch")({
         name: "getInventoryBatch",
         input: InventoryBatchInput,
         output: InventoryBatchOutput,
-        handler: async ({ supabase, userId, input }) => {
-          await requireInventoryStaff(supabase, userId);
+        handler: async ({ supabase, userId, input, request }) => {
+          await requireInventoryStaff(supabase, userId, viewOnlyRequest(request));
           return inventoryBatch(supabase, input.batchId);
         },
       }),

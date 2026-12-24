@@ -17,8 +17,10 @@ type Stock = z.infer<typeof InventoryStockOutput>;
 type Detail = z.infer<typeof InventoryBatchOutput>;
 
 /** The caller's staff record, refused unless they have Inventory access or are an administrator. */
-export async function requireInventoryStaff(supabase: Client, userId: string) {
+export async function requireInventoryStaff(supabase: Client, userId: string, viewOnly = false) {
   const employee = await requireActiveStaff(supabase, userId);
+  // A view-only sign-in may read this screen without the department permission; it can save nothing.
+  if (viewOnly) return employee;
   const [inventory, admin] = await Promise.all([
     supabase.rpc("user_has_permission", { permission_name: "Inventory" }),
     supabase.rpc("is_current_user_admin"),

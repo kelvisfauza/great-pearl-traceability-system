@@ -83,7 +83,7 @@ async function openMedia(video: boolean): Promise<{ stream: StreamLike; video: b
 export function CallProvider({ children }: { children: ReactNode }) {
   const { phase } = useStaffSession();
   const toast = useToast();
-  const ready = phase.kind === "ready";
+  const ready = phase.kind === "ready" && !phase.staff.viewOnly;
   const email = phase.kind === "ready" ? phase.staff.email : null;
   const [incoming, setIncoming] = useState<Incoming | null>(null);
   const [active, setActive] = useState<Active | null>(null);
