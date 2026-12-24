@@ -73,7 +73,12 @@ async function sendTo(host: string, push: Push, bearer: string | null): Promise<
 async function send(push: Push, bearer: string) {
   try {
     let answer = await sendTo(LIVE, push, bearer);
-    if (answer.status === 400 && answer.reason === "BadDeviceToken") answer = await sendTo(TEST, push, bearer);
+    if (answer.status === 400 && answer.reason === "BadDeviceToken") {
+      // Only a delivery by the test service counts: a key made for live phones alone is refused there,
+      // and that refusal says nothing about the key or the phone.
+      const test = await sendTo(TEST, push, bearer).catch(() => null);
+      if (test?.status === 200) answer = test;
+    }
     return { token: push.token, ok: answer.status === 200, status: answer.status, reason: answer.reason };
   } catch (failure) {
     return { token: push.token, ok: false, status: 0, reason: failure instanceof Error ? failure.message : "failed" };
