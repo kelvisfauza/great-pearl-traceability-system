@@ -18,9 +18,16 @@
           "hulling",
           "dispatch"
         ],
-        "promoText": ""
+        "promoText": "",
+        "privacyPolicyUrl": "https://greatpearlcoffeesystem.site/privacy-policy",
+        "supportUrl": "https://greatpearlcoffeesystem.site/support"
       }
-    }
+    },
+    "copyright": "2026 YEDA Coffee Company Limited",
+    "categories": [
+      "BUSINESS",
+      "PRODUCTIVITY"
+    ]
   },
   "play": {
     "info": {
