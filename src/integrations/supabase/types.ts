@@ -21587,6 +21587,15 @@ export type Database = {
         Returns: string
       }
       normalize_grn_pay_code: { Args: { p_code: string }; Returns: string }
+      notify_quality_staff: {
+        Args: {
+          _heads_only: boolean
+          _message: string
+          _priority?: string
+          _title: string
+        }
+        Returns: undefined
+      }
       overdraft_activate: { Args: { p_email: string }; Returns: Json }
       overdraft_charge_withdrawal_access_fees: {
         Args: { p_since?: string }

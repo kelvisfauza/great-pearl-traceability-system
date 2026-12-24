@@ -9,12 +9,13 @@ import { useToast } from "@/components/ui/Toast";
 import { lockCallAllowed, openLockCallSetting } from "@/lib/lock-call";
 import { useNotificationPermission } from "@/lib/os/notifications";
 import { registerThisPhone, watchPushAddress } from "@/lib/push";
+import { listenForReplies } from "@/lib/reply-task";
 import { useStaffSession } from "@/lib/staff-session";
 
 /**
  * Lets calls and messages reach this phone while the app is closed: once a person is signed in and has allowed
- * notifications, the phone's push address is saved for them. A tap on a message alert opens that conversation;
- * a tap on a ringing call opens the app, where the call is waiting to be answered.
+ * notifications, the phone's push address is saved for them. A tap on a message alert opens that conversation
+ * (ChatAlerts); a tap on a ringing call opens the app, where the call is waiting to be answered.
  */
 const LOCK_ASKED_KEY = "lock-call-asked";
 const LOCK_ASK_TIMES = 3;
@@ -40,6 +41,7 @@ export function PushDevice() {
   useEffect(() => {
     if (!ready || !allowed) return;
     void registerThisPhone();
+    listenForReplies();
     const stopWatching = watchPushAddress();
     // Said again each time the app comes back to the front, in case the server no longer holds the address.
     const front = AppState.addEventListener("change", (next) => {
@@ -68,7 +70,8 @@ export function PushDevice() {
   useEffect(() => {
     if (!ready || Platform.OS === "web") return;
     const open = (response: Notifications.NotificationResponse | null) => {
-      if (!response || opened.current === response.notification.request.identifier) return;
+      // Only a tap on the alert itself; its buttons (Reply, Answer) are handled where they belong.
+      if (!response || response.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER || opened.current === response.notification.request.identifier) return;
       const data = response.notification.request.content.data as Record<string, unknown> | null;
       // An approval started on the website: its screen opens here to finish it.
       if (data?.["type"] === "approval" && typeof data["ref"] === "string") {
@@ -76,9 +79,6 @@ export function PushDevice() {
         openSentApproval(router, data["ref"]);
         return;
       }
-      if (data?.["type"] !== "message" || typeof data["conversationId"] !== "string") return;
-      opened.current = response.notification.request.identifier;
-      router.push({ pathname: "/message-thread", params: { id: data["conversationId"] } });
     };
     // The alert that started the app, then any tapped while it runs.
     open(Notifications.getLastNotificationResponse());

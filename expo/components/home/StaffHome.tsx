@@ -29,6 +29,7 @@ import { clearApprovals } from "@/lib/approvals-store";
 import { ugandaTime, ugx } from "@/lib/format";
 import { giftWorkText } from "@/lib/gift-form";
 import { readable } from "@/lib/layout";
+import { useNoticeCount } from "@/lib/notice-count";
 import { useNotificationPermission } from "@/lib/os/notifications";
 import { BackendUnavailableError } from "@/lib/lovable-api";
 import { useStaffSession, type Staff } from "@/lib/staff-session";
@@ -138,6 +139,7 @@ export function StaffHome({
   const [wallet, setWallet] = useState<WalletState>({ kind: "hidden" });
   const [refreshing, setRefreshing] = useState(false);
   const [unread, setUnread] = useState(0);
+  const notices = useNoticeCount();
   const walletRef = useRef(wallet);
   walletRef.current = wallet;
   const notifications = useNotificationPermission();
@@ -408,6 +410,16 @@ export function StaffHome({
           detail={unread > 0 ? `${unread} unread` : "Chat, voice and video"}
           badge={unread}
           onPress={() => router.push("/messages")}
+        />
+        <Shortcut
+          icon="bell"
+          label="Notifications"
+          accessibilityLabel={
+            notices > 0 ? `Notifications, ${notices} not read` : "Notifications"
+          }
+          detail={notices > 0 ? `${notices} not read` : "Announcements and notices"}
+          badge={notices}
+          onPress={() => router.push("/notifications")}
         />
         <Shortcut
           icon="square.grid.2x2"

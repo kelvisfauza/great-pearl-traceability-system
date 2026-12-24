@@ -16,6 +16,7 @@ import { CallProvider } from "../components/calls/CallProvider";
 import { ApprovalAlerts } from "../components/home/ApprovalAlerts";
 import { ApprovalPrompt } from "../components/home/ApprovalPrompt";
 import { ChatAlerts } from "../components/home/ChatAlerts";
+import { NoticeAlerts } from "../components/home/NoticeAlerts";
 import { Doorbell } from "../components/home/Doorbell";
 import { PriceReminders } from "../components/home/PriceReminders";
 import { PushDevice } from "../components/home/PushDevice";
@@ -111,6 +112,7 @@ export default function RootLayout() {
                     <ApprovalPrompt />
                     <Doorbell />
                     <ChatAlerts />
+                    <NoticeAlerts />
                     <PushDevice />
                     <PriceReminders />
                     <CallProvider>

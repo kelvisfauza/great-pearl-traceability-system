@@ -10595,6 +10595,73 @@
       }
     },
     {
+      "name": "listMyNotifications",
+      "method": "GET",
+      "path": "/api/public/notifications",
+      "file": "src/routes/api/public/notifications.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "unread": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "notices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "urgent": {
+                  "type": "boolean"
+                },
+                "read": {
+                  "type": "boolean"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "message",
+                "type",
+                "urgent",
+                "read",
+                "createdAt"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "unread",
+          "notices"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "listPendingApprovals",
       "method": "GET",
       "path": "/api/public/approvals",
@@ -11549,6 +11616,43 @@
         },
         "required": [
           "vendors"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "markNotificationsRead",
+      "method": "POST",
+      "path": "/api/public/notifications",
+      "file": "src/routes/api/public/notifications.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        }
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "unread": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "ok",
+          "unread"
         ],
         "additionalProperties": false
       }
@@ -14931,6 +15035,7 @@
     "src/lib/api-schemas/loan-request.ts": "sha256:585cc1cdbe9a94ec45b11ca6d6c795c8ebc88f339762220ab593455b618d960d",
     "src/lib/api-schemas/lunch.ts": "sha256:ae24df679659276aa0302a181254ca5c17cd50afd1390dc314330581074fbeed",
     "src/lib/api-schemas/milling.ts": "sha256:ef1fd8224c3cc25b3be0de52333a39736b67bfcaeffb90c65684a8395807e546",
+    "src/lib/api-schemas/notices.ts": "sha256:d6e4b9af4e7f3e323e9035d62fda84b17f38682f858193589793f4e3e281cd22",
     "src/lib/api-schemas/procurement.ts": "sha256:10ce854569a052cb46bfea60eee0298cde4fddb52c18bcd383a406c81d7bbcfd",
     "src/lib/api-schemas/push.ts": "sha256:f8bd352cda8e36b6d5df6bd411f2eaf7788868c50371c5daf8d8f4d58983a82f",
     "src/lib/api-schemas/quality.ts": "sha256:dbdf2ebae4ba210e328e08a23b4e8eeb7e2bfc2fa37c837c193b709ff920e177",
@@ -14992,6 +15097,8 @@
     "src/lib/millingSummary.ts": "sha256:8dcd19c0a44ac01db7f4d73609ad4b7a940075bafca614af21056f0ea7dc7367",
     "src/lib/myProfile.ts": "sha256:1998497a752505ac4ba8ebc62abbbf52c70b70666a0c0d3f0d1911bca0872231",
     "src/lib/navigationActionCounts.ts": "sha256:d8dc8238339b61d9afc651822f7224f9bb2d5bf982b969d25bce7deb002e6147",
+    "src/lib/notices.server.ts": "sha256:19deea039ccafca4e3232e6a20048f54a14537797a5ed19634cb07fa6e4174a5",
+    "src/lib/notices.ts": "sha256:bf190e08fd60a26c65e321cccdc51f6bc3d52e1db8d0e9ad965b8600f09e41bf",
     "src/lib/payment-tracker.server.ts": "sha256:611d9dbdb8bf65acbaf6888903cc0042876c5e46117b2f971a2f668f67a01d51",
     "src/lib/paymentTracker.ts": "sha256:c1d2f4c03a3ffb5b05d0a032fb562c6f757f03aa8682338b1647e451dc8522a3",
     "src/lib/phone-approvals.server.ts": "sha256:ebed81f55b613f5820d8c62611072e99a1d4deedd67651f5ffad40bd47beb17a",
@@ -15010,7 +15117,7 @@
     "src/lib/procurementReport.ts": "sha256:2221a89a597995cf941d23024ae9431dbbe7d8c0270669e0ec611e8b2bca855e",
     "src/lib/procurementReviewQueue.ts": "sha256:5baed41ee90fff8397d35a71b5f852ade54afc2f188713b1379d3a86146ca93e",
     "src/lib/push.server.ts": "sha256:b7da57f4e1b8394b1f2c3ed07da90786fd1271def63a4dd42712de4d0e3418d5",
-    "src/lib/pushNote.ts": "sha256:17482e48ece86aaa60c11c1377bbee5a7ee0967245b024f0545186e5ab44d3af",
+    "src/lib/pushNote.ts": "sha256:146c558b02698726d25e5680eecade68367cd251dfdc0d1897719ac719300697",
     "src/lib/quality-approval.server.ts": "sha256:9ef58ea9cbdf5e0686e3e6ed2eb0a4a1f461e5d24dc4d5683278a05a7c8366e2",
     "src/lib/quality-assessment.server.ts": "sha256:5894b902daced9529732c183f71b08f813e526c3ed08cdcad11cfbb8db733f23",
     "src/lib/quality-desk.server.ts": "sha256:e15f58ad369d2ef236415b99f43524a84e86990de350132266d3fa6ef154dd25",
@@ -15028,7 +15135,7 @@
     "src/lib/sendMoney.ts": "sha256:da44f90090237691a47c76746ca7f3177406ad09e546e6d78dea7b1c9fbfcfdb",
     "src/lib/settings.server.ts": "sha256:78843600227d4e4e91a4bfe4e9ccc4dc3ffeed83c73bb5e0cb76b801e2582390",
     "src/lib/settingsList.ts": "sha256:3f326eb124703a334f92a30ee91b4c11892da1a24a135244b37e03cb5857a756",
-    "src/lib/staff-chat.server.ts": "sha256:636d6e5a1f24c46a8ebca368653234e0e7100c47fce173c2bcb5437bc63d2a45",
+    "src/lib/staff-chat.server.ts": "sha256:dfb7068b14f0c74064f26b335c8b8314d59cc8d864d528f10f18037ebf9d8232",
     "src/lib/staff-home.server.ts": "sha256:28a287cdd8d9ef9d16a3b757dccc4fd4aa9ed52fd68b8313cb85ce1ecb5f2382",
     "src/lib/staff-photos.server.ts": "sha256:039552493e44751d39f5730cfbf633510cba0cfd4cd51ee8b735c2a8b6e0d449",
     "src/lib/staff-session.server.ts": "sha256:fda8b8bb29efe057df41ad37b9c35b0f360a700b9139722f8e4f4eab1667ff8b",
@@ -15109,6 +15216,8 @@
     "src/routes/api/public/my-loans.ts": "sha256:6a398a2660d10cb3323e1381b50e17d1c44ecbda5d6744af2dc267ec54e31314",
     "src/routes/api/public/my-photo.ts": "sha256:15d639f000fed25d8f34ffdd3e4d301eb1b0827a77a3639a22bb10b0e240fc1d",
     "src/routes/api/public/my-settings.ts": "sha256:189b5376a18635670ba26c4d983d501f5f0ee3440a445bb94f0e943479cda41a",
+    "src/routes/api/public/notice-push.ts": "sha256:e10dfbc2267f5812b25d98f4484d8a0f5076e04e4ca0966958e9a8e0af59071f",
+    "src/routes/api/public/notifications.ts": "sha256:f7db9ad0b87970e094599108c80a2ab47ffb3246ae04bb8ca0d4caf2ec0eff53",
     "src/routes/api/public/overdraft.ts": "sha256:d42c609963aefa279aff5ce129af7a79f817f8977c2ea0c42785a12879385fd4",
     "src/routes/api/public/payment-tracker.ts": "sha256:d3eb83e187ce80e9b3d2abaee262b74251a275d2f29b6a393e09cedaa7abcbc7",
     "src/routes/api/public/per-diem.ts": "sha256:d68dc9819323fbcfcc829a3a946aec6fd7f43c948ff56f8f0f8eeacddfde453c",

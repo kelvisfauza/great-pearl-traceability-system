@@ -6,6 +6,7 @@ import { useToast } from "@/components/ui/Toast";
 import { alerts } from "@/lib/alerts";
 import { getChatSummary } from "@/lib/api.gen";
 import { unreadAlert } from "@/lib/call-signal";
+import { sendAlertReply } from "@/lib/chat-reply";
 import { useDoorbell } from "@/lib/doorbell";
 import type { Planned } from "@/lib/os/notifications";
 import { useStaffSession } from "@/lib/staff-session";
@@ -28,7 +29,16 @@ export function ChatAlerts() {
 
   const open = useCallback(() => router.push("/messages"), [router]);
   alerts.useSchedule(planned, { scope: "messages" });
-  alerts.useAction("message", open);
+  // A tap opens the conversation the alert is about; Reply sends what was typed without leaving the other app.
+  alerts.useAction("message", (event) => {
+    const chat = typeof event.data["conversationId"] === "string" ? event.data["conversationId"] : null;
+    if (event.action === "reply") {
+      if (chat) void sendAlertReply(event.key, chat, event.text ?? "");
+      return;
+    }
+    if (chat) router.push({ pathname: "/message-thread", params: { id: chat } });
+    else open();
+  });
   const checkNow = useRef<() => void>(() => undefined);
   useDoorbell("messages_changed", () => checkNow.current());
 

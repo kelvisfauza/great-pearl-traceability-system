@@ -186,6 +186,8 @@ import { Route as ApiPublicMillingPaymentRouteImport } from './routes/api/public
 import { Route as ApiPublicMyLoansRouteImport } from './routes/api/public/my-loans'
 import { Route as ApiPublicMyPhotoRouteImport } from './routes/api/public/my-photo'
 import { Route as ApiPublicMySettingsRouteImport } from './routes/api/public/my-settings'
+import { Route as ApiPublicNoticePushRouteImport } from './routes/api/public/notice-push'
+import { Route as ApiPublicNotificationsRouteImport } from './routes/api/public/notifications'
 import { Route as ApiPublicOverdraftRouteImport } from './routes/api/public/overdraft'
 import { Route as ApiPublicPaymentTrackerRouteImport } from './routes/api/public/payment-tracker'
 import { Route as ApiPublicPerDiemRouteImport } from './routes/api/public/per-diem'
@@ -1146,6 +1148,16 @@ const ApiPublicMySettingsRoute = ApiPublicMySettingsRouteImport.update({
   path: '/api/public/my-settings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicNoticePushRoute = ApiPublicNoticePushRouteImport.update({
+  id: '/api/public/notice-push',
+  path: '/api/public/notice-push',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicNotificationsRoute = ApiPublicNotificationsRouteImport.update({
+  id: '/api/public/notifications',
+  path: '/api/public/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicOverdraftRoute = ApiPublicOverdraftRouteImport.update({
   id: '/api/public/overdraft',
   path: '/api/public/overdraft',
@@ -1691,6 +1703,8 @@ export interface FileRoutesByFullPath {
   '/api/public/my-loans': typeof ApiPublicMyLoansRoute
   '/api/public/my-photo': typeof ApiPublicMyPhotoRoute
   '/api/public/my-settings': typeof ApiPublicMySettingsRoute
+  '/api/public/notice-push': typeof ApiPublicNoticePushRoute
+  '/api/public/notifications': typeof ApiPublicNotificationsRoute
   '/api/public/overdraft': typeof ApiPublicOverdraftRoute
   '/api/public/payment-tracker': typeof ApiPublicPaymentTrackerRoute
   '/api/public/per-diem': typeof ApiPublicPerDiemRoute
@@ -1939,6 +1953,8 @@ export interface FileRoutesByTo {
   '/api/public/my-loans': typeof ApiPublicMyLoansRoute
   '/api/public/my-photo': typeof ApiPublicMyPhotoRoute
   '/api/public/my-settings': typeof ApiPublicMySettingsRoute
+  '/api/public/notice-push': typeof ApiPublicNoticePushRoute
+  '/api/public/notifications': typeof ApiPublicNotificationsRoute
   '/api/public/overdraft': typeof ApiPublicOverdraftRoute
   '/api/public/payment-tracker': typeof ApiPublicPaymentTrackerRoute
   '/api/public/per-diem': typeof ApiPublicPerDiemRoute
@@ -2188,6 +2204,8 @@ export interface FileRoutesById {
   '/api/public/my-loans': typeof ApiPublicMyLoansRoute
   '/api/public/my-photo': typeof ApiPublicMyPhotoRoute
   '/api/public/my-settings': typeof ApiPublicMySettingsRoute
+  '/api/public/notice-push': typeof ApiPublicNoticePushRoute
+  '/api/public/notifications': typeof ApiPublicNotificationsRoute
   '/api/public/overdraft': typeof ApiPublicOverdraftRoute
   '/api/public/payment-tracker': typeof ApiPublicPaymentTrackerRoute
   '/api/public/per-diem': typeof ApiPublicPerDiemRoute
@@ -2438,6 +2456,8 @@ export interface FileRouteTypes {
     | '/api/public/my-loans'
     | '/api/public/my-photo'
     | '/api/public/my-settings'
+    | '/api/public/notice-push'
+    | '/api/public/notifications'
     | '/api/public/overdraft'
     | '/api/public/payment-tracker'
     | '/api/public/per-diem'
@@ -2686,6 +2706,8 @@ export interface FileRouteTypes {
     | '/api/public/my-loans'
     | '/api/public/my-photo'
     | '/api/public/my-settings'
+    | '/api/public/notice-push'
+    | '/api/public/notifications'
     | '/api/public/overdraft'
     | '/api/public/payment-tracker'
     | '/api/public/per-diem'
@@ -2934,6 +2956,8 @@ export interface FileRouteTypes {
     | '/api/public/my-loans'
     | '/api/public/my-photo'
     | '/api/public/my-settings'
+    | '/api/public/notice-push'
+    | '/api/public/notifications'
     | '/api/public/overdraft'
     | '/api/public/payment-tracker'
     | '/api/public/per-diem'
@@ -3183,6 +3207,8 @@ export interface RootRouteChildren {
   ApiPublicMyLoansRoute: typeof ApiPublicMyLoansRoute
   ApiPublicMyPhotoRoute: typeof ApiPublicMyPhotoRoute
   ApiPublicMySettingsRoute: typeof ApiPublicMySettingsRoute
+  ApiPublicNoticePushRoute: typeof ApiPublicNoticePushRoute
+  ApiPublicNotificationsRoute: typeof ApiPublicNotificationsRoute
   ApiPublicOverdraftRoute: typeof ApiPublicOverdraftRoute
   ApiPublicPaymentTrackerRoute: typeof ApiPublicPaymentTrackerRoute
   ApiPublicPerDiemRoute: typeof ApiPublicPerDiemRoute
@@ -4491,6 +4517,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMySettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/notice-push': {
+      id: '/api/public/notice-push'
+      path: '/api/public/notice-push'
+      fullPath: '/api/public/notice-push'
+      preLoaderRoute: typeof ApiPublicNoticePushRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/notifications': {
+      id: '/api/public/notifications'
+      path: '/api/public/notifications'
+      fullPath: '/api/public/notifications'
+      preLoaderRoute: typeof ApiPublicNotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/overdraft': {
       id: '/api/public/overdraft'
       path: '/api/public/overdraft'
@@ -5202,6 +5242,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMyLoansRoute: ApiPublicMyLoansRoute,
   ApiPublicMyPhotoRoute: ApiPublicMyPhotoRoute,
   ApiPublicMySettingsRoute: ApiPublicMySettingsRoute,
+  ApiPublicNoticePushRoute: ApiPublicNoticePushRoute,
+  ApiPublicNotificationsRoute: ApiPublicNotificationsRoute,
   ApiPublicOverdraftRoute: ApiPublicOverdraftRoute,
   ApiPublicPaymentTrackerRoute: ApiPublicPaymentTrackerRoute,
   ApiPublicPerDiemRoute: ApiPublicPerDiemRoute,

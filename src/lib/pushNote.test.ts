@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { pushMessage, pushWords, ringChannelFor, tokenIsStale } from "./pushNote";
+import { alertPreview, pushMessage, pushWords, ringChannelFor, tokenIsStale } from "./pushNote";
 
 describe("what a closed phone is told", () => {
   it("rings on the ringing channel with Answer and Decline, and gives up after 45 seconds", () => {
@@ -18,11 +18,21 @@ describe("what a closed phone is told", () => {
     expect(pushWords({ kind: "call", callId: "c1", from: "Alex", video: true, group: true })).toEqual({ title: "Group call", body: "Alex is calling you on video." });
   });
 
-  it("never carries the words of a message", () => {
-    const { message } = pushMessage("phone-1", { kind: "message", conversationId: "chat-9", from: "Alex" });
-    expect("notification" in message && message.notification).toEqual({ title: "Alex", body: "Sent you a message. Open the app to read it." });
-    expect("notification" in message.android && message.android.notification.channel_id).toBe("message");
-    expect(message.data).toEqual({ type: "message", conversationId: "chat-9" });
+  it("shows the words of a message with Reply, one alert per conversation", () => {
+    const { message } = pushMessage("phone-1", { kind: "message", conversationId: "chat-9", from: "Alex", text: "  The truck\n has left " });
+    // Data alone, so the app draws the alert and can put Reply on it.
+    expect("notification" in message).toBe(false);
+    expect(message.data).toMatchObject({ title: "Alex", message: "The truck has left", channelId: "message", categoryId: "message", tag: "chat-chat-9" });
+    expect(JSON.parse(String(message.data["body"]))).toEqual({ type: "message", conversationId: "chat-9", lov: { kind: "message", id: "chat-9" } });
+    expect(pushWords({ kind: "message", conversationId: "chat-9", from: "Alex" }).body).toBe("Sent you a message. Open the app to read it.");
+    expect(alertPreview("x".repeat(400)).length).toBe(180);
+  });
+
+  it("shows a system notification as written, on its own channel", () => {
+    const { message } = pushMessage("phone-1", { kind: "notice", id: "n1", title: "Announcement", body: "Office closes at 3 PM." });
+    expect(message.data).toMatchObject({ title: "Announcement", message: "Office closes at 3 PM.", channelId: "notice", tag: "notice-n1" });
+    expect("categoryId" in message.data).toBe(false);
+    expect(JSON.parse(String(message.data["body"]))).toEqual({ type: "notice", id: "n1", lov: { kind: "notice", id: "n1" } });
   });
 
   it("forgets a phone Firebase no longer knows, and keeps one after a passing failure", () => {

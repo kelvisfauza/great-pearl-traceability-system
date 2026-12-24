@@ -34,6 +34,8 @@ export interface NotificationAction {
   /** Brings the app forward. Leave off when the handler can finish the job unseen. */
   opensApp?: boolean;
   destructive?: boolean;
+  /** Lets the person type an answer on the notification itself; the handler gets it as the event's `text`. */
+  reply?: { placeholder?: string; send?: string };
 }
 
 export interface NotificationKind {
@@ -76,6 +78,10 @@ export interface NotificationEvent {
   remote: boolean;
   /** Whether the app was in the background when it handled this. */
   background: boolean;
+  /** What the person typed on the notification, for an action with `reply`. */
+  text?: string;
+  /** Tells one response from another, so work done for it is never done twice. */
+  key: string;
 }
 
 // MARK: - Permission
@@ -310,6 +316,8 @@ export function defineNotifications<K extends string>(kinds: Record<K, Notificat
       data: rest,
       remote: (n.request.trigger as { type?: string } | null)?.type === "push",
       background: AppState.currentState !== "active",
+      key,
+      ...(typeof r.userText === "string" ? { text: r.userText } : {}),
     });
   }
 
@@ -331,6 +339,7 @@ export function defineNotifications<K extends string>(kinds: Record<K, Notificat
             identifier: a.id,
             buttonTitle: a.title,
             options: { opensAppToForeground: !!a.opensApp, isDestructive: !!a.destructive },
+            ...(a.reply ? { textInput: { submitButtonTitle: a.reply.send ?? "Send", placeholder: a.reply.placeholder ?? "" } } : {}),
           })),
           { previewPlaceholder: k.hiddenPreview },
         );

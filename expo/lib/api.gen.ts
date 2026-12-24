@@ -2240,6 +2240,22 @@ export function listMillingCustomers(input: ListMillingCustomersInput = {}): Pro
   return api.get<ListMillingCustomersOutput>(`/api/public/milling-customers` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface ListMyNotificationsOutput {
+  unread: number;
+  notices: {
+    id: string;
+    title: string;
+    message: string;
+    type: string;
+    urgent: boolean;
+    read: boolean;
+    createdAt: string;
+  }[];
+}
+export function listMyNotifications(): Promise<ListMyNotificationsOutput> {
+  return api.get<ListMyNotificationsOutput>(`/api/public/notifications`);
+}
+
 export interface ListPendingApprovalsOutput {
   items: {
     ref: string;
@@ -2428,6 +2444,17 @@ export interface ListVendorAccountsOutput {
 }
 export function listVendorAccounts(): Promise<ListVendorAccountsOutput> {
   return api.get<ListVendorAccountsOutput>(`/api/public/vendors`);
+}
+
+export interface MarkNotificationsReadInput {
+  id?: string;
+}
+export interface MarkNotificationsReadOutput {
+  ok: boolean;
+  unread: number;
+}
+export function markNotificationsRead(input: MarkNotificationsReadInput = {}): Promise<MarkNotificationsReadOutput> {
+  return api.post<MarkNotificationsReadOutput>(`/api/public/notifications`, input);
 }
 
 export interface MoveTreasuryFundsInput {

@@ -345,3 +345,10 @@
 - [x] Calls from the website now ring closed and locked phones with the app's own call alert.
 - [x] Settings in the app shows whether calls may open on the locked phone, with the way to allow it.
 - [ ] Real calls between two phones, and to a locked phone — needs the website published and the app rebuilt and installed; owner to try. Two Android phones still have the older app without the locked-phone screen.
+
+# Phone alerts, Notifications list and Settings in the app (Fauza, 24 Dec 2026)
+- [x] Message alerts show the words and carry Reply; system notifications alert the phone and are listed in the app (home shortcut with the unread number, mark read). Rule tests pass; the list and marking read tried in the phone preview with practice records only.
+- [x] Quality alerts: new delivery to assess and new sampling order to all Quality Control staff, assessment awaiting approval to the Heads of Quality. Not tried with a real record (live records must not be used for testing).
+- [x] Own account settings in the app: change password, notification choices card. Tried in the phone preview with practice answers; no real password was changed. Name, position and department stay with HR.
+- [ ] Alerts over other apps and Reply on a real Android phone — needs the website published and the app rebuilt and installed; could not be tried from here. No Quality staff member has the new app installed yet (24 Dec).
+- [ ] Administrator System Settings controls as phone screens, a few at a time — next; Fauza to say which first if she has a preference.

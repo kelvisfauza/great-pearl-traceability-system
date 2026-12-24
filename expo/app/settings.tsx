@@ -12,6 +12,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { LockCallCard } from "@/components/settings/LockCallCard";
+import { NotificationsCard } from "@/components/settings/NotificationsCard";
 import { PhotoChanger } from "@/components/settings/PhotoChanger";
 import { QuickSignInCard } from "@/components/settings/QuickSignInCard";
 import { Button } from "@/components/ui/Button";
@@ -125,6 +126,7 @@ export default function SettingsScreen() {
 
   const header = (
     <View className="gap-item">
+      <NotificationsCard />
       <QuickSignInCard />
       <LockCallCard />
       {state.kind === "loading" ? (
@@ -189,9 +191,16 @@ export default function SettingsScreen() {
           >
             Edit my contact details
           </Button>
+          <Button
+            variant="tinted"
+            className="mt-stack min-h-[48px]"
+            onPress={() => router.push("/settings-password")}
+          >
+            Change my password
+          </Button>
           <Text variant="caption" className="mt-stack">
-            Your name, password and fingerprint or face sign-in are changed on
-            the website.
+            Your name, position and department are kept by HR. Ask HR to
+            correct them.
           </Text>
         </View>
       ) : null}

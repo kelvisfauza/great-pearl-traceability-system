@@ -305,11 +305,11 @@ async function textFirstUnread(supabase: Client, conversationId: string, sent: {
  * What follows a saved message: the first-unread text, the chat's place in the list and the alert to closed phones.
  * They run together, not one after another, so the sender waits for the slowest of them only; none can fail the send.
  */
-async function afterMessage(supabase: Client, conversationId: string, saved: { id: string; created_at: string }, senderName: string, others: string[]) {
+async function afterMessage(supabase: Client, conversationId: string, saved: { id: string; created_at: string }, senderName: string, others: string[], words: string) {
   await Promise.allSettled([
     textFirstUnread(supabase, conversationId, saved, senderName, others),
     supabase.from("conversations").update({ updated_at: new Date().toISOString() }).eq("id", conversationId),
-    pushToPeople(others, { kind: "message", conversationId, from: senderName }),
+    pushToPeople(others, { kind: "message", conversationId, from: senderName, text: words }),
   ]);
 }
 
@@ -326,7 +326,7 @@ export async function sendChatMessage(supabase: Client, userId: string, entry: {
   if (error) throw error;
 
   // The message is saved; a text or an ordering update that fails never turns it into a failure.
-  await afterMessage(supabase, entry.id, saved, me.name, people.filter((person) => person !== userId));
+  await afterMessage(supabase, entry.id, saved, me.name, people.filter((person) => person !== userId), entry.text);
   return { ok: true, message: "Sent.", sent: toMessage(saved, userId, new Map([[userId, me.name]])) };
 }
 
@@ -429,7 +429,7 @@ export async function finishChatAttachment(
     .select(MESSAGE_COLUMNS)
     .single();
   if (error) throw error;
-  await afterMessage(supabase, entry.id, saved, me.name, people.filter((person) => person !== userId));
+  await afterMessage(supabase, entry.id, saved, me.name, people.filter((person) => person !== userId), isImageType(entry.mime) ? "Sent a photo" : `Sent a document: ${entry.name}`);
   return { ok: true, message: "Sent.", sent: toMessage(saved, userId, new Map([[userId, me.name]])) };
 }
 

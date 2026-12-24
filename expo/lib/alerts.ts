@@ -27,5 +27,11 @@ export const alerts = defineNotifications({
   message: {
     label: "New messages",
     hiddenPreview: "You have a new message",
+    // Answered from the alert itself, over whatever app is open; sent without opening this one (lib/chat-reply.ts).
+    actions: [{ id: "reply", title: "Reply", reply: { placeholder: "Message", send: "Send" } }],
+  },
+  notice: {
+    label: "System notifications",
+    hiddenPreview: "You have a new notification",
   },
 });
