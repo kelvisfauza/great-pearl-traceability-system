@@ -73,13 +73,6 @@ serve(async (req) => {
       );
     }
 
-    const username = Deno.env.get("YO_API_USERNAME");
-    const password = Deno.env.get("YO_API_PASSWORD");
-
-    if (!username || !password) {
-      throw new Error("Yo Payments API credentials not configured");
-    }
-
     const { phone, amount, email, ref } = await req.json();
 
     if (!phone || !amount || !ref) {
@@ -121,14 +114,15 @@ serve(async (req) => {
       });
     }
 
-    // Build callback URL for Yo Payments notification
+    // Where the payment service reports the outcome
     const callbackUrl = await withIpnSecret(`${supabaseUrl}/functions/v1/gosentepay-callback`);
 
     // ==============================================================
-    // Route small deposits (<= 50,000 UGX) through GosentePay v1 API.
-    // Larger deposits continue via Yo Payments XML below.
+    // Every deposit goes through GosentePay, whatever the amount (owner's
+    // instruction, 24 Dec 2026). No other service is asked afterwards: a
+    // second request could prompt the person to pay twice.
     // ==============================================================
-    if (numAmount <= 50000) {
+    {
       try {
         console.log(`[Deposit Router] Routing UGX ${numAmount} deposit via GosentePay for ${cleanPhone}, ref: ${ref}`);
 
@@ -161,83 +155,21 @@ serve(async (req) => {
           );
         }
 
-        const errMsg = inner?.message || gpBody?.message || `GosentePay rejected the deposit (HTTP ${status})`;
+        const errMsg = inner?.message || gpBody?.message || "The deposit could not be started. Please try again shortly.";
         console.error(`[GosentePay Deposit] Failed: ${errMsg}`, gpBody);
         return new Response(
           JSON.stringify({ status: "error", code: 400, message: errMsg }),
           { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
       } catch (gpErr) {
-        console.error("[GosentePay Deposit] Exception, falling back to Yo Payments:", gpErr);
-        // fall through to Yo below
+        // The request may or may not have reached the person's phone: asking another service now could
+        // prompt them to pay twice, so the outcome is reported as unknown and the saved request stays pending.
+        console.error("[GosentePay Deposit] Outcome unknown:", gpErr);
+        return new Response(
+          JSON.stringify({ status: "unknown", ref, provider: "gosentepay" }),
+          { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
       }
-    }
-
-    // Build XML request for Yo Payments acdepositfunds (collect/receive money from user's mobile money)
-    const xmlBody = `<?xml version="1.0" encoding="UTF-8"?>
-<AutoCreate>
-  <Request>
-    <APIUsername>${username}</APIUsername>
-    <APIPassword>${password}</APIPassword>
-    <Method>acdepositfunds</Method>
-    <NonBlocking>TRUE</NonBlocking>
-    <Amount>${numAmount}</Amount>
-    <Account>${cleanPhone}</Account>
-    <AccountProviderCode>${getProviderCode(cleanPhone)}</AccountProviderCode>
-    <Narrative>${escapeXml(`Wallet deposit ${ref}`)}</Narrative>
-    <ExternalReference>${escapeXml(ref)}</ExternalReference>
-    <ProviderReferenceText>${escapeXml(`Deposit UGX ${numAmount.toLocaleString()}`)}</ProviderReferenceText>
-    <InstantNotificationUrl>${escapeXml(callbackUrl)}</InstantNotificationUrl>
-    <FailureNotificationUrl>${escapeXml(callbackUrl)}</FailureNotificationUrl>
-  </Request>
-</AutoCreate>`;
-
-    console.log(`[Yo Payments Deposit] Collecting UGX ${numAmount} from ${cleanPhone} (${getProviderCode(cleanPhone)}), ref: ${ref}`);
-
-    const response = await fetch(YO_API_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "text/xml",
-        "Content-Transfer-Encoding": "text",
-      },
-      body: xmlBody,
-    });
-
-    const responseText = await response.text();
-    console.log(`[Yo Payments Deposit] HTTP ${response.status}, Response: ${responseText}`);
-
-    // Parse Yo XML response
-    const statusMatch = responseText.match(/<Status>(.*?)<\/Status>/);
-    const status = statusMatch?.[1]?.trim();
-    const statusCodeMatch = responseText.match(/<StatusCode>(.*?)<\/StatusCode>/);
-    const statusCode = statusCodeMatch?.[1]?.trim();
-    const txRefMatch = responseText.match(/<TransactionReference>(.*?)<\/TransactionReference>/);
-    const statusMsgMatch = responseText.match(/<StatusMessage>(.*?)<\/StatusMessage>/);
-
-    // Status "OK" = immediate success
-    // StatusCode "-22" = pending authorization (user gets a prompt on their phone) - treat as success
-    if (status === "OK" || statusCode === "-22") {
-      return new Response(
-        JSON.stringify({
-          status: "success",
-          code: 200,
-          message: "A payment prompt has been sent to your phone. Enter your PIN to confirm.",
-          ref: ref,
-          transactionRef: txRefMatch?.[1]?.trim(),
-        }),
-        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    } else {
-      const errorMsg = statusMsgMatch?.[1]?.trim() || `Yo Payments returned status: ${status}`;
-      console.error(`[Yo Payments Deposit] Failed: ${errorMsg}`);
-      return new Response(
-        JSON.stringify({
-          status: "error",
-          code: 400,
-          message: errorMsg,
-        }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
     }
   } catch (error) {
     console.error("Yo Payments deposit error:", error);
