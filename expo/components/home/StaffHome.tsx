@@ -32,6 +32,7 @@ import { readable } from "@/lib/layout";
 import { useNoticeCount } from "@/lib/notice-count";
 import { useNotificationPermission } from "@/lib/os/notifications";
 import { BackendUnavailableError } from "@/lib/lovable-api";
+import { sampleDataOn, sampleHome, sampleNotices, sampleUnread, sampleWallet } from "@/lib/sample-data";
 import { useStaffSession, type Staff } from "@/lib/staff-session";
 import { symbolProps } from "@/lib/symbols";
 import { brand, space, useThemeColors } from "@/lib/theme";
@@ -139,7 +140,9 @@ export function StaffHome({
   const [wallet, setWallet] = useState<WalletState>({ kind: "hidden" });
   const [refreshing, setRefreshing] = useState(false);
   const [unread, setUnread] = useState(0);
-  const notices = useNoticeCount();
+  const liveNotices = useNoticeCount();
+  const sample = sampleDataOn();
+  const notices = sample ? sampleNotices : liveNotices;
   const walletRef = useRef(wallet);
   walletRef.current = wallet;
   const notifications = useNotificationPermission();
@@ -164,7 +167,7 @@ export function StaffHome({
     async (quiet: boolean) => {
       if (!quiet) setHome({ kind: "loading" });
       try {
-        setHome({ kind: "ready", data: await getStaffHome() });
+        setHome({ kind: "ready", data: sampleDataOn() ? sampleHome() : await getStaffHome() });
       } catch (error) {
         if (refused(error)) return;
         // A background refresh that fails keeps what is already on screen.
@@ -181,7 +184,7 @@ export function StaffHome({
   // Refreshes a balance that is already showing; never runs another balance check.
   const refreshWallet = useCallback(async () => {
     const current = walletRef.current;
-    if (current.kind !== "shown") return;
+    if (current.kind !== "shown" || sampleDataOn()) return;
     try {
       setWallet({
         kind: "shown",
@@ -198,7 +201,7 @@ export function StaffHome({
     if (walletRef.current.kind === "loading") return;
     setWallet({ kind: "loading" });
     try {
-      const data = await showMyWallet();
+      const data = sampleDataOn() ? sampleWallet() : await showMyWallet();
       setWallet({ kind: "shown", data, feeCharged: data.feeCharged });
       void loadHome(true);
     } catch (error) {
@@ -222,7 +225,7 @@ export function StaffHome({
   // Unread messages are counted each time the home screen comes forward; a failed count keeps the last one.
   const loadUnread = useCallback(async () => {
     try {
-      setUnread((await getChatSummary()).unread);
+      setUnread(sampleDataOn() ? sampleUnread : (await getChatSummary()).unread);
     } catch {
       // The Messages screen itself says when messages cannot be read.
     }
@@ -476,7 +479,7 @@ export function StaffHome({
       ) : null}
 
       {/* Everyone is asked, not only approvers: a phone that may not alert cannot ring for a call. */}
-      {Platform.OS !== "web" && notifications.state === "undetermined" ? (
+      {!sample && Platform.OS !== "web" && notifications.state === "undetermined" ? (
         <View className="mt-item rounded-card bg-card p-inset">
           <Text className="font-body-semibold">Let this phone ring</Text>
           <Text variant="caption" className="mt-inline">
@@ -492,7 +495,7 @@ export function StaffHome({
           </Button>
         </View>
       ) : null}
-      {Platform.OS !== "web" && notifications.state === "denied" ? (
+      {!sample && Platform.OS !== "web" && notifications.state === "denied" ? (
         <View className="mt-item rounded-card bg-card p-inset">
           <Text className="font-body-semibold">This phone cannot ring</Text>
           <Text variant="caption" className="mt-inline">

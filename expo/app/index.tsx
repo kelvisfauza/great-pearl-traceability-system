@@ -9,11 +9,16 @@ import { StaffHome } from "@/components/home/StaffHome";
 import { SignInForm } from "@/components/auth/SignInForm";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
+import { sampleStaff, useSampleData } from "@/lib/sample-data";
 import { useStaffSession } from "@/lib/staff-session";
 import { brand } from "@/lib/theme";
 
 export default function HomeScreen() {
   const { phase, retry, signOut, quick } = useStaffSession();
+  const sample = useSampleData();
+
+  // Store screenshots only: a made-up person and records, with nobody signed in.
+  if (sample) return <StaffHome staff={sampleStaff} deviceApproved />;
 
   if (phase.kind === "ready" && quick.offered) return <QuickSignInOffer />;
   if (phase.kind === "ready") return <StaffHome staff={phase.staff} deviceApproved={phase.deviceApproved} />;
