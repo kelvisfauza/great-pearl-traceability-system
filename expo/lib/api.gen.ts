@@ -1823,6 +1823,70 @@ export function getScans(input: GetScansInput): Promise<GetScansOutput> {
   return api.get<GetScansOutput>(`/api/public/scans` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface GetSettingsControlInput {
+  id: string;
+}
+export interface GetSettingsControlOutput {
+  id: string;
+  title: string;
+  intro: string;
+  note: string | null;
+  sections: {
+    title: string;
+    intro: string | null;
+    fields: {
+      key: string;
+      kind: "switch" | "number" | "text" | "time" | "lines" | "notes" | "__unknown__";
+      label: string;
+      help: string | null;
+      unit: string | null;
+      min: number | null;
+      max: number | null;
+      whole: boolean;
+      maxLength: number | null;
+      maxItems: number | null;
+    }[];
+  }[];
+  values: {
+    key: string;
+    on: boolean | null;
+    number: number | null;
+    text: string | null;
+    items: string[] | null;
+  }[];
+  seen: string;
+  savedAt: string | null;
+  savedBy: string | null;
+}
+export function getSettingsControl(input: GetSettingsControlInput): Promise<GetSettingsControlOutput> {
+  return api.get<GetSettingsControlOutput>(`/api/public/settings-control` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"sections":{"items":{"props":{"fields":{"items":{"props":{"kind":{"enum":["switch","number","text","time","lines","notes"]}}}}}}}}}) as GetSettingsControlOutput);
+}
+
+export interface GetSettingsRecordsInput {
+  id: string;
+}
+export interface GetSettingsRecordsOutput {
+  id: string;
+  title: string;
+  intro: string;
+  counts: {
+    label: string;
+    value: string;
+  }[];
+  rows: {
+    id: string;
+    title: string;
+    detail: string | null;
+    extra: string | null;
+    when: string | null;
+    badge: string | null;
+    tone: "plain" | "good" | "warn" | "bad" | "__unknown__";
+  }[];
+}
+export function getSettingsRecords(input: GetSettingsRecordsInput): Promise<GetSettingsRecordsOutput> {
+  return api.get<GetSettingsRecordsOutput>(`/api/public/settings-records` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"rows":{"items":{"props":{"tone":{"enum":["plain","good","warn","bad"]}}}}}}) as GetSettingsRecordsOutput);
+}
+
 export interface GetStaffHomeOutput {
   staff: {
     name: string;
@@ -2792,6 +2856,66 @@ export interface SaveMyPhotoOutput {
 }
 export function saveMyPhoto(input: SaveMyPhotoInput): Promise<SaveMyPhotoOutput> {
   return api.put<SaveMyPhotoOutput>(`/api/public/my-photo`, input);
+}
+
+export interface SaveSettingsControlInput {
+  id: string;
+  seen: string;
+  /**
+   * @minItems 1
+   * @maxItems 80
+   */
+  values: {
+    key: string;
+    on?: boolean;
+    number?: number;
+    text?: string;
+    /**
+     * @maxItems 60
+     */
+    items?: string[];
+  }[];
+  agreed?: boolean;
+}
+export interface SaveSettingsControlOutput {
+  ok: boolean;
+  message: string;
+  needsAgreement: boolean;
+  control: {
+    id: string;
+    title: string;
+    intro: string;
+    note: string | null;
+    sections: {
+      title: string;
+      intro: string | null;
+      fields: {
+        key: string;
+        kind: "switch" | "number" | "text" | "time" | "lines" | "notes" | "__unknown__";
+        label: string;
+        help: string | null;
+        unit: string | null;
+        min: number | null;
+        max: number | null;
+        whole: boolean;
+        maxLength: number | null;
+        maxItems: number | null;
+      }[];
+    }[];
+    values: {
+      key: string;
+      on: boolean | null;
+      number: number | null;
+      text: string | null;
+      items: string[] | null;
+    }[];
+    seen: string;
+    savedAt: string | null;
+    savedBy: string | null;
+  };
+}
+export function saveSettingsControl(input: SaveSettingsControlInput): Promise<SaveSettingsControlOutput> {
+  return api.post<SaveSettingsControlOutput>(`/api/public/settings-control`, input).then((data) => _knownEnums(data, {"props":{"control":{"props":{"sections":{"items":{"props":{"fields":{"items":{"props":{"kind":{"enum":["switch","number","text","time","lines","notes"]}}}}}}}}}}}) as SaveSettingsControlOutput);
 }
 
 export interface SendApprovalToPhoneInput {

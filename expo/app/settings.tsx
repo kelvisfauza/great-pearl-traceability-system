@@ -32,19 +32,38 @@ type State =
   | { kind: "error"; message: string }
   | { kind: "ready"; desk: GetMySettingsOutput };
 
-// Controls that already have a screen in the app open there; the rest open their website control.
-const PHONE_SCREENS: Record<
-  string,
+// Where each control opens in the app; a control with no entry opens its website control.
+type Screen =
   | "/it-maintenance"
   | "/it-accounts"
   | "/treasury"
   | "/suppliers"
   | "/quality"
   | "/approvals"
-> = {
+  | { pathname: "/settings-control" | "/settings-records"; params: { id: string } };
+const form = (id: string): Screen => ({ pathname: "/settings-control", params: { id } });
+const list = (id: string): Screen => ({ pathname: "/settings-records", params: { id } });
+const PHONE_SCREENS: Record<string, Screen> = {
   "tool:maintenance": "/it-maintenance",
   "tool:accounts": "/it-accounts",
   "tool:permissions": "/it-accounts",
+  "tool:users": "/it-accounts",
+  "tool:overview": "/it-accounts",
+  "tool:quick-permission": "/it-accounts",
+  "tool:deletions": "/approvals",
+  "tool:automation": form("automation"),
+  "tool:sunday": form("sunday"),
+  "tool:loyalty-awards": form("loyalty-awards"),
+  "tool:overdraft": form("overdraft"),
+  "tool:loans": form("loans"),
+  "tool:providers": form("providers"),
+  "tool:reminders": form("reminders"),
+  "tool:display-tv": form("display-tv"),
+  "tool:security": form("security"),
+  "tool:downtime": form("downtime"),
+  "tool:message-checks": list("message-checks"),
+  "tool:audit": list("audit"),
+  "/admin/payout-status": list("payouts"),
   "/admin/treasury": "/treasury",
   "/suppliers": "/suppliers",
   "/quality-control": "/quality",
@@ -274,9 +293,9 @@ export default function SettingsScreen() {
           ListFooterComponent={
             desk?.systemSettings ? (
               <Text variant="caption" className="mt-group">
-                Controls without a screen in the app yet open on the website;
-                the first time, sign in there once. The advanced tools are on
-                the website only.
+                Controls marked Website do not have a screen in the app yet and
+                open on the website; the first time, sign in there once. The
+                advanced tools are on the website only.
               </Text>
             ) : undefined
           }

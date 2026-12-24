@@ -8393,6 +8393,417 @@
       }
     },
     {
+      "name": "getSettingsControl",
+      "method": "GET",
+      "path": "/api/public/settings-control",
+      "file": "src/routes/api/public/settings-control.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "intro": {
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "intro": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "fields": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string"
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "switch",
+                          "number",
+                          "text",
+                          "time",
+                          "lines",
+                          "notes"
+                        ]
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "help": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "unit": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "min": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "max": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "whole": {
+                        "type": "boolean"
+                      },
+                      "maxLength": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "maxItems": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "kind",
+                      "label",
+                      "help",
+                      "unit",
+                      "min",
+                      "max",
+                      "whole",
+                      "maxLength",
+                      "maxItems"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "title",
+                "intro",
+                "fields"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "on": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "number": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "text": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "key",
+                "on",
+                "number",
+                "text",
+                "items"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "seen": {
+            "type": "string"
+          },
+          "savedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "savedBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "intro",
+          "note",
+          "sections",
+          "values",
+          "seen",
+          "savedAt",
+          "savedBy"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getSettingsRecords",
+      "method": "GET",
+      "path": "/api/public/settings-records",
+      "file": "src/routes/api/public/settings-records.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "intro": {
+            "type": "string"
+          },
+          "counts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "detail": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "extra": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "when": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "badge": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "tone": {
+                  "type": "string",
+                  "enum": [
+                    "plain",
+                    "good",
+                    "warn",
+                    "bad"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "detail",
+                "extra",
+                "when",
+                "badge",
+                "tone"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "intro",
+          "counts",
+          "rows"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getStaffHome",
       "method": "GET",
       "path": "/api/public/staff-home",
@@ -12999,6 +13410,345 @@
       }
     },
     {
+      "name": "saveSettingsControl",
+      "method": "POST",
+      "path": "/api/public/settings-control",
+      "file": "src/routes/api/public/settings-control.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "seen": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "values": {
+            "minItems": 1,
+            "maxItems": 80,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "on": {
+                  "type": "boolean"
+                },
+                "number": {
+                  "type": "number"
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                "items": {
+                  "maxItems": 60,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 2000
+                  }
+                }
+              },
+              "required": [
+                "key"
+              ]
+            }
+          },
+          "agreed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "seen",
+          "values"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "needsAgreement": {
+            "type": "boolean"
+          },
+          "control": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "intro": {
+                "type": "string"
+              },
+              "note": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "sections": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "intro": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "switch",
+                              "number",
+                              "text",
+                              "time",
+                              "lines",
+                              "notes"
+                            ]
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "help": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "unit": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "min": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "max": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "whole": {
+                            "type": "boolean"
+                          },
+                          "maxLength": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "maxItems": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "kind",
+                          "label",
+                          "help",
+                          "unit",
+                          "min",
+                          "max",
+                          "whole",
+                          "maxLength",
+                          "maxItems"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "intro",
+                    "fields"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "values": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "on": {
+                      "anyOf": [
+                        {
+                          "type": "boolean"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "number": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "text": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "on",
+                    "number",
+                    "text",
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "seen": {
+                "type": "string"
+              },
+              "savedAt": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "savedBy": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "intro",
+              "note",
+              "sections",
+              "values",
+              "seen",
+              "savedAt",
+              "savedBy"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "ok",
+          "message",
+          "needsAgreement",
+          "control"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "sendApprovalToPhone",
       "method": "POST",
       "path": "/api/public/approval-prompt",
@@ -15042,6 +15792,7 @@
     "src/lib/api-schemas/review.ts": "sha256:475a4eb84fc6d58904738c64d78f0090237f706624dea33c21756230fc037c4c",
     "src/lib/api-schemas/sales.ts": "sha256:c2411d96861539c2b6a97a6e20398d25cfd3c5de5d05dbcfbe548851c9842e42",
     "src/lib/api-schemas/sampling.ts": "sha256:4236204a92cf99d98b05cea5d91b94544be97b544a323d37cd2db343b231d705",
+    "src/lib/api-schemas/settings-controls.ts": "sha256:8ec43cff853b48f698b2fe089443b354f32ec836f6ad75939c09610930050cdf",
     "src/lib/api-schemas/settings.ts": "sha256:32be6164ba9f4e36c74b370f365369b8e2a8d9f835f308d5a2a434c74f345bfc",
     "src/lib/api-schemas/staff-home.ts": "sha256:ffd0c082ab91eac3cbc9095ac28493f6a7f1c5933b94a8aebda2066d77711ff9",
     "src/lib/api-schemas/staff-menu.ts": "sha256:7c266959266439f61a62fe88387be00d1d7077ed50970bd9cd5115c8f8316a6b",
@@ -15101,6 +15852,7 @@
     "src/lib/notices.ts": "sha256:bf190e08fd60a26c65e321cccdc51f6bc3d52e1db8d0e9ad965b8600f09e41bf",
     "src/lib/payment-tracker.server.ts": "sha256:611d9dbdb8bf65acbaf6888903cc0042876c5e46117b2f971a2f668f67a01d51",
     "src/lib/paymentTracker.ts": "sha256:c1d2f4c03a3ffb5b05d0a032fb562c6f757f03aa8682338b1647e451dc8522a3",
+    "src/lib/payoutStage.ts": "sha256:bf89a036952071ae9018b08ac0a12a2f0dbb55521a5a9ef52b1fded8cdf8cdd1",
     "src/lib/phone-approvals.server.ts": "sha256:ebed81f55b613f5820d8c62611072e99a1d4deedd67651f5ffad40bd47beb17a",
     "src/lib/phone-loan-approvals.server.ts": "sha256:9892b4778dc30ec4509a442eaacf504c745d1cd6babdba62e12beb7324433148",
     "src/lib/phone-price-approvals.server.ts": "sha256:e0d0205a977968e77ac6306c8d28faa2f5d11b91befea0996021a7136a8e34ab",
@@ -15133,7 +15885,9 @@
     "src/lib/samplingOrders.ts": "sha256:d053804e50225ca651abd173f9506f2494ed9ccf0eb935f626ef0cf6f77c90ff",
     "src/lib/scans.server.ts": "sha256:87e7bedbab8c46c4ec9a5947deac04d1d9c380ff0940ec41b6abec32afdb26c4",
     "src/lib/sendMoney.ts": "sha256:da44f90090237691a47c76746ca7f3177406ad09e546e6d78dea7b1c9fbfcfdb",
+    "src/lib/settings-controls.server.ts": "sha256:ce0d912c970c7c6f381a3552e48fb592a87b6fee609944d26364573ee35d2807",
     "src/lib/settings.server.ts": "sha256:78843600227d4e4e91a4bfe4e9ccc4dc3ffeed83c73bb5e0cb76b801e2582390",
+    "src/lib/settingsControls.ts": "sha256:b0feb857cb75bb2541508f791be2ea4945b0d7b3e984310104692867fbafb2ae",
     "src/lib/settingsList.ts": "sha256:3f326eb124703a334f92a30ee91b4c11892da1a24a135244b37e03cb5857a756",
     "src/lib/staff-chat.server.ts": "sha256:dfb7068b14f0c74064f26b335c8b8314d59cc8d864d528f10f18037ebf9d8232",
     "src/lib/staff-home.server.ts": "sha256:28a287cdd8d9ef9d16a3b757dccc4fd4aa9ed52fd68b8313cb85ce1ecb5f2382",
@@ -15240,6 +15994,8 @@
     "src/routes/api/public/sampling-orders.ts": "sha256:69abecd56552a488cdc090ac112816d5ae2203a40ecd9b7d21d153caa468e979",
     "src/routes/api/public/scan-file.ts": "sha256:8f0be5e446c18d12b8f204b3aeb78b204c18e863081c68d508b18dbc9a6d2912",
     "src/routes/api/public/scans.ts": "sha256:934e12ee1e00d4592f16f762e5b79e441f1cd560afa04408da12955d3990c009",
+    "src/routes/api/public/settings-control.ts": "sha256:45593186b41f76a13626fe7bb5ec93004ac86e9035152c2e53f4b2bed92aa256",
+    "src/routes/api/public/settings-records.ts": "sha256:ea2bf1647af45ab2e2e9d8273f412e168fe90bade4cd243744ce428094f21fc1",
     "src/routes/api/public/sign-in-code.ts": "sha256:3538c91b724f9271f5c8375dab71c9f605562e211282a7aea54d2a406aa67973",
     "src/routes/api/public/sign-in-code.verify.ts": "sha256:9dd689f07440882c82d0b69431e6ec516e5ebbde6994b25904c5859c2cba1bc4",
     "src/routes/api/public/sign-in-email.ts": "sha256:34df886a98c49d28330dd0c6a22f02d59a070d55afde877e845912af97121fa8",

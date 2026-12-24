@@ -210,6 +210,8 @@ import { Route as ApiPublicSamplingOrderNoticeRouteImport } from './routes/api/p
 import { Route as ApiPublicSamplingOrdersRouteImport } from './routes/api/public/sampling-orders'
 import { Route as ApiPublicScanFileRouteImport } from './routes/api/public/scan-file'
 import { Route as ApiPublicScansRouteImport } from './routes/api/public/scans'
+import { Route as ApiPublicSettingsControlRouteImport } from './routes/api/public/settings-control'
+import { Route as ApiPublicSettingsRecordsRouteImport } from './routes/api/public/settings-records'
 import { Route as ApiPublicSignInCodeRouteImport } from './routes/api/public/sign-in-code'
 import { Route as ApiPublicSignInEmailRouteImport } from './routes/api/public/sign-in-email'
 import { Route as ApiPublicStaffHomeRouteImport } from './routes/api/public/staff-home'
@@ -1278,6 +1280,18 @@ const ApiPublicScansRoute = ApiPublicScansRouteImport.update({
   path: '/api/public/scans',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSettingsControlRoute =
+  ApiPublicSettingsControlRouteImport.update({
+    id: '/api/public/settings-control',
+    path: '/api/public/settings-control',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicSettingsRecordsRoute =
+  ApiPublicSettingsRecordsRouteImport.update({
+    id: '/api/public/settings-records',
+    path: '/api/public/settings-records',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicSignInCodeRoute = ApiPublicSignInCodeRouteImport.update({
   id: '/api/public/sign-in-code',
   path: '/api/public/sign-in-code',
@@ -1727,6 +1741,8 @@ export interface FileRoutesByFullPath {
   '/api/public/sampling-orders': typeof ApiPublicSamplingOrdersRoute
   '/api/public/scan-file': typeof ApiPublicScanFileRoute
   '/api/public/scans': typeof ApiPublicScansRoute
+  '/api/public/settings-control': typeof ApiPublicSettingsControlRoute
+  '/api/public/settings-records': typeof ApiPublicSettingsRecordsRoute
   '/api/public/sign-in-code': typeof ApiPublicSignInCodeRouteWithChildren
   '/api/public/sign-in-email': typeof ApiPublicSignInEmailRoute
   '/api/public/staff-home': typeof ApiPublicStaffHomeRoute
@@ -1977,6 +1993,8 @@ export interface FileRoutesByTo {
   '/api/public/sampling-orders': typeof ApiPublicSamplingOrdersRoute
   '/api/public/scan-file': typeof ApiPublicScanFileRoute
   '/api/public/scans': typeof ApiPublicScansRoute
+  '/api/public/settings-control': typeof ApiPublicSettingsControlRoute
+  '/api/public/settings-records': typeof ApiPublicSettingsRecordsRoute
   '/api/public/sign-in-code': typeof ApiPublicSignInCodeRouteWithChildren
   '/api/public/sign-in-email': typeof ApiPublicSignInEmailRoute
   '/api/public/staff-home': typeof ApiPublicStaffHomeRoute
@@ -2228,6 +2246,8 @@ export interface FileRoutesById {
   '/api/public/sampling-orders': typeof ApiPublicSamplingOrdersRoute
   '/api/public/scan-file': typeof ApiPublicScanFileRoute
   '/api/public/scans': typeof ApiPublicScansRoute
+  '/api/public/settings-control': typeof ApiPublicSettingsControlRoute
+  '/api/public/settings-records': typeof ApiPublicSettingsRecordsRoute
   '/api/public/sign-in-code': typeof ApiPublicSignInCodeRouteWithChildren
   '/api/public/sign-in-email': typeof ApiPublicSignInEmailRoute
   '/api/public/staff-home': typeof ApiPublicStaffHomeRoute
@@ -2480,6 +2500,8 @@ export interface FileRouteTypes {
     | '/api/public/sampling-orders'
     | '/api/public/scan-file'
     | '/api/public/scans'
+    | '/api/public/settings-control'
+    | '/api/public/settings-records'
     | '/api/public/sign-in-code'
     | '/api/public/sign-in-email'
     | '/api/public/staff-home'
@@ -2730,6 +2752,8 @@ export interface FileRouteTypes {
     | '/api/public/sampling-orders'
     | '/api/public/scan-file'
     | '/api/public/scans'
+    | '/api/public/settings-control'
+    | '/api/public/settings-records'
     | '/api/public/sign-in-code'
     | '/api/public/sign-in-email'
     | '/api/public/staff-home'
@@ -2980,6 +3004,8 @@ export interface FileRouteTypes {
     | '/api/public/sampling-orders'
     | '/api/public/scan-file'
     | '/api/public/scans'
+    | '/api/public/settings-control'
+    | '/api/public/settings-records'
     | '/api/public/sign-in-code'
     | '/api/public/sign-in-email'
     | '/api/public/staff-home'
@@ -3231,6 +3257,8 @@ export interface RootRouteChildren {
   ApiPublicSamplingOrdersRoute: typeof ApiPublicSamplingOrdersRoute
   ApiPublicScanFileRoute: typeof ApiPublicScanFileRoute
   ApiPublicScansRoute: typeof ApiPublicScansRoute
+  ApiPublicSettingsControlRoute: typeof ApiPublicSettingsControlRoute
+  ApiPublicSettingsRecordsRoute: typeof ApiPublicSettingsRecordsRoute
   ApiPublicSignInCodeRoute: typeof ApiPublicSignInCodeRouteWithChildren
   ApiPublicSignInEmailRoute: typeof ApiPublicSignInEmailRoute
   ApiPublicStaffHomeRoute: typeof ApiPublicStaffHomeRoute
@@ -4685,6 +4713,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicScansRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/settings-control': {
+      id: '/api/public/settings-control'
+      path: '/api/public/settings-control'
+      fullPath: '/api/public/settings-control'
+      preLoaderRoute: typeof ApiPublicSettingsControlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/settings-records': {
+      id: '/api/public/settings-records'
+      path: '/api/public/settings-records'
+      fullPath: '/api/public/settings-records'
+      preLoaderRoute: typeof ApiPublicSettingsRecordsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/sign-in-code': {
       id: '/api/public/sign-in-code'
       path: '/api/public/sign-in-code'
@@ -5266,6 +5308,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicSamplingOrdersRoute: ApiPublicSamplingOrdersRoute,
   ApiPublicScanFileRoute: ApiPublicScanFileRoute,
   ApiPublicScansRoute: ApiPublicScansRoute,
+  ApiPublicSettingsControlRoute: ApiPublicSettingsControlRoute,
+  ApiPublicSettingsRecordsRoute: ApiPublicSettingsRecordsRoute,
   ApiPublicSignInCodeRoute: ApiPublicSignInCodeRouteWithChildren,
   ApiPublicSignInEmailRoute: ApiPublicSignInEmailRoute,
   ApiPublicStaffHomeRoute: ApiPublicStaffHomeRoute,

@@ -5,15 +5,9 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
-type Stage = "approved" | "pending" | "failed" | "released";
+import { payoutStage, type PayoutStage as Stage } from "@/lib/payoutStage";
 
-export function payoutStage(r: { payout_status?: string | null; payout_completed_at?: string | null }): Stage {
-  const p = (r.payout_status || "").toLowerCase();
-  if (r.payout_completed_at || ["sent", "completed", "success", "successful", "released", "paid"].includes(p)) return "released";
-  if (p === "failed" || p === "error" || p === "reversed") return "failed";
-  if (p) return "pending";
-  return "approved";
-}
+export { payoutStage };
 
 const LABEL: Record<Stage, string> = {
   approved: "Approved – not sent",
