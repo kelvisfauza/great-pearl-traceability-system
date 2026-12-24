@@ -13,6 +13,7 @@ import { ApiError, listStoreDeliveries, type ListStoreDeliveriesOutput } from "@
 import { dayLabel, kg } from "@/lib/format";
 import { readable } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
+import { sampleDataOn, sampleStore, useSampleData } from "@/lib/sample-data";
 import { useStaffSession } from "@/lib/staff-session";
 import { symbolProps } from "@/lib/symbols";
 import { brand, space, useThemeColors } from "@/lib/theme";
@@ -37,14 +38,16 @@ export default function StoreScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const request = useRef(0);
-  const ready = phase.kind === "ready";
+  // Store screenshots only: made-up records, with nobody signed in.
+  const sample = useSampleData();
+  const ready = phase.kind === "ready" || sample;
 
   const load = useCallback(
     async (text: string, quiet: boolean) => {
       const mine = ++request.current;
       if (!quiet) setStore({ kind: "loading" });
       try {
-        const data = await listStoreDeliveries(text.trim() ? { search: text.trim() } : {});
+        const data = (sampleDataOn() ? sampleStore() : await listStoreDeliveries(text.trim() ? { search: text.trim() } : {}));
         // A slower answer to an earlier search never replaces a newer one.
         if (mine !== request.current) return;
         setStore({ kind: "ready", today: data.today, items: data.deliveries, nextBefore: data.nextBefore });

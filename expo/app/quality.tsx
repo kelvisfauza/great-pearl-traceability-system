@@ -13,6 +13,7 @@ import { ApiError, getQualityDesk, type GetQualityDeskOutput } from "@/lib/api.g
 import { kg, shortDay, ugx } from "@/lib/format";
 import { readable } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
+import { sampleDataOn, sampleQuality, useSampleData } from "@/lib/sample-data";
 import { useStaffSession } from "@/lib/staff-session";
 import { symbolProps } from "@/lib/symbols";
 import { brand, space, useThemeColors } from "@/lib/theme";
@@ -53,14 +54,16 @@ export default function QualityScreen() {
   const [search, setSearch] = useState("");
   const [refreshing, setRefreshing] = useState(false);
   const request = useRef(0);
-  const ready = phase.kind === "ready";
+  // Store screenshots only: made-up records, with nobody signed in.
+  const sample = useSampleData();
+  const ready = phase.kind === "ready" || sample;
 
   const load = useCallback(
     async (text: string, quiet: boolean) => {
       const mine = ++request.current;
       if (!quiet) setState({ kind: "loading" });
       try {
-        const desk = await getQualityDesk(text.trim() ? { search: text.trim() } : {});
+        const desk = (sampleDataOn() ? sampleQuality() : await getQualityDesk(text.trim() ? { search: text.trim() } : {}));
         // A slower answer to an earlier search never replaces a newer one.
         if (mine !== request.current) return;
         setState({ kind: "ready", desk });

@@ -1,12 +1,19 @@
 import { useGlobalSearchParams } from "expo-router";
 import { useEffect, useSyncExternalStore } from "react";
 
-import type { GetStaffHomeOutput, ShowMyWalletOutput } from "@/lib/api.gen";
+import type {
+  GetDashboardOutput,
+  GetInventoryStockOutput,
+  GetQualityDeskOutput,
+  GetStaffHomeOutput,
+  ListStoreDeliveriesOutput,
+  ShowMyWalletOutput,
+} from "@/lib/api.gen";
 import type { Staff } from "@/lib/staff-session";
 
 /**
  * Sample-data mode, for store screenshots only. A link with `lovable-sample-data=1` turns it on and
- * `lovable-sample-data=0` turns it off. While on, the home screen shows the made-up person and records
+ * `lovable-sample-data=0` turns it off. While on, the home, Dashboard, Inventory, Quality Control and Store screens show the made-up person and records
  * below in place of the signed-in account and its database reads. Held in memory only, so closing the
  * app turns it off; nothing is written, and the app without the link behaves as before.
  */
@@ -34,6 +41,12 @@ export function useSampleData(): boolean {
     },
     () => on,
   );
+  // Set while rendering too, so a screen's first read already sees the mode the link asked for.
+  if (flag === "1") on = true;
+  else if (flag === "0") on = false;
+  useEffect(() => {
+    listeners.forEach((listener) => listener());
+  }, [flag]);
   useEffect(() => {
     if (flag === "1") set(true);
     else if (flag === "0") set(false);
@@ -84,5 +97,114 @@ export function sampleWallet(): ShowMyWalletOutput {
       { id: "sample-tx-3", title: "Lunch allowance", amount: 3_000, createdAt: ago(49) },
       { id: "sample-tx-4", title: "Per diem, Kampala trip", amount: 120_000, createdAt: ago(96) },
     ],
+  };
+}
+
+/** A calendar day in Uganda, `back` days before today, as YYYY-MM-DD. */
+function day(back: number): string {
+  return new Date(Date.now() + 3 * 3_600_000 - back * 86_400_000).toISOString().slice(0, 10);
+}
+
+export function sampleDashboard(): GetDashboardOutput {
+  const days = [
+    { kg: 18_460, bags: 284, deliveries: 12 },
+    { kg: 16_120, bags: 248, deliveries: 10 },
+    { kg: 21_340, bags: 328, deliveries: 14 },
+    { kg: 14_780, bags: 227, deliveries: 9 },
+    { kg: 19_905, bags: 306, deliveries: 13 },
+    { kg: 12_650, bags: 195, deliveries: 8 },
+    { kg: 17_230, bags: 265, deliveries: 11 },
+  ].map((row, index) => ({ ...row, day: day(index) }));
+  return {
+    day: day(0),
+    purchases: {
+      today: days[0],
+      yesterday: days[1],
+      changeOnYesterday: 15,
+      days,
+      thisMonth: { kg: 386_400, bags: 5_944, deliveries: 241, batches: 46 },
+      lastMonth: { kg: 352_100, bags: 5_417, deliveries: 226, batches: 52 },
+      changeOnLastMonth: 10,
+    },
+  };
+}
+
+export function sampleInventory(): GetInventoryStockOutput {
+  const batch = (n: number, coffeeType: string, back: number, receivedKg: number, remainingKg: number) => ({
+    id: `sample-batch-${n}`,
+    batchCode: `${coffeeType === "Arabica" ? "ARA" : "ROB"}-${day(back).replace(/-/g, "")}`,
+    coffeeType,
+    date: day(back),
+    receivedKg,
+    remainingKg,
+    status: remainingKg === receivedKg ? "Not yet sold" : "Partly sold",
+    soldOut: false,
+  });
+  return {
+    summary: { activeBatches: 6, soldOutBatches: 38, availableKg: 64_820, robustaKg: 23_370, arabicaKg: 41_450, remainingPercent: 72 },
+    active: [
+      batch(1, "Arabica", 0, 11_240, 11_240),
+      batch(2, "Robusta", 0, 7_220, 7_220),
+      batch(3, "Arabica", 1, 9_860, 9_860),
+      batch(4, "Robusta", 1, 6_260, 4_150),
+      batch(5, "Arabica", 2, 14_400, 9_350),
+      batch(6, "Arabica", 3, 12_600, 11_000),
+      batch(7, "Robusta", 3, 12_000, 12_000),
+    ].slice(0, 6),
+    soldOut: [],
+  };
+}
+
+const sampleSuppliers = [
+  "Rwenzori Growers Cooperative",
+  "Kyarumba Farmers Group",
+  "Bwera Highland Coffee",
+  "Mubuku Valley Estates",
+  "Nyakabingo Smallholders",
+  "Kisinga Women Farmers",
+];
+
+export function sampleQuality(): GetQualityDeskOutput {
+  const waiting = [
+    { kilograms: 3_240, bags: 50, coffeeType: "Arabica", daysWaiting: 0 },
+    { kilograms: 1_860, bags: 29, coffeeType: "Robusta", daysWaiting: 0 },
+    { kilograms: 4_420, bags: 68, coffeeType: "Arabica", daysWaiting: 1 },
+    { kilograms: 2_150, bags: 33, coffeeType: "Arabica", daysWaiting: 1 },
+    { kilograms: 2_790, bags: 43, coffeeType: "Robusta", daysWaiting: 4 },
+  ].map((row, index) => ({
+    ...row,
+    id: `sample-waiting-${index}`,
+    date: day(row.daysWaiting),
+    supplier: sampleSuppliers[index] ?? "",
+    batchNumber: `${row.coffeeType === "Arabica" ? "ARA" : "ROB"}-${day(row.daysWaiting).replace(/-/g, "")}`,
+    overdue: row.daysWaiting > 3,
+  }));
+  return { waiting, assessments: [], assessedToday: 7, approvalsWaiting: 2, samplesToReceive: 3 };
+}
+
+export function sampleStore(): ListStoreDeliveriesOutput {
+  const rows = [
+    { kilograms: 3_240, bags: 50, coffeeType: "Arabica", back: 0, stage: "Waiting for Quality" },
+    { kilograms: 1_860, bags: 29, coffeeType: "Robusta", back: 0, stage: "Waiting for Quality" },
+    { kilograms: 2_480, bags: 38, coffeeType: "Arabica", back: 0, stage: "Assessed" },
+    { kilograms: 4_420, bags: 68, coffeeType: "Arabica", back: 1, stage: "In stock" },
+    { kilograms: 2_150, bags: 33, coffeeType: "Arabica", back: 1, stage: "In stock" },
+    { kilograms: 2_790, bags: 43, coffeeType: "Robusta", back: 2, stage: "In stock" },
+  ];
+  return {
+    today: { deliveries: 12, kilograms: 18_460, bags: 284 },
+    deliveries: rows.map((row, index) => ({
+      id: `sample-delivery-${index}`,
+      date: day(row.back),
+      supplier: sampleSuppliers[index] ?? "",
+      coffeeType: row.coffeeType,
+      kilograms: row.kilograms,
+      bags: row.bags,
+      batchNumber: `${row.coffeeType === "Arabica" ? "ARA" : "ROB"}-${day(row.back).replace(/-/g, "")}`,
+      stage: row.stage,
+      sampleTaken: true,
+      recordedAt: ago(row.back * 24 + index + 1),
+    })),
+    nextBefore: null,
   };
 }

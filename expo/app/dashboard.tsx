@@ -9,6 +9,7 @@ import { getDashboard, type GetDashboardOutput } from "@/lib/api.gen";
 import { failureWords, signedOut } from "@/lib/failure";
 import { kg, monthLabel, shortDay } from "@/lib/format";
 import { readable } from "@/lib/layout";
+import { sampleDashboard, sampleDataOn, useSampleData } from "@/lib/sample-data";
 import { useStaffSession } from "@/lib/staff-session";
 import { space, useThemeColors } from "@/lib/theme";
 
@@ -31,13 +32,15 @@ export default function DashboardScreen() {
   const colors = useThemeColors();
   const [state, setState] = useState<State>({ kind: "loading" });
   const [refreshing, setRefreshing] = useState(false);
-  const ready = phase.kind === "ready";
+  // Store screenshots only: made-up records, with nobody signed in.
+  const sample = useSampleData();
+  const ready = phase.kind === "ready" || sample;
 
   const load = useCallback(
     async (quiet: boolean) => {
       if (!quiet) setState({ kind: "loading" });
       try {
-        setState({ kind: "ready", data: await getDashboard() });
+        setState({ kind: "ready", data: sampleDataOn() ? sampleDashboard() : await getDashboard() });
       } catch (error) {
         if (signedOut(error)) return void recheckSession();
         if (!quiet) setState({ kind: "error", message: failureWords(error, "load the dashboard", "the Dashboard") });
