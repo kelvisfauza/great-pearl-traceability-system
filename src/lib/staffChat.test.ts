@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { callFinish, callLogLabel, callLogOutcome, callSeconds, callStateLabel, conversationTitle, messageProblem, messageText, MESSAGE_MAX, ATTACHMENT_MAX_BYTES, attachmentPath, attachmentPathOf, attachmentProblem, groupCallProblem, GROUP_CALL_LIMIT, lastSeenLabel, withAway } from "./staffChat";
+import { callFinish, callLogLabel, callLogOutcome, callSeconds, callStateLabel, conversationTitle, messageProblem, messageText, MESSAGE_MAX, ATTACHMENT_MAX_BYTES, attachmentPath, attachmentPathOf, attachmentProblem, groupCallProblem, GROUP_CALL_LIMIT, lastSeenLabel, withAway, deleteProblem, isReaction, reactionSummary, replyPreview } from "./staffChat";
 
 const call = (over: Partial<{ status: string; answered_at: string | null; ended_at: string | null }> = {}) => ({ caller_id: "me", callee_id: "alex", status: "ringing", answered_at: null, ended_at: null, ...over });
 
@@ -106,5 +106,33 @@ describe("away", () => {
   it("keeps online as online and a colleague with no such phone on their last-seen line", () => {
     expect(withAway({ online: true, label: "online" }, true)).toEqual({ online: true, label: "online" });
     expect(withAway(lastSeen, false)).toEqual(lastSeen);
+  });
+});
+
+describe("replies, reactions, deleting and voice notes", () => {
+  it("lets anyone delete a message for themselves but only its sender delete it for everyone", () => {
+    const mine = { sender_id: "me", systemLine: false };
+    const theirs = { sender_id: "alex", systemLine: false };
+    expect(deleteProblem(theirs, "me", "me")).toBeNull();
+    expect(deleteProblem(mine, "me", "everyone")).toBeNull();
+    expect(deleteProblem(theirs, "me", "everyone")).toBe("Only the person who sent a message can delete it for everyone.");
+    expect(deleteProblem({ sender_id: "me", systemLine: true }, "me", "everyone")).toBe("A call line cannot be deleted for everyone.");
+  });
+
+  it("accepts only the reactions offered and counts one per person", () => {
+    expect(isReaction("👍")).toBe(true);
+    expect(isReaction("hello")).toBe(false);
+    expect(reactionSummary([{ user_id: "me", emoji: "👍" }, { user_id: "alex", emoji: "👍" }, { user_id: "ben", emoji: "❤️" }], "me")).toEqual([
+      { emoji: "👍", count: 2, mine: true },
+      { emoji: "❤️", count: 1, mine: false },
+    ]);
+  });
+
+  it("accepts a voice note and names it in lists and quotes", () => {
+    expect(attachmentProblem({ name: "voice-1.m4a", mime: "audio/mp4", bytes: 40_000 })).toBeNull();
+    expect(attachmentProblem({ name: "clip.mp4", mime: "video/mp4", bytes: 40_000 })).not.toBeNull();
+    expect(messageText("file", "https://x/…", "voice-1.m4a", "audio/mp4")).toBe("Voice message");
+    expect(replyPreview("text", "  Lot 14\n is ready ")).toBe("Lot 14 is ready");
+    expect(replyPreview("image", "https://x/…")).toBe("Photo");
   });
 });

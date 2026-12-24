@@ -17,12 +17,14 @@ import type {
   ChatDeskOutput,
   ChatPeopleOutput,
   ChatThreadOutput,
+  DeleteMessageOutput,
   FinishCallOutput,
   GroupCallOutput,
   GroupCallStateOutput,
   IncomingCallOutput,
   OpenChatOutput,
   PlaceCallOutput,
+  ReactOutput,
   RingCallOutput,
   SendMessageOutput,
   StartAttachmentOutput,
@@ -41,13 +43,18 @@ import {
   attachmentPathOf,
   attachmentProblem,
   conversationTitle,
+  deleteProblem,
   GROUP_RING_WINDOW_MS,
   groupCallProblem,
+  isAudioType,
   isImageType,
+  isReaction,
   lastSeenLabel,
   messageProblem,
   messageText,
   offlineCallWords,
+  reactionSummary,
+  replyPreview,
   withAway,
   RING_WINDOW_MS,
   asCallReach,
@@ -159,11 +166,12 @@ export async function chatDesk(supabase: Client, userId: string): Promise<z.infe
   const ids = await myConversationIds(supabase, userId);
   if (ids.length === 0) return { unread: 0, conversations: [] };
 
-  const [conversations, members, recent, unreadRows] = await Promise.all([
+  const [conversations, members, recent, unreadRows, hidden] = await Promise.all([
     supabase.from("conversations").select("id, name, type, updated_at").in("id", ids),
     supabase.from("conversation_participants").select("conversation_id, user_id").in("conversation_id", ids),
-    supabase.from("messages").select("conversation_id, sender_id, sender_name, content, type, created_at, metadata").in("conversation_id", ids).order("created_at", { ascending: false }).limit(1000),
+    supabase.from("messages").select("id, conversation_id, sender_id, sender_name, content, type, created_at, metadata").in("conversation_id", ids).order("created_at", { ascending: false }).limit(1000),
     supabase.from("messages").select("conversation_id").in("conversation_id", ids).neq("sender_id", userId).is("read_at", null).limit(5000),
+    hiddenIds(supabase, userId),
   ]);
   for (const result of [conversations, members, recent, unreadRows]) if (result.error) throw result.error;
 
@@ -171,12 +179,13 @@ export async function chatDesk(supabase: Client, userId: string): Promise<z.infe
   const nameOf = await names(supabase, memberRows.map((row) => row.user_id).filter((id): id is string => !!id));
 
   const newest = new Map<string, NonNullable<typeof recent.data>[number]>();
-  for (const row of recent.data ?? []) if (row.conversation_id && !newest.has(row.conversation_id)) newest.set(row.conversation_id, row);
+  // A message the reader deleted for themselves is never the line under a chat's name.
+  for (const row of recent.data ?? []) if (row.conversation_id && !hidden.has(row.id) && !newest.has(row.conversation_id)) newest.set(row.conversation_id, row);
   // A quiet conversation whose last message is older than the newest thousand is looked up on its own.
   if ((recent.data ?? []).length === 1000) {
     const quiet = ids.filter((id) => !newest.has(id));
     const found = await Promise.all(
-      quiet.map((id) => supabase.from("messages").select("conversation_id, sender_id, sender_name, content, type, created_at, metadata").eq("conversation_id", id).order("created_at", { ascending: false }).limit(1)),
+      quiet.map((id) => supabase.from("messages").select("id, conversation_id, sender_id, sender_name, content, type, created_at, metadata").eq("conversation_id", id).order("created_at", { ascending: false }).limit(1)),
     );
     for (const result of found) if (result.data?.[0]?.conversation_id) newest.set(result.data[0].conversation_id, result.data[0]);
   }
@@ -195,7 +204,7 @@ export async function chatDesk(supabase: Client, userId: string): Promise<z.infe
     const others = people.filter((member) => member.user_id !== userId).map((member) => nameOf.get(member.user_id ?? "") ?? "Colleague");
     const last = newest.get(row.id);
     const group = row.type === "group";
-    const words = last ? messageText(last.type, last.content, fileName(last.metadata)) : "";
+    const words = last ? messageText(last.type, last.content, fileName(last.metadata), mimeOf(last.metadata)) : "";
     const from = last && group && last.sender_id !== userId && last.sender_name !== CALL_NOTE ? `${last.sender_name ?? nameOf.get(last.sender_id ?? "") ?? "Colleague"}: ` : last?.sender_id === userId && last.sender_name !== CALL_NOTE ? "You: " : "";
     return {
       id: row.id,
@@ -214,18 +223,73 @@ export async function chatDesk(supabase: Client, userId: string): Promise<z.infe
   return { unread: [...unread.values()].reduce((sum, value) => sum + value, 0), conversations: list.map(({ sort: _sort, ...rest }) => rest) };
 }
 
-type MessageRow = { id: string; sender_id: string | null; sender_name: string | null; content: string; type: string; created_at: string; read_at: string | null; metadata?: unknown };
-const MESSAGE_COLUMNS = "id, sender_id, sender_name, content, type, created_at, read_at, metadata";
+type MessageRow = { id: string; sender_id: string | null; sender_name: string | null; content: string; type: string; created_at: string; read_at: string | null; metadata?: unknown; reply_to_id?: string | null };
+const MESSAGE_COLUMNS = "id, sender_id, sender_name, content, type, created_at, read_at, metadata, reply_to_id";
+type Quoted = { id: string; sender: string; text: string };
+type Reaction = { emoji: string; count: number; mine: boolean };
 
 const detail = (metadata: unknown) => (metadata && typeof metadata === "object" ? (metadata as Record<string, unknown>) : {});
 const fileName = (metadata: unknown) => (typeof detail(metadata)["fileName"] === "string" ? (detail(metadata)["fileName"] as string) : null);
+const mimeOf = (metadata: unknown) => (typeof detail(metadata)["mimeType"] === "string" ? (detail(metadata)["mimeType"] as string) : "");
 
-function toMessage(row: MessageRow, userId: string, nameOf: Map<string, string>) {
+/** The messages this person deleted from their own view. */
+async function hiddenIds(supabase: Client, userId: string, among?: string[]): Promise<Set<string>> {
+  if (among && among.length === 0) return new Set();
+  const query = supabase.from("message_hidden").select("message_id").eq("user_id", userId);
+  const { data, error } = await (among ? query.in("message_id", among) : query.limit(5000));
+  if (error) throw error;
+  return new Set((data ?? []).map((row) => row.message_id));
+}
+
+/** Each message's reactions, as the reader sees them. */
+async function reactionsOf(supabase: Client, userId: string, messageIds: string[]): Promise<Map<string, Reaction[]>> {
+  const found = new Map<string, Reaction[]>();
+  if (messageIds.length === 0) return found;
+  const { data, error } = await supabase.from("message_reactions").select("message_id, user_id, emoji").in("message_id", messageIds);
+  if (error) throw error;
+  const byMessage = new Map<string, { user_id: string; emoji: string }[]>();
+  for (const row of data ?? []) byMessage.set(row.message_id, [...(byMessage.get(row.message_id) ?? []), row]);
+  for (const [id, rows] of byMessage) found.set(id, reactionSummary(rows, userId));
+  return found;
+}
+
+/** The messages being answered, by id: taken from the ones already read, and looked up when they are older. */
+async function quotedOf(supabase: Client, rows: MessageRow[], userId: string, nameOf: Map<string, string>, hidden: Set<string>): Promise<Map<string, Quoted>> {
+  const wanted = [...new Set(rows.map((row) => row.reply_to_id).filter((id): id is string => !!id && !hidden.has(id)))];
+  const known = new Map(rows.map((row) => [row.id, row]));
+  const missing = wanted.filter((id) => !known.has(id));
+  if (missing.length > 0) {
+    const { data } = await supabase.from("messages").select(MESSAGE_COLUMNS).in("id", missing);
+    for (const row of data ?? []) known.set(row.id, row);
+  }
+  const quoted = new Map<string, Quoted>();
+  for (const id of wanted) {
+    const row = known.get(id);
+    if (!row) continue;
+    const sender = row.sender_id === userId ? "You" : (nameOf.get(row.sender_id ?? "") ?? row.sender_name ?? "Colleague");
+    quoted.set(id, { id, sender, text: replyPreview(row.type, row.content, fileName(row.metadata), mimeOf(row.metadata)) });
+  }
+  return quoted;
+}
+
+function toMessage(row: MessageRow, userId: string, nameOf: Map<string, string>, extra: { quoted?: Map<string, Quoted>; reactions?: Map<string, Reaction[]> } = {}) {
   const note = row.sender_name === CALL_NOTE;
   const attached = row.type === "image" || row.type === "file";
   const size = detail(row.metadata)["fileSize"];
+  const seconds = detail(row.metadata)["duration"];
+  const audio = row.type === "file" && isAudioType(mimeOf(row.metadata));
   return {
-    attachment: attached ? { name: fileName(row.metadata) ?? (row.type === "image" ? "Photo" : "Document"), image: row.type === "image", size: typeof size === "number" ? size : null } : null,
+    attachment: attached
+      ? {
+          name: audio ? "Voice message" : (fileName(row.metadata) ?? (row.type === "image" ? "Photo" : "Document")),
+          image: row.type === "image",
+          size: typeof size === "number" ? size : null,
+          audio,
+          seconds: audio && typeof seconds === "number" ? seconds : null,
+        }
+      : null,
+    replyTo: (row.reply_to_id ? extra.quoted?.get(row.reply_to_id) : null) ?? null,
+    reactions: extra.reactions?.get(row.id) ?? [],
     id: row.id,
     mine: row.sender_id === userId,
     sender: note ? "" : (nameOf.get(row.sender_id ?? "") ?? row.sender_name ?? "Colleague"),
@@ -257,7 +321,10 @@ export async function chatThread(supabase: Client, userId: string, id: string): 
     supabase.from("messages").select(MESSAGE_COLUMNS).eq("conversation_id", id).order("created_at", { ascending: false }).limit(THREAD_SIZE + 1),
   ]);
   if (error) throw error;
-  const rows = (data ?? []).slice(0, THREAD_SIZE).reverse();
+  const read = (data ?? []).slice(0, THREAD_SIZE).reverse();
+  const ids = read.map((row) => row.id);
+  const [hidden, reactions] = await Promise.all([hiddenIds(supabase, userId, ids), reactionsOf(supabase, userId, ids)]);
+  const rows = read.filter((row) => !hidden.has(row.id));
   const others = people.filter((person) => person !== userId);
   const group = conversation.type === "group";
 
@@ -273,6 +340,7 @@ export async function chatThread(supabase: Client, userId: string, id: string): 
   ]);
   const otherNames = others.map((person) => nameOf.get(person) ?? "Colleague");
   const seen = seenBy?.get(others[0] ?? "") ?? null;
+  const quoted = await quotedOf(supabase, rows, userId, nameOf, hidden);
   return {
     id,
     title: conversationTitle(conversation.type, conversation.name, otherNames),
@@ -282,7 +350,7 @@ export async function chatThread(supabase: Client, userId: string, id: string): 
     photo: group ? null : (photoOf.get(others[0] ?? "") ?? null),
     group,
     otherUserId: !group && others.length === 1 ? (others[0] ?? null) : null,
-    messages: rows.map((row) => toMessage(row, userId, nameOf)),
+    messages: rows.map((row) => toMessage(row, userId, nameOf, { quoted, reactions })),
     older: (data ?? []).length > THREAD_SIZE,
   };
 }
@@ -313,21 +381,35 @@ async function afterMessage(supabase: Client, conversationId: string, saved: { i
   ]);
 }
 
-export async function sendChatMessage(supabase: Client, userId: string, entry: { id: string; text: string }): Promise<z.infer<typeof SendMessageOutput>> {
+/** The message being answered, only when it is in this same conversation; anything else is sent as a plain message. */
+async function answered(supabase: Client, conversationId: string, replyToId: string | undefined): Promise<MessageRow | null> {
+  if (!replyToId) return null;
+  const { data } = await supabase.from("messages").select(MESSAGE_COLUMNS).eq("id", replyToId).eq("conversation_id", conversationId).maybeSingle();
+  return data ?? null;
+}
+
+async function sentMessage(supabase: Client, saved: MessageRow, original: MessageRow | null, userId: string, myName: string) {
+  const nameOf = new Map([[userId, myName]]);
+  const quoted = original ? await quotedOf(supabase, [saved, original], userId, nameOf, new Set()) : undefined;
+  return toMessage(saved, userId, nameOf, quoted ? { quoted } : {});
+}
+
+export async function sendChatMessage(supabase: Client, userId: string, entry: { id: string; text: string; replyToId?: string | undefined }): Promise<z.infer<typeof SendMessageOutput>> {
   const problem = messageProblem(entry.text);
   const [me, { people }] = await Promise.all([requireActiveStaff(supabase, userId), conversationFor(supabase, userId, entry.id)]);
   if (problem) return { ok: false, message: problem, sent: null };
+  const original = await answered(supabase, entry.id, entry.replyToId);
 
   const { data: saved, error } = await supabase
     .from("messages")
-    .insert({ conversation_id: entry.id, sender_id: userId, sender_name: me.name, content: entry.text.trim(), type: "text" })
+    .insert({ conversation_id: entry.id, sender_id: userId, sender_name: me.name, content: entry.text.trim(), type: "text", ...(original ? { reply_to_id: original.id } : {}) })
     .select(MESSAGE_COLUMNS)
     .single();
   if (error) throw error;
 
   // The message is saved; a text or an ordering update that fails never turns it into a failure.
   await afterMessage(supabase, entry.id, saved, me.name, people.filter((person) => person !== userId), entry.text);
-  return { ok: true, message: "Sent.", sent: toMessage(saved, userId, new Map([[userId, me.name]])) };
+  return { ok: true, message: "Sent.", sent: await sentMessage(supabase, saved, original, userId, me.name) };
 }
 
 export async function chatPeople(supabase: Client, userId: string, search?: string): Promise<z.infer<typeof ChatPeopleOutput>> {
@@ -405,7 +487,7 @@ export async function startChatAttachment(
 export async function finishChatAttachment(
   supabase: Client,
   userId: string,
-  entry: { id: string; path: string; name: string; mime: string; bytes: number },
+  entry: { id: string; path: string; name: string; mime: string; bytes: number; seconds?: number | undefined; replyToId?: string | undefined },
 ): Promise<z.infer<typeof SendMessageOutput>> {
   const me = await requireActiveStaff(supabase, userId);
   const problem = attachmentProblem(entry);
@@ -415,6 +497,8 @@ export async function finishChatAttachment(
   const { people } = await conversationFor(supabase, userId, entry.id);
   const link = await supabase.storage.from(ATTACHMENTS).createSignedUrl(entry.path, SAVED_LINK_SECONDS);
   if (link.error || !link.data?.signedUrl) return { ok: false, message: "The file did not finish uploading. Attach it again.", sent: null };
+  const original = await answered(supabase, entry.id, entry.replyToId);
+  const voice = isAudioType(entry.mime);
 
   const { data: saved, error } = await supabase
     .from("messages")
@@ -424,13 +508,14 @@ export async function finishChatAttachment(
       sender_name: me.name,
       content: link.data.signedUrl,
       type: isImageType(entry.mime) ? "image" : "file",
-      metadata: { fileName: entry.name, fileSize: entry.bytes, mimeType: entry.mime },
+      metadata: { fileName: entry.name, fileSize: entry.bytes, mimeType: entry.mime, ...(voice && entry.seconds != null ? { duration: Math.round(entry.seconds) } : {}) },
+      ...(original ? { reply_to_id: original.id } : {}),
     })
     .select(MESSAGE_COLUMNS)
     .single();
   if (error) throw error;
-  await afterMessage(supabase, entry.id, saved, me.name, people.filter((person) => person !== userId), isImageType(entry.mime) ? "Sent a photo" : `Sent a document: ${entry.name}`);
-  return { ok: true, message: "Sent.", sent: toMessage(saved, userId, new Map([[userId, me.name]])) };
+  await afterMessage(supabase, entry.id, saved, me.name, people.filter((person) => person !== userId), isImageType(entry.mime) ? "Sent a photo" : voice ? "Sent a voice message" : `Sent a document: ${entry.name}`);
+  return { ok: true, message: "Sent.", sent: await sentMessage(supabase, saved, original, userId, me.name) };
 }
 
 /**
@@ -451,6 +536,58 @@ export async function chatAttachmentLink(supabase: Client, userId: string, messa
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data } = await supabaseAdmin.storage.from(ATTACHMENTS).createSignedUrl(path, OPEN_LINK_SECONDS);
   return { url: data?.signedUrl ?? null, name, image };
+}
+
+// ---- Reactions and deleting ----
+
+/** A message the caller may act on: it exists and the caller is in its conversation. */
+async function messageFor(supabase: Client, userId: string, messageId: string) {
+  const { data: message, error } = await supabase.from("messages").select("id, conversation_id, sender_id, sender_name, content, type").eq("id", messageId).maybeSingle();
+  if (error) throw error;
+  if (!message?.conversation_id) throw apiError(404, "This message was not found. It may have been deleted.");
+  await conversationFor(supabase, userId, message.conversation_id);
+  return message;
+}
+
+/** Gives a message the caller's reaction, changes it, or takes it off (emoji null). One reaction per person per message. */
+export async function reactToMessage(supabase: Client, userId: string, entry: { messageId: string; emoji: string | null }): Promise<z.infer<typeof ReactOutput>> {
+  await requireActiveStaff(supabase, userId);
+  const message = await messageFor(supabase, userId, entry.messageId);
+  const current = async () => (await reactionsOf(supabase, userId, [message.id])).get(message.id) ?? [];
+  if (message.sender_name === CALL_NOTE) return { ok: false, message: "A call line cannot be given a reaction.", reactions: [] };
+  if (entry.emoji !== null && !isReaction(entry.emoji)) return { ok: false, message: "Choose one of the reactions shown.", reactions: await current() };
+
+  const change =
+    entry.emoji === null
+      ? await supabase.from("message_reactions").delete().eq("message_id", message.id).eq("user_id", userId)
+      : await supabase.from("message_reactions").upsert({ message_id: message.id, user_id: userId, emoji: entry.emoji }, { onConflict: "message_id,user_id" });
+  if (change.error) throw change.error;
+  return { ok: true, message: "Saved.", reactions: await current() };
+}
+
+/**
+ * Deletes a message. "me" hides it from the caller's own view and leaves it for everyone else; "everyone" removes
+ * the saved message, which only its sender may do, and with it the photo, document or voice note it carried.
+ */
+export async function deleteChatMessage(supabase: Client, userId: string, entry: { messageId: string; scope: "me" | "everyone" }): Promise<z.infer<typeof DeleteMessageOutput>> {
+  await requireActiveStaff(supabase, userId);
+  const message = await messageFor(supabase, userId, entry.messageId);
+  const problem = deleteProblem({ sender_id: message.sender_id, systemLine: message.sender_name === CALL_NOTE }, userId, entry.scope);
+  if (problem) return { ok: false, message: problem };
+
+  if (entry.scope === "me") {
+    const { error } = await supabase.from("message_hidden").upsert({ message_id: message.id, user_id: userId }, { onConflict: "message_id,user_id", ignoreDuplicates: true });
+    if (error) throw error;
+    return { ok: true, message: "Deleted for you." };
+  }
+
+  const { data: gone, error } = await supabase.from("messages").delete().eq("id", message.id).eq("sender_id", userId).select("id");
+  if (error) throw error;
+  if (!gone || gone.length === 0) return { ok: false, message: "This message could not be deleted. Try again." };
+  // The stored file goes with its message; a file that stays behind never brings the message back.
+  const path = message.type === "image" || message.type === "file" ? attachmentPathOf(message.content) : null;
+  if (path?.startsWith(`${userId}/`)) await supabase.storage.from(ATTACHMENTS).remove([path]).catch(() => null);
+  return { ok: true, message: "Deleted for everyone." };
 }
 
 // ---- Calls ----

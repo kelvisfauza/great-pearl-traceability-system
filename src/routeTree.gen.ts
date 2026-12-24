@@ -148,6 +148,7 @@ import { Route as ApiPublicCallStateRouteImport } from './routes/api/public/call
 import { Route as ApiPublicCallsRouteImport } from './routes/api/public/calls'
 import { Route as ApiPublicChatRouteImport } from './routes/api/public/chat'
 import { Route as ApiPublicChatAttachmentRouteImport } from './routes/api/public/chat-attachment'
+import { Route as ApiPublicChatMessageRouteImport } from './routes/api/public/chat-message'
 import { Route as ApiPublicChatPeopleRouteImport } from './routes/api/public/chat-people'
 import { Route as ApiPublicChatSummaryRouteImport } from './routes/api/public/chat-summary'
 import { Route as ApiPublicChatThreadRouteImport } from './routes/api/public/chat-thread'
@@ -956,6 +957,11 @@ const ApiPublicChatAttachmentRoute = ApiPublicChatAttachmentRouteImport.update({
   path: '/api/public/chat-attachment',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicChatMessageRoute = ApiPublicChatMessageRouteImport.update({
+  id: '/api/public/chat-message',
+  path: '/api/public/chat-message',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicChatPeopleRoute = ApiPublicChatPeopleRouteImport.update({
   id: '/api/public/chat-people',
   path: '/api/public/chat-people',
@@ -1679,6 +1685,7 @@ export interface FileRoutesByFullPath {
   '/api/public/calls': typeof ApiPublicCallsRoute
   '/api/public/chat': typeof ApiPublicChatRoute
   '/api/public/chat-attachment': typeof ApiPublicChatAttachmentRoute
+  '/api/public/chat-message': typeof ApiPublicChatMessageRoute
   '/api/public/chat-people': typeof ApiPublicChatPeopleRoute
   '/api/public/chat-summary': typeof ApiPublicChatSummaryRoute
   '/api/public/chat-thread': typeof ApiPublicChatThreadRoute
@@ -1931,6 +1938,7 @@ export interface FileRoutesByTo {
   '/api/public/calls': typeof ApiPublicCallsRoute
   '/api/public/chat': typeof ApiPublicChatRoute
   '/api/public/chat-attachment': typeof ApiPublicChatAttachmentRoute
+  '/api/public/chat-message': typeof ApiPublicChatMessageRoute
   '/api/public/chat-people': typeof ApiPublicChatPeopleRoute
   '/api/public/chat-summary': typeof ApiPublicChatSummaryRoute
   '/api/public/chat-thread': typeof ApiPublicChatThreadRoute
@@ -2184,6 +2192,7 @@ export interface FileRoutesById {
   '/api/public/calls': typeof ApiPublicCallsRoute
   '/api/public/chat': typeof ApiPublicChatRoute
   '/api/public/chat-attachment': typeof ApiPublicChatAttachmentRoute
+  '/api/public/chat-message': typeof ApiPublicChatMessageRoute
   '/api/public/chat-people': typeof ApiPublicChatPeopleRoute
   '/api/public/chat-summary': typeof ApiPublicChatSummaryRoute
   '/api/public/chat-thread': typeof ApiPublicChatThreadRoute
@@ -2438,6 +2447,7 @@ export interface FileRouteTypes {
     | '/api/public/calls'
     | '/api/public/chat'
     | '/api/public/chat-attachment'
+    | '/api/public/chat-message'
     | '/api/public/chat-people'
     | '/api/public/chat-summary'
     | '/api/public/chat-thread'
@@ -2690,6 +2700,7 @@ export interface FileRouteTypes {
     | '/api/public/calls'
     | '/api/public/chat'
     | '/api/public/chat-attachment'
+    | '/api/public/chat-message'
     | '/api/public/chat-people'
     | '/api/public/chat-summary'
     | '/api/public/chat-thread'
@@ -2942,6 +2953,7 @@ export interface FileRouteTypes {
     | '/api/public/calls'
     | '/api/public/chat'
     | '/api/public/chat-attachment'
+    | '/api/public/chat-message'
     | '/api/public/chat-people'
     | '/api/public/chat-summary'
     | '/api/public/chat-thread'
@@ -3195,6 +3207,7 @@ export interface RootRouteChildren {
   ApiPublicCallsRoute: typeof ApiPublicCallsRoute
   ApiPublicChatRoute: typeof ApiPublicChatRoute
   ApiPublicChatAttachmentRoute: typeof ApiPublicChatAttachmentRoute
+  ApiPublicChatMessageRoute: typeof ApiPublicChatMessageRoute
   ApiPublicChatPeopleRoute: typeof ApiPublicChatPeopleRoute
   ApiPublicChatSummaryRoute: typeof ApiPublicChatSummaryRoute
   ApiPublicChatThreadRoute: typeof ApiPublicChatThreadRoute
@@ -4279,6 +4292,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicChatAttachmentRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/chat-message': {
+      id: '/api/public/chat-message'
+      path: '/api/public/chat-message'
+      fullPath: '/api/public/chat-message'
+      preLoaderRoute: typeof ApiPublicChatMessageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/chat-people': {
       id: '/api/public/chat-people'
       path: '/api/public/chat-people'
@@ -5246,6 +5266,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicCallsRoute: ApiPublicCallsRoute,
   ApiPublicChatRoute: ApiPublicChatRoute,
   ApiPublicChatAttachmentRoute: ApiPublicChatAttachmentRoute,
+  ApiPublicChatMessageRoute: ApiPublicChatMessageRoute,
   ApiPublicChatPeopleRoute: ApiPublicChatPeopleRoute,
   ApiPublicChatSummaryRoute: ApiPublicChatSummaryRoute,
   ApiPublicChatThreadRoute: ApiPublicChatThreadRoute,

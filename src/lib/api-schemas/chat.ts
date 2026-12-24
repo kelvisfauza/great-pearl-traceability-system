@@ -12,7 +12,12 @@ const Message = z.object({
   at: Stamp,
   read: z.boolean(),
   // A photo or document sent with the message; the phone asks for a link to it when it is opened.
-  attachment: z.object({ name: z.string(), image: z.boolean(), size: z.number().nullable() }).nullable().optional(),
+  // audio: a voice note, played inside the conversation; seconds is its length when the sender's phone reported it.
+  attachment: z.object({ name: z.string(), image: z.boolean(), size: z.number().nullable(), audio: z.boolean().optional(), seconds: z.number().nullable().optional() }).nullable().optional(),
+  // The message this one answers, quoted above it. Null when it answers none or the original was deleted.
+  replyTo: z.object({ id: z.string(), sender: z.string(), text: z.string() }).nullable().optional(),
+  // Each emoji given to this message, with how many people chose it and whether the reader did.
+  reactions: z.array(z.object({ emoji: z.string(), count: z.number(), mine: z.boolean() })).optional(),
 });
 
 export const ChatSummaryOutput = z.object({ unread: z.number() });
@@ -54,7 +59,7 @@ export const ChatThreadOutput = z.object({
   older: z.boolean(),
 });
 
-export const SendMessageInput = z.object({ id: z.uuid(), text: z.string().max(4000) });
+export const SendMessageInput = z.object({ id: z.uuid(), text: z.string().max(4000), replyToId: z.uuid().optional() });
 export const SendMessageOutput = z.object({ ok: z.boolean(), message: z.string(), sent: Message.nullable() });
 
 export const ChatPeopleInput = z.object({ search: z.string().trim().max(80).optional() });
@@ -120,9 +125,27 @@ export const FinishCallOutput = z.object({ ok: z.boolean(), message: z.string() 
 
 export const StartAttachmentInput = z.object({ id: z.uuid(), name: z.string().trim().min(1).max(200), mime: z.string().max(120), bytes: z.number().int().positive() });
 export const StartAttachmentOutput = z.object({ ok: z.boolean(), message: z.string(), uploadUrl: z.string().nullable(), path: z.string().nullable() });
-export const FinishAttachmentInput = z.object({ id: z.uuid(), path: z.string().min(3).max(300), name: z.string().trim().min(1).max(200), mime: z.string().max(120), bytes: z.number().int().positive() });
+export const FinishAttachmentInput = z.object({
+  id: z.uuid(),
+  path: z.string().min(3).max(300),
+  name: z.string().trim().min(1).max(200),
+  mime: z.string().max(120),
+  bytes: z.number().int().positive(),
+  // A voice note's length, shown beside its play button.
+  seconds: z.number().min(0).max(3600).optional(),
+  replyToId: z.uuid().optional(),
+});
 export const AttachmentLinkInput = z.object({ messageId: z.uuid() });
 export const AttachmentLinkOutput = z.object({ url: z.string().nullable(), name: z.string(), image: z.boolean() });
+
+// ---- Reactions and deleting ----
+
+// emoji null takes the caller's reaction off the message.
+export const ReactInput = z.object({ messageId: z.uuid(), emoji: z.string().max(16).nullable() });
+export const ReactOutput = z.object({ ok: z.boolean(), message: z.string(), reactions: z.array(z.object({ emoji: z.string(), count: z.number(), mine: z.boolean() })) });
+// me: gone from the caller's own view only. everyone: the sender removes it for the whole conversation.
+export const DeleteMessageInput = z.object({ messageId: z.uuid(), scope: z.enum(["me", "everyone"]) });
+export const DeleteMessageOutput = z.object({ ok: z.boolean(), message: z.string() });
 
 // ---- Group calls ----
 

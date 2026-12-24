@@ -427,6 +427,18 @@ export function decideProcurementReview(input: DecideProcurementReviewInput): Pr
   return api.post<DecideProcurementReviewOutput>(`/api/public/procurement-review`, input);
 }
 
+export interface DeleteChatMessageInput {
+  messageId: string;
+  scope: "me" | "everyone";
+}
+export interface DeleteChatMessageOutput {
+  ok: boolean;
+  message: string;
+}
+export function deleteChatMessage(input: DeleteChatMessageInput): Promise<DeleteChatMessageOutput> {
+  return api.delete<DeleteChatMessageOutput>(`/api/public/chat-message` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface EvaluateMyLoanInput {
   kind: "quick" | "long_term" | "pure_salary";
   amount: number;
@@ -628,7 +640,19 @@ export interface GetChatThreadOutput {
       name: string;
       image: boolean;
       size: number | null;
+      audio?: boolean;
+      seconds?: number | null;
     } | null;
+    replyTo?: {
+      id: string;
+      sender: string;
+      text: string;
+    } | null;
+    reactions?: {
+      emoji: string;
+      count: number;
+      mine: boolean;
+    }[];
   }[];
   older: boolean;
 }
@@ -2605,6 +2629,23 @@ export function placeCall(input: PlaceCallInput): Promise<PlaceCallOutput> {
   return api.post<PlaceCallOutput>(`/api/public/calls`, input).then((data) => _knownEnums(data, {"props":{"reach":{"enum":["online","phone"]}}}) as PlaceCallOutput);
 }
 
+export interface ReactToMessageInput {
+  messageId: string;
+  emoji: string | null;
+}
+export interface ReactToMessageOutput {
+  ok: boolean;
+  message: string;
+  reactions: {
+    emoji: string;
+    count: number;
+    mine: boolean;
+  }[];
+}
+export function reactToMessage(input: ReactToMessageInput): Promise<ReactToMessageOutput> {
+  return api.post<ReactToMessageOutput>(`/api/public/chat-message`, input);
+}
+
 export interface ReceiveLabSampleInput {
   orderId: string;
   grams: number;
@@ -2941,6 +2982,8 @@ export interface SendChatAttachmentInput {
   name: string;
   mime: string;
   bytes: number;
+  seconds?: number;
+  replyToId?: string;
 }
 export interface SendChatAttachmentOutput {
   ok: boolean;
@@ -2957,7 +3000,19 @@ export interface SendChatAttachmentOutput {
       name: string;
       image: boolean;
       size: number | null;
+      audio?: boolean;
+      seconds?: number | null;
     } | null;
+    replyTo?: {
+      id: string;
+      sender: string;
+      text: string;
+    } | null;
+    reactions?: {
+      emoji: string;
+      count: number;
+      mine: boolean;
+    }[];
   } | null;
 }
 export function sendChatAttachment(input: SendChatAttachmentInput): Promise<SendChatAttachmentOutput> {
@@ -2967,6 +3022,7 @@ export function sendChatAttachment(input: SendChatAttachmentInput): Promise<Send
 export interface SendChatMessageInput {
   id: string;
   text: string;
+  replyToId?: string;
 }
 export interface SendChatMessageOutput {
   ok: boolean;
@@ -2983,7 +3039,19 @@ export interface SendChatMessageOutput {
       name: string;
       image: boolean;
       size: number | null;
+      audio?: boolean;
+      seconds?: number | null;
     } | null;
+    replyTo?: {
+      id: string;
+      sender: string;
+      text: string;
+    } | null;
+    reactions?: {
+      emoji: string;
+      count: number;
+      mine: boolean;
+    }[];
   } | null;
 }
 export function sendChatMessage(input: SendChatMessageInput): Promise<SendChatMessageOutput> {

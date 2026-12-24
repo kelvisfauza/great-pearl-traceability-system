@@ -14,6 +14,11 @@ const SYMBOLS = {
   attach: symbolProps("paperclip", { android: "attach_file" }),
   send: symbolProps("paperplane.fill", { android: "send" }),
   keyboard: symbolProps("keyboard", { android: "keyboard" }),
+  mic: symbolProps("mic.fill", { android: "mic" }),
+  trash: symbolProps("trash", { android: "delete" }),
+  close: symbolProps("xmark", { android: "close" }),
+  play: symbolProps("play.fill", { android: "play_arrow" }),
+  pause: symbolProps("pause.fill", { android: "pause" }),
 } as const;
 
 /** A 44-point icon button for a conversation's header and message box. */

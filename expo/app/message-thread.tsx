@@ -1,4 +1,3 @@
-import { Image } from "expo-image";
 import * as Linking from "expo-linking";
 import {
   Redirect,
@@ -8,7 +7,6 @@ import {
   useLocalSearchParams,
   useRouter,
 } from "expo-router";
-import { SymbolView } from "expo-symbols";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -24,44 +22,37 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCalls } from "@/components/calls/CallProvider";
 import { Avatar } from "@/components/chat/Avatar";
 import { IconButton } from "@/components/chat/IconButton";
+import { MessageActions } from "@/components/chat/MessageActions";
+import { attachmentLink, MessageBubble, type ChatMessage } from "@/components/chat/MessageBubble";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { useDoorbell } from "@/lib/doorbell";
 import {
-  getChatAttachment,
+  deleteChatMessage,
   getChatThread,
+  reactToMessage,
   sendChatAttachment,
   sendChatMessage,
   startChatAttachment,
   type GetChatThreadOutput,
 } from "@/lib/api.gen";
-import { pickDocument, pickPhoto, type PickResult } from "@/lib/attach";
-import { fileSize, uploadFile } from "@/lib/attach-types";
+import { pickDocument, pickPhoto, type PickedFile, type PickResult } from "@/lib/attach";
+import { uploadFile } from "@/lib/attach-types";
 import { chatTime } from "@/lib/call-signal";
 import { EMOJI } from "@/lib/emoji";
 import { failureWords, signedOut } from "@/lib/failure";
 import { readable } from "@/lib/layout";
 import { useStaffSession } from "@/lib/staff-session";
-import { symbolProps } from "@/lib/symbols";
-import { space, useThemeColors } from "@/lib/theme";
+import { space } from "@/lib/theme";
+import { cancelVoiceNote, finishVoiceNote, startVoiceNote, stopVoice, VOICE_MAX_SECONDS, voiceClock, voiceNoteSeconds } from "@/lib/voice";
 
-type Message = GetChatThreadOutput["messages"][number] & { sending?: boolean };
+type Message = ChatMessage;
 type State =
   | { kind: "loading" }
   | { kind: "error"; message: string }
   | { kind: "ready"; thread: GetChatThreadOutput };
-
-// Links to opened photos last an hour; they are kept while the app is open so a photo is asked for once.
-const links = new Map<string, string>();
-async function attachmentLink(messageId: string): Promise<string | null> {
-  const known = links.get(messageId);
-  if (known) return known;
-  const { url } = await getChatAttachment({ messageId });
-  if (url) links.set(messageId, url);
-  return url;
-}
 
 export default function MessageThreadScreen() {
   const { phase, retry: recheckSession } = useStaffSession();
@@ -76,6 +67,10 @@ export default function MessageThreadScreen() {
   const [sending, setSending] = useState<Message[]>([]);
   const [busy, setBusy] = useState(false);
   const [panel, setPanel] = useState<"none" | "emoji" | "attach">("none");
+  // The message being answered, the message whose actions are open, and a voice note being recorded.
+  const [replyTo, setReplyTo] = useState<Message | null>(null);
+  const [picked, setPicked] = useState<Message | null>(null);
+  const [recording, setRecording] = useState<number | null>(null);
   const loaded = useRef(false);
   const ready = phase.kind === "ready";
 
@@ -139,11 +134,14 @@ export default function MessageThreadScreen() {
       read: false,
       sending: true,
     };
+    const answering = replyTo;
+    if (answering) pending.replyTo = { id: answering.id, sender: answering.mine ? "You" : answering.sender, text: quote(answering) };
     setSending((list) => [...list, pending]);
     setDraft("");
+    setReplyTo(null);
     setBusy(true);
     try {
-      const result = await sendChatMessage({ id, text });
+      const result = await sendChatMessage({ id, text, ...(answering ? { replyToId: answering.id } : {}) });
       if (!result.ok) throw new Error(result.message);
       // The saved message takes its place straight away; the full refresh follows without being waited for.
       const sent = result.sent;
@@ -151,6 +149,7 @@ export default function MessageThreadScreen() {
       void load(true);
     } catch (error) {
       setDraft(text);
+      setReplyTo(answering);
       if (signedOut(error)) return void recheckSession();
       warn(
         error instanceof Error && !("status" in error)
@@ -161,7 +160,50 @@ export default function MessageThreadScreen() {
       setSending((list) => list.filter((entry) => entry.id !== pending.id));
       setBusy(false);
     }
-  }, [busy, draft, id, load, recheckSession, warn]);
+  }, [busy, draft, id, load, recheckSession, replyTo, warn]);
+
+  // A photo, document or voice note goes up to its one-time address, and is then saved as a message.
+  const sendFile = useCallback(
+    async (file: PickedFile, what: string, seconds?: number) => {
+      const voice = seconds != null;
+      const pending: Message = {
+        id: `sending-${Date.now()}`,
+        mine: true,
+        sender: "",
+        text: voice ? "Sending voice note" : `Sending ${file.name}`,
+        note: false,
+        at: new Date().toISOString(),
+        read: false,
+        sending: true,
+      };
+      const answering = replyTo;
+      setSending((list) => [...list, pending]);
+      setReplyTo(null);
+      setBusy(true);
+      try {
+        const details = { id, name: file.name, mime: file.mime, bytes: file.bytes };
+        const started = await startChatAttachment(details);
+        if (!started.ok || !started.uploadUrl || !started.path) throw new Error(started.message);
+        if (!(await uploadFile(started.uploadUrl, file))) throw new Error(`The ${what} did not upload. Check your connection and try again.`);
+        const result = await sendChatAttachment({
+          ...details,
+          path: started.path,
+          ...(voice ? { seconds: Math.round(seconds) } : {}),
+          ...(answering ? { replyToId: answering.id } : {}),
+        });
+        if (!result.ok) throw new Error(result.message);
+        await load(true);
+      } catch (error) {
+        setReplyTo(answering);
+        if (signedOut(error)) return void recheckSession();
+        warn(error instanceof Error && !("status" in error) ? error.message : `The ${what} was not sent. Check your connection and try again.`);
+      } finally {
+        setSending((list) => list.filter((entry) => entry.id !== pending.id));
+        setBusy(false);
+      }
+    },
+    [id, load, recheckSession, replyTo, warn],
+  );
 
   const attach = useCallback(
     async (pick: () => Promise<PickResult>, what: string) => {
@@ -175,53 +217,122 @@ export default function MessageThreadScreen() {
         );
       if (chosen.kind === "failed" || chosen.kind === "denied")
         return warn(`We could not read that ${what}. Choose it again.`);
-      const file = chosen.file;
-      const image = file.mime.startsWith("image/");
-      const pending: Message = {
-        id: `sending-${Date.now()}`,
-        mine: true,
-        sender: "",
-        text: `Sending ${file.name}`,
-        note: false,
-        at: new Date().toISOString(),
-        read: false,
-        sending: true,
-      };
-      setSending((list) => [...list, pending]);
-      setBusy(true);
+      await sendFile(chosen.file, what);
+    },
+    [busy, id, sendFile, warn],
+  );
+
+  // ---- Voice notes ----
+  const inCall = calls.inCall;
+  const startVoice = useCallback(async () => {
+    if (busy || recording !== null) return;
+    if (inCall) return warn("Finish your call before recording a voice note.");
+    setPanel("none");
+    Keyboard.dismiss();
+    const started = await startVoiceNote();
+    if (started === "recording") return setRecording(0);
+    warn(
+      started === "unavailable"
+        ? "Voice notes need the newest version of the app. Update the app and try again."
+        : started === "denied"
+          ? "Allow the microphone for this app in your phone's settings to record a voice note."
+          : "Recording could not start. Try again.",
+    );
+  }, [busy, inCall, recording, warn]);
+
+  const sendVoice = useCallback(async () => {
+    if (recording === null) return;
+    setRecording(null);
+    const note = await finishVoiceNote();
+    if (!note) return warn("The voice note was not recorded. Try again.");
+    if (note.seconds < 1) return warn("That voice note was too short. Record a little longer.");
+    await sendFile(note.file, "voice note", note.seconds);
+  }, [recording, sendFile, warn]);
+
+  const cancelVoice = useCallback(() => {
+    setRecording(null);
+    void cancelVoiceNote();
+  }, []);
+
+  // The clock beside the red dot; a note that reaches the longest length is sent as it is.
+  const recordingNow = recording !== null;
+  useEffect(() => {
+    if (!recordingNow) return;
+    const timer = setInterval(() => setRecording(Math.floor(voiceNoteSeconds())), 500);
+    return () => clearInterval(timer);
+  }, [recordingNow]);
+  useEffect(() => {
+    if (recording !== null && recording >= VOICE_MAX_SECONDS) void sendVoice();
+  }, [recording, sendVoice]);
+  // A call starting, or leaving the chat, ends a recording and stops a voice note that is playing.
+  useEffect(() => {
+    if (inCall) {
+      cancelVoice();
+      stopVoice();
+    }
+  }, [cancelVoice, inCall]);
+  useEffect(
+    () => () => {
+      void cancelVoiceNote();
+      stopVoice();
+    },
+    [],
+  );
+
+  // ---- Reply, reactions and delete ----
+  const reply = useCallback((message: Message) => {
+    setPicked(null);
+    setReplyTo(message);
+  }, []);
+
+  const changeMessages = useCallback((change: (messages: Message[]) => Message[]) => {
+    setState((now) => (now.kind === "ready" ? { kind: "ready", thread: { ...now.thread, messages: change(now.thread.messages) } } : now));
+  }, []);
+
+  const react = useCallback(
+    async (message: Message, emoji: string | null) => {
+      setPicked(null);
+      // The reaction shows at once and is put right from the server's answer.
+      const before = message.reactions ?? [];
+      const without = before.map((entry) => (entry.mine ? { ...entry, count: entry.count - 1, mine: false } : entry)).filter((entry) => entry.count > 0);
+      const guess = emoji === null ? without : without.some((entry) => entry.emoji === emoji) ? without.map((entry) => (entry.emoji === emoji ? { ...entry, count: entry.count + 1, mine: true } : entry)) : [...without, { emoji, count: 1, mine: true }];
+      const show = (reactions: typeof before) => changeMessages((list) => list.map((entry) => (entry.id === message.id ? { ...entry, reactions } : entry)));
+      show(guess);
       try {
-        const details = {
-          id,
-          name: file.name,
-          mime: file.mime,
-          bytes: file.bytes,
-        };
-        const started = await startChatAttachment(details);
-        if (!started.ok || !started.uploadUrl || !started.path)
-          throw new Error(started.message);
-        if (!(await uploadFile(started.uploadUrl, file)))
-          throw new Error(
-            `The ${image ? "photo" : "file"} did not upload. Check your connection and try again.`,
-          );
-        const result = await sendChatAttachment({
-          ...details,
-          path: started.path,
-        });
-        if (!result.ok) throw new Error(result.message);
-        await load(true);
+        const result = await reactToMessage({ messageId: message.id, emoji });
+        if (!result.ok) {
+          show(before);
+          return warn(result.message);
+        }
+        show(result.reactions);
       } catch (error) {
+        show(before);
         if (signedOut(error)) return void recheckSession();
-        warn(
-          error instanceof Error && !("status" in error)
-            ? error.message
-            : `The ${what} was not sent. Check your connection and try again.`,
-        );
-      } finally {
-        setSending((list) => list.filter((entry) => entry.id !== pending.id));
-        setBusy(false);
+        warn("The reaction was not saved. Check your connection and try again.");
       }
     },
-    [busy, id, load, recheckSession, warn],
+    [changeMessages, recheckSession, warn],
+  );
+
+  const remove = useCallback(
+    async (message: Message, scope: "me" | "everyone") => {
+      setPicked(null);
+      setReplyTo((now) => (now?.id === message.id ? null : now));
+      changeMessages((list) => list.filter((entry) => entry.id !== message.id));
+      try {
+        const result = await deleteChatMessage({ messageId: message.id, scope });
+        if (!result.ok) {
+          warn(result.message);
+          return void load(true);
+        }
+        toast.show({ message: scope === "me" ? "Deleted for you" : "Deleted for everyone", symbol: "trash" });
+      } catch (error) {
+        if (signedOut(error)) return void recheckSession();
+        warn("The message was not deleted. Check your connection and try again.");
+        void load(true);
+      }
+    },
+    [changeMessages, load, recheckSession, toast, warn],
   );
 
   const open = useCallback(
@@ -391,7 +502,7 @@ export default function MessageThreadScreen() {
             },
           ]}
           renderItem={({ item }) => (
-            <Bubble message={item} group={group} onOpen={open} />
+            <MessageBubble message={item} group={group} onOpen={open} onReply={reply} onActions={setPicked} onProblem={warn} />
           )}
         />
         <View
@@ -423,6 +534,29 @@ export default function MessageThreadScreen() {
               </Button>
             </View>
           ) : null}
+          {replyTo ? (
+            <View className="mb-stack flex-row items-center rounded-[10px] border-l-[3px] border-primary bg-muted pl-3" style={readable}>
+              <View className="flex-1 py-inline">
+                <Text numberOfLines={1} className="text-xs font-body-semibold text-primary">
+                  Replying to {replyTo.mine ? "yourself" : replyTo.sender}
+                </Text>
+                <Text numberOfLines={1} variant="caption">
+                  {quote(replyTo)}
+                </Text>
+              </View>
+              <IconButton symbol="close" label="Cancel reply" onPress={() => setReplyTo(null)} />
+            </View>
+          ) : null}
+          {recording !== null ? (
+            <View className="flex-row items-center" style={readable}>
+              <IconButton symbol="trash" label="Discard voice note" onPress={cancelVoice} />
+              <View accessibilityLiveRegion="polite" className="mx-inline min-h-[44px] flex-1 flex-row items-center gap-stack">
+                <View className="h-[10px] w-[10px] rounded-full bg-destructive" />
+                <Text className="flex-1 font-body-semibold">Recording {voiceClock(recording)}</Text>
+              </View>
+              <IconButton symbol="send" label="Send voice note" filled onPress={() => void sendVoice()} />
+            </View>
+          ) : (
           <View className="flex-row items-end" style={readable}>
             <IconButton
               symbol={panel === "emoji" ? "keyboard" : "emoji"}
@@ -449,14 +583,13 @@ export default function MessageThreadScreen() {
               maxLength={2000}
               className="mx-inline max-h-[120px] flex-1 rounded-[22px]"
             />
-            <IconButton
-              symbol="send"
-              label="Send message"
-              filled
-              disabled={!draft.trim() || busy}
-              onPress={() => void send()}
-            />
+            {draft.trim() ? (
+              <IconButton symbol="send" label="Send message" filled disabled={busy} onPress={() => void send()} />
+            ) : (
+              <IconButton symbol="mic" label="Record a voice note" filled disabled={busy} onPress={() => void startVoice()} />
+            )}
           </View>
+          )}
           {panel === "emoji" ? (
             <FlatList
               accessibilityLabel="Emoji"
@@ -485,149 +618,18 @@ export default function MessageThreadScreen() {
             />
           ) : null}
         </View>
+        <MessageActions message={picked} onClose={() => setPicked(null)} onReact={(message, emoji) => void react(message, emoji)} onReply={reply} onDelete={(message, scope) => void remove(message, scope)} />
       </View>
     </KeyboardAvoidingView>
   );
 }
 
+/** The words a message is quoted with above a reply. */
+function quote(message: Message): string {
+  const attachment = message.attachment ?? null;
+  return attachment?.audio ? "Voice message" : attachment?.image ? "Photo" : attachment ? attachment.name : message.text;
+}
+
 function Gap() {
   return <View className="h-[6px]" />;
-}
-
-const SENT = symbolProps("checkmark", { android: "done" });
-const READ = symbolProps("checkmark.circle.fill", { android: "done_all" });
-
-function Bubble({
-  message,
-  group,
-  onOpen,
-}: {
-  message: Message;
-  group: boolean;
-  onOpen: (messageId: string) => Promise<unknown>;
-}) {
-  const colors = useThemeColors();
-  if (message.note) {
-    return (
-      <View className="items-center py-inline">
-        <View className="rounded-full bg-muted px-3 py-1">
-          <Text variant="caption" className="text-xs">
-            {message.text}, {chatTime(message.at)}
-          </Text>
-        </View>
-      </View>
-    );
-  }
-  const mine = message.mine;
-  const ink = mine ? "text-primary-foreground" : "text-foreground";
-  const attachment = message.attachment ?? null;
-  return (
-    <View className={mine ? "items-end" : "items-start"}>
-      <View
-        className={`max-w-[84%] rounded-card px-3 py-2 ${mine ? "rounded-br-[4px] bg-primary" : "rounded-bl-[4px] bg-card"}`}
-      >
-        {group && !mine ? (
-          <Text className="mb-inline text-xs font-body-semibold text-primary">
-            {message.sender}
-          </Text>
-        ) : null}
-        {attachment?.image ? (
-          <Photo
-            messageId={message.id}
-            name={attachment.name}
-            onOpen={onOpen}
-          />
-        ) : attachment ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Open ${attachment.name}`}
-            onPress={() => void onOpen(message.id)}
-            className="min-h-[44px] flex-row items-center gap-stack active:opacity-70"
-          >
-            <SymbolView
-              {...symbolProps("doc.text")}
-              size={26}
-              tintColor={mine ? colors.primaryForeground : colors.primary}
-            />
-            <View className="shrink">
-              <Text className={`font-body-semibold ${ink}`}>
-                {attachment.name}
-              </Text>
-              <Text className={`text-xs ${ink} opacity-80`}>
-                {[fileSize(attachment.size), "Tap to open"]
-                  .filter(Boolean)
-                  .join(", ")}
-              </Text>
-            </View>
-          </Pressable>
-        ) : (
-          <Text className={ink}>{message.text}</Text>
-        )}
-        <View className="mt-[2px] flex-row items-center justify-end gap-[4px]">
-          <Text className={`text-[11px] ${ink} opacity-70`}>
-            {message.sending ? "Sending" : chatTime(message.at)}
-          </Text>
-          {mine && !message.sending ? (
-            <View accessibilityLabel={message.read ? "Read" : "Sent"}>
-              <SymbolView
-                {...(message.read ? READ : SENT)}
-                size={14}
-                tintColor={colors.primaryForeground}
-              />
-            </View>
-          ) : null}
-        </View>
-      </View>
-    </View>
-  );
-}
-
-function Photo({
-  messageId,
-  name,
-  onOpen,
-}: {
-  messageId: string;
-  name: string;
-  onOpen: (messageId: string) => Promise<unknown>;
-}) {
-  const [url, setUrl] = useState<string | null>(links.get(messageId) ?? null);
-  const [missing, setMissing] = useState(false);
-  useEffect(() => {
-    if (url) return;
-    let stopped = false;
-    attachmentLink(messageId)
-      .then((found) => !stopped && (found ? setUrl(found) : setMissing(true)))
-      .catch(() => !stopped && setMissing(true));
-    return () => {
-      stopped = true;
-    };
-  }, [messageId, url]);
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`Photo ${name}. Open`}
-      disabled={!url}
-      onPress={() => void onOpen(messageId)}
-      className="overflow-hidden rounded-[10px] bg-muted active:opacity-80"
-      style={{ width: 220, height: 220 }}
-    >
-      {url ? (
-        <Image
-          source={{ uri: url }}
-          contentFit="cover"
-          style={{ width: 220, height: 220 }}
-          accessibilityIgnoresInvertColors
-        />
-      ) : (
-        <View className="flex-1 items-center justify-center">
-          {missing ? (
-            <Text variant="caption">Photo not available</Text>
-          ) : (
-            <ActivityIndicator />
-          )}
-        </View>
-      )}
-    </Pressable>
-  );
 }

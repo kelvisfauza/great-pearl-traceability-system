@@ -1,3 +1,4 @@
+import { useHeaderHeight } from "expo-router/react-navigation";
 import {
   Redirect,
   Stack,
@@ -7,7 +8,7 @@ import {
   useRouter,
 } from "expo-router";
 import { useCallback, useRef, useState } from "react";
-import { FlatList, Pressable, RefreshControl, View } from "react-native";
+import { FlatList, Platform, Pressable, RefreshControl, View, type ViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { CALLS_UNAVAILABLE, useCalls } from "@/components/calls/CallProvider";
@@ -54,6 +55,15 @@ export default function MessagesScreen() {
   const [history, setHistory] = useState<Loaded<Call[]>>({ kind: "loading" });
   const [refreshing, setRefreshing] = useState(false);
   const loaded = useRef({ chats: false, calls: false });
+  // On iPhone the title bar is see-through and the screen runs underneath it, up to the clock. The Chats and Calls
+  // buttons are not a scrolling list, so nothing moves them down by itself: the screen measures how much of it sits
+  // under the bar and leaves that much room. Where the screen already starts below the bar this is zero.
+  const headerHeight = useHeaderHeight();
+  const frame = useRef<ViewInstance>(null);
+  const [underBar, setUnderBar] = useState(Platform.OS === "ios" ? headerHeight : 0);
+  const measure = useCallback(() => {
+    frame.current?.measureInWindow((_x, y) => setUnderBar(Math.max(0, Math.round(headerHeight - y))));
+  }, [headerHeight]);
   const ready = phase.kind === "ready";
 
   const loadChats = useCallback(
@@ -163,7 +173,7 @@ export default function MessagesScreen() {
     ) : undefined;
 
   return (
-    <View className="flex-1 bg-background">
+    <View ref={frame} onLayout={measure} className="flex-1 bg-background">
       <Stack.Screen
         options={{
           headerShown: true,
@@ -175,7 +185,7 @@ export default function MessagesScreen() {
         accessibilityRole="tablist"
         className="flex-row gap-stack border-b-hairline border-border"
         style={{
-          paddingTop: space.stack,
+          paddingTop: underBar + space.stack,
           paddingBottom: space.stack,
           paddingLeft: insets.left + space.margin,
           paddingRight: insets.right + space.margin,

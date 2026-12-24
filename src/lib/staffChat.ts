@@ -20,8 +20,9 @@ export function messageProblem(text: string): string | null {
 }
 
 /** The words a message shows as in a list or beside its attachment. */
-export function messageText(type: string, content: string, fileName?: string | null): string {
+export function messageText(type: string, content: string, fileName?: string | null, mime?: string | null): string {
   if (type === "image") return "Photo";
+  if (type === "file" && isAudioType(mime ?? "")) return "Voice message";
   if (type === "file") return fileName?.trim() || "Document";
   if (type === "call_recording") return "Call recording (listen on the website)";
   return content;
@@ -108,6 +109,10 @@ const DOCUMENT_TYPES = new Set(["application/pdf", "application/msword", "applic
 const DOCUMENT_ENDINGS = /\.(pdf|doc|docx|txt)$/i;
 
 export const isImageType = (mime: string) => mime.toLowerCase().startsWith("image/");
+/** A voice note: the website saves its own as a file with a sound type, and the phone does the same. */
+export const isAudioType = (mime: string) => mime.toLowerCase().startsWith("audio/");
+/** The longest voice note the phone records. */
+export const VOICE_MAX_SECONDS = 300;
 
 /** What stops a file from being attached, or null. */
 export function attachmentProblem(file: { name: string; mime: string; bytes: number }): string | null {
@@ -115,7 +120,7 @@ export function attachmentProblem(file: { name: string; mime: string; bytes: num
   if (!(file.bytes > 0)) return "This file is empty.";
   if (file.bytes > ATTACHMENT_MAX_BYTES) return "This file is larger than 10 MB. Choose a smaller one.";
   const mime = file.mime.toLowerCase();
-  if (isImageType(mime) || DOCUMENT_TYPES.has(mime) || (!mime && DOCUMENT_ENDINGS.test(file.name)) || (mime === "application/octet-stream" && DOCUMENT_ENDINGS.test(file.name))) return null;
+  if (isImageType(mime) || isAudioType(mime) || DOCUMENT_TYPES.has(mime) || (!mime && DOCUMENT_ENDINGS.test(file.name)) || (mime === "application/octet-stream" && DOCUMENT_ENDINGS.test(file.name))) return null;
   return "Only photos, PDF, Word and text files can be attached.";
 }
 
@@ -187,4 +192,35 @@ export const asCallReach = (value: unknown): CallReach | null => (value === "onl
 /** What the caller is told instead of a ring that nobody could hear. */
 export function offlineCallWords(name: string): string {
   return `${name.trim() || "This colleague"} is offline: not signed in on any phone or computer right now, so the call cannot ring. They will see that you tried to call.`;
+}
+
+// ---- Replies, reactions and deleting ----
+
+/** The reactions a message can be given; one per person per message. */
+export const REACTIONS = ["👍", "❤️", "😂", "😮", "😢", "🙏"] as const;
+export const isReaction = (emoji: string) => (REACTIONS as readonly string[]).includes(emoji);
+
+/** Reactions on one message as the phone shows them: each emoji once, with how many chose it and whether I did. */
+export function reactionSummary(rows: { user_id: string; emoji: string }[], me: string): { emoji: string; count: number; mine: boolean }[] {
+  const found = new Map<string, { emoji: string; count: number; mine: boolean }>();
+  for (const row of rows) {
+    const entry = found.get(row.emoji) ?? { emoji: row.emoji, count: 0, mine: false };
+    entry.count += 1;
+    if (row.user_id === me) entry.mine = true;
+    found.set(row.emoji, entry);
+  }
+  return [...found.values()].sort((a, b) => b.count - a.count);
+}
+
+/** What stops a message from being deleted, or null. Anyone removes a message from their own view; only its sender removes it for everyone. */
+export function deleteProblem(message: { sender_id: string | null; systemLine: boolean }, me: string, scope: "me" | "everyone"): string | null {
+  if (scope === "me") return null;
+  if (message.systemLine) return "A call line cannot be deleted for everyone.";
+  if (message.sender_id !== me) return "Only the person who sent a message can delete it for everyone.";
+  return null;
+}
+
+/** The short line quoted above a reply. */
+export function replyPreview(type: string, content: string, fileName?: string | null, mime?: string | null): string {
+  return messageText(type, content, fileName, mime).replace(/\s+/g, " ").trim().slice(0, 120);
 }
