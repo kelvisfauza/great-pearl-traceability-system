@@ -1,4 +1,5 @@
 import { requireStaff } from "../_shared/internal-auth.ts";
+import { applePushes, type AppleRequest } from "./apple.ts";
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -59,12 +60,45 @@ async function getAccessToken(): Promise<{ token: string; projectId: string }> {
   return { token: json.access_token, projectId: sa.project_id };
 }
 
+// The service key most recently proven, so a ring is not held up by proving it again.
+let provenKey: { key: string; at: number } | null = null;
+
+/** Whether this is the project's service key: the one here, or one the sign-in service accepts for its admin list. */
+async function isServiceKey(bearer: string): Promise<boolean> {
+  if (!bearer) return false;
+  if (bearer === Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')) return true;
+  if (provenKey && provenKey.key === bearer && Date.now() - provenKey.at < 10 * 60_000) return true;
+  try {
+    const res = await fetch(`${Deno.env.get('SUPABASE_URL')}/auth/v1/admin/users?page=1&per_page=1`, {
+      headers: { Authorization: `Bearer ${bearer}`, apikey: bearer },
+      signal: AbortSignal.timeout(4000),
+    });
+    await res.body?.cancel();
+    if (!res.ok) return false;
+    provenKey = { key: bearer, at: Date.now() };
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+  const raw = (await req.json().catch(() => null)) as (Body & { apple?: AppleRequest }) | null;
+  // iPhone alerts for the phone app's server. Only the service key may ask: this path sends the alert it is
+  // handed to the phone address it is handed, so no signed-in person may use it.
+  if (raw?.apple) {
+    const bearer = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '').trim();
+    const allowed = await isServiceKey(bearer);
+    return new Response(
+      JSON.stringify(allowed ? await applePushes(raw.apple) : { ok: false, error: 'Unauthorized' }),
+      { status: allowed ? 200 : 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+    );
+  }
   const __caller = await requireStaff(req, corsHeaders);
   if (__caller instanceof Response) return __caller;
   try {
-    const body = (await req.json()) as Body;
+    const body = raw as Body;
     if (!body?.callId || !Array.isArray(body?.calleeUserIds) || body.calleeUserIds.length === 0 || body.calleeUserIds.length > 50) {
       return new Response(
         JSON.stringify({ ok: false, error: 'callId and calleeUserIds[] required' }),

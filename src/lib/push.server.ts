@@ -2,7 +2,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database } from "@/integrations/supabase/types";
 
-import { pushMessage, ringChannelFor, tokenIsStale, type PushNote } from "./pushNote";
+import { applePushReady, sendApplePushes } from "./apple-push.server";
+import { applePush, appleTokenIsStale, pushMessage, ringChannelFor, tokenIsStale, type PushNote } from "./pushNote";
 import { requireActiveStaff } from "./staff-home.server";
 
 type Client = SupabaseClient<Database>;
@@ -15,6 +16,9 @@ const SEND_TIMEOUT_MS = 5000;
 /** Saves this phone's push address for the signed-in person, and takes it away from anyone who used the phone before. */
 export async function registerPushDevice(supabase: Client, userId: string, entry: { token: string; platform: "android" | "ios"; ringChannel?: string | undefined }): Promise<{ ok: boolean }> {
   await requireActiveStaff(supabase, userId);
+  // An iPhone is kept only once it can be rung: a saved phone makes its owner "away" to callers, who would
+  // then wait through a ring that never reaches it. The phone asks again each time the app comes to the front.
+  if (entry.platform === "ios" && !(await applePushReady())) return { ok: false };
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   // One phone rings for one person: the last to sign in on it.
   await supabaseAdmin.from("device_tokens").delete().eq("token", entry.token).neq("user_id", userId);
@@ -37,23 +41,37 @@ export async function forgetPushDevice(supabase: Client, userId: string, token: 
 }
 
 /**
- * Rings or alerts the phones of these people. It never throws and never holds up the call or message that
- * caused it: a phone that cannot be reached is skipped, and one Firebase no longer knows is forgotten.
+ * Rings or alerts the phones of these people: iPhones through Apple, the rest through Firebase. It never throws and never holds up the call or message that
+ * caused it: a phone that cannot be reached is skipped, and one Firebase or Apple no longer knows is forgotten.
  */
 export async function pushToPeople(userIds: string[], note: PushNote): Promise<{ sent: number }> {
   const lovableKey = process.env["LOVABLE_API_KEY"];
   const connectionKey = process.env["FIREBASE_MESSAGING_API_KEY"];
   const people = [...new Set(userIds)];
-  if (!lovableKey || !connectionKey || people.length === 0) return { sent: 0 };
+  if (people.length === 0) return { sent: 0 };
   let sent = 0;
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const found = await supabaseAdmin.from("device_tokens").select("*").in("user_id", people).eq("app", APP);
-    const phones = found.data as { token: string; ring_channel?: string | null }[] | null;
+    const phones = found.data as { token: string; platform?: string | null; ring_channel?: string | null }[] | null;
     if (found.error || !phones) return { sent: 0 };
-    await Promise.all(
-      phones.map(async ({ token, ring_channel }) => {
+    const forget = (token: string) => supabaseAdmin.from("device_tokens").delete().eq("token", token);
+    // iPhones are reached through Apple, in one request for all of them; every other phone through Firebase.
+    const iphones = phones.filter((phone) => phone.platform === "ios").map((phone) => phone.token);
+    const apple = async () => {
+      for (const answer of await sendApplePushes(iphones, applePush(note))) {
+        if (answer.ok) sent += 1;
+        else {
+          console.error(`iPhone push not delivered [${answer.status}]: ${answer.reason}`);
+          if (appleTokenIsStale(answer.status, answer.reason)) await forget(answer.token);
+        }
+      }
+    };
+    await Promise.all([
+      apple(),
+      ...phones.filter((phone) => phone.platform !== "ios").map(async ({ token, ring_channel }) => {
         try {
+          if (note.kind === "callOver" || !lovableKey || !connectionKey) return;
           const response = await fetch(`${GATEWAY_URL}/v1/projects/_/messages:send`, {
             method: "POST",
             headers: { Authorization: `Bearer ${lovableKey}`, "X-Connection-Api-Key": connectionKey, "Content-Type": "application/json" },
@@ -66,12 +84,12 @@ export async function pushToPeople(userIds: string[], note: PushNote): Promise<{
           }
           const body = await response.text();
           console.error(`Push not delivered [${response.status}]: ${body.slice(0, 300)}`);
-          if (tokenIsStale(response.status, body)) await supabaseAdmin.from("device_tokens").delete().eq("token", token);
+          if (tokenIsStale(response.status, body)) await forget(token);
         } catch (failure) {
           console.error("Push not delivered:", failure instanceof Error ? failure.message : failure);
         }
       }),
-    );
+    ]);
   } catch (failure) {
     console.error("Push not sent:", failure instanceof Error ? failure.message : failure);
   }

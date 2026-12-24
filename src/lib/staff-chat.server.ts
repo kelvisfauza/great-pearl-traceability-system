@@ -795,6 +795,11 @@ export async function finishCall(supabase: Client, userId: string, entry: { id: 
     if (error) throw error;
     // Someone else closed it in the same moment: their saved outcome stands.
     row = saved?.[0] ?? (await callRow(supabase, userId, entry.id));
+    // The caller gave up on a call nobody answered: an iPhone still ringing from its alert is told to stop.
+    if (saved?.[0] && row.caller_id === userId && !row.answered_at) {
+      const name = row.caller_name?.trim() || "A colleague";
+      await pushToPeople([row.callee_id], { kind: "callOver", callId: row.id, from: name });
+    }
   }
   if (row.caller_id === userId) {
     try {

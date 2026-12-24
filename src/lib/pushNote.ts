@@ -6,7 +6,10 @@ export type PushNote =
   // A saved system notification (the notifications table), shown as written.
   | { kind: "notice"; id: string; title: string; body: string }
   // An approval the person started on the website, to finish on this phone.
-  | { kind: "approval"; ref: string; title: string };
+  | { kind: "approval"; ref: string; title: string }
+  // The caller gave up before the call was answered. Only iPhones are told: the alert that is ringing there
+  // is replaced by a quiet one, since an iPhone otherwise rings on to the end of its ringtone.
+  | { kind: "callOver"; callId: string; from: string };
 
 /** The phone's ringing channel and its ordinary message channel; the phone app creates both under these names. */
 export const RING_CHANNEL = "ring";
@@ -35,6 +38,7 @@ export const MESSAGE_PUSH_TTL = "86400s";
 export function pushWords(note: PushNote): { title: string; body: string } {
   if (note.kind === "approval") return { title: "Finish your approval", body: `${note.title.trim() || "A request"} is waiting. Open to approve it here.` };
   if (note.kind === "notice") return { title: alertPreview(note.title, 80) || "Notification", body: alertPreview(note.body, 240) };
+  if (note.kind === "callOver") return { title: "Missed call", body: `${note.from.trim() || "A colleague"} called you.` };
   const from = note.from.trim() || "A colleague";
   if (note.kind === "message") return { title: from, body: alertPreview(note.text) || "Sent you a message. Open the app to read it." };
   if (note.group) return { title: "Group call", body: `${from} is calling you${note.video ? " on video" : ""}.` };
@@ -52,7 +56,7 @@ export const CALL_CATEGORY = "call";
  * also when the app is closed. A message goes the same way so it carries Reply, and a system notification so the
  * app draws it on its own channel.
  */
-export function pushMessage(token: string, note: PushNote, ringChannel: string = RING_CHANNEL) {
+export function pushMessage(token: string, note: Exclude<PushNote, { kind: "callOver" }>, ringChannel: string = RING_CHANNEL) {
   if (note.kind === "call") {
     const words = pushWords(note);
     return {
@@ -120,4 +124,69 @@ export function tokenIsStale(status: number, body: string): boolean {
   if (status === 404 || /UNREGISTERED/.test(body)) return true;
   // A 400 can also mean the alert itself was refused; only one that names the phone's address forgets the phone.
   return status === 400 && /registration token/i.test(body);
+}
+
+// ---- iPhones ----
+
+/** The ringtone bundled in the iPhone app (expo/app.json); Apple plays at most 30 seconds of it. */
+export const APPLE_RING_SOUND = "call_ringtone.wav";
+
+/** One alert for one iPhone, as Apple's push service takes it. */
+export interface ApplePush {
+  payload: { aps: Record<string, unknown>; body: Record<string, unknown> };
+  /** A later alert with the same name replaces this one on the phone. */
+  collapseId: string;
+  /** Seconds Apple keeps trying a phone that is off or out of reach. */
+  expiresIn: number;
+}
+
+/**
+ * The same alerts for an iPhone. Apple draws them itself, so each carries its words; `body` is what the app
+ * gets back when the alert or one of its buttons is tapped, and `category` names the buttons the app registered
+ * (Answer and Decline on a call, Reply on a message).
+ */
+export function applePush(note: PushNote): ApplePush {
+  const alert = pushWords(note);
+  if (note.kind === "call") {
+    return {
+      payload: {
+        aps: { alert, sound: APPLE_RING_SOUND, category: CALL_CATEGORY, "thread-id": "calls" },
+        body: { type: "call", callId: note.callId, name: note.from, video: note.video, group: note.group, lov: { kind: CALL_CATEGORY, id: note.callId } },
+      },
+      collapseId: `call-${note.callId}`,
+      expiresIn: 45,
+    };
+  }
+  if (note.kind === "callOver") {
+    return {
+      // No sound and no buttons: it takes the place of the ringing alert.
+      payload: { aps: { alert, "thread-id": "calls" }, body: { type: "callOver", callId: note.callId, lov: { kind: CALL_CATEGORY, id: note.callId } } },
+      collapseId: `call-${note.callId}`,
+      expiresIn: 86400,
+    };
+  }
+  if (note.kind === "approval") {
+    return { payload: { aps: { alert, sound: "default" }, body: { type: "approval", ref: note.ref } }, collapseId: "approval-prompt", expiresIn: 600 };
+  }
+  if (note.kind === "notice") {
+    return {
+      payload: { aps: { alert, sound: "default", "thread-id": "notices" }, body: { type: "notice", id: note.id, lov: { kind: NOTICE_CHANNEL, id: note.id } } },
+      collapseId: `notice-${note.id}`,
+      expiresIn: 86400,
+    };
+  }
+  return {
+    payload: {
+      aps: { alert, sound: "default", category: MESSAGE_CHANNEL, "thread-id": `chat-${note.conversationId}` },
+      body: { type: "message", conversationId: note.conversationId, lov: { kind: MESSAGE_CHANNEL, id: note.conversationId } },
+    },
+    collapseId: `chat-${note.conversationId}`,
+    expiresIn: 86400,
+  };
+}
+
+/** Apple's answer for an iPhone that removed the app or belongs to another app: forget it, never retry. */
+export function appleTokenIsStale(status: number, reason: string): boolean {
+  if (status === 410) return true;
+  return status === 400 && (reason === "BadDeviceToken" || reason === "DeviceTokenNotForTopic");
 }

@@ -14,11 +14,15 @@ const OLD_RING_CHANNEL = "ring";
 /** Bundled by the notifications plugin in app.json. */
 const RING_SOUND = "call_ringtone.wav";
 
-// Ringing through Firebase is set up for Android; iPhones need Apple's own push key first.
-const supported = Platform.OS === "android";
+// Android phones are rung through Firebase and iPhones through Apple; the server keeps an iPhone's address
+// only once the company's Apple push key is saved, and answers `ok: false` until then.
+const platform = Platform.OS === "ios" ? "ios" : "android";
+const supported = Platform.OS === "android" || Platform.OS === "ios";
 let saved: string | null = null;
 
 async function ringChannel() {
+  // Channels are Android's; an iPhone rings with the sound its alert names.
+  if (platform !== "android") return;
   await Notifications.deleteNotificationChannelAsync(OLD_RING_CHANNEL).catch(() => undefined);
   await Notifications.setNotificationChannelAsync(RING_CHANNEL, {
     name: "Calls while the app is closed",
@@ -39,7 +43,9 @@ async function save(token: string, again = false) {
   if (saving) return saving;
   saving = (async () => {
     try {
-      await registerPushDevice({ token, platform: "android", ringChannel: RING_CHANNEL });
+      const answer = await registerPushDevice(platform === "android" ? { token, platform, ringChannel: RING_CHANNEL } : { token, platform });
+      // Not kept (an iPhone before the Apple key is in place): it is offered again when the app next comes to the front.
+      if (!answer.ok) return;
       saved = token;
       savedAt = Date.now();
     } finally {
@@ -51,7 +57,8 @@ async function save(token: string, again = false) {
 
 /**
  * Gives this phone's push address to the signed-in person, so a call or message reaches it while the app is
- * closed. Quietly does nothing where push is not available (the preview, or a build without the Firebase file).
+ * closed. Quietly does nothing where push is not available (the preview, or a build without the Firebase file
+ * or Apple's push permission).
  * `again` says it once more when the app comes back to the front: the server forgets an address Firebase
  * refuses, and a forgotten phone makes its owner look offline to callers until the address is saved again.
  */
@@ -66,7 +73,7 @@ export async function registerThisPhone(again = false): Promise<void> {
   }
 }
 
-/** Firebase replaces a phone's address from time to time; the new one is saved as it arrives. */
+/** Firebase and Apple replace a phone's address from time to time; the new one is saved as it arrives. */
 export function watchPushAddress(): () => void {
   if (!supported) return () => undefined;
   const sub = Notifications.addPushTokenListener((token) => {

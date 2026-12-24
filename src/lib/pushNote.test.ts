@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { alertPreview, pushMessage, pushWords, ringChannelFor, tokenIsStale } from "./pushNote";
+import { alertPreview, applePush, appleTokenIsStale, pushMessage, pushWords, ringChannelFor, tokenIsStale } from "./pushNote";
 
 describe("what a closed phone is told", () => {
   it("rings on the ringing channel with Answer and Decline, and gives up after 45 seconds", () => {
@@ -51,5 +51,39 @@ describe("what a closed phone is told", () => {
     expect(ringChannelFor(null)).toBe("ring");
     // A name the server does not know never reaches a phone: a ring on a channel the phone lacks would be silent.
     expect(ringChannelFor("made-up")).toBe("ring");
+  });
+});
+
+describe("what a closed iPhone is told", () => {
+  it("rings with the bundled ringtone and Answer and Decline, and gives up after 45 seconds", () => {
+    const push = applePush({ kind: "call", callId: "c1", from: "Alex", video: false, group: false });
+    expect(push.payload.aps).toMatchObject({ alert: { title: "Alex", body: "Incoming voice call" }, sound: "call_ringtone.wav", category: "call" });
+    // The app reads `body` as it is, not as text.
+    expect(push.payload.body).toEqual({ type: "call", callId: "c1", name: "Alex", video: false, group: false, lov: { kind: "call", id: "c1" } });
+    expect(push).toMatchObject({ collapseId: "call-c1", expiresIn: 45 });
+  });
+
+  it("replaces the ringing alert with a quiet missed call when the caller gives up", () => {
+    const push = applePush({ kind: "callOver", callId: "c1", from: "Alex" });
+    expect(push.collapseId).toBe(applePush({ kind: "call", callId: "c1", from: "Alex", video: false, group: false }).collapseId);
+    expect(push.payload.aps).toEqual({ alert: { title: "Missed call", body: "Alex called you." }, "thread-id": "calls" });
+  });
+
+  it("shows a message with Reply and a notification as written", () => {
+    const message = applePush({ kind: "message", conversationId: "chat-9", from: "Alex", text: "The truck has left" });
+    expect(message.payload.aps).toMatchObject({ alert: { title: "Alex", body: "The truck has left" }, category: "message" });
+    expect(message.payload.body).toEqual({ type: "message", conversationId: "chat-9", lov: { kind: "message", id: "chat-9" } });
+    const notice = applePush({ kind: "notice", id: "n1", title: "Announcement", body: "Office closes at 3 PM." });
+    expect(notice.payload.aps).toMatchObject({ alert: { title: "Announcement", body: "Office closes at 3 PM." } });
+    expect("category" in notice.payload.aps).toBe(false);
+    expect(applePush({ kind: "approval", ref: "wd:1", title: "Withdrawal" }).payload.body).toEqual({ type: "approval", ref: "wd:1" });
+  });
+
+  it("forgets an iPhone Apple no longer knows, and keeps one after a passing failure", () => {
+    expect(appleTokenIsStale(410, "Unregistered")).toBe(true);
+    expect(appleTokenIsStale(400, "BadDeviceToken")).toBe(true);
+    expect(appleTokenIsStale(400, "BadCollapseId")).toBe(false);
+    expect(appleTokenIsStale(403, "InvalidProviderToken")).toBe(false);
+    expect(appleTokenIsStale(0, "timeout")).toBe(false);
   });
 });
