@@ -91,7 +91,7 @@ export async function pushToPeople(userIds: string[], note: PushNote): Promise<{
       apple(),
       ...phones.filter((phone) => phone.platform !== "ios").map(async ({ token, ring_channel }) => {
         try {
-          if (note.kind === "callOver" || !lovableKey || !connectionKey) return;
+          if (!lovableKey || !connectionKey) return;
           const response = await fetch(`${GATEWAY_URL}/v1/projects/_/messages:send`, {
             method: "POST",
             headers: { Authorization: `Bearer ${lovableKey}`, "X-Connection-Api-Key": connectionKey, "Content-Type": "application/json" },

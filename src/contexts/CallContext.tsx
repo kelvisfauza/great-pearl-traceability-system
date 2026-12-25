@@ -10,6 +10,7 @@ import { Phone, PhoneOff, Video, VideoOff, Mic, MicOff, PhoneIncoming, UserPlus,
 import { useToast } from '@/hooks/use-toast';
 import EscalateCallDialog from '@/components/calls/EscalateCallDialog';
 import { ensureNotificationPermission, showCallNotification } from '@/lib/callNotifications';
+import { ringIsStale } from '@/lib/staffChat';
 
 type CallType = 'audio' | 'video';
 type CallStatus = 'ringing' | 'active' | 'ended' | 'declined' | 'missed';
@@ -52,6 +53,28 @@ const ICE_CONFIG: RTCConfiguration = {
 
 let cachedIce: { servers: RTCIceServer[]; at: number } | null = null;
 // The connection details last a day. A recent set is used straight away, so a call does not wait to fetch them.
+/**
+ * Tells the colleague's phone app about a call saved here: asked while it rings, it rings a closed or locked
+ * phone; asked after the caller gave up, it stops that phone ringing. Nothing waits for it.
+ */
+function tellPhones(callId: string) {
+  void (async () => {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) return;
+      await fetch('/api/public/call-ring', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+        body: JSON.stringify({ id: callId }),
+        signal: AbortSignal.timeout(8000),
+        keepalive: true,
+      });
+    } catch (e) {
+      console.warn('[call] phone not told', e);
+    }
+  })();
+}
+
 const ICE_FRESH_MS = 20 * 60_000;
 const ICE_USABLE_MS = 6 * 60 * 60_000;
 let iceFetch: Promise<RTCConfiguration> | null = null;
@@ -795,20 +818,7 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
     joinChannel(row.id);
 
     // Rings the colleague's phone app when it is closed or the phone is locked. Nothing here waits for it.
-    void (async () => {
-      try {
-        const { data: { session } } = await supabase.auth.getSession();
-        if (!session?.access_token) return;
-        await fetch('/api/public/call-ring', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
-          body: JSON.stringify({ id: row.id }),
-          signal: AbortSignal.timeout(8000),
-        });
-      } catch (e) {
-        console.warn('[call] phone ring failed', e);
-      }
-    })();
+    tellPhones(row.id);
 
     // Fire-and-forget push notification to callee (mobile/Flutter background ringing)
     try {
@@ -850,6 +860,8 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
           .update({ status: 'missed', ended_at: new Date().toISOString() })
           .eq('id', row.id);
       } catch {}
+      // A phone still ringing from its alert stops.
+      tellPhones(row.id);
       try { sendSignal('hangup', {}); } catch {}
       logCallToChat(calleeAuthId, type, 'missed');
       cleanup();
@@ -1039,11 +1051,13 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
     const incomingId = incoming.id;
     const dismissIfNotRinging = (row: CallRow | null | undefined) => {
       if (!row) return false;
-      if (row.status !== 'ringing') {
+      // A call nobody closed (the caller lost the connection or shut the app) stops ringing here too.
+      const stale = ringIsStale(row);
+      if (row.status !== 'ringing' || stale) {
         ringtone.stop();
         setIncoming(null);
         setIncomingPeer(null);
-        if (row.status === 'missed') {
+        if (row.status === 'missed' || stale) {
           toast({ title: 'Missed call', description: `${incomingPeer?.name || 'Caller'} tried to reach you.` });
         } else if (row.status === 'ended' || row.status === 'declined') {
           toast({ title: 'Call canceled', description: `${incomingPeer?.name || 'Caller'} hung up.` });
@@ -1143,6 +1157,8 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
     const callType = active.call_type;
     sendSignal('hangup', {});
     await supabase.from('call_sessions').update({ status: 'ended', ended_at: new Date().toISOString() }).eq('id', id);
+    // Hung up before the colleague answered: a phone still ringing from its alert stops.
+    if (wasInitiator && !answeredAtRef.current) tellPhones(id);
     if (wasInitiator) {
       logCallToChat(peerId, callType, 'ended', dur);
     }

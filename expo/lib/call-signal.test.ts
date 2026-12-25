@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
-import { callClock, callLine, ringTimeUp, SERVERS_RENEW_MS, SERVERS_USABLE_MS, serversDue, serversUsable, chatTime, noAnswerLine, RING_FOR_MS, ringsBack, readCandidate, readDescription, signalPayload, unreadAlert } from "./call-signal";
+import { closeAgain, rungOut, callClock, callLine, ringTimeUp, SERVERS_RENEW_MS, SERVERS_USABLE_MS, serversDue, serversUsable, chatTime, noAnswerLine, RING_FOR_MS, ringsBack, readCandidate, readDescription, signalPayload, unreadAlert } from "./call-signal";
 
 describe("connecting a call with the website", () => {
   it("reads an offer the way the website sends it", () => {
@@ -104,5 +104,19 @@ describe("fast calls", () => {
     expect(serversDue(null, NOW)).toBe(true);
     expect(serversDue(NOW - 60_000, NOW)).toBe(false);
     expect(serversDue(NOW - SERVERS_RENEW_MS, NOW)).toBe(true);
+  });
+});
+
+describe("when the caller hangs up", () => {
+  it("tries again to close a call that did not get through, but not one the server refused", () => {
+    expect(closeAgain(new Error("Network request failed"), 2)).toBe(true);
+    expect(closeAgain({ status: 503 }, 1)).toBe(true);
+    expect(closeAgain({ status: 404 }, 2)).toBe(false);
+    expect(closeAgain(new Error("Network request failed"), 0)).toBe(false);
+  });
+
+  it("stops ringing for a call that was never closed", () => {
+    expect(rungOut(0, 45_000)).toBe(false);
+    expect(rungOut(0, 61_000)).toBe(true);
   });
 });

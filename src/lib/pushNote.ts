@@ -7,8 +7,8 @@ export type PushNote =
   | { kind: "notice"; id: string; title: string; body: string }
   // An approval the person started on the website, to finish on this phone.
   | { kind: "approval"; ref: string; title: string }
-  // The caller gave up before the call was answered. Only iPhones are told: the alert that is ringing there
-  // is replaced by a quiet one, since an iPhone otherwise rings on to the end of its ringtone.
+  // The caller gave up before the call was answered: the alert that is ringing on a closed or locked phone is
+  // replaced by a "Missed call" one, since the phone otherwise rings on to the end of its ringtone.
   | { kind: "callOver"; callId: string; from: string };
 
 /** The phone's ringing channel and its ordinary message channel; the phone app creates both under these names. */
@@ -34,6 +34,8 @@ export function alertPreview(text: string | null | undefined, length: number = P
 /** A ring that arrives after the call stopped ringing is worse than none. */
 export const CALL_PUSH_TTL = "45s";
 export const MESSAGE_PUSH_TTL = "86400s";
+/** Long enough to reach a phone that was out of signal while it rang, so it still learns of the missed call. */
+export const CALL_OVER_PUSH_TTL = "3600s";
 
 export function pushWords(note: PushNote): { title: string; body: string } {
   if (note.kind === "approval") return { title: "Finish your approval", body: `${note.title.trim() || "A request"} is waiting. Open to approve it here.` };
@@ -56,7 +58,25 @@ export const CALL_CATEGORY = "call";
  * also when the app is closed. A message goes the same way so it carries Reply, and a system notification so the
  * app draws it on its own channel.
  */
-export function pushMessage(token: string, note: Exclude<PushNote, { kind: "callOver" }>, ringChannel: string = RING_CHANNEL) {
+export function pushMessage(token: string, note: PushNote, ringChannel: string = RING_CHANNEL) {
+  if (note.kind === "callOver") {
+    const words = pushWords(note);
+    return {
+      message: {
+        token,
+        data: {
+          title: words.title,
+          message: words.body,
+          // The ordinary channel and no buttons. The call's own tag makes it take the place of the ringing alert,
+          // which stops the ringtone.
+          channelId: MESSAGE_CHANNEL,
+          tag: `call-${note.callId}`,
+          body: JSON.stringify({ type: "callOver", callId: note.callId, lov: { kind: CALL_CATEGORY, id: note.callId } }),
+        },
+        android: { priority: "HIGH", ttl: CALL_OVER_PUSH_TTL },
+      },
+    };
+  }
   if (note.kind === "call") {
     const words = pushWords(note);
     return {

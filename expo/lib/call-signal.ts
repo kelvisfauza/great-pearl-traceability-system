@@ -64,6 +64,22 @@ export function signalPayload(event: string, body: { description?: SessionDescri
 /** How long a colleague's phone rings before the call hangs up by itself as unanswered. */
 export const RING_FOR_MS = 30_000;
 
+/** The person being called stops ringing after this long whatever the saved call says: the caller gives up at RING_FOR_MS. */
+export const RING_OUT_MS = 60_000;
+export function rungOut(shownAt: number, now: number): boolean {
+  return now - shownAt > RING_OUT_MS;
+}
+
+/** Closing a call is tried again when it did not get through, since the other phone rings until it is saved. */
+export const CLOSE_TRIES = 3;
+export const CLOSE_AGAIN_MS = 2000;
+/** A refusal the server gave in words (a status below 500) is final; no answer or a server fault is tried again. */
+export function closeAgain(failure: unknown, triesLeft: number): boolean {
+  if (triesLeft <= 0) return false;
+  const status = typeof failure === "object" && failure !== null && "status" in failure ? Number((failure as { status: unknown }).status) : 0;
+  return !(status >= 400 && status < 500);
+}
+
 /** An answered call that has not connected within this time is given up, instead of saying Connecting for ever. */
 export const CONNECT_FOR_MS = 25_000;
 

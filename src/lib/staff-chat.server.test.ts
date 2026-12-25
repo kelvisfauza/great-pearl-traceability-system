@@ -192,6 +192,10 @@ describe("phone voice calls", () => {
     expect(await ringCallPhones(fake({ call: {} }).client, ME, CALL)).toEqual({ ok: true });
     expect(await ringCallPhones(fake({ call: { caller_id: ALEX, callee_id: ME } }).client, ME, CALL)).toEqual({ ok: false });
     expect(await ringCallPhones(fake({ call: { status: "ended" } }).client, ME, CALL)).toEqual({ ok: false });
+    // A call the caller just gave up on is passed on, so the phone stops ringing; an answered one is not.
+    const justNow = new Date().toISOString();
+    expect(await ringCallPhones(fake({ call: { status: "ended", ended_at: justNow } }).client, ME, CALL)).toEqual({ ok: true });
+    expect(await ringCallPhones(fake({ call: { status: "ended", ended_at: justNow, answered_at: justNow } }).client, ME, CALL)).toEqual({ ok: false });
   });
 
   it("answers only a call that still rings for this person", async () => {

@@ -93,6 +93,22 @@ export function callFinish(row: CallRowFacts, me: string, wanted: CallOutcome): 
   return { change: "ended" };
 }
 
+/**
+ * A call still saved as ringing long after it started was never closed (the caller lost the connection or closed
+ * the app or the page): it is over for the person being rung, who must not ring on.
+ */
+export function ringIsStale(row: { status: string; started_at: string }, now: Date = new Date()): boolean {
+  return row.status === "ringing" && now.getTime() - new Date(row.started_at).getTime() > RING_WINDOW_MS;
+}
+
+/** Whether the person called should be told the caller gave up: only a call that ended without an answer or a decline. */
+export function callerGaveUp(row: { status: string; answered_at: string | null; ended_at: string | null }, now: Date = new Date()): boolean {
+  if (row.answered_at || !row.ended_at) return false;
+  if (row.status !== "ended" && row.status !== "missed") return false;
+  // An old call is never announced again.
+  return now.getTime() - new Date(row.ended_at).getTime() < 2 * 60_000;
+}
+
 /** What the caller's conversation should record for a call that is over. */
 export function callLogOutcome(row: CallRowFacts): CallOutcome {
   if (row.status === "declined") return "declined";

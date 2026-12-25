@@ -9,7 +9,7 @@ import { CallLink } from "@/lib/call-link";
 import { dropCallServers, heldCallServers, warmCallServers } from "@/lib/call-servers";
 import { callScreenAnswered, callScreenBusy, callScreenEnd, callScreenSound, hasCallScreen, watchCallScreen } from "@/lib/callkit";
 import { type CallScreenAction, OWN_RING_AFTER_MS, whoRings } from "@/lib/callkit-rules";
-import { callLine, type CallPhase, CONNECT_FOR_MS, noAnswerLine, RING_FOR_MS, ringsBack, ringTimeUp, SERVERS_RENEW_MS } from "@/lib/call-signal";
+import { callLine, type CallPhase, CLOSE_AGAIN_MS, CLOSE_TRIES, closeAgain, CONNECT_FOR_MS, noAnswerLine, RING_FOR_MS, ringsBack, ringTimeUp, rungOut, SERVERS_RENEW_MS } from "@/lib/call-signal";
 import type { IceServer, StreamLike } from "@/lib/call-types";
 import { useDoorbell } from "@/lib/doorbell";
 import { failureWords } from "@/lib/failure";
@@ -187,7 +187,14 @@ export function CallProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const close = useCallback((id: string, outcome: "declined" | "ended" | "missed") => {
-    if (id) void finishCall({ id, outcome }).catch(() => undefined);
+    if (!id) return;
+    // The other phone rings until this is saved, so a try that did not get through is made again.
+    const send = (triesLeft: number) => {
+      finishCall({ id, outcome }).catch((failure: unknown) => {
+        if (closeAgain(failure, triesLeft)) setTimeout(() => send(triesLeft - 1), CLOSE_AGAIN_MS);
+      });
+    };
+    send(CLOSE_TRIES);
   }, []);
 
   /** The call is over on the other side or failed: let go of it here and close the record. */
@@ -719,7 +726,10 @@ export function CallProvider({ children }: { children: ReactNode }) {
     const started = Date.now();
     const check = async () => {
       try {
-        const gone = incomingGroup ? (await getGroupCallState({ id: incomingId })).over || Date.now() - started > GROUP_RING_FOR : (await getCallState({ id: incomingId })).status !== "ringing";
+        // A call that has rung far past the caller's own limit was never closed: it stops here regardless.
+        const gone = incomingGroup
+          ? (await getGroupCallState({ id: incomingId })).over || Date.now() - started > GROUP_RING_FOR
+          : rungOut(started, Date.now()) || (await getCallState({ id: incomingId })).status !== "ringing";
         if (!gone || incomingRef.current?.id !== incomingId) return;
         const name = incomingRef.current.name;
         stopRinging();

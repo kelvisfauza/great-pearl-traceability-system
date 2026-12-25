@@ -69,6 +69,13 @@ describe("what a closed iPhone is told", () => {
     expect(push.payload.aps).toEqual({ alert: { title: "Missed call", body: "Alex called you." }, "thread-id": "calls" });
   });
 
+  it("replaces an Android phone's ringing alert too, with no ringtone and no buttons", () => {
+    const ring = pushMessage("t", { kind: "call", callId: "c1", from: "Alex", video: false, group: false }, "calls-loud").message;
+    const over = pushMessage("t", { kind: "callOver", callId: "c1", from: "Alex" }, "calls-loud").message;
+    expect(over.data).toMatchObject({ title: "Missed call", message: "Alex called you.", channelId: "message", tag: ring.data.tag });
+    expect(over.data).not.toHaveProperty("categoryId");
+  });
+
   it("shows a message with Reply and a notification as written", () => {
     const message = applePush({ kind: "message", conversationId: "chat-9", from: "Alex", text: "The truck has left" });
     expect(message.payload.aps).toMatchObject({ alert: { title: "Alex", body: "The truck has left" }, category: "message" });

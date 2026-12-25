@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { callFinish, callLogLabel, callLogOutcome, callSeconds, callStateLabel, conversationTitle, messageProblem, messageText, MESSAGE_MAX, ATTACHMENT_MAX_BYTES, attachmentPath, attachmentPathOf, attachmentProblem, groupCallProblem, GROUP_CALL_LIMIT, lastSeenLabel, withAway, deleteProblem, isReaction, reactionSummary, replyPreview, afterClear, searchPattern, callTextOnMiss, callTextOnPlace, callTextWords } from "./staffChat";
+import { callerGaveUp, ringIsStale, callFinish, callLogLabel, callLogOutcome, callSeconds, callStateLabel, conversationTitle, messageProblem, messageText, MESSAGE_MAX, ATTACHMENT_MAX_BYTES, attachmentPath, attachmentPathOf, attachmentProblem, groupCallProblem, GROUP_CALL_LIMIT, lastSeenLabel, withAway, deleteProblem, isReaction, reactionSummary, replyPreview, afterClear, searchPattern, callTextOnMiss, callTextOnPlace, callTextWords } from "./staffChat";
 
 const call = (over: Partial<{ status: string; answered_at: string | null; ended_at: string | null }> = {}) => ({ caller_id: "me", callee_id: "alex", status: "ringing", answered_at: null, ended_at: null, ...over });
 
@@ -170,5 +170,25 @@ describe("call texts", () => {
   it("says who is calling and names no text service", () => {
     expect(callTextWords("incoming", "Alex Tumwine")).toBe("Great Agro: You have an incoming call from Alex Tumwine on the app. Open the app to answer.");
     expect(callTextWords("missed", " ")).toBe("Great Agro: You missed a call from a colleague on the app. Open the app to call back.");
+  });
+});
+
+describe("a caller who gives up", () => {
+  const now = new Date("2026-12-25T09:00:00Z");
+  const ago = (seconds: number) => new Date(now.getTime() - seconds * 1000).toISOString();
+
+  it("stops a call ringing that nobody closed", () => {
+    expect(ringIsStale({ status: "ringing", started_at: ago(20) }, now)).toBe(false);
+    expect(ringIsStale({ status: "ringing", started_at: ago(61) }, now)).toBe(true);
+    expect(ringIsStale({ status: "active", started_at: ago(600) }, now)).toBe(false);
+  });
+
+  it("tells the other phone only about a call that ended unanswered, and only just after", () => {
+    expect(callerGaveUp({ status: "ended", answered_at: null, ended_at: ago(2) }, now)).toBe(true);
+    expect(callerGaveUp({ status: "missed", answered_at: null, ended_at: ago(2) }, now)).toBe(true);
+    expect(callerGaveUp({ status: "ended", answered_at: ago(30), ended_at: ago(2) }, now)).toBe(false);
+    expect(callerGaveUp({ status: "declined", answered_at: null, ended_at: ago(2) }, now)).toBe(false);
+    expect(callerGaveUp({ status: "ringing", answered_at: null, ended_at: null }, now)).toBe(false);
+    expect(callerGaveUp({ status: "ended", answered_at: null, ended_at: ago(600) }, now)).toBe(false);
   });
 });

@@ -39,7 +39,9 @@ import { requireActiveStaff } from "./staff-home.server";
 import { photoLinks, staffPhotos } from "./staff-photos.server";
 import {
   callFinish,
+  callerGaveUp,
   callIsOver,
+  ringIsStale,
   callLogLabel,
   callLogOutcome,
   callSeconds,
@@ -786,13 +788,19 @@ export interface CallHaste {
 }
 
 /**
- * Rings the colleague's closed phone for a call the website placed. Only the caller of a call that is still
- * ringing may ask, and the colleague is read from the saved call, never from the request.
+ * Rings the colleague's closed phone for a call the website placed, and stops it ringing once that caller has
+ * given up. Only the caller may ask, and the colleague is read from the saved call, never from the request.
  */
 export async function ringCallPhones(supabase: Client, userId: string, id: string): Promise<z.infer<typeof RingCallOutput>> {
   const row = await callRow(supabase, userId, id);
-  if (row.caller_id !== userId || row.status !== "ringing") return { ok: false };
+  if (row.caller_id !== userId) return { ok: false };
   const name = row.caller_name?.trim() || (await names(supabase, [userId])).get(userId) || "A colleague";
+  // The website's caller gave up: a phone still ringing from its alert is told to stop.
+  if (callerGaveUp(row)) {
+    await pushToPeople([row.callee_id], { kind: "callOver", callId: row.id, from: name });
+    return { ok: true };
+  }
+  if (row.status !== "ringing") return { ok: false };
   await pushToPeople([row.callee_id], { kind: "call", callId: row.id, from: name, video: row.call_type === "video", group: false });
   return { ok: true };
 }
@@ -943,6 +951,8 @@ export async function answerCall(supabase: Client, userId: string, id: string, o
 
 export async function callState(supabase: Client, userId: string, id: string): Promise<z.infer<typeof CallStateOutput>> {
   const row = await callRow(supabase, userId, id);
+  // A call nobody closed (the caller lost the connection, or shut the app or the page) stops ringing here.
+  if (ringIsStale(row)) return { status: "missed", over: true };
   return { status: row.status, over: callIsOver(row.status) };
 }
 
@@ -968,7 +978,7 @@ export async function finishCall(supabase: Client, userId: string, entry: { id: 
     if (error) throw error;
     // Someone else closed it in the same moment: their saved outcome stands.
     row = saved?.[0] ?? (await callRow(supabase, userId, entry.id));
-    // The caller gave up on a call nobody answered: an iPhone still ringing from its alert is told to stop.
+    // The caller gave up on a call nobody answered: a phone still ringing from its alert is told to stop.
     if (saved?.[0] && row.caller_id === userId && !row.answered_at) {
       const name = row.caller_name?.trim() || "A colleague";
       await pushToPeople([row.callee_id], { kind: "callOver", callId: row.id, from: name });
