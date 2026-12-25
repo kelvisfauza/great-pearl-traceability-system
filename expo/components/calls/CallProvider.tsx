@@ -310,7 +310,16 @@ export function CallProvider({ children }: { children: ReactNode }) {
       const current = groupRef.current;
       if (!current) return;
       groupLink.current?.close(true);
-      if (current.id) void leaveGroupCall({ id: current.id, outcome: "left" }).catch(() => undefined);
+      if (current.id) {
+        // The others ring until this is saved, so a try that did not get through is made again.
+        const id = current.id;
+        const send = (triesLeft: number) => {
+          leaveGroupCall({ id, outcome: "left" }).catch((failure: unknown) => {
+            if (closeAgain(failure, triesLeft)) setTimeout(() => send(triesLeft - 1), CLOSE_AGAIN_MS);
+          });
+        };
+        send(CLOSE_TRIES);
+      }
       clear();
       if (message) say(message);
     },

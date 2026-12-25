@@ -1374,9 +1374,17 @@ export const GroupCallProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       } catch {}
     };
     const id = window.setInterval(poll, 2000);
+    // A host whose page or app vanished never ends the call: the invitation stops ringing after a minute.
+    // The call stays in the missed list, where it can still be joined while it is going.
+    const ringOut = window.setTimeout(() => {
+      if (stopped) return;
+      setIncoming(null);
+      toast({ title: 'Missed group call', description: 'Nobody is waiting on this call any more.' });
+    }, 60_000);
     return () => {
       stopped = true;
       window.clearInterval(id);
+      window.clearTimeout(ringOut);
       supabase.removeChannel(ch);
     };
   }, [incoming, toast]);

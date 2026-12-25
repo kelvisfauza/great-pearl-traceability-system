@@ -1117,7 +1117,19 @@ export async function leaveGroupCall(supabase: Client, userId: string, entry: { 
   if (call.status !== "ended") {
     const { data: still } = await supabase.from("group_call_participants").select("user_id").eq("call_id", entry.id).eq("status", "joined").limit(1);
     // Only the host's records may close the call; for anyone else this changes nothing and the host's device closes it.
-    if (still && still.length === 0) await supabase.from("group_calls").update({ status: "ended", ended_at: now }).eq("id", entry.id).eq("host_id", userId);
+    if (still && still.length === 0) {
+      const { data: closed } = await supabase.from("group_calls").update({ status: "ended", ended_at: now }).eq("id", entry.id).eq("host_id", userId).neq("status", "ended").select("id");
+      // The host gave up before these people answered: a phone still ringing from its alert is told to stop.
+      if (closed && closed.length > 0) {
+        try {
+          const { data: ringing } = await supabase.from("group_call_participants").select("user_id").eq("call_id", entry.id).eq("status", "ringing");
+          const people = (ringing ?? []).map((row) => row.user_id).filter((person) => person !== userId);
+          if (people.length > 0) await pushToPeople(people, { kind: "callOver", callId: entry.id, from: (await names(supabase, [userId])).get(userId) ?? "A colleague" });
+        } catch {
+          // Leaving the call stands; those phones stop at the end of their ring.
+        }
+      }
+    }
   }
   return { ok: true, message: entry.outcome === "declined" ? "Declined." : "You left the call." };
 }
