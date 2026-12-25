@@ -231,6 +231,19 @@ export function clearChat(input: ClearChatInput): Promise<ClearChatOutput> {
   return api.delete<ClearChatOutput>(`/api/public/chat-info` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface CollectLoanByPhoneInput {
+  loanId: string;
+  amount: number;
+  phone?: string;
+}
+export interface CollectLoanByPhoneOutput {
+  ok: boolean;
+  message: string;
+}
+export function collectLoanByPhone(input: CollectLoanByPhoneInput): Promise<CollectLoanByPhoneOutput> {
+  return api.post<CollectLoanByPhoneOutput>(`/api/public/loan-tracker-collect`, input);
+}
+
 export interface ConfirmClearanceInput {
   id: string;
   basis: "contract" | "spot";
@@ -405,6 +418,22 @@ export interface DecideChristmasGiftOutput {
 }
 export function decideChristmasGift(input: DecideChristmasGiftInput): Promise<DecideChristmasGiftOutput> {
   return api.post<DecideChristmasGiftOutput>(`/api/public/christmas-gift-decision`, input);
+}
+
+export interface DecideMyRepaymentRequestInput {
+  id: string;
+  approve: boolean;
+  seenAmount: number;
+}
+export interface DecideMyRepaymentRequestOutput {
+  ok: boolean;
+  message: string;
+  amount: number | null;
+  remaining: number | null;
+  needsVault?: boolean;
+}
+export function decideMyRepaymentRequest(input: DecideMyRepaymentRequestInput): Promise<DecideMyRepaymentRequestOutput> {
+  return api.post<DecideMyRepaymentRequestOutput>(`/api/public/my-repayment-requests`, input);
 }
 
 export interface DecidePendingApprovalInput {
@@ -1260,6 +1289,100 @@ export interface GetLoanTermsOutput {
 }
 export function getLoanTerms(input: GetLoanTermsInput): Promise<GetLoanTermsOutput> {
   return api.post<GetLoanTermsOutput>(`/api/public/loan-terms`, input);
+}
+
+export interface GetLoanTrackerOutput {
+  canWaive: boolean;
+  summary: {
+    loans: number;
+    owed: number;
+    penalties: number;
+    overdue: number;
+    overdueAmount: number;
+    dueThisWeek: number;
+  };
+  loans: {
+    id: string;
+    borrower: string;
+    type: string;
+    owed: number;
+    penalty: number;
+    nextDue: string | null;
+    nextAmount: number;
+    overdue: number;
+  }[];
+  upcoming: {
+    id: string;
+    loanId: string;
+    borrower: string;
+    installment: number;
+    dueDate: string;
+    amount: number;
+    overdue: boolean;
+  }[];
+  repayments: {
+    id: string;
+    loanId: string;
+    borrower: string;
+    installment: number;
+    amount: number;
+    paidDate: string;
+    source: string;
+  }[];
+}
+export function getLoanTracker(): Promise<GetLoanTrackerOutput> {
+  return api.get<GetLoanTrackerOutput>(`/api/public/loan-tracker`);
+}
+
+export interface GetLoanTrackerLoanInput {
+  id: string;
+}
+export interface GetLoanTrackerLoanOutput {
+  id: string;
+  borrower: string;
+  phone: string;
+  type: string;
+  loanAmount: number;
+  totalRepayable: number;
+  paid: number;
+  owed: number;
+  payoff: number;
+  penalty: number;
+  waivable: number;
+  walletAvailable: number;
+  ownLoan: boolean;
+  canWaive: boolean;
+  startDate: string | null;
+  installments: {
+    number: number;
+    dueDate: string;
+    amount: number;
+    paid: number;
+    status: string;
+    penalty: number;
+    overdue: boolean;
+  }[];
+  request: {
+    id: string;
+    amount: number;
+    by: string;
+    at: string;
+    expiresAt: string;
+  } | null;
+  collecting: {
+    amount: number;
+    phone: string;
+    at: string;
+  } | null;
+  waivers: {
+    amount: number;
+    reason: string;
+    by: string;
+    at: string;
+  }[];
+}
+export function getLoanTrackerLoan(input: GetLoanTrackerLoanInput): Promise<GetLoanTrackerLoanOutput> {
+  return api.get<GetLoanTrackerLoanOutput>(`/api/public/loan-tracker-loan` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface GetLunchDeskOutput {
@@ -2404,6 +2527,21 @@ export function listMyNotifications(): Promise<ListMyNotificationsOutput> {
   return api.get<ListMyNotificationsOutput>(`/api/public/notifications`);
 }
 
+export interface ListMyRepaymentRequestsOutput {
+  requests: {
+    id: string;
+    amount: number;
+    by: string;
+    at: string;
+    expiresAt: string;
+    owed: number;
+    walletAvailable: number;
+  }[];
+}
+export function listMyRepaymentRequests(): Promise<ListMyRepaymentRequestsOutput> {
+  return api.get<ListMyRepaymentRequestsOutput>(`/api/public/my-repayment-requests`);
+}
+
 export interface ListPendingApprovalsOutput {
   items: {
     ref: string;
@@ -2881,6 +3019,18 @@ export interface RepayMySalaryAdvanceOutput {
 }
 export function repayMySalaryAdvance(input: RepayMySalaryAdvanceInput): Promise<RepayMySalaryAdvanceOutput> {
   return api.post<RepayMySalaryAdvanceOutput>(`/api/public/salary-advance-repayment`, input);
+}
+
+export interface RequestLoanWalletRepaymentInput {
+  loanId: string;
+  amount: number;
+}
+export interface RequestLoanWalletRepaymentOutput {
+  ok: boolean;
+  message: string;
+}
+export function requestLoanWalletRepayment(input: RequestLoanWalletRepaymentInput): Promise<RequestLoanWalletRepaymentOutput> {
+  return api.post<RequestLoanWalletRepaymentOutput>(`/api/public/loan-tracker-request`, input);
 }
 
 export interface RequestMySalaryAdvanceInput {
@@ -3535,6 +3685,19 @@ export interface VerifySignInCodeOutput {
 }
 export function verifySignInCode(input: VerifySignInCodeInput): Promise<VerifySignInCodeOutput> {
   return api.post<VerifySignInCodeOutput>(`/api/public/sign-in-code/verify`, input);
+}
+
+export interface WaiveLoanPenaltyInput {
+  loanId: string;
+  amount: number;
+  reason: string;
+}
+export interface WaiveLoanPenaltyOutput {
+  ok: boolean;
+  message: string;
+}
+export function waiveLoanPenalty(input: WaiveLoanPenaltyInput): Promise<WaiveLoanPenaltyOutput> {
+  return api.post<WaiveLoanPenaltyOutput>(`/api/public/loan-tracker-waive`, input);
 }
 
 export interface WithdrawMyInvestmentEarlyInput {

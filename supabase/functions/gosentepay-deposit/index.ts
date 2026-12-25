@@ -100,14 +100,38 @@ serve(async (req) => {
 
     // Authorize the saved transaction before contacting either provider.
     const svcUpdate = createClient(supabaseUrl, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '');
-    const { data: saved, error: savedError } = await svcUpdate
+    const { data: own, error: savedError } = await svcUpdate
       .from('mobile_money_transactions')
       .select('user_id, amount, phone, status, transaction_type')
       .eq('transaction_ref', ref)
       .eq('user_id', userData.user.id)
       .maybeSingle();
+    let saved = own;
+    // The person whose saved request this is: the caller, or the borrower an administrator is collecting from.
+    let owner = userData.user.id;
+    // An administrator may start a loan repayment collection for a borrower, and only one they saved
+    // themselves (the loan tracker writes who started it). Everything else stays the caller's own request.
+    if (!saved && !savedError) {
+      const { data: other } = await svcUpdate
+        .from('mobile_money_transactions')
+        .select('user_id, amount, phone, status, transaction_type, provider_response')
+        .eq('transaction_ref', ref)
+        .maybeSingle();
+      const startedBy = (other?.provider_response as { initiated_by?: string } | null)?.initiated_by;
+      if (other && other.transaction_type === 'loan_repayment' && startedBy === userData.user.id) {
+        const asCaller = createClient(supabaseUrl, supabaseAnonKey, {
+          auth: { autoRefreshToken: false, persistSession: false },
+          global: { headers: { Authorization: `Bearer ${token}` } },
+        });
+        const { data: isAdmin } = await asCaller.rpc('is_current_user_admin');
+        if (isAdmin === true) {
+          saved = other;
+          owner = other.user_id;
+        }
+      }
+    }
     const savedRequest = saved ? { ...saved, phone: normalizePhone(saved.phone) } : null;
-    if (savedError || !ownedDepositMatches(savedRequest, userData.user.id, numAmount, cleanPhone)) {
+    if (savedError || !ownedDepositMatches(savedRequest, owner, numAmount, cleanPhone)) {
       return new Response(JSON.stringify({ ok: false, error: 'Deposit request not authorized' }), {
         status: savedError ? 503 : 403,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -131,7 +155,7 @@ serve(async (req) => {
           .from("mobile_money_transactions")
           .update({ provider: "gosentepay" })
           .eq("transaction_ref", ref)
-          .eq("user_id", userData.user.id);
+          .eq("user_id", owner);
 
         const { status, body: gpBody } = await gosenteDeposit({
           phone: cleanPhone,

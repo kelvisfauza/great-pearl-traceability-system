@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { callFinish, callLogLabel, callLogOutcome, callSeconds, callStateLabel, conversationTitle, messageProblem, messageText, MESSAGE_MAX, ATTACHMENT_MAX_BYTES, attachmentPath, attachmentPathOf, attachmentProblem, groupCallProblem, GROUP_CALL_LIMIT, lastSeenLabel, withAway, deleteProblem, isReaction, reactionSummary, replyPreview, afterClear, searchPattern } from "./staffChat";
+import { callFinish, callLogLabel, callLogOutcome, callSeconds, callStateLabel, conversationTitle, messageProblem, messageText, MESSAGE_MAX, ATTACHMENT_MAX_BYTES, attachmentPath, attachmentPathOf, attachmentProblem, groupCallProblem, GROUP_CALL_LIMIT, lastSeenLabel, withAway, deleteProblem, isReaction, reactionSummary, replyPreview, afterClear, searchPattern, callTextOnMiss, callTextOnPlace, callTextWords } from "./staffChat";
 
 const call = (over: Partial<{ status: string; answered_at: string | null; ended_at: string | null }> = {}) => ({ caller_id: "me", callee_id: "alex", status: "ringing", answered_at: null, ended_at: null, ...over });
 
@@ -150,5 +150,25 @@ describe("clearing a chat", () => {
   });
   it("searches for the typed words as they are", () => {
     expect(searchPattern("  100% sure_ ")).toBe("%100\\% sure\\_%");
+  });
+});
+
+describe("call texts", () => {
+  it("texts an incoming call only to someone away from the app, and a missed call to someone signed in nowhere", () => {
+    expect(callTextOnPlace("online")).toBeNull();
+    expect(callTextOnPlace("phone")).toBe("incoming");
+    expect(callTextOnPlace("offline")).toBe("missed");
+    expect(callTextOnPlace(null)).toBeNull();
+  });
+  it("texts a missed call once: not after an incoming-call text, an answered call or a declined one", () => {
+    const rang = { answered_at: null, status: "missed" };
+    expect(callTextOnMiss(rang, "online")).toBe("missed");
+    expect(callTextOnMiss(rang, "phone")).toBeNull();
+    expect(callTextOnMiss({ answered_at: "2026-12-25T05:00:00Z", status: "ended" }, "online")).toBeNull();
+    expect(callTextOnMiss({ answered_at: null, status: "declined" }, "online")).toBeNull();
+  });
+  it("says who is calling and names no text service", () => {
+    expect(callTextWords("incoming", "Alex Tumwine")).toBe("Great Agro: You have an incoming call from Alex Tumwine on the app. Open the app to answer.");
+    expect(callTextWords("missed", " ")).toBe("Great Agro: You missed a call from a colleague on the app. Open the app to call back.");
   });
 });

@@ -801,6 +801,54 @@
       }
     },
     {
+      "name": "collectLoanByPhone",
+      "method": "POST",
+      "path": "/api/public/loan-tracker-collect",
+      "file": "src/routes/api/public/loan-tracker-collect.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "loanId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "amount": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 20
+          }
+        },
+        "required": [
+          "loanId",
+          "amount"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "confirmClearance",
       "method": "POST",
       "path": "/api/public/clearance-confirmation",
@@ -1584,6 +1632,77 @@
         "required": [
           "ok",
           "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "decideMyRepaymentRequest",
+      "method": "POST",
+      "path": "/api/public/my-repayment-requests",
+      "file": "src/routes/api/public/my-repayment-requests.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "approve": {
+            "type": "boolean"
+          },
+          "seenAmount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "approve",
+          "seenAmount"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "remaining": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "needsVault": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "message",
+          "amount",
+          "remaining"
         ],
         "additionalProperties": false
       }
@@ -5574,6 +5693,438 @@
           "ok",
           "message",
           "terms"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getLoanTracker",
+      "method": "GET",
+      "path": "/api/public/loan-tracker",
+      "file": "src/routes/api/public/loan-tracker.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "canWaive": {
+            "type": "boolean"
+          },
+          "summary": {
+            "type": "object",
+            "properties": {
+              "loans": {
+                "type": "number"
+              },
+              "owed": {
+                "type": "number"
+              },
+              "penalties": {
+                "type": "number"
+              },
+              "overdue": {
+                "type": "number"
+              },
+              "overdueAmount": {
+                "type": "number"
+              },
+              "dueThisWeek": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "loans",
+              "owed",
+              "penalties",
+              "overdue",
+              "overdueAmount",
+              "dueThisWeek"
+            ],
+            "additionalProperties": false
+          },
+          "loans": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "borrower": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "owed": {
+                  "type": "number"
+                },
+                "penalty": {
+                  "type": "number"
+                },
+                "nextDue": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "nextAmount": {
+                  "type": "number"
+                },
+                "overdue": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "borrower",
+                "type",
+                "owed",
+                "penalty",
+                "nextDue",
+                "nextAmount",
+                "overdue"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "upcoming": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "loanId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "borrower": {
+                  "type": "string"
+                },
+                "installment": {
+                  "type": "number"
+                },
+                "dueDate": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "overdue": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "loanId",
+                "borrower",
+                "installment",
+                "dueDate",
+                "amount",
+                "overdue"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "repayments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "loanId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "borrower": {
+                  "type": "string"
+                },
+                "installment": {
+                  "type": "number"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "paidDate": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "loanId",
+                "borrower",
+                "installment",
+                "amount",
+                "paidDate",
+                "source"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "canWaive",
+          "summary",
+          "loans",
+          "upcoming",
+          "repayments"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getLoanTrackerLoan",
+      "method": "GET",
+      "path": "/api/public/loan-tracker-loan",
+      "file": "src/routes/api/public/loan-tracker-loan.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "borrower": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "loanAmount": {
+            "type": "number"
+          },
+          "totalRepayable": {
+            "type": "number"
+          },
+          "paid": {
+            "type": "number"
+          },
+          "owed": {
+            "type": "number"
+          },
+          "payoff": {
+            "type": "number"
+          },
+          "penalty": {
+            "type": "number"
+          },
+          "waivable": {
+            "type": "number"
+          },
+          "walletAvailable": {
+            "type": "number"
+          },
+          "ownLoan": {
+            "type": "boolean"
+          },
+          "canWaive": {
+            "type": "boolean"
+          },
+          "startDate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "installments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "number": {
+                  "type": "number"
+                },
+                "dueDate": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "paid": {
+                  "type": "number"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "penalty": {
+                  "type": "number"
+                },
+                "overdue": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "number",
+                "dueDate",
+                "amount",
+                "paid",
+                "status",
+                "penalty",
+                "overdue"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "request": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  },
+                  "amount": {
+                    "type": "number"
+                  },
+                  "by": {
+                    "type": "string"
+                  },
+                  "at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                  },
+                  "expiresAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                  }
+                },
+                "required": [
+                  "id",
+                  "amount",
+                  "by",
+                  "at",
+                  "expiresAt"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "collecting": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "type": "number"
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                  }
+                },
+                "required": [
+                  "amount",
+                  "phone",
+                  "at"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "waivers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "amount": {
+                  "type": "number"
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "by": {
+                  "type": "string"
+                },
+                "at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                }
+              },
+              "required": [
+                "amount",
+                "reason",
+                "by",
+                "at"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "borrower",
+          "phone",
+          "type",
+          "loanAmount",
+          "totalRepayable",
+          "paid",
+          "owed",
+          "payoff",
+          "penalty",
+          "waivable",
+          "walletAvailable",
+          "ownLoan",
+          "canWaive",
+          "startDate",
+          "installments",
+          "request",
+          "collecting",
+          "waivers"
         ],
         "additionalProperties": false
       }
@@ -11453,6 +12004,69 @@
       }
     },
     {
+      "name": "listMyRepaymentRequests",
+      "method": "GET",
+      "path": "/api/public/my-repayment-requests",
+      "file": "src/routes/api/public/my-repayment-requests.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "requests": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "by": {
+                  "type": "string"
+                },
+                "at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                },
+                "expiresAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                },
+                "owed": {
+                  "type": "number"
+                },
+                "walletAvailable": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "amount",
+                "by",
+                "at",
+                "expiresAt",
+                "owed",
+                "walletAvailable"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "requests"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "listPendingApprovals",
       "method": "GET",
       "path": "/api/public/approvals",
@@ -13551,6 +14165,50 @@
         },
         "required": [
           "advanceId",
+          "amount"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "requestLoanWalletRepayment",
+      "method": "POST",
+      "path": "/api/public/loan-tracker-request",
+      "file": "src/routes/api/public/loan-tracker-request.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "loanId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "amount": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "loanId",
           "amount"
         ]
       },
@@ -16447,6 +17105,56 @@
       }
     },
     {
+      "name": "waiveLoanPenalty",
+      "method": "POST",
+      "path": "/api/public/loan-tracker-waive",
+      "file": "src/routes/api/public/loan-tracker-waive.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "loanId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "amount": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "loanId",
+          "amount",
+          "reason"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "withdrawMyInvestmentEarly",
       "method": "POST",
       "path": "/api/public/investment-early-exit",
@@ -16502,6 +17210,7 @@
     "src/lib/api-schemas/it.ts": "sha256:c0dd6abd12250ddeba2d89a54285a1447ae2f6d87d4bdcaf38bc05a4b745ec2d",
     "src/lib/api-schemas/leave.ts": "sha256:536b5041838e4509061496c0f6318f837a0431ad6cd8c41c9ea0076ed1339947",
     "src/lib/api-schemas/loan-request.ts": "sha256:585cc1cdbe9a94ec45b11ca6d6c795c8ebc88f339762220ab593455b618d960d",
+    "src/lib/api-schemas/loan-tracker.ts": "sha256:0037562a89079d4c8ac2252dda03db4b54d45d29226ef38d2b193a75ab022bf7",
     "src/lib/api-schemas/lunch.ts": "sha256:ae24df679659276aa0302a181254ca5c17cd50afd1390dc314330581074fbeed",
     "src/lib/api-schemas/milling.ts": "sha256:ef1fd8224c3cc25b3be0de52333a39736b67bfcaeffb90c65684a8395807e546",
     "src/lib/api-schemas/notices.ts": "sha256:d6e4b9af4e7f3e323e9035d62fda84b17f38682f858193589793f4e3e281cd22",
@@ -16553,12 +17262,14 @@
     "src/lib/leaveRequest.ts": "sha256:22f3a3b8981ead2d1ff25056688bf4fba74fc6138881491f6dde0b426dd2a719",
     "src/lib/loan-repay.server.ts": "sha256:447748d92ba9f1d36e9d58d7a6be3a664a8a27c0c2904c36defd627cb76bd7ce",
     "src/lib/loan-request.server.ts": "sha256:1939095356ec29b49e3d8203e4d537d22c5e78698c774b22b94344aaf90a156b",
+    "src/lib/loan-tracker.server.ts": "sha256:1548e5964d01df0ce6a738fd72e4d390da3a7b297c7a3382b24df45459931fdf",
     "src/lib/loanApproval.ts": "sha256:001008d65ea035f13f454f34ed60bc2849f9088f85dab251462ef79eb3634a76",
     "src/lib/loanApprovalRules.ts": "sha256:4c87218f26cdcd2a72155f1fc7efae23367af4188ae90062a4c7cfff84fdefd1",
     "src/lib/loanMath.ts": "sha256:c2beec1fe7296612f170928e99b0e246e8cdba7d60a907bf47034e6dfdedfa96",
     "src/lib/loanRequest.ts": "sha256:cf23ce516662caf3282f12e9eb8bb0a2caef9835fe7581c1c3992c12325aad47",
     "src/lib/loanRiskCover.ts": "sha256:e311e0c129687cc298ec54a50f2e04abf9dbb28c8dbe5c39b2b793ce89c39750",
     "src/lib/loanTerms.ts": "sha256:bde7c65e74dcb08e7dcd935f93a821a888b351b10da402df54476d4eb3a9c2d4",
+    "src/lib/loanTracker.ts": "sha256:4b4b151c18b84398a22e3cab60fd2031ad300635aee4423d556de3f04961fe77",
     "src/lib/loanView.ts": "sha256:b0dbca34e1dcdf72c07f1c791a2a8f08f84b72796b58762f925f3afc53fb4963",
     "src/lib/lunch.server.ts": "sha256:0ca263e49820279d33e065aedbe8222cad6c4c03d7b69c293f05ea11276bcfab",
     "src/lib/lunchAllowance.ts": "sha256:f310dd715af19011e97df39df523614b5a01edf81b1d51d7c4204a4b3c1f82c4",
@@ -16609,12 +17320,12 @@
     "src/lib/settings.server.ts": "sha256:78843600227d4e4e91a4bfe4e9ccc4dc3ffeed83c73bb5e0cb76b801e2582390",
     "src/lib/settingsControls.ts": "sha256:b0feb857cb75bb2541508f791be2ea4945b0d7b3e984310104692867fbafb2ae",
     "src/lib/settingsList.ts": "sha256:3f326eb124703a334f92a30ee91b4c11892da1a24a135244b37e03cb5857a756",
-    "src/lib/staff-chat.server.ts": "sha256:300e4ec1b8aec949e883f9ee745ef3d6296da68fdfa57e8501eb1c8a45345d02",
+    "src/lib/staff-chat.server.ts": "sha256:6df4b09d2c79faa5144f68de3e2e6f34cd8c7ef5cab55e9b51bf98c2259b32ef",
     "src/lib/staff-home.server.ts": "sha256:28a287cdd8d9ef9d16a3b757dccc4fd4aa9ed52fd68b8313cb85ce1ecb5f2382",
     "src/lib/staff-photos.server.ts": "sha256:039552493e44751d39f5730cfbf633510cba0cfd4cd51ee8b735c2a8b6e0d449",
     "src/lib/staff-session.server.ts": "sha256:fda8b8bb29efe057df41ad37b9c35b0f360a700b9139722f8e4f4eab1667ff8b",
     "src/lib/staffAccess.ts": "sha256:781a8b5ecb7f1effaf696d8827875ce79591d9bcaca7ce0b8d836ccc56c83070",
-    "src/lib/staffChat.ts": "sha256:6e09c151a7285e3729587985460e6c941b73eb7e54c5a8aef12775f897f73ec6",
+    "src/lib/staffChat.ts": "sha256:56a2632ade77f31b8e0f65f537ebb294da63b5cb7328d8bb5c76fc5470451865",
     "src/lib/staffHome.ts": "sha256:415f52f2f0bfd42168c25d0475e84a0090c5f55c04f260fbbe91c99f0650ef56",
     "src/lib/staffMenu.ts": "sha256:3afa1807eeb8f31e227dde14da62e27fce600244e87914345959a1f7761a1df6",
     "src/lib/staffPhoto.ts": "sha256:360204ad48b21b6b2a4f9e1a4ac582106b2dbf8a5a6efa7cc416afdc46393e9c",
@@ -16684,6 +17395,11 @@
     "src/routes/api/public/loan-repayment.ts": "sha256:37ccbbacc87ac9376252733ab88bb1bb99a51fbd050dd88c18eabd295d31218f",
     "src/routes/api/public/loan-request.ts": "sha256:ba3e03a73208aa5fc20c22253d7117f1f0dd448eff430988834251ede7ee2c69",
     "src/routes/api/public/loan-terms.ts": "sha256:65452751728ab4247acd77d1c49860f6a113bca96b259eae1961c2e89418b6a5",
+    "src/routes/api/public/loan-tracker-collect.ts": "sha256:8b5977b4d6cf1ee76c9f9a34e3d32af95f1741cbd97daee33d629173c5fda227",
+    "src/routes/api/public/loan-tracker-loan.ts": "sha256:f2ea339c28d9f9766e07811d671c7a1a611b5dc32a6ecb792ddd568c3b7dc812",
+    "src/routes/api/public/loan-tracker-request.ts": "sha256:779edd066b7e748f5ac8f1aa6807d0a9beb370e97916f5e95cdcc1615d344501",
+    "src/routes/api/public/loan-tracker-waive.ts": "sha256:b0bb8d056986eea5d4f4ed0388a59742c77eb9c3c2d333358defd364aa945cbe",
+    "src/routes/api/public/loan-tracker.ts": "sha256:94a9164b5fce577c339bd8f014e06cf0b4535617a135a2360b3b94bbdc7d3ead",
     "src/routes/api/public/lunch-list.ts": "sha256:6aa2153cd75105a82689161d8e2e49d7ab6420ea24a2134823b82a5fd765fd62",
     "src/routes/api/public/lunch-staff.ts": "sha256:b5e627a3ad4336466e62e35d71963870b18e469b2ee1bc8dd25b011f5380a9b2",
     "src/routes/api/public/lunch.ts": "sha256:0e01280291a40fbd10402584d0040ea48673576075ef97f6ab5aa37a409cb88d",
@@ -16694,6 +17410,7 @@
     "src/routes/api/public/milling-payment.ts": "sha256:692873ffee2841795016ff59656812457f4a5b7cebf30eed743c67a11237fc8d",
     "src/routes/api/public/my-loans.ts": "sha256:6a398a2660d10cb3323e1381b50e17d1c44ecbda5d6744af2dc267ec54e31314",
     "src/routes/api/public/my-photo.ts": "sha256:15d639f000fed25d8f34ffdd3e4d301eb1b0827a77a3639a22bb10b0e240fc1d",
+    "src/routes/api/public/my-repayment-requests.ts": "sha256:88fd26ccc7cd1292fae9231ce619b3080f0403737c90359d289bb466bf122418",
     "src/routes/api/public/my-settings.ts": "sha256:189b5376a18635670ba26c4d983d501f5f0ee3440a445bb94f0e943479cda41a",
     "src/routes/api/public/notice-push.ts": "sha256:e10dfbc2267f5812b25d98f4484d8a0f5076e04e4ca0966958e9a8e0af59071f",
     "src/routes/api/public/notifications.ts": "sha256:f7db9ad0b87970e094599108c80a2ab47ffb3246ae04bb8ca0d4caf2ec0eff53",

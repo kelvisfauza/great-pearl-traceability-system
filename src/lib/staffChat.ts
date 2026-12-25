@@ -238,3 +238,33 @@ export function afterClear(createdAt: string, clearedAt: string | null | undefin
 export function searchPattern(text: string): string {
   return `%${text.trim().replace(/[\\%_]/g, (sign) => `\\${sign}`)}%`;
 }
+
+// ---- Call texts ----
+
+export type CallTextKind = "incoming" | "missed";
+
+/**
+ * The text a call sends the moment it is placed. Someone using the system sees the call ring there, so no text;
+ * someone away from the app is told a call is coming in; someone signed in nowhere cannot be rung, so they are
+ * told they missed one. One text per call at most.
+ */
+export function callTextOnPlace(reach: CallReach | null): CallTextKind | null {
+  return reach === "phone" ? "incoming" : reach === "offline" ? "missed" : null;
+}
+
+/**
+ * The text a call sends when it ends unanswered: a missed-call text, unless the person was away when it rang and
+ * so already has the incoming-call text for this same call. A call they declined themselves sends nothing.
+ */
+export function callTextOnMiss(row: { answered_at: string | null; status: string }, reachNow: CallReach | null): CallTextKind | null {
+  if (row.answered_at || row.status === "declined") return null;
+  return reachNow === "online" ? "missed" : null;
+}
+
+/** The words of a call text. They never name the service that carries the text. */
+export function callTextWords(kind: CallTextKind, caller: string): string {
+  const name = caller.trim() || "a colleague";
+  return kind === "incoming"
+    ? `Great Agro: You have an incoming call from ${name} on the app. Open the app to answer.`
+    : `Great Agro: You missed a call from ${name} on the app. Open the app to call back.`;
+}

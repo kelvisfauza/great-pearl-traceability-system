@@ -45,6 +45,10 @@ import {
   callSeconds,
   callStateLabel,
   afterClear,
+  callTextOnMiss,
+  callTextOnPlace,
+  callTextWords,
+  type CallTextKind,
   searchPattern,
   attachmentPath,
   attachmentPathOf,
@@ -846,6 +850,23 @@ export async function callReachFor(supabase: Client, userId: string, other: stri
   return { reach, message: reach === "offline" ? offlineCallWords(person.name) : null };
 }
 
+/**
+ * Texts a colleague about a call: one coming in while they are away from the app, or one they missed. It goes through
+ * the existing text service as the caller, so its rules and records stay the single set; a text that cannot be
+ * sent never fails or holds up the call.
+ */
+async function sendCallText(supabase: Client, callee: string, kind: CallTextKind, callerName: string) {
+  try {
+    const { data: person } = await supabase.from("employees").select("name, phone").eq("auth_user_id", callee).maybeSingle();
+    if (!person?.phone) return;
+    await supabase.functions.invoke("send-sms", {
+      body: { phone: person.phone, message: callTextWords(kind, callerName), userName: person.name, messageType: kind === "incoming" ? "incoming_call" : "missed_call" },
+    });
+  } catch {
+    // The call and its record stand without the text.
+  }
+}
+
 export async function placeCall(
   supabase: Client,
   userId: string,
@@ -877,6 +898,10 @@ export async function placeCall(
     } catch {
       // The caller is told either way.
     }
+    // Nothing could ring, so the colleague is texted that they missed a call; the caller's answer does not wait for it.
+    const text = sendCallText(supabase, other, "missed", me.name);
+    if (haste.later) haste.later(text);
+    else await text;
     return { ok: false, offline: true, message: offlineCallWords(person.name), ...none };
   }
 
@@ -888,6 +913,8 @@ export async function placeCall(
   const rings = Promise.allSettled([
     supabase.functions.invoke("send-call-push", { body: { callId: saved.id, conversationId: null, callerName: me.name, callerId: userId, kind, calleeUserIds: [other] } }),
     pushToPeople([other], { kind: "call", callId: saved.id, from: me.name, video, group: false }),
+    // Away from the app: a text goes out with the ring, in case the alert is not seen.
+    callTextOnPlace(reach) === "incoming" ? sendCallText(supabase, other, "incoming", me.name) : null,
   ]);
   if (haste.later) haste.later(rings);
   // Even then the rings get a short head start, so they are on their way before the caller is answered.
@@ -945,6 +972,11 @@ export async function finishCall(supabase: Client, userId: string, entry: { id: 
     if (saved?.[0] && row.caller_id === userId && !row.answered_at) {
       const name = row.caller_name?.trim() || "A colleague";
       await pushToPeople([row.callee_id], { kind: "callOver", callId: row.id, from: name });
+    }
+    // A call that rang in the open app and was not answered leaves a missed-call text; an away phone was texted when it rang.
+    if (saved?.[0] && !row.answered_at && row.status !== "declined") {
+      const kind = callTextOnMiss(row, await callReach(row.callee_id).catch(() => null));
+      if (kind) await sendCallText(supabase, row.callee_id, kind, row.caller_name?.trim() || "A colleague");
     }
   }
   if (row.caller_id === userId) {

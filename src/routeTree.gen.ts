@@ -179,6 +179,11 @@ import { Route as ApiPublicLoanEvaluationRouteImport } from './routes/api/public
 import { Route as ApiPublicLoanRepaymentRouteImport } from './routes/api/public/loan-repayment'
 import { Route as ApiPublicLoanRequestRouteImport } from './routes/api/public/loan-request'
 import { Route as ApiPublicLoanTermsRouteImport } from './routes/api/public/loan-terms'
+import { Route as ApiPublicLoanTrackerRouteImport } from './routes/api/public/loan-tracker'
+import { Route as ApiPublicLoanTrackerCollectRouteImport } from './routes/api/public/loan-tracker-collect'
+import { Route as ApiPublicLoanTrackerLoanRouteImport } from './routes/api/public/loan-tracker-loan'
+import { Route as ApiPublicLoanTrackerRequestRouteImport } from './routes/api/public/loan-tracker-request'
+import { Route as ApiPublicLoanTrackerWaiveRouteImport } from './routes/api/public/loan-tracker-waive'
 import { Route as ApiPublicLunchRouteImport } from './routes/api/public/lunch'
 import { Route as ApiPublicLunchListRouteImport } from './routes/api/public/lunch-list'
 import { Route as ApiPublicLunchStaffRouteImport } from './routes/api/public/lunch-staff'
@@ -189,6 +194,7 @@ import { Route as ApiPublicMillingHullingRouteImport } from './routes/api/public
 import { Route as ApiPublicMillingPaymentRouteImport } from './routes/api/public/milling-payment'
 import { Route as ApiPublicMyLoansRouteImport } from './routes/api/public/my-loans'
 import { Route as ApiPublicMyPhotoRouteImport } from './routes/api/public/my-photo'
+import { Route as ApiPublicMyRepaymentRequestsRouteImport } from './routes/api/public/my-repayment-requests'
 import { Route as ApiPublicMySettingsRouteImport } from './routes/api/public/my-settings'
 import { Route as ApiPublicNoticePushRouteImport } from './routes/api/public/notice-push'
 import { Route as ApiPublicNotificationsRouteImport } from './routes/api/public/notifications'
@@ -1118,6 +1124,35 @@ const ApiPublicLoanTermsRoute = ApiPublicLoanTermsRouteImport.update({
   path: '/api/public/loan-terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicLoanTrackerRoute = ApiPublicLoanTrackerRouteImport.update({
+  id: '/api/public/loan-tracker',
+  path: '/api/public/loan-tracker',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicLoanTrackerCollectRoute =
+  ApiPublicLoanTrackerCollectRouteImport.update({
+    id: '/api/public/loan-tracker-collect',
+    path: '/api/public/loan-tracker-collect',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicLoanTrackerLoanRoute =
+  ApiPublicLoanTrackerLoanRouteImport.update({
+    id: '/api/public/loan-tracker-loan',
+    path: '/api/public/loan-tracker-loan',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicLoanTrackerRequestRoute =
+  ApiPublicLoanTrackerRequestRouteImport.update({
+    id: '/api/public/loan-tracker-request',
+    path: '/api/public/loan-tracker-request',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicLoanTrackerWaiveRoute =
+  ApiPublicLoanTrackerWaiveRouteImport.update({
+    id: '/api/public/loan-tracker-waive',
+    path: '/api/public/loan-tracker-waive',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicLunchRoute = ApiPublicLunchRouteImport.update({
   id: '/api/public/lunch',
   path: '/api/public/lunch',
@@ -1169,6 +1204,12 @@ const ApiPublicMyPhotoRoute = ApiPublicMyPhotoRouteImport.update({
   path: '/api/public/my-photo',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicMyRepaymentRequestsRoute =
+  ApiPublicMyRepaymentRequestsRouteImport.update({
+    id: '/api/public/my-repayment-requests',
+    path: '/api/public/my-repayment-requests',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicMySettingsRoute = ApiPublicMySettingsRouteImport.update({
   id: '/api/public/my-settings',
   path: '/api/public/my-settings',
@@ -1734,6 +1775,11 @@ export interface FileRoutesByFullPath {
   '/api/public/loan-repayment': typeof ApiPublicLoanRepaymentRoute
   '/api/public/loan-request': typeof ApiPublicLoanRequestRoute
   '/api/public/loan-terms': typeof ApiPublicLoanTermsRoute
+  '/api/public/loan-tracker': typeof ApiPublicLoanTrackerRoute
+  '/api/public/loan-tracker-collect': typeof ApiPublicLoanTrackerCollectRoute
+  '/api/public/loan-tracker-loan': typeof ApiPublicLoanTrackerLoanRoute
+  '/api/public/loan-tracker-request': typeof ApiPublicLoanTrackerRequestRoute
+  '/api/public/loan-tracker-waive': typeof ApiPublicLoanTrackerWaiveRoute
   '/api/public/lunch': typeof ApiPublicLunchRoute
   '/api/public/lunch-list': typeof ApiPublicLunchListRoute
   '/api/public/lunch-staff': typeof ApiPublicLunchStaffRoute
@@ -1744,6 +1790,7 @@ export interface FileRoutesByFullPath {
   '/api/public/milling-payment': typeof ApiPublicMillingPaymentRoute
   '/api/public/my-loans': typeof ApiPublicMyLoansRoute
   '/api/public/my-photo': typeof ApiPublicMyPhotoRoute
+  '/api/public/my-repayment-requests': typeof ApiPublicMyRepaymentRequestsRoute
   '/api/public/my-settings': typeof ApiPublicMySettingsRoute
   '/api/public/notice-push': typeof ApiPublicNoticePushRoute
   '/api/public/notifications': typeof ApiPublicNotificationsRoute
@@ -1990,6 +2037,11 @@ export interface FileRoutesByTo {
   '/api/public/loan-repayment': typeof ApiPublicLoanRepaymentRoute
   '/api/public/loan-request': typeof ApiPublicLoanRequestRoute
   '/api/public/loan-terms': typeof ApiPublicLoanTermsRoute
+  '/api/public/loan-tracker': typeof ApiPublicLoanTrackerRoute
+  '/api/public/loan-tracker-collect': typeof ApiPublicLoanTrackerCollectRoute
+  '/api/public/loan-tracker-loan': typeof ApiPublicLoanTrackerLoanRoute
+  '/api/public/loan-tracker-request': typeof ApiPublicLoanTrackerRequestRoute
+  '/api/public/loan-tracker-waive': typeof ApiPublicLoanTrackerWaiveRoute
   '/api/public/lunch': typeof ApiPublicLunchRoute
   '/api/public/lunch-list': typeof ApiPublicLunchListRoute
   '/api/public/lunch-staff': typeof ApiPublicLunchStaffRoute
@@ -2000,6 +2052,7 @@ export interface FileRoutesByTo {
   '/api/public/milling-payment': typeof ApiPublicMillingPaymentRoute
   '/api/public/my-loans': typeof ApiPublicMyLoansRoute
   '/api/public/my-photo': typeof ApiPublicMyPhotoRoute
+  '/api/public/my-repayment-requests': typeof ApiPublicMyRepaymentRequestsRoute
   '/api/public/my-settings': typeof ApiPublicMySettingsRoute
   '/api/public/notice-push': typeof ApiPublicNoticePushRoute
   '/api/public/notifications': typeof ApiPublicNotificationsRoute
@@ -2247,6 +2300,11 @@ export interface FileRoutesById {
   '/api/public/loan-repayment': typeof ApiPublicLoanRepaymentRoute
   '/api/public/loan-request': typeof ApiPublicLoanRequestRoute
   '/api/public/loan-terms': typeof ApiPublicLoanTermsRoute
+  '/api/public/loan-tracker': typeof ApiPublicLoanTrackerRoute
+  '/api/public/loan-tracker-collect': typeof ApiPublicLoanTrackerCollectRoute
+  '/api/public/loan-tracker-loan': typeof ApiPublicLoanTrackerLoanRoute
+  '/api/public/loan-tracker-request': typeof ApiPublicLoanTrackerRequestRoute
+  '/api/public/loan-tracker-waive': typeof ApiPublicLoanTrackerWaiveRoute
   '/api/public/lunch': typeof ApiPublicLunchRoute
   '/api/public/lunch-list': typeof ApiPublicLunchListRoute
   '/api/public/lunch-staff': typeof ApiPublicLunchStaffRoute
@@ -2257,6 +2315,7 @@ export interface FileRoutesById {
   '/api/public/milling-payment': typeof ApiPublicMillingPaymentRoute
   '/api/public/my-loans': typeof ApiPublicMyLoansRoute
   '/api/public/my-photo': typeof ApiPublicMyPhotoRoute
+  '/api/public/my-repayment-requests': typeof ApiPublicMyRepaymentRequestsRoute
   '/api/public/my-settings': typeof ApiPublicMySettingsRoute
   '/api/public/notice-push': typeof ApiPublicNoticePushRoute
   '/api/public/notifications': typeof ApiPublicNotificationsRoute
@@ -2505,6 +2564,11 @@ export interface FileRouteTypes {
     | '/api/public/loan-repayment'
     | '/api/public/loan-request'
     | '/api/public/loan-terms'
+    | '/api/public/loan-tracker'
+    | '/api/public/loan-tracker-collect'
+    | '/api/public/loan-tracker-loan'
+    | '/api/public/loan-tracker-request'
+    | '/api/public/loan-tracker-waive'
     | '/api/public/lunch'
     | '/api/public/lunch-list'
     | '/api/public/lunch-staff'
@@ -2515,6 +2579,7 @@ export interface FileRouteTypes {
     | '/api/public/milling-payment'
     | '/api/public/my-loans'
     | '/api/public/my-photo'
+    | '/api/public/my-repayment-requests'
     | '/api/public/my-settings'
     | '/api/public/notice-push'
     | '/api/public/notifications'
@@ -2761,6 +2826,11 @@ export interface FileRouteTypes {
     | '/api/public/loan-repayment'
     | '/api/public/loan-request'
     | '/api/public/loan-terms'
+    | '/api/public/loan-tracker'
+    | '/api/public/loan-tracker-collect'
+    | '/api/public/loan-tracker-loan'
+    | '/api/public/loan-tracker-request'
+    | '/api/public/loan-tracker-waive'
     | '/api/public/lunch'
     | '/api/public/lunch-list'
     | '/api/public/lunch-staff'
@@ -2771,6 +2841,7 @@ export interface FileRouteTypes {
     | '/api/public/milling-payment'
     | '/api/public/my-loans'
     | '/api/public/my-photo'
+    | '/api/public/my-repayment-requests'
     | '/api/public/my-settings'
     | '/api/public/notice-push'
     | '/api/public/notifications'
@@ -3017,6 +3088,11 @@ export interface FileRouteTypes {
     | '/api/public/loan-repayment'
     | '/api/public/loan-request'
     | '/api/public/loan-terms'
+    | '/api/public/loan-tracker'
+    | '/api/public/loan-tracker-collect'
+    | '/api/public/loan-tracker-loan'
+    | '/api/public/loan-tracker-request'
+    | '/api/public/loan-tracker-waive'
     | '/api/public/lunch'
     | '/api/public/lunch-list'
     | '/api/public/lunch-staff'
@@ -3027,6 +3103,7 @@ export interface FileRouteTypes {
     | '/api/public/milling-payment'
     | '/api/public/my-loans'
     | '/api/public/my-photo'
+    | '/api/public/my-repayment-requests'
     | '/api/public/my-settings'
     | '/api/public/notice-push'
     | '/api/public/notifications'
@@ -3274,6 +3351,11 @@ export interface RootRouteChildren {
   ApiPublicLoanRepaymentRoute: typeof ApiPublicLoanRepaymentRoute
   ApiPublicLoanRequestRoute: typeof ApiPublicLoanRequestRoute
   ApiPublicLoanTermsRoute: typeof ApiPublicLoanTermsRoute
+  ApiPublicLoanTrackerRoute: typeof ApiPublicLoanTrackerRoute
+  ApiPublicLoanTrackerCollectRoute: typeof ApiPublicLoanTrackerCollectRoute
+  ApiPublicLoanTrackerLoanRoute: typeof ApiPublicLoanTrackerLoanRoute
+  ApiPublicLoanTrackerRequestRoute: typeof ApiPublicLoanTrackerRequestRoute
+  ApiPublicLoanTrackerWaiveRoute: typeof ApiPublicLoanTrackerWaiveRoute
   ApiPublicLunchRoute: typeof ApiPublicLunchRoute
   ApiPublicLunchListRoute: typeof ApiPublicLunchListRoute
   ApiPublicLunchStaffRoute: typeof ApiPublicLunchStaffRoute
@@ -3284,6 +3366,7 @@ export interface RootRouteChildren {
   ApiPublicMillingPaymentRoute: typeof ApiPublicMillingPaymentRoute
   ApiPublicMyLoansRoute: typeof ApiPublicMyLoansRoute
   ApiPublicMyPhotoRoute: typeof ApiPublicMyPhotoRoute
+  ApiPublicMyRepaymentRequestsRoute: typeof ApiPublicMyRepaymentRequestsRoute
   ApiPublicMySettingsRoute: typeof ApiPublicMySettingsRoute
   ApiPublicNoticePushRoute: typeof ApiPublicNoticePushRoute
   ApiPublicNotificationsRoute: typeof ApiPublicNotificationsRoute
@@ -4548,6 +4631,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicLoanTermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/loan-tracker': {
+      id: '/api/public/loan-tracker'
+      path: '/api/public/loan-tracker'
+      fullPath: '/api/public/loan-tracker'
+      preLoaderRoute: typeof ApiPublicLoanTrackerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/loan-tracker-collect': {
+      id: '/api/public/loan-tracker-collect'
+      path: '/api/public/loan-tracker-collect'
+      fullPath: '/api/public/loan-tracker-collect'
+      preLoaderRoute: typeof ApiPublicLoanTrackerCollectRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/loan-tracker-loan': {
+      id: '/api/public/loan-tracker-loan'
+      path: '/api/public/loan-tracker-loan'
+      fullPath: '/api/public/loan-tracker-loan'
+      preLoaderRoute: typeof ApiPublicLoanTrackerLoanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/loan-tracker-request': {
+      id: '/api/public/loan-tracker-request'
+      path: '/api/public/loan-tracker-request'
+      fullPath: '/api/public/loan-tracker-request'
+      preLoaderRoute: typeof ApiPublicLoanTrackerRequestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/loan-tracker-waive': {
+      id: '/api/public/loan-tracker-waive'
+      path: '/api/public/loan-tracker-waive'
+      fullPath: '/api/public/loan-tracker-waive'
+      preLoaderRoute: typeof ApiPublicLoanTrackerWaiveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/lunch': {
       id: '/api/public/lunch'
       path: '/api/public/lunch'
@@ -4616,6 +4734,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/my-photo'
       fullPath: '/api/public/my-photo'
       preLoaderRoute: typeof ApiPublicMyPhotoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/my-repayment-requests': {
+      id: '/api/public/my-repayment-requests'
+      path: '/api/public/my-repayment-requests'
+      fullPath: '/api/public/my-repayment-requests'
+      preLoaderRoute: typeof ApiPublicMyRepaymentRequestsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/my-settings': {
@@ -5357,6 +5482,11 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicLoanRepaymentRoute: ApiPublicLoanRepaymentRoute,
   ApiPublicLoanRequestRoute: ApiPublicLoanRequestRoute,
   ApiPublicLoanTermsRoute: ApiPublicLoanTermsRoute,
+  ApiPublicLoanTrackerRoute: ApiPublicLoanTrackerRoute,
+  ApiPublicLoanTrackerCollectRoute: ApiPublicLoanTrackerCollectRoute,
+  ApiPublicLoanTrackerLoanRoute: ApiPublicLoanTrackerLoanRoute,
+  ApiPublicLoanTrackerRequestRoute: ApiPublicLoanTrackerRequestRoute,
+  ApiPublicLoanTrackerWaiveRoute: ApiPublicLoanTrackerWaiveRoute,
   ApiPublicLunchRoute: ApiPublicLunchRoute,
   ApiPublicLunchListRoute: ApiPublicLunchListRoute,
   ApiPublicLunchStaffRoute: ApiPublicLunchStaffRoute,
@@ -5367,6 +5497,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMillingPaymentRoute: ApiPublicMillingPaymentRoute,
   ApiPublicMyLoansRoute: ApiPublicMyLoansRoute,
   ApiPublicMyPhotoRoute: ApiPublicMyPhotoRoute,
+  ApiPublicMyRepaymentRequestsRoute: ApiPublicMyRepaymentRequestsRoute,
   ApiPublicMySettingsRoute: ApiPublicMySettingsRoute,
   ApiPublicNoticePushRoute: ApiPublicNoticePushRoute,
   ApiPublicNotificationsRoute: ApiPublicNotificationsRoute,

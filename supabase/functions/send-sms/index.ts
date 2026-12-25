@@ -482,6 +482,9 @@ serve(async (req) => {
       // Procurement supplier follow-up reminders
       'procurement_reminder',
       'sampling_order_pickup',
+      // A colleague is calling in the app, or called and was not answered
+      'incoming_call',
+      'missed_call',
       // Coffee booking messages to suppliers — always by SMS
       'coffee_booking',
       'booking',
@@ -698,6 +701,7 @@ serve(async (req) => {
       const OTP_EXEMPT = new Set([
         'verification', 'login_verification', 'withdrawal_verification',
         'admin_wallet_otp', 'admin_approval_code', 'qr_access_otp',
+        'incoming_call', 'missed_call',
       ])
       // Signature of the *facts* in a message (amounts, balances, references).
       // Two sends of the same event repeat the same numbers; two genuinely

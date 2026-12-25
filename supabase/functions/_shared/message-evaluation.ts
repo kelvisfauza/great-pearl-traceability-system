@@ -8,6 +8,8 @@ const REPEAT_EXEMPT = new Set([
   'otp', 'verification', 'verification_code', 'login_code', 'login_verification', 'twofa', '2fa',
   'withdrawal_otp', 'withdrawal_verification', 'email_verification', 'vault_reset_code',
   'admin_wallet_otp', 'admin_approval_code', 'qr_access_otp',
+  // A call is a new event every time: the same colleague may ring twice in a day.
+  'incoming_call', 'missed_call',
 ]);
 
 export function normalizeType(t?: string | null): string {

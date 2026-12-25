@@ -7489,6 +7489,111 @@ export type Database = {
         }
         Relationships: []
       }
+      loan_penalty_waivers: {
+        Row: {
+          amount: number
+          balance_after: number
+          balance_before: number
+          created_at: string
+          id: string
+          loan_id: string
+          penalty_after: number
+          penalty_before: number
+          reason: string
+          waived_by: string
+          waived_by_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          balance_after: number
+          balance_before: number
+          created_at?: string
+          id?: string
+          loan_id: string
+          penalty_after: number
+          penalty_before: number
+          reason: string
+          waived_by: string
+          waived_by_name: string
+        }
+        Update: {
+          amount?: number
+          balance_after?: number
+          balance_before?: number
+          created_at?: string
+          id?: string
+          loan_id?: string
+          penalty_after?: number
+          penalty_before?: number
+          reason?: string
+          waived_by?: string
+          waived_by_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "loan_penalty_waivers_loan_id_fkey"
+            columns: ["loan_id"]
+            isOneToOne: false
+            referencedRelation: "loans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      loan_repayment_requests: {
+        Row: {
+          amount: number
+          borrower_user_id: string
+          created_at: string
+          decided_at: string | null
+          expires_at: string
+          id: string
+          loan_id: string
+          paid_amount: number | null
+          reference: string
+          requested_by: string
+          requested_by_name: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          borrower_user_id: string
+          created_at?: string
+          decided_at?: string | null
+          expires_at?: string
+          id?: string
+          loan_id: string
+          paid_amount?: number | null
+          reference: string
+          requested_by: string
+          requested_by_name: string
+          status?: string
+        }
+        Update: {
+          amount?: number
+          borrower_user_id?: string
+          created_at?: string
+          decided_at?: string | null
+          expires_at?: string
+          id?: string
+          loan_id?: string
+          paid_amount?: number | null
+          reference?: string
+          requested_by?: string
+          requested_by_name?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "loan_repayment_requests_loan_id_fkey"
+            columns: ["loan_id"]
+            isOneToOne: false
+            referencedRelation: "loans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       loan_repayments: {
         Row: {
           amount_due: number
@@ -20771,6 +20876,10 @@ export type Database = {
         }
         Returns: Json
       }
+      decide_loan_repayment_request: {
+        Args: { p_approve: boolean; p_id: string; p_seen_amount: number }
+        Returns: Json
+      }
       decide_lunch_allowance_batch: {
         Args: { p_batch_id: string; p_decision: string; p_reason: string }
         Returns: Json
@@ -21929,6 +22038,10 @@ export type Database = {
         }
         Returns: Json
       }
+      request_loan_wallet_repayment: {
+        Args: { p_amount: number; p_loan_id: string }
+        Returns: Json
+      }
       request_transfer_reversal: {
         Args: { p_ledger_entry_id: string; p_reason: string }
         Returns: Json
@@ -22711,6 +22824,10 @@ export type Database = {
       }
       verify_withdrawal_request_otp: {
         Args: { p_code: string; p_user_id: string }
+        Returns: Json
+      }
+      waive_loan_penalty: {
+        Args: { p_amount: number; p_loan_id: string; p_reason: string }
         Returns: Json
       }
       wake_loyalty_arrears_notices: {

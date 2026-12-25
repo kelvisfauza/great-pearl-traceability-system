@@ -30,6 +30,7 @@ import { ugandaTime, ugx } from "@/lib/format";
 import { giftWorkText } from "@/lib/gift-form";
 import { readable } from "@/lib/layout";
 import { useNoticeCount } from "@/lib/notice-count";
+import { RepaymentRequestCard } from "@/components/home/RepaymentRequestCard";
 import { useNotificationPermission } from "@/lib/os/notifications";
 import { BackendUnavailableError } from "@/lib/lovable-api";
 import { sampleDataOn, sampleHome, sampleNotices, sampleUnread, sampleWallet } from "@/lib/sample-data";
@@ -445,6 +446,8 @@ export function StaffHome({
           />
         ) : null}
       </View>
+
+      {!sample ? <RepaymentRequestCard /> : null}
 
       {data?.christmasGifts ? (
         <View className="mt-item rounded-card bg-card p-inset">

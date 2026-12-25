@@ -39,6 +39,7 @@ const PHONE_SCREENS: Record<
   | "/it"
   | "/settings"
   | "/christmas-gifts"
+  | "/loan-tracker"
 > = {
   "/": "/dashboard",
   "/sales-marketing": "/sales",
@@ -62,6 +63,7 @@ const PHONE_SCREENS: Record<
   "/christmas-gifts": "/christmas-gifts",
   "/admin/lunch-allowances": "/lunch",
   "/my-expenses": "/per-diem",
+  "/quick-loans": "/loan-tracker",
 };
 
 // Every other page has no phone screen and is left out of the app.
@@ -110,6 +112,7 @@ const LOOKS: Record<string, Look> = {
   "/it-department": { icon: "wifi", detail: "Accounts and errors" },
   "/settings": { icon: "gear", detail: "Your profile" },
   "/christmas-gifts": { icon: "gift", detail: "2026 staff gifts" },
+  "/quick-loans": { icon: "banknote", detail: "Loans and repayments", name: "Loan Tracker" },
 };
 const FALLBACK: Look = { icon: "square.grid.2x2", detail: "Open" };
 
