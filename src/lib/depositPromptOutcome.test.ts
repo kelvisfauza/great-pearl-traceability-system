@@ -15,7 +15,7 @@ describe("deposit prompt outcome", () => {
   });
 
   it("is unknown, never a failure, when the service gave no clear answer", () => {
-    expect(readPromptAnswer(null, true, { status: "unknown", ref: "DEP-1" })).toEqual({ kind: "unknown" });
+    expect(readPromptAnswer(null, true, { status: "unknown" })).toEqual({ kind: "unknown" });
     expect(readPromptAnswer(null, true, null)).toEqual({ kind: "unknown" });
     expect(readPromptAnswer({}, false)).toEqual({ kind: "unknown" });
   });
