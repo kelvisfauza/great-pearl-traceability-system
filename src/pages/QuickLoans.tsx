@@ -1,3 +1,4 @@
+import { depositPromptOutcome, PROMPT_UNKNOWN_WORDS } from '@/lib/depositPromptOutcome';
 import { finishOnPhone } from '@/lib/phoneHandoff';
 import { evaluationGuarantorEmails } from '@/lib/loanRequest';
 import { escapeHtml, escapeStrings } from "@/lib/escapeHtml";
@@ -1395,20 +1396,28 @@ const QuickLoans = ({ approvalDesk = false }: { approvalDesk?: boolean }) => {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
 
-      if (fnErr || result?.status === 'error' || result?.error) {
-        // Mark transaction as failed
+      const outcome = await depositPromptOutcome(result, fnErr);
+      if (outcome.kind === 'refused') {
+        // Only a refusal with a stated reason is a failure; the prompt never went out.
         await supabase.from('mobile_money_transactions').update({ status: 'failed' }).eq('transaction_ref', txRef);
-        const errorMsg = result?.message || result?.error || fnErr?.message || 'Payment request failed. Please try again.';
-        throw new Error(errorMsg);
+        throw new Error(outcome.reason);
       }
 
-      // Push notification sent successfully - waiting for user to approve on phone
+      // Sent, or possibly sent: the saved request stays pending so an approved prompt is still applied to the loan.
       setMomoRepayStatus('success');
-      toast({
-        title: "Payment Request Sent! 📱",
-        description: `A payment prompt has been sent to ${momoRepayPhone}. Please approve the payment of UGX ${amount.toLocaleString()} on your phone. Your loan balance will update automatically once confirmed.`,
-        duration: 15000,
-      });
+      if (outcome.kind === 'sent') {
+        toast({
+          title: "Payment Request Sent! 📱",
+          description: `A payment prompt has been sent to ${momoRepayPhone}. Please approve the payment of UGX ${amount.toLocaleString()} on your phone. Your loan balance will update automatically once confirmed.`,
+          duration: 15000,
+        });
+      } else {
+        toast({
+          title: "Payment Request Not Confirmed",
+          description: `${PROMPT_UNKNOWN_WORDS} If you approve it, your loan balance will update automatically.`,
+          duration: 20000,
+        });
+      }
       
       // Poll for transaction completion
       const pollInterval = setInterval(async () => {
@@ -2710,7 +2719,7 @@ const QuickLoans = ({ approvalDesk = false }: { approvalDesk?: boolean }) => {
 
                     {momoRepayStatus === 'success' && (
                       <div className="p-3 bg-green-50 dark:bg-green-950/20 border border-green-300 dark:border-green-700 rounded text-sm text-green-800 dark:text-green-300 flex items-center gap-2">
-                        <CheckCircle className="h-5 w-5" /> Payment successful! Balance updated.
+                        <CheckCircle className="h-5 w-5" /> Request recorded. Your balance updates once the payment is confirmed.
                       </div>
                     )}
                     {momoRepayStatus === 'failed' && (

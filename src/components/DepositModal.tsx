@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { depositPromptOutcome, PROMPT_UNKNOWN_WORDS } from '@/lib/depositPromptOutcome';
 import {
   Dialog,
   DialogContent,
@@ -100,23 +101,30 @@ export const DepositModal: React.FC<DepositModalProps> = ({ open, onOpenChange }
         },
       });
 
-      if (error) throw error;
+      const outcome = await depositPromptOutcome(data, error);
 
-      if (data?.status === 'success' || data?.code === 200) {
+      if (outcome.kind === 'sent') {
         setStep('pending');
         toast({
           title: "Payment Request Sent!",
           description: "Check your phone and enter your PIN to confirm the payment.",
           duration: 10000,
         });
+      } else if (outcome.kind === 'unknown') {
+        // The prompt may still arrive: keep the saved request pending and keep checking it.
+        setStep('pending');
+        toast({
+          title: "Payment Request Not Confirmed",
+          description: PROMPT_UNKNOWN_WORDS,
+          duration: 15000,
+        });
       } else {
-        // Update transaction status to failed
         await supabase
           .from('mobile_money_transactions')
           .update({ status: 'failed', provider_response: data })
           .eq('transaction_ref', ref);
 
-        throw new Error(data?.message || 'Failed to initiate deposit');
+        throw new Error(outcome.reason);
       }
     } catch (error: any) {
       console.error('Deposit error:', error);
