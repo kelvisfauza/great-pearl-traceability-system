@@ -51,7 +51,9 @@ export function ChatAlerts() {
       if (AppState.currentState !== "active") return;
       let unread: number;
       try {
-        unread = (await getChatSummary()).unread;
+        // A muted chat's messages wait in the chat without an alert.
+        const summary = await getChatSummary();
+        unread = summary.loud ?? summary.unread;
       } catch {
         return;
       }

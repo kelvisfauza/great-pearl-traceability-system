@@ -224,3 +224,17 @@ export function deleteProblem(message: { sender_id: string | null; systemLine: b
 export function replyPreview(type: string, content: string, fileName?: string | null, mime?: string | null): string {
   return messageText(type, content, fileName, mime).replace(/\s+/g, " ").trim().slice(0, 120);
 }
+
+// ---- Clearing a chat ----
+
+/** A cleared chat hides, for the person who cleared it only, every message saved up to that moment; later ones show. */
+export function afterClear(createdAt: string, clearedAt: string | null | undefined): boolean {
+  if (!clearedAt) return true;
+  const cleared = Date.parse(clearedAt);
+  return !Number.isFinite(cleared) || Date.parse(createdAt) > cleared;
+}
+
+/** The pattern a chat search looks for: the typed words anywhere in a message, with the pattern signs taken literally. */
+export function searchPattern(text: string): string {
+  return `%${text.trim().replace(/[\\%_]/g, (sign) => `\\${sign}`)}%`;
+}

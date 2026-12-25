@@ -763,6 +763,44 @@
       }
     },
     {
+      "name": "clearChat",
+      "method": "DELETE",
+      "path": "/api/public/chat-info",
+      "file": "src/routes/api/public/chat-info.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "confirmClearance",
       "method": "POST",
       "path": "/api/public/clearance-confirmation",
@@ -2412,6 +2450,9 @@
                       "type": "null"
                     }
                   ]
+                },
+                "muted": {
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -2435,6 +2476,135 @@
       }
     },
     {
+      "name": "getChatInfo",
+      "method": "GET",
+      "path": "/api/public/chat-info",
+      "file": "src/routes/api/public/chat-info.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "group": {
+            "type": "boolean"
+          },
+          "otherUserId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "photo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "online": {
+            "type": "boolean"
+          },
+          "position": {
+            "type": "string"
+          },
+          "department": {
+            "type": "string"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "photo": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "position": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "userId",
+                "name",
+                "photo",
+                "position"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "muted": {
+            "type": "boolean"
+          },
+          "media": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "group",
+          "otherUserId",
+          "photo",
+          "status",
+          "online",
+          "position",
+          "department",
+          "members",
+          "muted",
+          "media"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getChatSummary",
       "method": "GET",
       "path": "/api/public/chat-summary",
@@ -2446,6 +2616,9 @@
         "type": "object",
         "properties": {
           "unread": {
+            "type": "number"
+          },
+          "loud": {
             "type": "number"
           }
         },
@@ -10638,6 +10811,100 @@
       }
     },
     {
+      "name": "listChatMedia",
+      "method": "GET",
+      "path": "/api/public/chat-media",
+      "file": "src/routes/api/public/chat-media.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "image": {
+                  "type": "boolean"
+                },
+                "audio": {
+                  "type": "boolean"
+                },
+                "size": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "seconds": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                },
+                "mine": {
+                  "type": "boolean"
+                },
+                "sender": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "image",
+                "audio",
+                "size",
+                "seconds",
+                "at",
+                "mine",
+                "sender"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "listChatPeople",
       "method": "GET",
       "path": "/api/public/chat-people",
@@ -12231,6 +12498,52 @@
         "required": [
           "ok",
           "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "muteChat",
+      "method": "POST",
+      "path": "/api/public/chat-info",
+      "file": "src/routes/api/public/chat-info.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "muted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "muted"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "muted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "message",
+          "muted"
         ],
         "additionalProperties": false
       }
@@ -13935,6 +14248,80 @@
           "message",
           "needsAgreement",
           "control"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "searchChat",
+      "method": "GET",
+      "path": "/api/public/chat-search",
+      "file": "src/routes/api/public/chat-search.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "matches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "mine": {
+                  "type": "boolean"
+                },
+                "sender": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                }
+              },
+              "required": [
+                "id",
+                "mine",
+                "sender",
+                "text",
+                "at"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "more": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "matches",
+          "more"
         ],
         "additionalProperties": false
       }
@@ -16105,7 +16492,7 @@
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/approval-prompt.ts": "sha256:41122dcd828cf90d90891c4be1049845ede090a6bf8d320d1987701564ef794a",
     "src/lib/api-schemas/approvals.ts": "sha256:afd91e7a87e4fd0e525d99c447fef6ad7c6566b87325496d4f38f0d4a9f676bc",
-    "src/lib/api-schemas/chat.ts": "sha256:e40bcf113509b548718f69f92d85b1b9e397fcae8668e9a9f59849108def1388",
+    "src/lib/api-schemas/chat.ts": "sha256:8d5871eb3b27b4c175978ac0924b67d966c13f68800ecf7dc010430f80df26fa",
     "src/lib/api-schemas/christmas-gifts.ts": "sha256:ea5a2b57676523153ec7e49417554ea55f7d1cc4aefaac66af1b857b84a3d950",
     "src/lib/api-schemas/dashboard.ts": "sha256:96fa2ca1c3c5cc29186cd20313c5f6dfe455daef79369142a555699929d3cdc6",
     "src/lib/api-schemas/dispatch.ts": "sha256:0a9df3bb04f7f13b1cac7243f2f696885e9cff173bac46899f1c73bb46901c32",
@@ -16222,12 +16609,12 @@
     "src/lib/settings.server.ts": "sha256:78843600227d4e4e91a4bfe4e9ccc4dc3ffeed83c73bb5e0cb76b801e2582390",
     "src/lib/settingsControls.ts": "sha256:b0feb857cb75bb2541508f791be2ea4945b0d7b3e984310104692867fbafb2ae",
     "src/lib/settingsList.ts": "sha256:3f326eb124703a334f92a30ee91b4c11892da1a24a135244b37e03cb5857a756",
-    "src/lib/staff-chat.server.ts": "sha256:0c5b99885c9e316f0b3ea9d6d87d47349ca0461a0db7da46baca1eb94959561c",
+    "src/lib/staff-chat.server.ts": "sha256:300e4ec1b8aec949e883f9ee745ef3d6296da68fdfa57e8501eb1c8a45345d02",
     "src/lib/staff-home.server.ts": "sha256:28a287cdd8d9ef9d16a3b757dccc4fd4aa9ed52fd68b8313cb85ce1ecb5f2382",
     "src/lib/staff-photos.server.ts": "sha256:039552493e44751d39f5730cfbf633510cba0cfd4cd51ee8b735c2a8b6e0d449",
     "src/lib/staff-session.server.ts": "sha256:fda8b8bb29efe057df41ad37b9c35b0f360a700b9139722f8e4f4eab1667ff8b",
     "src/lib/staffAccess.ts": "sha256:781a8b5ecb7f1effaf696d8827875ce79591d9bcaca7ce0b8d836ccc56c83070",
-    "src/lib/staffChat.ts": "sha256:6e263e0ab8d0e504738a03a0c0686df0e521e9b90931b8ad6d552a4fd49db235",
+    "src/lib/staffChat.ts": "sha256:6e09c151a7285e3729587985460e6c941b73eb7e54c5a8aef12775f897f73ec6",
     "src/lib/staffHome.ts": "sha256:415f52f2f0bfd42168c25d0475e84a0090c5f55c04f260fbbe91c99f0650ef56",
     "src/lib/staffMenu.ts": "sha256:3afa1807eeb8f31e227dde14da62e27fce600244e87914345959a1f7761a1df6",
     "src/lib/staffPhoto.ts": "sha256:360204ad48b21b6b2a4f9e1a4ac582106b2dbf8a5a6efa7cc416afdc46393e9c",
@@ -16264,8 +16651,11 @@
     "src/routes/api/public/call-state.ts": "sha256:0af143f7b1957091273d73f020fab6326344eed3864852b95970d1354b8e24a7",
     "src/routes/api/public/calls.ts": "sha256:561741b00a771d146c4a8d9d9d3dbcc22e49c6e2a76ce437160ad0de763f1436",
     "src/routes/api/public/chat-attachment.ts": "sha256:0ea96933bd3a848ff5ff2870bb3e830f742cc74c5efbad00c6dd314539113c70",
+    "src/routes/api/public/chat-info.ts": "sha256:2a98d3deb9643e679c8042d411e9aee361219240bd3b1095c343e9d82e965d50",
+    "src/routes/api/public/chat-media.ts": "sha256:e2300e86a9bf35f8c2b032f2f772663b415756a91715b365aa093c37c593db68",
     "src/routes/api/public/chat-message.ts": "sha256:ec31679da8d942887fac179e97c2560fc30255a905cda6e65ac21227003cc6e4",
     "src/routes/api/public/chat-people.ts": "sha256:506268b8bc60b2d575b4fa0dff7a4c008e00a4596c3fd7ac1b1d2de581abec37",
+    "src/routes/api/public/chat-search.ts": "sha256:7be6c18d4927dd502ca587bddad1cb36103d22e32322c6f89427fc818444a43b",
     "src/routes/api/public/chat-summary.ts": "sha256:1c0c740bbbf18b47c7396c3498a38ec479a9031bf9ee1f0463a4a15199789473",
     "src/routes/api/public/chat-thread.ts": "sha256:5316409f45906ac127a0b4bd005ece61ecd5c27129905ebd35b3a6ac3dbf786e",
     "src/routes/api/public/chat.ts": "sha256:9c9310d9c7d7341479b37c0e114801f53bbc44150e66a82472cded011d531763",

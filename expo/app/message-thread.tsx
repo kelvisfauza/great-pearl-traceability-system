@@ -383,30 +383,36 @@ export default function MessageThreadScreen() {
             label="Back to chats"
             onPress={() => router.back()}
           />
-          <Avatar
-            name={title}
-            photo={thread?.photo ?? null}
-            online={thread?.online === true}
-            size={40}
-          />
-          <View className="ml-stack flex-1">
-            <Text
-              accessibilityRole="header"
-              numberOfLines={1}
-              className="font-body-semibold"
-            >
-              {title}
-            </Text>
-            {thread?.status ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${title}${thread?.status ? `, ${thread.status}` : ""}. Open chat details`}
+            onPress={() => router.push({ pathname: "/chat-info", params: { id, title } })}
+            className="min-h-[44px] flex-1 flex-row items-center active:opacity-60"
+          >
+            <Avatar
+              name={title}
+              photo={thread?.photo ?? null}
+              online={thread?.online === true}
+              size={40}
+            />
+            <View className="ml-stack flex-1">
               <Text
                 numberOfLines={1}
-                variant="caption"
-                className={thread.online ? "text-xs text-primary" : "text-xs"}
+                className="font-body-semibold"
               >
-                {thread.status}
+                {title}
               </Text>
-            ) : null}
-          </View>
+              {thread?.status ? (
+                <Text
+                  numberOfLines={1}
+                  variant="caption"
+                  className={thread.online ? "text-xs text-primary" : "text-xs"}
+                >
+                  {thread.status}
+                </Text>
+              ) : null}
+            </View>
+          </Pressable>
           {other ? (
             <>
               <IconButton

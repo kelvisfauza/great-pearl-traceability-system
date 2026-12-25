@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { callFinish, callLogLabel, callLogOutcome, callSeconds, callStateLabel, conversationTitle, messageProblem, messageText, MESSAGE_MAX, ATTACHMENT_MAX_BYTES, attachmentPath, attachmentPathOf, attachmentProblem, groupCallProblem, GROUP_CALL_LIMIT, lastSeenLabel, withAway, deleteProblem, isReaction, reactionSummary, replyPreview } from "./staffChat";
+import { callFinish, callLogLabel, callLogOutcome, callSeconds, callStateLabel, conversationTitle, messageProblem, messageText, MESSAGE_MAX, ATTACHMENT_MAX_BYTES, attachmentPath, attachmentPathOf, attachmentProblem, groupCallProblem, GROUP_CALL_LIMIT, lastSeenLabel, withAway, deleteProblem, isReaction, reactionSummary, replyPreview, afterClear, searchPattern } from "./staffChat";
 
 const call = (over: Partial<{ status: string; answered_at: string | null; ended_at: string | null }> = {}) => ({ caller_id: "me", callee_id: "alex", status: "ringing", answered_at: null, ended_at: null, ...over });
 
@@ -134,5 +134,21 @@ describe("replies, reactions, deleting and voice notes", () => {
     expect(messageText("file", "https://x/…", "voice-1.m4a", "audio/mp4")).toBe("Voice message");
     expect(replyPreview("text", "  Lot 14\n is ready ")).toBe("Lot 14 is ready");
     expect(replyPreview("image", "https://x/…")).toBe("Photo");
+  });
+});
+
+describe("clearing a chat", () => {
+  it("hides what was saved up to the moment it was cleared and shows what came after", () => {
+    const cleared = "2026-12-25T08:00:00.000Z";
+    expect(afterClear("2026-12-25T07:59:59.000Z", cleared)).toBe(false);
+    expect(afterClear("2026-12-25T08:00:00.000Z", cleared)).toBe(false);
+    expect(afterClear("2026-12-25T08:00:01.000Z", cleared)).toBe(true);
+  });
+  it("shows everything in a chat that was never cleared", () => {
+    expect(afterClear("2020-01-01T00:00:00.000Z", null)).toBe(true);
+    expect(afterClear("2020-01-01T00:00:00.000Z", undefined)).toBe(true);
+  });
+  it("searches for the typed words as they are", () => {
+    expect(searchPattern("  100% sure_ ")).toBe("%100\\% sure\\_%");
   });
 });

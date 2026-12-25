@@ -148,8 +148,11 @@ import { Route as ApiPublicCallStateRouteImport } from './routes/api/public/call
 import { Route as ApiPublicCallsRouteImport } from './routes/api/public/calls'
 import { Route as ApiPublicChatRouteImport } from './routes/api/public/chat'
 import { Route as ApiPublicChatAttachmentRouteImport } from './routes/api/public/chat-attachment'
+import { Route as ApiPublicChatInfoRouteImport } from './routes/api/public/chat-info'
+import { Route as ApiPublicChatMediaRouteImport } from './routes/api/public/chat-media'
 import { Route as ApiPublicChatMessageRouteImport } from './routes/api/public/chat-message'
 import { Route as ApiPublicChatPeopleRouteImport } from './routes/api/public/chat-people'
+import { Route as ApiPublicChatSearchRouteImport } from './routes/api/public/chat-search'
 import { Route as ApiPublicChatSummaryRouteImport } from './routes/api/public/chat-summary'
 import { Route as ApiPublicChatThreadRouteImport } from './routes/api/public/chat-thread'
 import { Route as ApiPublicChristmasGiftDecisionRouteImport } from './routes/api/public/christmas-gift-decision'
@@ -957,6 +960,16 @@ const ApiPublicChatAttachmentRoute = ApiPublicChatAttachmentRouteImport.update({
   path: '/api/public/chat-attachment',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicChatInfoRoute = ApiPublicChatInfoRouteImport.update({
+  id: '/api/public/chat-info',
+  path: '/api/public/chat-info',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicChatMediaRoute = ApiPublicChatMediaRouteImport.update({
+  id: '/api/public/chat-media',
+  path: '/api/public/chat-media',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicChatMessageRoute = ApiPublicChatMessageRouteImport.update({
   id: '/api/public/chat-message',
   path: '/api/public/chat-message',
@@ -965,6 +978,11 @@ const ApiPublicChatMessageRoute = ApiPublicChatMessageRouteImport.update({
 const ApiPublicChatPeopleRoute = ApiPublicChatPeopleRouteImport.update({
   id: '/api/public/chat-people',
   path: '/api/public/chat-people',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicChatSearchRoute = ApiPublicChatSearchRouteImport.update({
+  id: '/api/public/chat-search',
+  path: '/api/public/chat-search',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicChatSummaryRoute = ApiPublicChatSummaryRouteImport.update({
@@ -1685,8 +1703,11 @@ export interface FileRoutesByFullPath {
   '/api/public/calls': typeof ApiPublicCallsRoute
   '/api/public/chat': typeof ApiPublicChatRoute
   '/api/public/chat-attachment': typeof ApiPublicChatAttachmentRoute
+  '/api/public/chat-info': typeof ApiPublicChatInfoRoute
+  '/api/public/chat-media': typeof ApiPublicChatMediaRoute
   '/api/public/chat-message': typeof ApiPublicChatMessageRoute
   '/api/public/chat-people': typeof ApiPublicChatPeopleRoute
+  '/api/public/chat-search': typeof ApiPublicChatSearchRoute
   '/api/public/chat-summary': typeof ApiPublicChatSummaryRoute
   '/api/public/chat-thread': typeof ApiPublicChatThreadRoute
   '/api/public/christmas-gift-decision': typeof ApiPublicChristmasGiftDecisionRoute
@@ -1938,8 +1959,11 @@ export interface FileRoutesByTo {
   '/api/public/calls': typeof ApiPublicCallsRoute
   '/api/public/chat': typeof ApiPublicChatRoute
   '/api/public/chat-attachment': typeof ApiPublicChatAttachmentRoute
+  '/api/public/chat-info': typeof ApiPublicChatInfoRoute
+  '/api/public/chat-media': typeof ApiPublicChatMediaRoute
   '/api/public/chat-message': typeof ApiPublicChatMessageRoute
   '/api/public/chat-people': typeof ApiPublicChatPeopleRoute
+  '/api/public/chat-search': typeof ApiPublicChatSearchRoute
   '/api/public/chat-summary': typeof ApiPublicChatSummaryRoute
   '/api/public/chat-thread': typeof ApiPublicChatThreadRoute
   '/api/public/christmas-gift-decision': typeof ApiPublicChristmasGiftDecisionRoute
@@ -2192,8 +2216,11 @@ export interface FileRoutesById {
   '/api/public/calls': typeof ApiPublicCallsRoute
   '/api/public/chat': typeof ApiPublicChatRoute
   '/api/public/chat-attachment': typeof ApiPublicChatAttachmentRoute
+  '/api/public/chat-info': typeof ApiPublicChatInfoRoute
+  '/api/public/chat-media': typeof ApiPublicChatMediaRoute
   '/api/public/chat-message': typeof ApiPublicChatMessageRoute
   '/api/public/chat-people': typeof ApiPublicChatPeopleRoute
+  '/api/public/chat-search': typeof ApiPublicChatSearchRoute
   '/api/public/chat-summary': typeof ApiPublicChatSummaryRoute
   '/api/public/chat-thread': typeof ApiPublicChatThreadRoute
   '/api/public/christmas-gift-decision': typeof ApiPublicChristmasGiftDecisionRoute
@@ -2447,8 +2474,11 @@ export interface FileRouteTypes {
     | '/api/public/calls'
     | '/api/public/chat'
     | '/api/public/chat-attachment'
+    | '/api/public/chat-info'
+    | '/api/public/chat-media'
     | '/api/public/chat-message'
     | '/api/public/chat-people'
+    | '/api/public/chat-search'
     | '/api/public/chat-summary'
     | '/api/public/chat-thread'
     | '/api/public/christmas-gift-decision'
@@ -2700,8 +2730,11 @@ export interface FileRouteTypes {
     | '/api/public/calls'
     | '/api/public/chat'
     | '/api/public/chat-attachment'
+    | '/api/public/chat-info'
+    | '/api/public/chat-media'
     | '/api/public/chat-message'
     | '/api/public/chat-people'
+    | '/api/public/chat-search'
     | '/api/public/chat-summary'
     | '/api/public/chat-thread'
     | '/api/public/christmas-gift-decision'
@@ -2953,8 +2986,11 @@ export interface FileRouteTypes {
     | '/api/public/calls'
     | '/api/public/chat'
     | '/api/public/chat-attachment'
+    | '/api/public/chat-info'
+    | '/api/public/chat-media'
     | '/api/public/chat-message'
     | '/api/public/chat-people'
+    | '/api/public/chat-search'
     | '/api/public/chat-summary'
     | '/api/public/chat-thread'
     | '/api/public/christmas-gift-decision'
@@ -3207,8 +3243,11 @@ export interface RootRouteChildren {
   ApiPublicCallsRoute: typeof ApiPublicCallsRoute
   ApiPublicChatRoute: typeof ApiPublicChatRoute
   ApiPublicChatAttachmentRoute: typeof ApiPublicChatAttachmentRoute
+  ApiPublicChatInfoRoute: typeof ApiPublicChatInfoRoute
+  ApiPublicChatMediaRoute: typeof ApiPublicChatMediaRoute
   ApiPublicChatMessageRoute: typeof ApiPublicChatMessageRoute
   ApiPublicChatPeopleRoute: typeof ApiPublicChatPeopleRoute
+  ApiPublicChatSearchRoute: typeof ApiPublicChatSearchRoute
   ApiPublicChatSummaryRoute: typeof ApiPublicChatSummaryRoute
   ApiPublicChatThreadRoute: typeof ApiPublicChatThreadRoute
   ApiPublicChristmasGiftDecisionRoute: typeof ApiPublicChristmasGiftDecisionRoute
@@ -4292,6 +4331,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicChatAttachmentRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/chat-info': {
+      id: '/api/public/chat-info'
+      path: '/api/public/chat-info'
+      fullPath: '/api/public/chat-info'
+      preLoaderRoute: typeof ApiPublicChatInfoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/chat-media': {
+      id: '/api/public/chat-media'
+      path: '/api/public/chat-media'
+      fullPath: '/api/public/chat-media'
+      preLoaderRoute: typeof ApiPublicChatMediaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/chat-message': {
       id: '/api/public/chat-message'
       path: '/api/public/chat-message'
@@ -4304,6 +4357,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/chat-people'
       fullPath: '/api/public/chat-people'
       preLoaderRoute: typeof ApiPublicChatPeopleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/chat-search': {
+      id: '/api/public/chat-search'
+      path: '/api/public/chat-search'
+      fullPath: '/api/public/chat-search'
+      preLoaderRoute: typeof ApiPublicChatSearchRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/chat-summary': {
@@ -5266,8 +5326,11 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicCallsRoute: ApiPublicCallsRoute,
   ApiPublicChatRoute: ApiPublicChatRoute,
   ApiPublicChatAttachmentRoute: ApiPublicChatAttachmentRoute,
+  ApiPublicChatInfoRoute: ApiPublicChatInfoRoute,
+  ApiPublicChatMediaRoute: ApiPublicChatMediaRoute,
   ApiPublicChatMessageRoute: ApiPublicChatMessageRoute,
   ApiPublicChatPeopleRoute: ApiPublicChatPeopleRoute,
+  ApiPublicChatSearchRoute: ApiPublicChatSearchRoute,
   ApiPublicChatSummaryRoute: ApiPublicChatSummaryRoute,
   ApiPublicChatThreadRoute: ApiPublicChatThreadRoute,
   ApiPublicChristmasGiftDecisionRoute: ApiPublicChristmasGiftDecisionRoute,

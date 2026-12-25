@@ -15,6 +15,11 @@ import type {
   CallServersOutput,
   CallStateOutput,
   ChatDeskOutput,
+  ChatInfoOutput,
+  ChatMediaOutput,
+  ChatMuteOutput,
+  ChatSearchOutput,
+  ClearChatOutput,
   ChatPeopleOutput,
   ChatThreadOutput,
   DeleteMessageOutput,
@@ -39,6 +44,8 @@ import {
   callLogOutcome,
   callSeconds,
   callStateLabel,
+  afterClear,
+  searchPattern,
   attachmentPath,
   attachmentPathOf,
   attachmentProblem,
@@ -150,15 +157,44 @@ async function myConversationIds(supabase: Client, userId: string): Promise<stri
   return [...new Set((data ?? []).map((row) => row.conversation_id).filter((id): id is string => !!id))];
 }
 
+type Choices = { muted: boolean; clearedAt: string | null };
+
+/** The caller's own choices for their chats (muted, cleared), by conversation. */
+async function chatChoices(supabase: Client, userId: string, only?: string): Promise<Map<string, Choices>> {
+  const query = supabase.from("chat_preferences").select("conversation_id, muted, cleared_at").eq("user_id", userId);
+  const { data, error } = await (only ? query.eq("conversation_id", only) : query);
+  if (error) throw error;
+  return new Map((data ?? []).map((row) => [row.conversation_id, { muted: row.muted, clearedAt: row.cleared_at }]));
+}
+
+/** The people who have not muted this chat. Read with the server's own key; a failed read mutes nobody. */
+async function notMuted(conversationId: string, people: string[]): Promise<string[]> {
+  if (people.length === 0) return people;
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await supabaseAdmin.from("chat_preferences").select("user_id").eq("conversation_id", conversationId).eq("muted", true).in("user_id", people);
+    if (error) return people;
+    const quiet = new Set((data ?? []).map((row) => row.user_id));
+    return people.filter((person) => !quiet.has(person));
+  } catch {
+    return people;
+  }
+}
+
 /** How many messages from other people the caller has not read. */
-export async function chatSummary(supabase: Client, userId: string): Promise<{ unread: number }> {
+export async function chatSummary(supabase: Client, userId: string): Promise<{ unread: number; loud?: number }> {
   // The open app asks for this every minute, which is what keeps the person shown as online.
   await markSeen(supabase, userId).catch(() => undefined);
   const ids = await myConversationIds(supabase, userId);
-  if (ids.length === 0) return { unread: 0 };
-  const { count, error } = await supabase.from("messages").select("id", { count: "exact", head: true }).in("conversation_id", ids).neq("sender_id", userId).is("read_at", null);
+  if (ids.length === 0) return { unread: 0, loud: 0 };
+  const [{ data, error }, choices] = await Promise.all([
+    supabase.from("messages").select("conversation_id").in("conversation_id", ids).neq("sender_id", userId).is("read_at", null).limit(5000),
+    // A failed read of the person's choices mutes nothing.
+    chatChoices(supabase, userId).catch(() => new Map<string, Choices>()),
+  ]);
   if (error) throw error;
-  return { unread: count ?? 0 };
+  const rows = data ?? [];
+  return { unread: rows.length, loud: rows.filter((row) => !choices.get(row.conversation_id ?? "")?.muted).length };
 }
 
 export async function chatDesk(supabase: Client, userId: string): Promise<z.infer<typeof ChatDeskOutput>> {
@@ -166,12 +202,13 @@ export async function chatDesk(supabase: Client, userId: string): Promise<z.infe
   const ids = await myConversationIds(supabase, userId);
   if (ids.length === 0) return { unread: 0, conversations: [] };
 
-  const [conversations, members, recent, unreadRows, hidden] = await Promise.all([
+  const [conversations, members, recent, unreadRows, hidden, choices] = await Promise.all([
     supabase.from("conversations").select("id, name, type, updated_at").in("id", ids),
     supabase.from("conversation_participants").select("conversation_id, user_id").in("conversation_id", ids),
     supabase.from("messages").select("id, conversation_id, sender_id, sender_name, content, type, created_at, metadata").in("conversation_id", ids).order("created_at", { ascending: false }).limit(1000),
     supabase.from("messages").select("conversation_id").in("conversation_id", ids).neq("sender_id", userId).is("read_at", null).limit(5000),
     hiddenIds(supabase, userId),
+    chatChoices(supabase, userId),
   ]);
   for (const result of [conversations, members, recent, unreadRows]) if (result.error) throw result.error;
 
@@ -180,14 +217,14 @@ export async function chatDesk(supabase: Client, userId: string): Promise<z.infe
 
   const newest = new Map<string, NonNullable<typeof recent.data>[number]>();
   // A message the reader deleted for themselves is never the line under a chat's name.
-  for (const row of recent.data ?? []) if (row.conversation_id && !hidden.has(row.id) && !newest.has(row.conversation_id)) newest.set(row.conversation_id, row);
+  for (const row of recent.data ?? []) if (row.conversation_id && !hidden.has(row.id) && !newest.has(row.conversation_id) && afterClear(row.created_at, choices.get(row.conversation_id)?.clearedAt)) newest.set(row.conversation_id, row);
   // A quiet conversation whose last message is older than the newest thousand is looked up on its own.
   if ((recent.data ?? []).length === 1000) {
     const quiet = ids.filter((id) => !newest.has(id));
     const found = await Promise.all(
       quiet.map((id) => supabase.from("messages").select("id, conversation_id, sender_id, sender_name, content, type, created_at, metadata").eq("conversation_id", id).order("created_at", { ascending: false }).limit(1)),
     );
-    for (const result of found) if (result.data?.[0]?.conversation_id) newest.set(result.data[0].conversation_id, result.data[0]);
+    for (const result of found) if (result.data?.[0]?.conversation_id && afterClear(result.data[0].created_at, choices.get(result.data[0].conversation_id)?.clearedAt)) newest.set(result.data[0].conversation_id, result.data[0]);
   }
 
   const otherIds = memberRows.map((row) => row.user_id).filter((id): id is string => !!id && id !== userId);
@@ -214,6 +251,7 @@ export async function chatDesk(supabase: Client, userId: string): Promise<z.infe
       preview: last ? `${from}${words}`.slice(0, 160) : "No messages yet",
       lastAt: last ? stamp(last.created_at) : null,
       unread: unread.get(row.id) ?? 0,
+      muted: choices.get(row.id)?.muted ?? false,
       online: !group && people.some((member) => member.user_id !== userId && seen.get(member.user_id ?? "")?.online),
       photo: group ? null : (photoOf.get(people.find((member) => member.user_id !== userId)?.user_id ?? "") ?? null),
       sort: last ? Date.parse(last.created_at) : Date.parse(row.updated_at),
@@ -315,13 +353,17 @@ async function conversationFor(supabase: Client, userId: string, id: string) {
 export async function chatThread(supabase: Client, userId: string, id: string): Promise<z.infer<typeof ChatThreadOutput>> {
   // The checks and the messages are asked for together: a chat is opened and refreshed often, so every wait counts.
   // Nothing is returned unless the account and membership checks pass; the messages read is itself limited to members.
-  const [, { conversation, people }, { data, error }] = await Promise.all([
+  const [, { conversation, people }, choices, { data, error }] = await Promise.all([
     requireActiveStaff(supabase, userId),
     conversationFor(supabase, userId, id),
+    chatChoices(supabase, userId, id),
     supabase.from("messages").select(MESSAGE_COLUMNS).eq("conversation_id", id).order("created_at", { ascending: false }).limit(THREAD_SIZE + 1),
   ]);
   if (error) throw error;
-  const read = (data ?? []).slice(0, THREAD_SIZE).reverse();
+  // A chat the reader cleared starts again from that moment.
+  const clearedAt = choices.get(id)?.clearedAt ?? null;
+  const kept = (data ?? []).filter((row) => afterClear(row.created_at, clearedAt));
+  const read = kept.slice(0, THREAD_SIZE).reverse();
   const ids = read.map((row) => row.id);
   const [hidden, reactions] = await Promise.all([hiddenIds(supabase, userId, ids), reactionsOf(supabase, userId, ids)]);
   const rows = read.filter((row) => !hidden.has(row.id));
@@ -351,7 +393,7 @@ export async function chatThread(supabase: Client, userId: string, id: string): 
     group,
     otherUserId: !group && others.length === 1 ? (others[0] ?? null) : null,
     messages: rows.map((row) => toMessage(row, userId, nameOf, { quoted, reactions })),
-    older: (data ?? []).length > THREAD_SIZE,
+    older: kept.length > THREAD_SIZE,
   };
 }
 
@@ -374,10 +416,12 @@ async function textFirstUnread(supabase: Client, conversationId: string, sent: {
  * They run together, not one after another, so the sender waits for the slowest of them only; none can fail the send.
  */
 async function afterMessage(supabase: Client, conversationId: string, saved: { id: string; created_at: string }, senderName: string, others: string[], words: string) {
+  // Someone who muted this chat gets no text and no alert; the message still waits for them in the chat.
+  const loud = await notMuted(conversationId, others);
   await Promise.allSettled([
-    textFirstUnread(supabase, conversationId, saved, senderName, others),
+    textFirstUnread(supabase, conversationId, saved, senderName, loud),
     supabase.from("conversations").update({ updated_at: new Date().toISOString() }).eq("id", conversationId),
-    pushToPeople(others, { kind: "message", conversationId, from: senderName, text: words }),
+    pushToPeople(loud, { kind: "message", conversationId, from: senderName, text: words }),
   ]);
 }
 
@@ -588,6 +632,108 @@ export async function deleteChatMessage(supabase: Client, userId: string, entry:
   const path = message.type === "image" || message.type === "file" ? attachmentPathOf(message.content) : null;
   if (path?.startsWith(`${userId}/`)) await supabase.storage.from(ATTACHMENTS).remove([path]).catch(() => null);
   return { ok: true, message: "Deleted for everyone." };
+}
+
+// ---- Chat details ----
+
+/** Who a chat is with, the caller's own choices for it, and how many files it holds. */
+export async function chatInfo(supabase: Client, userId: string, id: string): Promise<z.infer<typeof ChatInfoOutput>> {
+  const [, { conversation, people }, choices, staff, files] = await Promise.all([
+    requireActiveStaff(supabase, userId),
+    conversationFor(supabase, userId, id),
+    chatChoices(supabase, userId, id),
+    directory(supabase).catch((): Person[] => []),
+    mediaRows(supabase, userId, id),
+  ]);
+  const others = people.filter((person) => person !== userId);
+  const group = conversation.type === "group";
+  const [nameOf, seenBy, photoOf] = await Promise.all([names(supabase, people), group ? null : presence(supabase, others), staffPhotos(supabase, others)]);
+  const staffOf = new Map(staff.map((person) => [person.userId, person]));
+  const nameFor = (person: string) => nameOf.get(person) ?? staffOf.get(person)?.name ?? "Colleague";
+  const one = !group && others.length === 1 ? (others[0] ?? null) : null;
+  const seen = seenBy?.get(others[0] ?? "") ?? null;
+  return {
+    id,
+    title: conversationTitle(conversation.type, conversation.name, others.map(nameFor)),
+    group,
+    otherUserId: one,
+    photo: group ? null : (photoOf.get(others[0] ?? "") ?? null),
+    status: group ? `${people.length} members` : (seen?.label ?? "last seen a while ago"),
+    online: seen?.online ?? false,
+    position: one ? (staffOf.get(one)?.position ?? "") : "",
+    department: one ? (staffOf.get(one)?.department ?? "") : "",
+    members: others.map((person) => ({ userId: person, name: nameFor(person), photo: photoOf.get(person) ?? null, position: staffOf.get(person)?.position ?? "" })),
+    muted: choices.get(id)?.muted ?? false,
+    media: files.length,
+  };
+}
+
+const MEDIA_SIZE = 200;
+
+/** The photos, documents and voice notes the caller can still see in a chat, newest first. */
+async function mediaRows(supabase: Client, userId: string, id: string): Promise<MessageRow[]> {
+  const [choices, { data, error }] = await Promise.all([
+    chatChoices(supabase, userId, id),
+    supabase.from("messages").select(MESSAGE_COLUMNS).eq("conversation_id", id).in("type", ["image", "file"]).order("created_at", { ascending: false }).limit(MEDIA_SIZE),
+  ]);
+  if (error) throw error;
+  const rows = (data ?? []).filter((row) => afterClear(row.created_at, choices.get(id)?.clearedAt));
+  const hidden = await hiddenIds(supabase, userId, rows.map((row) => row.id));
+  return rows.filter((row) => !hidden.has(row.id));
+}
+
+export async function chatMedia(supabase: Client, userId: string, id: string): Promise<z.infer<typeof ChatMediaOutput>> {
+  const [, { people }] = await Promise.all([requireActiveStaff(supabase, userId), conversationFor(supabase, userId, id)]);
+  const [rows, nameOf] = await Promise.all([mediaRows(supabase, userId, id), names(supabase, people)]);
+  return {
+    items: rows.map((row) => {
+      const message = toMessage(row, userId, nameOf);
+      const file = message.attachment;
+      return { id: row.id, name: file?.name ?? "Document", image: file?.image ?? false, audio: file?.audio ?? false, size: file?.size ?? null, seconds: file?.seconds ?? null, at: message.at, mine: message.mine, sender: message.sender };
+    }),
+  };
+}
+
+/** Turns a chat's alerts off or on for the caller only. Calls still ring. */
+export async function muteChat(supabase: Client, userId: string, entry: { id: string; muted: boolean }): Promise<z.infer<typeof ChatMuteOutput>> {
+  await Promise.all([requireActiveStaff(supabase, userId), conversationFor(supabase, userId, entry.id)]);
+  const { error } = await supabase.from("chat_preferences").upsert({ conversation_id: entry.id, user_id: userId, muted: entry.muted, updated_at: new Date().toISOString() }, { onConflict: "conversation_id,user_id" });
+  if (error) throw error;
+  return { ok: true, message: entry.muted ? "Muted." : "Alerts are on.", muted: entry.muted };
+}
+
+/** Empties a chat for the caller only: everything saved so far leaves their view and stays for the others. */
+export async function clearChat(supabase: Client, userId: string, id: string): Promise<z.infer<typeof ClearChatOutput>> {
+  await Promise.all([requireActiveStaff(supabase, userId), conversationFor(supabase, userId, id)]);
+  const now = new Date().toISOString();
+  const { error } = await supabase.from("chat_preferences").upsert({ conversation_id: id, user_id: userId, cleared_at: now, updated_at: now }, { onConflict: "conversation_id,user_id" });
+  if (error) throw error;
+  // What was cleared no longer counts as waiting to be read.
+  await supabase.from("messages").update({ read_at: now }).eq("conversation_id", id).neq("sender_id", userId).is("read_at", null);
+  return { ok: true, message: "Chat cleared for you." };
+}
+
+const SEARCH_SIZE = 50;
+
+/** Written messages in one chat that contain the typed words, newest first, leaving out what the caller cleared or deleted. */
+export async function searchChat(supabase: Client, userId: string, entry: { id: string; text: string }): Promise<z.infer<typeof ChatSearchOutput>> {
+  const [, { people }, choices, { data, error }] = await Promise.all([
+    requireActiveStaff(supabase, userId),
+    conversationFor(supabase, userId, entry.id),
+    chatChoices(supabase, userId, entry.id),
+    supabase.from("messages").select(MESSAGE_COLUMNS).eq("conversation_id", entry.id).eq("type", "text").ilike("content", searchPattern(entry.text)).order("created_at", { ascending: false }).limit(SEARCH_SIZE + 1),
+  ]);
+  if (error) throw error;
+  const found = (data ?? []).filter((row) => row.sender_name !== CALL_NOTE && afterClear(row.created_at, choices.get(entry.id)?.clearedAt));
+  const [hidden, nameOf] = await Promise.all([hiddenIds(supabase, userId, found.map((row) => row.id)), names(supabase, people)]);
+  const rows = found.filter((row) => !hidden.has(row.id)).slice(0, SEARCH_SIZE);
+  return {
+    matches: rows.map((row) => {
+      const message = toMessage(row, userId, nameOf);
+      return { id: message.id, mine: message.mine, sender: message.sender, text: message.text, at: message.at };
+    }),
+    more: (data ?? []).length > SEARCH_SIZE,
+  };
 }
 
 // ---- Calls ----

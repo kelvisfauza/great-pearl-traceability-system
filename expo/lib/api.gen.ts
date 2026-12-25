@@ -220,6 +220,17 @@ export function checkStaffSession(input: CheckStaffSessionInput): Promise<CheckS
   return api.post<CheckStaffSessionOutput>(`/api/public/staff-session`, input).then((data) => _knownEnums(data, {"props":{"access":{"enum":["granted","code_required","disabled","no_staff_record","device_blocked"]}}}) as CheckStaffSessionOutput);
 }
 
+export interface ClearChatInput {
+  id: string;
+}
+export interface ClearChatOutput {
+  ok: boolean;
+  message: string;
+}
+export function clearChat(input: ClearChatInput): Promise<ClearChatOutput> {
+  return api.delete<ClearChatOutput>(`/api/public/chat-info` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface ConfirmClearanceInput {
   id: string;
   basis: "contract" | "spot";
@@ -599,14 +610,42 @@ export interface GetChatDeskOutput {
     unread: number;
     online?: boolean;
     photo?: string | null;
+    muted?: boolean;
   }[];
 }
 export function getChatDesk(): Promise<GetChatDeskOutput> {
   return api.get<GetChatDeskOutput>(`/api/public/chat`);
 }
 
+export interface GetChatInfoInput {
+  id: string;
+}
+export interface GetChatInfoOutput {
+  id: string;
+  title: string;
+  group: boolean;
+  otherUserId: string | null;
+  photo: string | null;
+  status: string;
+  online: boolean;
+  position: string;
+  department: string;
+  members: {
+    userId: string;
+    name: string;
+    photo: string | null;
+    position: string;
+  }[];
+  muted: boolean;
+  media: number;
+}
+export function getChatInfo(input: GetChatInfoInput): Promise<GetChatInfoOutput> {
+  return api.get<GetChatInfoOutput>(`/api/public/chat-info` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface GetChatSummaryOutput {
   unread: number;
+  loud?: number;
 }
 export function getChatSummary(): Promise<GetChatSummaryOutput> {
   return api.get<GetChatSummaryOutput>(`/api/public/chat-summary`);
@@ -2230,6 +2269,26 @@ export function listAssessmentApprovals(): Promise<ListAssessmentApprovalsOutput
   return api.get<ListAssessmentApprovalsOutput>(`/api/public/quality-approvals`);
 }
 
+export interface ListChatMediaInput {
+  id: string;
+}
+export interface ListChatMediaOutput {
+  items: {
+    id: string;
+    name: string;
+    image: boolean;
+    audio: boolean;
+    size: number | null;
+    seconds: number | null;
+    at: string;
+    mine: boolean;
+    sender: string;
+  }[];
+}
+export function listChatMedia(input: ListChatMediaInput): Promise<ListChatMediaOutput> {
+  return api.get<ListChatMediaOutput>(`/api/public/chat-media` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface ListChatPeopleInput {
   search?: string;
 }
@@ -2558,6 +2617,19 @@ export interface MoveTreasuryFundsOutput {
 }
 export function moveTreasuryFunds(input: MoveTreasuryFundsInput): Promise<MoveTreasuryFundsOutput> {
   return api.post<MoveTreasuryFundsOutput>(`/api/public/treasury-move`, input);
+}
+
+export interface MuteChatInput {
+  id: string;
+  muted: boolean;
+}
+export interface MuteChatOutput {
+  ok: boolean;
+  message: string;
+  muted: boolean;
+}
+export function muteChat(input: MuteChatInput): Promise<MuteChatOutput> {
+  return api.post<MuteChatOutput>(`/api/public/chat-info`, input);
 }
 
 export interface NotifySamplingOrderInput {
@@ -2959,6 +3031,24 @@ export interface SaveSettingsControlOutput {
 }
 export function saveSettingsControl(input: SaveSettingsControlInput): Promise<SaveSettingsControlOutput> {
   return api.post<SaveSettingsControlOutput>(`/api/public/settings-control`, input).then((data) => _knownEnums(data, {"props":{"control":{"props":{"sections":{"items":{"props":{"fields":{"items":{"props":{"kind":{"enum":["switch","number","text","time","lines","notes"]}}}}}}}}}}}) as SaveSettingsControlOutput);
+}
+
+export interface SearchChatInput {
+  id: string;
+  text: string;
+}
+export interface SearchChatOutput {
+  matches: {
+    id: string;
+    mine: boolean;
+    sender: string;
+    text: string;
+    at: string;
+  }[];
+  more: boolean;
+}
+export function searchChat(input: SearchChatInput): Promise<SearchChatOutput> {
+  return api.get<SearchChatOutput>(`/api/public/chat-search` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface SendApprovalToPhoneInput {

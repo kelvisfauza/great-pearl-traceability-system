@@ -1918,6 +1918,46 @@ export type Database = {
           },
         ]
       }
+      chat_preferences: {
+        Row: {
+          cleared_at: string | null
+          conversation_id: string
+          muted: boolean
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cleared_at?: string | null
+          conversation_id: string
+          muted?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          cleared_at?: string | null
+          conversation_id?: string
+          muted?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_preferences_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversation_list_view"
+            referencedColumns: ["conversation_id"]
+          },
+          {
+            foreignKeyName: "chat_preferences_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cheques: {
         Row: {
           amount: number

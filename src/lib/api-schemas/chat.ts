@@ -20,7 +20,8 @@ const Message = z.object({
   reactions: z.array(z.object({ emoji: z.string(), count: z.number(), mine: z.boolean() })).optional(),
 });
 
-export const ChatSummaryOutput = z.object({ unread: z.number() });
+// loud: the unread messages in chats the reader has not muted, which are the ones worth an alert.
+export const ChatSummaryOutput = z.object({ unread: z.number(), loud: z.number().optional() });
 
 export const ChatDeskOutput = z.object({
   unread: z.number(),
@@ -37,6 +38,8 @@ export const ChatDeskOutput = z.object({
       online: z.boolean().optional(),
       // The other person's profile photo in a private conversation.
       photo: z.string().nullable().optional(),
+      // The reader muted this chat: its new messages make no sound or alert.
+      muted: z.boolean().optional(),
     }),
   ),
 });
@@ -165,3 +168,37 @@ export const GroupCallOutput = z.object({
 });
 export const GroupCallStateOutput = z.object({ over: z.boolean(), people: z.array(z.object({ userId: z.uuid(), name: z.string(), joined: z.boolean() })) });
 export const LeaveGroupCallInput = z.object({ id: z.uuid(), outcome: z.enum(["left", "declined"]) });
+
+// ---- Chat details: who it is with, the reader's own choices, its files and a search ----
+
+export const ChatInfoOutput = z.object({
+  id: z.uuid(),
+  title: z.string(),
+  group: z.boolean(),
+  otherUserId: z.uuid().nullable(),
+  photo: z.string().nullable(),
+  // Online, away or last seen for one person; how many members for a group.
+  status: z.string(),
+  online: z.boolean(),
+  position: z.string(),
+  department: z.string(),
+  members: z.array(z.object({ userId: z.uuid(), name: z.string(), photo: z.string().nullable(), position: z.string() })),
+  // The reader's own choice: no alert or sound for new messages in this chat. Calls still ring.
+  muted: z.boolean(),
+  // How many photos, documents and voice notes the reader can still see in this chat.
+  media: z.number(),
+});
+export const ChatMuteInput = z.object({ id: z.uuid(), muted: z.boolean() });
+export const ChatMuteOutput = z.object({ ok: z.boolean(), message: z.string(), muted: z.boolean() });
+export const ClearChatOutput = z.object({ ok: z.boolean(), message: z.string() });
+
+export const ChatMediaOutput = z.object({
+  items: z.array(z.object({ id: z.string(), name: z.string(), image: z.boolean(), audio: z.boolean(), size: z.number().nullable(), seconds: z.number().nullable(), at: Stamp, mine: z.boolean(), sender: z.string() })),
+});
+
+export const ChatSearchInput = z.object({ id: z.uuid(), text: z.string().trim().min(2).max(80) });
+export const ChatSearchOutput = z.object({
+  matches: z.array(z.object({ id: z.string(), mine: z.boolean(), sender: z.string(), text: z.string(), at: Stamp })),
+  // True when more messages match than the ones listed.
+  more: z.boolean(),
+});

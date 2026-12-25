@@ -396,6 +396,11 @@ function ChatRow({
           >
             {conversation.preview}
           </Text>
+          {conversation.muted ? (
+            <Text accessibilityLabel="Muted" variant="caption" className="text-xs">
+              Muted
+            </Text>
+          ) : null}
           {unread ? (
             <View className="min-w-[24px] items-center rounded-full bg-primary px-2 py-[2px]">
               <Text className="text-xs font-body-semibold text-primary-foreground">
