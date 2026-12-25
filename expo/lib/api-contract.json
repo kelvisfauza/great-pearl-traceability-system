@@ -1526,6 +1526,94 @@
       }
     },
     {
+      "name": "createWalletOp",
+      "method": "POST",
+      "path": "/api/public/wallet-ops",
+      "file": "src/routes/api/public/wallet-ops.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "staffId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "credit",
+              "debit",
+              "transfer",
+              "withdraw"
+            ]
+          },
+          "amount": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 100000000
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 300
+          },
+          "toStaffId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "payout": {
+            "type": "string",
+            "enum": [
+              "mobile",
+              "cash"
+            ]
+          },
+          "allowOverdraft": {
+            "type": "boolean"
+          },
+          "confirm": {
+            "type": "string",
+            "enum": [
+              "now",
+              "second_admin",
+              "owner_code"
+            ]
+          }
+        },
+        "required": [
+          "staffId",
+          "kind",
+          "amount",
+          "reason",
+          "confirm"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "state": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "state",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "decideAssessmentApproval",
       "method": "POST",
       "path": "/api/public/quality-approvals",
@@ -1840,6 +1928,65 @@
         },
         "required": [
           "ok",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "decideWalletOp",
+      "method": "POST",
+      "path": "/api/public/wallet-ops-decide",
+      "file": "src/routes/api/public/wallet-ops-decide.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "code",
+              "reject"
+            ]
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 8
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "id",
+          "decision"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "state": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "state",
           "message"
         ],
         "additionalProperties": false
@@ -10884,6 +11031,245 @@
       }
     },
     {
+      "name": "getWalletOps",
+      "method": "GET",
+      "path": "/api/public/wallet-ops",
+      "file": "src/routes/api/public/wallet-ops.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "canRunNow": {
+            "type": "boolean"
+          },
+          "staff": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "walletAccount": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "phone": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "me": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "walletAccount",
+                "phone",
+                "me"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "waiting": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "person": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "fee": {
+                  "type": "number"
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "to": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "status": {
+                  "type": "string"
+                },
+                "by": {
+                  "type": "string"
+                },
+                "at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                },
+                "canApprove": {
+                  "type": "boolean"
+                },
+                "canEnterCode": {
+                  "type": "boolean"
+                },
+                "canReject": {
+                  "type": "boolean"
+                },
+                "note": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "person",
+                "amount",
+                "fee",
+                "reason",
+                "to",
+                "status",
+                "by",
+                "at",
+                "canApprove",
+                "canEnterCode",
+                "canReject",
+                "note"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "recent": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "person": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "fee": {
+                  "type": "number"
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "to": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "status": {
+                  "type": "string"
+                },
+                "by": {
+                  "type": "string"
+                },
+                "at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                },
+                "canApprove": {
+                  "type": "boolean"
+                },
+                "canEnterCode": {
+                  "type": "boolean"
+                },
+                "canReject": {
+                  "type": "boolean"
+                },
+                "note": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "person",
+                "amount",
+                "fee",
+                "reason",
+                "to",
+                "status",
+                "by",
+                "at",
+                "canApprove",
+                "canEnterCode",
+                "canReject",
+                "note"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "canRunNow",
+          "staff",
+          "waiting",
+          "recent"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "joinGroupCall",
       "method": "PUT",
       "path": "/api/public/group-call",
@@ -17234,6 +17620,7 @@
     "src/lib/api-schemas/vault-services.ts": "sha256:a489c2dd4635867db9dcc23c80c2448d862939c2a62e369817d782d7fbce419c",
     "src/lib/api-schemas/vault.ts": "sha256:1bc742c3f35c7c3aa8021eed9c461ac252bfc798749f6e3ce7d4121fe276d753",
     "src/lib/api-schemas/vendors.ts": "sha256:673b27d19ae7d2a6fc4f39829fd662806976a8b8aed2b4e5c8553dd1198c6516",
+    "src/lib/api-schemas/wallet-ops.ts": "sha256:ed0044e5f0b631510810d29aaa9abc843c01e0aa467a99539ecfc13e78ac4a90",
     "src/lib/apple-push.server.ts": "sha256:e95c11201715fedb0a129128163d6203fb5a63d4147b4bb9a3da63d7d3c62eba",
     "src/lib/approval-prompt.server.ts": "sha256:2461ad6ed6bff0a69480aa89ffc887e895873b38e5597b9e0d370e6cd0d97f48",
     "src/lib/approvalActionEmails.core.ts": "sha256:5957dcd5890deebcd85e0d23edec55e440ba48a3c12b4bce652ac54c022a4ab8",
@@ -17347,7 +17734,9 @@
     "src/lib/vendorStatement.ts": "sha256:c16c925d9962486bfc596dbc008cede9a38d13337b0bf2414c2e7d723c730afa",
     "src/lib/vendors.server.ts": "sha256:115bf3fc7e56551c1325484f2ab1db9b036ae0a923358adc9f4e74b74f288606",
     "src/lib/viewOnly.ts": "sha256:3fac5500fea7b65707be3d8db1d74fdaa3344715bac91fc1e57240b46b662041",
+    "src/lib/wallet-ops.server.ts": "sha256:9938e3fda7e677450b46e306cc11ec9320b6358cfa6e196e35a237c8a322e8aa",
     "src/lib/walletMoney.ts": "sha256:9b2faf8b6d6da90b40aa7fe0b915a789f9a06d13d7f7719b0f4605b0aefb7eb7",
+    "src/lib/walletOps.ts": "sha256:1174ad451f1079c2bffe64e807978dda02552663e26dadb0105e709648683d59",
     "src/lib/walletStatement.ts": "sha256:6a1e3e5f588e7ae42c0441055ebc3e8770bbfdb967f4a0ad722950c8dd5f7fdf",
     "src/lib/walletWithdrawalGuard.ts": "sha256:51b2fc1df76d106004797f62510acd90e5083115a63fb044603ec921ebf6123b",
     "src/lib/withdrawalApprovalRules.ts": "sha256:8f042170ce1fb4468894e8ed9c7801756e5786a673f065acc1e7a554f16db5d7",
@@ -17470,6 +17859,8 @@
     "src/routes/api/public/vendor-account.ts": "sha256:ba8fbc351ef028d347753bb2e49ba26fd7d3be82f4366cfe88d214d456eda8e5",
     "src/routes/api/public/vendors.ts": "sha256:f607fa1e15b2cef024272877e34404f6dd613f54df9c6774f27588cea1b28fa1",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
+    "src/routes/api/public/wallet-ops-decide.ts": "sha256:4264c14fa841ffb40370d6fc371ccd23d06590d3fd092c8001183ab2fdc9a78d",
+    "src/routes/api/public/wallet-ops.ts": "sha256:f073e498927908c36ed65ea451b29056be376c40d060751a33312906f5d9156c",
     "src/routes/api/public/wallet.ts": "sha256:398482122180e391c05259b4379db5666016d91c46ca7bad773f86557ea6374e",
     "src/types/granularPermissions.ts": "sha256:df84614f3e5c78aef09e7f7b4ad66cb2e6e0ef63423412b5f1d2d76aa8d53043",
     "src/utils/stationPrices.ts": "sha256:d84ec21b60a710f8891189222e16842aa266283088629d2d2bcc910a3d9917ea",

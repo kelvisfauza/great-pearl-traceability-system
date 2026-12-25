@@ -186,6 +186,27 @@ export default function TreasuryScreen() {
               />
             </Pressable>
           ) : null}
+          {desk.canSeeStatements ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Wallet operations"
+              onPress={() => router.push("/wallet-ops")}
+              className="min-h-[64px] flex-row items-center gap-item rounded-card bg-card px-inset py-stack active:opacity-70"
+            >
+              <View className="flex-1">
+                <Text className="font-body-semibold">Wallet operations</Text>
+                <Text variant="caption">
+                  Credit, debit, transfer or withdraw from a staff member's
+                  wallet.
+                </Text>
+              </View>
+              <SymbolView
+                {...symbolProps("chevron.right")}
+                size={16}
+                tintColor={colors.mutedForeground}
+              />
+            </Pressable>
+          ) : null}
           <Text className="mt-stack font-body-semibold">Accounts</Text>
           {desk.canSeeMovements ? (
             <Text variant="caption">

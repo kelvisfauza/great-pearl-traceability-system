@@ -392,6 +392,25 @@ export function createStoreDelivery(input: CreateStoreDeliveryInput): Promise<Cr
   return api.post<CreateStoreDeliveryOutput>(`/api/public/store-deliveries`, input);
 }
 
+export interface CreateWalletOpInput {
+  staffId: string;
+  kind: "credit" | "debit" | "transfer" | "withdraw";
+  amount: number;
+  reason: string;
+  toStaffId?: string;
+  payout?: "mobile" | "cash";
+  allowOverdraft?: boolean;
+  confirm: "now" | "second_admin" | "owner_code";
+}
+export interface CreateWalletOpOutput {
+  ok: boolean;
+  state: string;
+  message: string;
+}
+export function createWalletOp(input: CreateWalletOpInput): Promise<CreateWalletOpOutput> {
+  return api.post<CreateWalletOpOutput>(`/api/public/wallet-ops`, input);
+}
+
 export interface DecideAssessmentApprovalInput {
   assessmentId: string;
   decision: "approve" | "reject";
@@ -465,6 +484,21 @@ export interface DecideProcurementReviewOutput {
 }
 export function decideProcurementReview(input: DecideProcurementReviewInput): Promise<DecideProcurementReviewOutput> {
   return api.post<DecideProcurementReviewOutput>(`/api/public/procurement-review`, input);
+}
+
+export interface DecideWalletOpInput {
+  id: string;
+  decision: "approve" | "code" | "reject";
+  code?: string;
+  reason?: string;
+}
+export interface DecideWalletOpOutput {
+  ok: boolean;
+  state: string;
+  message: string;
+}
+export function decideWalletOp(input: DecideWalletOpInput): Promise<DecideWalletOpOutput> {
+  return api.post<DecideWalletOpOutput>(`/api/public/wallet-ops-decide`, input);
 }
 
 export interface DeleteChatMessageInput {
@@ -2308,6 +2342,52 @@ export interface GetVendorAccountOutput {
 }
 export function getVendorAccount(input: GetVendorAccountInput): Promise<GetVendorAccountOutput> {
   return api.get<GetVendorAccountOutput>(`/api/public/vendor-account` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface GetWalletOpsOutput {
+  canRunNow: boolean;
+  staff: {
+    id: string;
+    name: string;
+    walletAccount: string | null;
+    phone: string | null;
+    me: boolean;
+  }[];
+  waiting: {
+    id: string;
+    kind: string;
+    person: string;
+    amount: number;
+    fee: number;
+    reason: string;
+    to: string | null;
+    status: string;
+    by: string;
+    at: string;
+    canApprove: boolean;
+    canEnterCode: boolean;
+    canReject: boolean;
+    note: string | null;
+  }[];
+  recent: {
+    id: string;
+    kind: string;
+    person: string;
+    amount: number;
+    fee: number;
+    reason: string;
+    to: string | null;
+    status: string;
+    by: string;
+    at: string;
+    canApprove: boolean;
+    canEnterCode: boolean;
+    canReject: boolean;
+    note: string | null;
+  }[];
+}
+export function getWalletOps(): Promise<GetWalletOpsOutput> {
+  return api.get<GetWalletOpsOutput>(`/api/public/wallet-ops`);
 }
 
 export interface JoinGroupCallInput {

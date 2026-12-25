@@ -253,6 +253,8 @@ import { Route as ApiPublicVendorAccountRouteImport } from './routes/api/public/
 import { Route as ApiPublicVendorsRouteImport } from './routes/api/public/vendors'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicWalletRouteImport } from './routes/api/public/wallet'
+import { Route as ApiPublicWalletOpsRouteImport } from './routes/api/public/wallet-ops'
+import { Route as ApiPublicWalletOpsDecideRouteImport } from './routes/api/public/wallet-ops-decide'
 import { Route as V2HrIndexRouteImport } from './routes/v2/hr/index'
 import { Route as V2HrAbsenceAppealsRouteImport } from './routes/v2/hr/absence-appeals'
 import { Route as V2HrAirtimeRouteImport } from './routes/v2/hr/airtime'
@@ -1521,6 +1523,17 @@ const ApiPublicWalletRoute = ApiPublicWalletRouteImport.update({
   path: '/api/public/wallet',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicWalletOpsRoute = ApiPublicWalletOpsRouteImport.update({
+  id: '/api/public/wallet-ops',
+  path: '/api/public/wallet-ops',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicWalletOpsDecideRoute =
+  ApiPublicWalletOpsDecideRouteImport.update({
+    id: '/api/public/wallet-ops-decide',
+    path: '/api/public/wallet-ops-decide',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const V2HrIndexRoute = V2HrIndexRouteImport.update({
   id: '/v2/hr/',
   path: '/v2/hr/',
@@ -1849,6 +1862,8 @@ export interface FileRoutesByFullPath {
   '/api/public/vendors': typeof ApiPublicVendorsRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/wallet': typeof ApiPublicWalletRoute
+  '/api/public/wallet-ops': typeof ApiPublicWalletOpsRoute
+  '/api/public/wallet-ops-decide': typeof ApiPublicWalletOpsDecideRoute
   '/v2/hr/absence-appeals': typeof V2HrAbsenceAppealsRoute
   '/v2/hr/airtime': typeof V2HrAirtimeRoute
   '/v2/hr/attendance': typeof V2HrAttendanceRoute
@@ -2111,6 +2126,8 @@ export interface FileRoutesByTo {
   '/api/public/vendors': typeof ApiPublicVendorsRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/wallet': typeof ApiPublicWalletRoute
+  '/api/public/wallet-ops': typeof ApiPublicWalletOpsRoute
+  '/api/public/wallet-ops-decide': typeof ApiPublicWalletOpsDecideRoute
   '/v2/hr/absence-appeals': typeof V2HrAbsenceAppealsRoute
   '/v2/hr/airtime': typeof V2HrAirtimeRoute
   '/v2/hr/attendance': typeof V2HrAttendanceRoute
@@ -2374,6 +2391,8 @@ export interface FileRoutesById {
   '/api/public/vendors': typeof ApiPublicVendorsRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/wallet': typeof ApiPublicWalletRoute
+  '/api/public/wallet-ops': typeof ApiPublicWalletOpsRoute
+  '/api/public/wallet-ops-decide': typeof ApiPublicWalletOpsDecideRoute
   '/v2/hr/absence-appeals': typeof V2HrAbsenceAppealsRoute
   '/v2/hr/airtime': typeof V2HrAirtimeRoute
   '/v2/hr/attendance': typeof V2HrAttendanceRoute
@@ -2638,6 +2657,8 @@ export interface FileRouteTypes {
     | '/api/public/vendors'
     | '/api/public/version'
     | '/api/public/wallet'
+    | '/api/public/wallet-ops'
+    | '/api/public/wallet-ops-decide'
     | '/v2/hr/absence-appeals'
     | '/v2/hr/airtime'
     | '/v2/hr/attendance'
@@ -2900,6 +2921,8 @@ export interface FileRouteTypes {
     | '/api/public/vendors'
     | '/api/public/version'
     | '/api/public/wallet'
+    | '/api/public/wallet-ops'
+    | '/api/public/wallet-ops-decide'
     | '/v2/hr/absence-appeals'
     | '/v2/hr/airtime'
     | '/v2/hr/attendance'
@@ -3162,6 +3185,8 @@ export interface FileRouteTypes {
     | '/api/public/vendors'
     | '/api/public/version'
     | '/api/public/wallet'
+    | '/api/public/wallet-ops'
+    | '/api/public/wallet-ops-decide'
     | '/v2/hr/absence-appeals'
     | '/v2/hr/airtime'
     | '/v2/hr/attendance'
@@ -3425,6 +3450,8 @@ export interface RootRouteChildren {
   ApiPublicVendorsRoute: typeof ApiPublicVendorsRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ApiPublicWalletRoute: typeof ApiPublicWalletRoute
+  ApiPublicWalletOpsRoute: typeof ApiPublicWalletOpsRoute
+  ApiPublicWalletOpsDecideRoute: typeof ApiPublicWalletOpsDecideRoute
   V2HrAbsenceAppealsRoute: typeof V2HrAbsenceAppealsRoute
   V2HrAirtimeRoute: typeof V2HrAirtimeRoute
   V2HrAttendanceRoute: typeof V2HrAttendanceRoute
@@ -5149,6 +5176,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicWalletRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/wallet-ops': {
+      id: '/api/public/wallet-ops'
+      path: '/api/public/wallet-ops'
+      fullPath: '/api/public/wallet-ops'
+      preLoaderRoute: typeof ApiPublicWalletOpsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/wallet-ops-decide': {
+      id: '/api/public/wallet-ops-decide'
+      path: '/api/public/wallet-ops-decide'
+      fullPath: '/api/public/wallet-ops-decide'
+      preLoaderRoute: typeof ApiPublicWalletOpsDecideRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/v2/hr/': {
       id: '/v2/hr/'
       path: '/v2/hr'
@@ -5556,6 +5597,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicVendorsRoute: ApiPublicVendorsRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   ApiPublicWalletRoute: ApiPublicWalletRoute,
+  ApiPublicWalletOpsRoute: ApiPublicWalletOpsRoute,
+  ApiPublicWalletOpsDecideRoute: ApiPublicWalletOpsDecideRoute,
   V2HrAbsenceAppealsRoute: V2HrAbsenceAppealsRoute,
   V2HrAirtimeRoute: V2HrAirtimeRoute,
   V2HrAttendanceRoute: V2HrAttendanceRoute,

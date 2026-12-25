@@ -360,3 +360,5 @@
 - [ ] First real use of the loan tracker after publishing and a new app build: one wallet request approved by a borrower, one phone collection, one waiver — not possible from here (live loans and real money must not be used for testing).
 - [x] Call texts (Fauza, 25 Dec): an incoming-call text when the colleague is away from the app, a missed-call text when they are signed in nowhere or did not answer in the open app; one text per call. Rule tests pass; no real text was sent.
 - [ ] First real call text — Fauza or a colleague to call someone who is not in the app after publishing and confirm the text arrives.
+- [x] Phone Wallet operations (Fauza, 25 Dec): administrators credit, debit, transfer or withdraw from a staff wallet, approve, reject or enter the owner's code, through the website's own service. Rule tests pass; tried in the phone preview with practice records only, so no real money moved.
+- [ ] First real wallet operation from the phone, after publishing and a new app build; Finance's release of approved operations stays on the website.

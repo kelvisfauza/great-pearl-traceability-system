@@ -40,6 +40,7 @@ type Screen =
   | "/suppliers"
   | "/quality"
   | "/approvals"
+  | "/wallet-ops"
   | { pathname: "/settings-control" | "/settings-records"; params: { id: string } };
 const form = (id: string): Screen => ({ pathname: "/settings-control", params: { id } });
 const list = (id: string): Screen => ({ pathname: "/settings-records", params: { id } });
@@ -51,6 +52,7 @@ const PHONE_SCREENS: Record<string, Screen> = {
   "tool:overview": "/it-accounts",
   "tool:quick-permission": "/it-accounts",
   "tool:deletions": "/approvals",
+  "tool:wallet-ops": "/wallet-ops",
   "tool:automation": form("automation"),
   "tool:sunday": form("sunday"),
   "tool:loyalty-awards": form("loyalty-awards"),
