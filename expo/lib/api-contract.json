@@ -19744,7 +19744,7 @@
     "src/lib/staffMenu.ts": "sha256:3afa1807eeb8f31e227dde14da62e27fce600244e87914345959a1f7761a1df6",
     "src/lib/staffPhoto.ts": "sha256:360204ad48b21b6b2a4f9e1a4ac582106b2dbf8a5a6efa7cc416afdc46393e9c",
     "src/lib/statementFees.ts": "sha256:c51913fc3d167df354ecead47a5190779e39649f86fce36a7c8fe38f2bd4c36f",
-    "src/lib/statementPdf.ts": "sha256:209e2d375668b27b9de548062819e132c70ba4b584b6a74e0c05dc23beac39db",
+    "src/lib/statementPdf.ts": "sha256:c7648f3c1637fb96eb04e18c401f45c22c89049313f55871f4d712fa94dec94e",
     "src/lib/store-delivery.server.ts": "sha256:96e65a8f7605b36c0a1a4704edec2608f92c81d16a57ea6ed2a834bf70b33571",
     "src/lib/storeDeliveries.ts": "sha256:863e946f4abb304b45cd92ce34b9f08ba40101f10dc3678f7f878883b4a9ed3a",
     "src/lib/storeDeliveryRules.ts": "sha256:cce688d767058d3aa1c0fbcb6028c6878d3bb016a267432f75347b37fac33450",
