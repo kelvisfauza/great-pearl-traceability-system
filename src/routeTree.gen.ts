@@ -138,8 +138,11 @@ import { Route as V3TradeRouteImport } from './routes/v3/trade'
 import { Route as VerifyIndexRouteImport } from './routes/verify/index'
 import { Route as VerifyCodeRouteImport } from './routes/verify/$code'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable/oauth/consent'
+import { Route as ApiPublicAnnouncementsRouteImport } from './routes/api/public/announcements'
+import { Route as ApiPublicApprovalPartPaymentRouteImport } from './routes/api/public/approval-part-payment'
 import { Route as ApiPublicApprovalPromptRouteImport } from './routes/api/public/approval-prompt'
 import { Route as ApiPublicApprovalsRouteImport } from './routes/api/public/approvals'
+import { Route as ApiPublicAssistantRouteImport } from './routes/api/public/assistant'
 import { Route as ApiPublicCallIncomingRouteImport } from './routes/api/public/call-incoming'
 import { Route as ApiPublicCallReachRouteImport } from './routes/api/public/call-reach'
 import { Route as ApiPublicCallRingRouteImport } from './routes/api/public/call-ring'
@@ -918,6 +921,17 @@ const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
   path: '/.lovable/oauth/consent',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAnnouncementsRoute = ApiPublicAnnouncementsRouteImport.update({
+  id: '/api/public/announcements',
+  path: '/api/public/announcements',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicApprovalPartPaymentRoute =
+  ApiPublicApprovalPartPaymentRouteImport.update({
+    id: '/api/public/approval-part-payment',
+    path: '/api/public/approval-part-payment',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicApprovalPromptRoute = ApiPublicApprovalPromptRouteImport.update({
   id: '/api/public/approval-prompt',
   path: '/api/public/approval-prompt',
@@ -926,6 +940,11 @@ const ApiPublicApprovalPromptRoute = ApiPublicApprovalPromptRouteImport.update({
 const ApiPublicApprovalsRoute = ApiPublicApprovalsRouteImport.update({
   id: '/api/public/approvals',
   path: '/api/public/approvals',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAssistantRoute = ApiPublicAssistantRouteImport.update({
+  id: '/api/public/assistant',
+  path: '/api/public/assistant',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicCallIncomingRoute = ApiPublicCallIncomingRouteImport.update({
@@ -1747,8 +1766,11 @@ export interface FileRoutesByFullPath {
   '/v3/': typeof V3IndexRoute
   '/verify/': typeof VerifyIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/api/public/announcements': typeof ApiPublicAnnouncementsRoute
+  '/api/public/approval-part-payment': typeof ApiPublicApprovalPartPaymentRoute
   '/api/public/approval-prompt': typeof ApiPublicApprovalPromptRouteWithChildren
   '/api/public/approvals': typeof ApiPublicApprovalsRoute
+  '/api/public/assistant': typeof ApiPublicAssistantRoute
   '/api/public/call-incoming': typeof ApiPublicCallIncomingRoute
   '/api/public/call-reach': typeof ApiPublicCallReachRoute
   '/api/public/call-ring': typeof ApiPublicCallRingRoute
@@ -2011,8 +2033,11 @@ export interface FileRoutesByTo {
   '/v3': typeof V3IndexRoute
   '/verify': typeof VerifyIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/api/public/announcements': typeof ApiPublicAnnouncementsRoute
+  '/api/public/approval-part-payment': typeof ApiPublicApprovalPartPaymentRoute
   '/api/public/approval-prompt': typeof ApiPublicApprovalPromptRouteWithChildren
   '/api/public/approvals': typeof ApiPublicApprovalsRoute
+  '/api/public/assistant': typeof ApiPublicAssistantRoute
   '/api/public/call-incoming': typeof ApiPublicCallIncomingRoute
   '/api/public/call-reach': typeof ApiPublicCallReachRoute
   '/api/public/call-ring': typeof ApiPublicCallRingRoute
@@ -2276,8 +2301,11 @@ export interface FileRoutesById {
   '/v3/': typeof V3IndexRoute
   '/verify/': typeof VerifyIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/api/public/announcements': typeof ApiPublicAnnouncementsRoute
+  '/api/public/approval-part-payment': typeof ApiPublicApprovalPartPaymentRoute
   '/api/public/approval-prompt': typeof ApiPublicApprovalPromptRouteWithChildren
   '/api/public/approvals': typeof ApiPublicApprovalsRoute
+  '/api/public/assistant': typeof ApiPublicAssistantRoute
   '/api/public/call-incoming': typeof ApiPublicCallIncomingRoute
   '/api/public/call-reach': typeof ApiPublicCallReachRoute
   '/api/public/call-ring': typeof ApiPublicCallRingRoute
@@ -2542,8 +2570,11 @@ export interface FileRouteTypes {
     | '/v3/'
     | '/verify/'
     | '/.lovable/oauth/consent'
+    | '/api/public/announcements'
+    | '/api/public/approval-part-payment'
     | '/api/public/approval-prompt'
     | '/api/public/approvals'
+    | '/api/public/assistant'
     | '/api/public/call-incoming'
     | '/api/public/call-reach'
     | '/api/public/call-ring'
@@ -2806,8 +2837,11 @@ export interface FileRouteTypes {
     | '/v3'
     | '/verify'
     | '/.lovable/oauth/consent'
+    | '/api/public/announcements'
+    | '/api/public/approval-part-payment'
     | '/api/public/approval-prompt'
     | '/api/public/approvals'
+    | '/api/public/assistant'
     | '/api/public/call-incoming'
     | '/api/public/call-reach'
     | '/api/public/call-ring'
@@ -3070,8 +3104,11 @@ export interface FileRouteTypes {
     | '/v3/'
     | '/verify/'
     | '/.lovable/oauth/consent'
+    | '/api/public/announcements'
+    | '/api/public/approval-part-payment'
     | '/api/public/approval-prompt'
     | '/api/public/approvals'
+    | '/api/public/assistant'
     | '/api/public/call-incoming'
     | '/api/public/call-reach'
     | '/api/public/call-ring'
@@ -3335,8 +3372,11 @@ export interface RootRouteChildren {
   V3IndexRoute: typeof V3IndexRoute
   VerifyIndexRoute: typeof VerifyIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
+  ApiPublicAnnouncementsRoute: typeof ApiPublicAnnouncementsRoute
+  ApiPublicApprovalPartPaymentRoute: typeof ApiPublicApprovalPartPaymentRoute
   ApiPublicApprovalPromptRoute: typeof ApiPublicApprovalPromptRouteWithChildren
   ApiPublicApprovalsRoute: typeof ApiPublicApprovalsRoute
+  ApiPublicAssistantRoute: typeof ApiPublicAssistantRoute
   ApiPublicCallIncomingRoute: typeof ApiPublicCallIncomingRoute
   ApiPublicCallReachRoute: typeof ApiPublicCallReachRoute
   ApiPublicCallRingRoute: typeof ApiPublicCallRingRoute
@@ -4371,6 +4411,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DotlovableOauthConsentRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/announcements': {
+      id: '/api/public/announcements'
+      path: '/api/public/announcements'
+      fullPath: '/api/public/announcements'
+      preLoaderRoute: typeof ApiPublicAnnouncementsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/approval-part-payment': {
+      id: '/api/public/approval-part-payment'
+      path: '/api/public/approval-part-payment'
+      fullPath: '/api/public/approval-part-payment'
+      preLoaderRoute: typeof ApiPublicApprovalPartPaymentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/approval-prompt': {
       id: '/api/public/approval-prompt'
       path: '/api/public/approval-prompt'
@@ -4383,6 +4437,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/approvals'
       fullPath: '/api/public/approvals'
       preLoaderRoute: typeof ApiPublicApprovalsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/assistant': {
+      id: '/api/public/assistant'
+      path: '/api/public/assistant'
+      fullPath: '/api/public/assistant'
+      preLoaderRoute: typeof ApiPublicAssistantRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/call-incoming': {
@@ -5482,8 +5543,11 @@ const rootRouteChildren: RootRouteChildren = {
   V3IndexRoute: V3IndexRoute,
   VerifyIndexRoute: VerifyIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
+  ApiPublicAnnouncementsRoute: ApiPublicAnnouncementsRoute,
+  ApiPublicApprovalPartPaymentRoute: ApiPublicApprovalPartPaymentRoute,
   ApiPublicApprovalPromptRoute: ApiPublicApprovalPromptRouteWithChildren,
   ApiPublicApprovalsRoute: ApiPublicApprovalsRoute,
+  ApiPublicAssistantRoute: ApiPublicAssistantRoute,
   ApiPublicCallIncomingRoute: ApiPublicCallIncomingRoute,
   ApiPublicCallReachRoute: ApiPublicCallReachRoute,
   ApiPublicCallRingRoute: ApiPublicCallRingRoute,

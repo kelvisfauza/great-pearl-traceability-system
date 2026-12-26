@@ -262,7 +262,7 @@ function RequestCard({ request }: { request: Request }) {
           Now: {request.stage}
         </Text>
       ) : null}
-      {request.onWebsite ? (
+      {request.onWebsite && !request.needsVendor ? (
         <Text variant="caption" className="mt-item">
           {request.onWebsite}
         </Text>
@@ -270,7 +270,7 @@ function RequestCard({ request }: { request: Request }) {
       {decidable ? (
         <View className="mt-item flex-row items-center gap-stack">
           <Text className="flex-1 font-body-medium text-primary">
-            {request.canClear ? "Clear or reject" : "Reject"}
+            {request.canClear || request.needsVendor ? "Clear or reject" : "Reject"}
           </Text>
           <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={colors.mutedForeground} />
         </View>

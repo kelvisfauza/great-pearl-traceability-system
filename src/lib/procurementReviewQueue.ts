@@ -80,10 +80,10 @@ export function phoneDecisions(request: {
   source: string;
   requestType: string | null;
   vendorId: string | null;
-}): { canClear: boolean; canReject: boolean; onWebsite: string | null } {
-  if (!request.needsAction) return { canClear: false, canReject: false, onWebsite: null };
+}): { canClear: boolean; canReject: boolean; onWebsite: string | null; needsVendor: boolean } {
+  if (!request.needsAction) return { canClear: false, canReject: false, onWebsite: null, needsVendor: false };
   if (request.correction)
-    return { canClear: false, canReject: false, onWebsite: "Correct this approved meal plan on the website." };
+    return { canClear: false, canReject: false, onWebsite: "Correct this approved meal plan on the website.", needsVendor: false };
   const needsVendor =
     request.source === "provider_submission_requests" &&
     ["meal_plan", "service_provider"].includes(String(request.requestType)) &&
@@ -92,6 +92,8 @@ export function phoneDecisions(request: {
     canClear: !needsVendor,
     canReject: true,
     onWebsite: needsVendor ? "Choose a vendor account on the website before clearing this request." : null,
+    // A phone app that can choose the vendor account clears it there; older installed apps follow onWebsite.
+    needsVendor,
   };
 }
 

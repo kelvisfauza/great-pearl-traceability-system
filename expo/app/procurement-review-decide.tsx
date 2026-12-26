@@ -1,12 +1,12 @@
 import { Redirect, Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { useToast, useToastClearance } from "@/components/ui/Toast";
-import { ApiError, decideProcurementReview, type GetProcurementReviewOutput } from "@/lib/api.gen";
+import { ApiError, decideProcurementReview, listVendorAccounts, type GetProcurementReviewOutput, type ListVendorAccountsOutput } from "@/lib/api.gen";
 import { ugandaTime, ugx } from "@/lib/format";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
@@ -15,6 +15,8 @@ import { space, useThemeColors } from "@/lib/theme";
 
 type Request = GetProcurementReviewOutput["queue"][number];
 type Decision = "clear" | "reject";
+type Vendor = ListVendorAccountsOutput["vendors"][number];
+type Vendors = { kind: "loading" } | { kind: "error" } | { kind: "ready"; vendors: Vendor[] };
 
 /** The request handed over by the list; anything that does not read as one sends the person back to the list. */
 function parse(text: string | undefined): Request | null {
@@ -42,6 +44,24 @@ export default function ProcurementReviewDecideScreen() {
   const [busy, setBusy] = useState<Decision | null>(null);
   const [rejecting, setRejecting] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  // A provider or meal request with no vendor account yet: one is chosen here and attached with the clearance.
+  const needsVendor = request?.needsVendor === true;
+  const [vendors, setVendors] = useState<Vendors>({ kind: "loading" });
+  const [vendor, setVendor] = useState<Vendor | null>(null);
+  const [term, setTerm] = useState("");
+  const [vendorTry, setVendorTry] = useState(0);
+  const ready = phase.kind === "ready";
+  useEffect(() => {
+    if (!ready || !needsVendor) return;
+    let live = true;
+    setVendors({ kind: "loading" });
+    listVendorAccounts()
+      .then((list) => live && setVendors({ kind: "ready", vendors: list.vendors }))
+      .catch(() => live && setVendors({ kind: "error" }));
+    return () => {
+      live = false;
+    };
+  }, [ready, needsVendor, vendorTry]);
 
   if (phase.kind !== "ready") return <Redirect href="/" />;
   if (!request) return <Redirect href="/procurement-review" />;
@@ -54,6 +74,7 @@ export default function ProcurementReviewDecideScreen() {
       setRejecting(false);
       return setProblem("Write the reason for rejecting this request.");
     }
+    if (decision === "clear" && needsVendor && !vendor) return setProblem("Choose the vendor account this request belongs to.");
     setBusy(decision);
     setProblem(null);
     try {
@@ -61,6 +82,7 @@ export default function ProcurementReviewDecideScreen() {
         key: request.key,
         decision,
         seenAmount: request.amount,
+        ...(decision === "clear" && needsVendor && vendor ? { vendorId: vendor.id } : {}),
         ...(text ? { notes: text } : {}),
       });
       // Nothing saved: say why, and keep what was typed.
@@ -131,6 +153,61 @@ export default function ProcurementReviewDecideScreen() {
             </Text>
           </View>
         ) : null}
+        {needsVendor ? (
+          <View className="mt-group">
+            <Text className="mb-stack font-body-medium">Vendor account</Text>
+            {vendor ? (
+              <View className="flex-row items-center gap-item rounded-card bg-card p-inset">
+                <View className="flex-1">
+                  <Text className="font-body-semibold">{vendor.name}</Text>
+                  <Text variant="caption">{[vendor.number, vendor.category, vendor.phone].filter(Boolean).join(", ")}</Text>
+                </View>
+                <Pressable accessibilityRole="button" accessibilityLabel="Choose another vendor account" onPress={() => setVendor(null)} className="min-h-[44px] min-w-[44px] items-center justify-center px-2 active:opacity-70">
+                  <Text className="font-body-semibold text-primary">Change</Text>
+                </Pressable>
+              </View>
+            ) : vendors.kind === "loading" ? (
+              <View accessibilityLabel="Loading vendor accounts" className="min-h-[96px] rounded-card bg-muted" />
+            ) : vendors.kind === "error" ? (
+              <View className="rounded-card bg-card p-inset">
+                <Text>We could not load the vendor accounts.</Text>
+                <Pressable accessibilityRole="button" onPress={() => setVendorTry((n) => n + 1)} className="mt-item min-h-[44px] items-center justify-center rounded-control bg-input px-4 active:bg-secondary">
+                  <Text className="font-body-semibold">Try again</Text>
+                </Pressable>
+              </View>
+            ) : (
+              <>
+                <Input accessibilityLabel="Search vendor accounts" placeholder="Search by name, number or phone" autoCorrect={false} value={term} onChangeText={setTerm} />
+                <View className="mt-stack overflow-hidden rounded-card bg-card">
+                  {vendors.vendors
+                    .filter((row) => !term.trim() || `${row.name} ${row.number} ${row.phone ?? ""}`.toLowerCase().includes(term.trim().toLowerCase()))
+                    .slice(0, 6)
+                    .map((row, index) => (
+                      <Pressable
+                        key={row.id}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Choose ${row.name}`}
+                        onPress={() => {
+                          setVendor(row);
+                          setProblem(null);
+                        }}
+                        className={`min-h-[52px] justify-center px-inset py-stack active:bg-secondary ${index > 0 ? "border-t-hairline border-border" : ""}`}
+                      >
+                        <Text className="font-body-medium">{row.name}</Text>
+                        <Text variant="caption">{[row.number, row.category].filter(Boolean).join(", ")}</Text>
+                      </Pressable>
+                    ))}
+                  {vendors.vendors.length === 0 ? (
+                    <Text className="p-inset">No vendor account exists yet. Create one on the website under Vendor accounts, then choose it here.</Text>
+                  ) : null}
+                </View>
+                <Text variant="caption" className="mt-inline">
+                  The first six matches are shown. Search to find another.
+                </Text>
+              </>
+            )}
+          </View>
+        ) : null}
         <Text className="mb-stack mt-group font-body-medium">Observations</Text>
         <Input
           accessibilityLabel="Observations"
@@ -145,7 +222,7 @@ export default function ProcurementReviewDecideScreen() {
           }}
         />
         <Text variant="caption" className="mt-group">
-          {request.onWebsite ? `${request.onWebsite} ` : ""}
+          {request.onWebsite && !needsVendor ? `${request.onWebsite} ` : ""}
           The decision is final and all administrators are told by email and text. To correct the amount or details, or
           to send it to one administrator, use the website.
         </Text>
@@ -212,7 +289,7 @@ export default function ProcurementReviewDecideScreen() {
                   <Text className="font-body-semibold text-destructive">Reject</Text>
                 </Pressable>
               ) : null}
-              {request.canClear ? (
+              {request.canClear || needsVendor ? (
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel="Clear for admin approval"

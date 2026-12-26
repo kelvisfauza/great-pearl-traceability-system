@@ -552,6 +552,29 @@ serve(async (req) => {
       return new Response(JSON.stringify({ ok: false, error: 'Payment must match the cash or mobile-money choice on the paper meal form' }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
 
+    // Finance may type or change the number before paying (owner's decision, 26 Dec 2026). A paper meal form's
+    // recorded number stays as it is. The change is saved on the request and recorded with their name.
+    if (isFinanceRelease && paymentMode !== 'cash' && body.payPhone) {
+      const typedPhone = normalizePhone(String(body.payPhone));
+      if (!/^256\d{9}$/.test(String(typedPhone || ''))) {
+        return new Response(JSON.stringify({ ok: false, error: 'Enter a valid mobile money number' }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+      }
+      if (typedPhone !== normalizePhone(submission.phone)) {
+        if (submission.requested_payment_method) {
+          return new Response(JSON.stringify({ ok: false, error: 'This paper meal form is paid to the number recorded on it' }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+        }
+        const { error: numberError } = await supabase.from("provider_submission_requests").update({ phone: typedPhone }).eq("id", submissionId).eq("status", "awaiting_finance");
+        if (numberError) {
+          return new Response(JSON.stringify({ ok: false, error: 'The new payment number could not be saved; nothing was sent' }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+        }
+        await supabase.from("audit_logs").insert({
+          action: "PAYMENT_NUMBER_CHANGED", table_name: "provider_submission_requests", record_id: submissionId, performed_by: reviewer.email, department: "Finance",
+          reason: `Payment number changed from ${submission.phone || "none"} to ${typedPhone} at release`, record_data: { from: submission.phone || null, to: typedPhone },
+        } as any).then(() => {}, () => {});
+        submission.phone = typedPhone;
+      }
+    }
+
     // 🔒 ATOMIC CLAIM — prevent double-send when admin double-clicks or two
     // approvals race. Only the first caller flips 'pending' -> 'processing';
     // any concurrent call gets 0 rows and exits without triggering a payout.

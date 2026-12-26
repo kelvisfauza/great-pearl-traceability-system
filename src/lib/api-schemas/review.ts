@@ -42,6 +42,8 @@ export const ReviewRequest = z.object({
   canClear: z.boolean(),
   canReject: z.boolean(),
   onWebsite: z.string().nullable(),
+  // True when a vendor account has to be chosen with the clearance; the phone then sends vendorId.
+  needsVendor: z.boolean().default(false),
 });
 
 export const ReviewDecisionInput = z.object({
@@ -52,6 +54,8 @@ export const ReviewDecisionInput = z.object({
   notes: z.string().max(2000).optional(),
   // The amount the reviewer was shown, so a request changed meanwhile is looked at again before deciding.
   seenAmount: z.number().nullable(),
+  // The vendor account chosen for a provider or meal request that has none yet.
+  vendorId: z.uuid().optional(),
 });
 
 export const ReviewDecisionOutput = z.object({

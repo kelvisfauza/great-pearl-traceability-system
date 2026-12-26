@@ -73,12 +73,14 @@ Deno.serve(async (req) => {
     // Load the source item from the database (never trust client totals)
     let lotId = "";
     let walletOp: any = null;
+    let paperNumberFixed = false;
     let title = "", total = 0, payeeName = "", payeeEmail: string | null = null, payeePhone: string | null = null, approver = "";
     if (sourceType === "provider") {
       const { data: s } = await db.from("provider_submission_requests").select("*").eq("id", sourceId).maybeSingle();
       if (!s) return respond(false, { error: "Request not found" });
       if (!mealPaymentAllowed(s.requested_payment_method, method)) return respond(false, { error: 'Payment must match the cash or mobile-money choice on the paper meal form' });
       if (s.status !== "awaiting_finance") return respond(false, { error: "This request is no longer waiting for Finance" });
+      paperNumberFixed = !!s.requested_payment_method;
       total = Number(s.admin_approved_amount ?? s.amount) + Number(s.admin_approved_charge ?? 0);
       title = s.request_type === "meal_plan" ? "Meal Plan Payment" : s.request_type === "support_staff_per_diem" ? "Support Staff Per-Diem" : "Service Provider Payment";
       payeeName = s.provider_name; payeeEmail = s.email; payeePhone = s.phone; approver = s.admin_approved_by_name || s.reviewed_by || "";
@@ -126,6 +128,19 @@ Deno.serve(async (req) => {
     }
     if (!(total > 0)) return respond(false, { error: "This payment has no amount to pay" });
 
+    // Finance may type or change the number before sending (owner's decision, 26 Dec 2026). A paper meal form's
+    // recorded number stays as it is. The change is recorded with their name.
+    let numberChangedFrom: string | null | undefined;
+    if (SEND_METHODS.includes(method) && body?.phone) {
+      const typedPhone = normalizePhone(String(body.phone));
+      if (!typedPhone || !/^256\d{9}$/.test(typedPhone)) return respond(false, { error: "Enter a valid mobile money number" });
+      if (typedPhone !== normalizePhone(payeePhone)) {
+        if (paperNumberFixed) return respond(false, { error: "This paper meal form is paid to the number recorded on it" });
+        numberChangedFrom = payeePhone;
+        payeePhone = typedPhone;
+      }
+    }
+
     // Find or create the tracker
     let { data: pp } = await db.from("partial_payments").select("*").eq("source_type", sourceType).eq("source_id", sourceId).maybeSingle();
     if (!pp) {
@@ -137,6 +152,13 @@ Deno.serve(async (req) => {
       pp = created;
     }
     if (pp.status === "fully_paid") return respond(false, { error: "This payment is already fully paid" });
+    if (numberChangedFrom !== undefined) {
+      await db.from("partial_payments").update({ payee_phone: payeePhone }).eq("id", pp.id);
+      await db.from("audit_logs").insert({
+        action: "PAYMENT_NUMBER_CHANGED", table_name: "partial_payments", record_id: pp.id, performed_by: email, department: "Finance",
+        reason: `Payment number changed from ${numberChangedFrom || "none"} to ${payeePhone} for a part payment`, record_data: { from: numberChangedFrom || null, to: payeePhone, source_type: sourceType, source_id: sourceId },
+      } as any).then(() => {}, () => {});
+    }
     if (pp.status === "balance_rejected") return respond(false, { error: "The remaining balance of this payment was rejected, so nothing more can be paid" });
     const balanceBefore = Number(pp.total_amount) - Number(pp.paid_amount);
     if (amount > balanceBefore) return respond(false, { error: `Amount is more than the balance left (${ugx(balanceBefore)})` });

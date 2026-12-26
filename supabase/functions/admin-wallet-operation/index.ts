@@ -672,7 +672,12 @@ serve(async (req) => {
           if (method !== "cash") {
             const ph = String(body.destination_phone || cand.destination_phone || "").trim();
             if (!ph) return respond(false, { error: "Mobile money number required" });
+            if (!/^256\d{9}$/.test(String(normalizePhone(ph) || ""))) return respond(false, { error: "Enter a valid mobile money number" });
             methodPatch.destination_phone = ph;
+            // Finance may type or change the number before paying (owner's decision, 26 Dec 2026); recorded with their name.
+            if (normalizePhone(ph) !== normalizePhone(cand.destination_phone || "")) {
+              await supabase.from("audit_logs").insert({ action: "PAYMENT_NUMBER_CHANGED", table_name: "admin_wallet_operations", record_id: operation_id, performed_by: actorEmail, department: "Finance", reason: `Payment number changed from ${cand.destination_phone || "none"} to ${ph} at release`, record_data: { from: cand.destination_phone || null, to: ph } } as any).then(() => {}, () => {});
+            }
             if (cand.payout_provider === "cash" || !Number(cand.service_fee)) methodPatch.service_fee = computeWithdrawFee(Number(cand.amount));
           }
         }
@@ -954,7 +959,7 @@ serve(async (req) => {
 
         else if (op.operation_type === "withdraw") {
           const { data: recipient, error: recipientError } = await supabase.from('employees').select('phone,disabled,status').ilike('email',op.target_email).maybeSingle();
-          if (op.payout_provider !== 'cash' && (recipientError || !recipient?.phone || recipient.disabled || String(recipient.status).toLowerCase() !== 'active' || normalizePhone(recipient.phone) !== normalizePhone(op.destination_phone || ''))) throw new Error('Withdrawal destination must match the employee saved phone; create a new operation if it changed');
+          if (op.payout_provider !== 'cash' && (recipientError || !recipient || (!op.finance_released_by_email && !recipient.phone) || recipient.disabled || String(recipient.status).toLowerCase() !== 'active' || (!op.finance_released_by_email && normalizePhone(recipient.phone) !== normalizePhone(op.destination_phone || '')))) throw new Error('Withdrawal destination must match the employee saved phone; create a new operation if it changed');
           const bal = await getLedgerBalance(supabase, op.target_user_id);
           const totalDebit = amount + Number(op.service_fee);
           const afterBal = bal - totalDebit;

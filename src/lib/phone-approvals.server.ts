@@ -29,6 +29,8 @@ import {
 } from "./phoneApprovals";
 import { decideLoan, listLoanApprovals } from "./phone-loan-approvals.server";
 import { decidePrice, listPriceApprovals } from "./phone-price-approvals.server";
+import { decideProvider, decideWalletOpRelease, listProviderApprovals, listWalletOpApprovals, partsPaid } from "./phone-provider-approvals.server";
+import { partMethods } from "./phoneApprovals";
 import { ugandaDay } from "./priceRequest";
 
 type Client = SupabaseClient<Database>;
@@ -123,6 +125,12 @@ export async function listPendingApprovals(supabase: Client, who: Approver) {
   // A failed read is an error, never a queue that looks empty.
   if (requests.error) throw requests.error;
 
+  // What Finance has already paid in parts against the requests at its stage.
+  const financeIds = who.canApproveFinance
+    ? (requests.data ?? []).filter((row) => !isLeaveRequest(row.type) && phoneActions(row, who)?.stage === "finance").map((row) => row.id)
+    : [];
+  const parts = await partsPaid(supabase, "expense", financeIds);
+
   const today = ugandaDay(new Date());
   const leaveUsed = who.isAdmin ? await annualLeaveUsed(supabase, today.slice(0, 4)) : new Map<string, number>();
 
@@ -155,6 +163,11 @@ export async function listPendingApprovals(supabase: Client, who: Approver) {
       add("First approval by", row.admin_approved_1_by);
     }
     const pays = actions.stage === "finance" && actions.canApprove;
+    // A wallet withdrawal is released whole; other requests may be paid in parts, as on the website.
+    const partPaid = parts.get(row.id);
+    const already = partPaid?.paid ?? 0;
+    const total = amountOf(row.amount) ?? 0;
+    const inParts = pays && total > 0 && !partPaid?.closed && !/withdraw/i.test(`${row.type ?? ""} ${row.title ?? ""}`);
     return [
       {
         ref: `request:${row.id}`,
@@ -167,12 +180,13 @@ export async function listPendingApprovals(supabase: Client, who: Approver) {
         stage: leave ? "Leave approval" : stageLabel(row.status),
         submittedAt: iso(row.created_at),
         version: row.updated_at ?? null,
-        canApprove: actions.canApprove,
-        canReject: actions.canReject,
-        note: actions.note,
+        canApprove: actions.canApprove && already === 0,
+        canReject: actions.canReject && already === 0,
+        note: already > 0 ? `UGX ${already.toLocaleString("en-US")} is already paid. Pay the balance of UGX ${Math.max(0, total - already).toLocaleString("en-US")}.` : actions.note,
         approveIsPermanent: false,
         approveLabel: leave ? "Approve leave" : pays ? "Approve and pay" : "Approve",
         pay: pays ? payOf(row, details) : null,
+        part: inParts ? { total, paid: already, balance: Math.max(0, total - already), methods: partMethods("expense") } : null,
         facts,
       },
     ];
@@ -250,8 +264,13 @@ export async function listPendingApprovals(supabase: Client, who: Approver) {
       });
     }
   }
-  const [loans, prices] = await Promise.all([listLoanApprovals(supabase, who), listPriceApprovals(supabase, who)]);
-  items.push(...prices, ...loans);
+  const [loans, prices, providers, walletOps] = await Promise.all([
+    listLoanApprovals(supabase, who),
+    listPriceApprovals(supabase, who),
+    listProviderApprovals(supabase, who),
+    listWalletOpApprovals(supabase, who),
+  ]);
+  items.push(...providers, ...walletOps, ...prices, ...loans);
   return { items };
 }
 
@@ -262,6 +281,7 @@ interface Decision {
   version?: string | null | undefined;
   provider?: PayProvider | undefined;
   documentRef?: string | undefined;
+  phone?: string | undefined;
   shownAmount?: number | undefined;
 }
 
@@ -275,13 +295,15 @@ async function sendSms(supabase: Client, body: Record<string, unknown>) {
 
 export async function decidePendingApproval(supabase: Client, who: Approver, input: Decision) {
   const [kind, id] = input.ref.split(":");
-  if (!id || !/^[0-9a-f-]{36}$/i.test(id) || (kind !== "request" && kind !== "deletion" && kind !== "payout" && kind !== "loan" && kind !== "price")) {
+  if (!id || !/^[0-9a-f-]{36}$/i.test(id) || (kind !== "request" && kind !== "deletion" && kind !== "payout" && kind !== "loan" && kind !== "price" && kind !== "provider" && kind !== "walletop")) {
     return refused("This request could not be found. Refresh and try again.");
   }
   const reason = input.reason?.trim() ?? "";
   if (input.decision === "reject" && !reason) return refused("Give a reason for rejecting this request.");
   const version = input.version ? { p_expected_updated_at: input.version } : {};
 
+  if (kind === "provider") return decideProvider(supabase, who, id, { decision: input.decision, reason, version: input.version, provider: input.provider, shownAmount: input.shownAmount, phone: input.phone });
+  if (kind === "walletop") return decideWalletOpRelease(supabase, who, id, { decision: input.decision, reason, provider: input.provider, phone: input.phone });
   if (kind === "price") return decidePrice(supabase, who, id, { decision: input.decision, reason, version: input.version });
   if (kind === "loan") return decideLoan(supabase, who, id, { decision: input.decision, reason, version: input.version, shownAmount: input.shownAmount });
 
@@ -309,6 +331,8 @@ export async function decidePendingApproval(supabase: Client, who: Approver, inp
     if (input.decision !== "approve") return refused("An approved request cannot be rejected here.");
     if (!row || !awaitsPayment(row)) return refused("This request is no longer waiting for payment. Refresh the list.");
     const pay = payOf(row, detailsOf(row.details));
+    // Finance may type another number; the payment service saves the change with their name.
+    if (input.phone?.trim()) pay.phone = input.phone.trim();
     const problem = payProblem({ provider: input.provider, type: row.type, phone: pay.phone, documentRef: input.documentRef, approving: false });
     if (problem || !input.provider) return refused(problem ?? "Choose how to pay this request.");
     return { ok: true, message: payOutcomeLine(await releasePayment(supabase, who, row.id, input.provider, pay.phone), input.provider, false) };
@@ -326,6 +350,7 @@ export async function decidePendingApproval(supabase: Client, who: Approver, inp
   // nothing is approved that could not then be paid.
   const paying = actions.stage === "finance" && input.decision === "approve";
   const pay = paying ? payOf(row, detailsOf(row.details)) : null;
+  if (pay && input.phone?.trim()) pay.phone = input.phone.trim();
   const documentRef = input.documentRef?.trim() ?? "";
   if (pay) {
     const problem = payProblem({ provider: input.provider, type: row.type, phone: pay.phone, documentRef, approving: true });

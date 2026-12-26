@@ -56,10 +56,10 @@ describe("what Procurement Review lists", () => {
 
   it("offers on the phone only the decisions that need no website step", () => {
     const base = { needsAction: true, correction: false, source: "approval_requests", requestType: null, vendorId: null };
-    expect(phoneDecisions(base)).toEqual({ canClear: true, canReject: true, onWebsite: null });
-    expect(phoneDecisions({ ...base, needsAction: false })).toEqual({ canClear: false, canReject: false, onWebsite: null });
+    expect(phoneDecisions(base)).toEqual({ canClear: true, canReject: true, onWebsite: null, needsVendor: false });
+    expect(phoneDecisions({ ...base, needsAction: false })).toEqual({ canClear: false, canReject: false, onWebsite: null, needsVendor: false });
     const meal = { ...base, source: "provider_submission_requests", requestType: "meal_plan" };
-    expect(phoneDecisions(meal)).toMatchObject({ canClear: false, canReject: true });
+    expect(phoneDecisions(meal)).toMatchObject({ canClear: false, canReject: true, needsVendor: true });
     expect(phoneDecisions({ ...meal, vendorId: "v1" })).toMatchObject({ canClear: true, canReject: true, onWebsite: null });
     expect(phoneDecisions({ ...meal, requestType: "support_staff_per_diem" })).toMatchObject({ canClear: true });
     expect(phoneDecisions({ ...meal, vendorId: "v1", correction: true })).toMatchObject({ canClear: false, canReject: false });

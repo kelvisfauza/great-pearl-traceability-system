@@ -285,6 +285,19 @@ export function StaffHome({
         </Pressable>
       </View>
 
+      {!sample ? (
+        <Pressable
+          accessibilityRole="search"
+          accessibilityLabel="Search or ask a question"
+          onPress={() => router.push("/assistant")}
+          className="mt-item min-h-[52px] flex-row items-center gap-item rounded-card bg-card px-inset active:bg-secondary"
+        >
+          <SymbolView {...symbolProps("magnifyingglass")} size={20} tintColor={colors.mutedForeground} />
+          <Text className="flex-1 text-muted-foreground">Search or ask a question</Text>
+          <SymbolView {...symbolProps("sparkles")} size={18} tintColor={colors.primary} />
+        </Pressable>
+      ) : null}
+
       {!deviceApproved ? (
         <View className="mt-item rounded-card bg-card p-inset">
           <Text className="font-body-semibold">

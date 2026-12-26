@@ -1,6 +1,7 @@
-import { Redirect, Stack } from "expo-router";
+import { Redirect, Stack, useRouter } from "expo-router";
+import { SymbolView } from "expo-symbols";
 import { useCallback, useEffect, useState } from "react";
-import { FlatList, RefreshControl, View } from "react-native";
+import { FlatList, Pressable, RefreshControl, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/ui/Button";
@@ -11,6 +12,7 @@ import { kg, monthLabel, shortDay } from "@/lib/format";
 import { readable } from "@/lib/layout";
 import { sampleDashboard, sampleDataOn, useSampleData } from "@/lib/sample-data";
 import { useStaffSession } from "@/lib/staff-session";
+import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
 
 type Purchases = NonNullable<GetDashboardOutput["purchases"]>;
@@ -29,6 +31,7 @@ function change(percent: number | null, than: string): string | null {
 export default function DashboardScreen() {
   const { phase, retry: recheckSession } = useStaffSession();
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const colors = useThemeColors();
   const [state, setState] = useState<State>({ kind: "loading" });
   const [refreshing, setRefreshing] = useState(false);
@@ -61,6 +64,18 @@ export default function DashboardScreen() {
 
   const header = (
     <View>
+      {!sample ? (
+        <Pressable
+          accessibilityRole="search"
+          accessibilityLabel="Search or ask a question"
+          onPress={() => router.push("/assistant")}
+          className="mb-group min-h-[52px] flex-row items-center gap-item rounded-card bg-card px-inset active:bg-secondary"
+        >
+          <SymbolView {...symbolProps("magnifyingglass")} size={20} tintColor={colors.mutedForeground} />
+          <Text className="flex-1 text-muted-foreground">Search or ask a question</Text>
+          <SymbolView {...symbolProps("sparkles")} size={18} tintColor={colors.primary} />
+        </Pressable>
+      ) : null}
       {state.kind === "loading" ? (
         <View accessibilityLabel="Loading the dashboard" className="gap-item">
           <View className="min-h-[150px] rounded-card bg-muted" />

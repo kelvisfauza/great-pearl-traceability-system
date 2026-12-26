@@ -96,6 +96,35 @@ export function applyForLeave(input: ApplyForLeaveInput): Promise<ApplyForLeaveO
   return api.post<ApplyForLeaveOutput>(`/api/public/leave`, input);
 }
 
+export interface AskAssistantInput {
+  query: string;
+  /**
+   * @maxItems 10
+   */
+  messages?: {
+    role: "user" | "assistant";
+    content: string;
+  }[];
+}
+export interface AskAssistantOutput {
+  ok: boolean;
+  answer: string;
+  records: {
+    id: string;
+    kind: string;
+    title: string;
+    detail: string | null;
+    path: string | null;
+  }[];
+  links: {
+    label: string;
+    path: string;
+  }[];
+}
+export function askAssistant(input: AskAssistantInput): Promise<AskAssistantOutput> {
+  return api.post<AskAssistantOutput>(`/api/public/assistant`, input);
+}
+
 export interface AssessChristmasGiftInput {
   employeeId: string;
   score: number;
@@ -255,6 +284,25 @@ export interface ConfirmClearanceOutput {
 }
 export function confirmClearance(input: ConfirmClearanceInput): Promise<ConfirmClearanceOutput> {
   return api.post<ConfirmClearanceOutput>(`/api/public/clearance-confirmation`, input);
+}
+
+export interface CreateAnnouncementInput {
+  title: string;
+  message: string;
+  everyone: boolean;
+  /**
+   * @maxItems 20
+   */
+  departments: string[];
+  priority: "high" | "medium" | "low";
+  sendSms: boolean;
+}
+export interface CreateAnnouncementOutput {
+  ok: boolean;
+  message: string;
+}
+export function createAnnouncement(input: CreateAnnouncementInput): Promise<CreateAnnouncementOutput> {
+  return api.post<CreateAnnouncementOutput>(`/api/public/announcements`, input);
 }
 
 export interface CreateLunchListInput {
@@ -462,6 +510,7 @@ export interface DecidePendingApprovalInput {
   version?: string | null;
   provider?: "gosente" | "yo" | "cash";
   documentRef?: string;
+  phone?: string;
   shownAmount?: number;
 }
 export interface DecidePendingApprovalOutput {
@@ -477,6 +526,7 @@ export interface DecideProcurementReviewInput {
   decision: "clear" | "reject";
   notes?: string;
   seenAmount: number | null;
+  vendorId?: string;
 }
 export interface DecideProcurementReviewOutput {
   ok: boolean;
@@ -598,6 +648,14 @@ export interface FundTreasuryAccountOutput {
 }
 export function fundTreasuryAccount(input: FundTreasuryAccountInput): Promise<FundTreasuryAccountOutput> {
   return api.post<FundTreasuryAccountOutput>(`/api/public/treasury-fund`, input);
+}
+
+export interface GetAnnouncementDeskOutput {
+  canCreate: boolean;
+  departments: string[];
+}
+export function getAnnouncementDesk(): Promise<GetAnnouncementDeskOutput> {
+  return api.get<GetAnnouncementDeskOutput>(`/api/public/announcements`);
 }
 
 export interface GetCallDeskOutput {
@@ -1791,6 +1849,11 @@ export interface GetPaymentTrackerOutput {
     balance: number;
     paidPercent: number;
     approvedBy: string | null;
+    pay: {
+      ref: string;
+      methods: string[];
+      hasPhone: boolean;
+    } | null;
     stages: {
       id: string;
       label: string;
@@ -1914,6 +1977,7 @@ export interface GetProcurementReviewOutput {
     canClear: boolean;
     canReject: boolean;
     onWebsite: string | null;
+    needsVendor: boolean;
   }[];
   history: {
     key: string;
@@ -2643,6 +2707,14 @@ export interface ListPendingApprovalsOutput {
       recipient: string;
       phone: string | null;
       needsRef: boolean;
+      methods?: ("gosente" | "yo" | "cash" | "__unknown__")[];
+      canChangePhone: boolean;
+    } | null;
+    part: {
+      total: number;
+      paid: number;
+      balance: number;
+      methods: string[];
     } | null;
     loan: {
       receives: number;
@@ -2656,7 +2728,7 @@ export interface ListPendingApprovalsOutput {
   }[];
 }
 export function listPendingApprovals(): Promise<ListPendingApprovalsOutput> {
-  return api.get<ListPendingApprovalsOutput>(`/api/public/approvals`);
+  return api.get<ListPendingApprovalsOutput>(`/api/public/approvals`).then((data) => _knownEnums(data, {"props":{"items":{"items":{"props":{"pay":{"anyOf":{"object":{"props":{"methods":{"items":{"enum":["gosente","yo","cash"]}}}}}}}}}}}) as ListPendingApprovalsOutput);
 }
 
 export interface ListProcurementSuppliersInput {
@@ -2894,6 +2966,23 @@ export interface OpenScanOutput {
 }
 export function openScan(input: OpenScanInput): Promise<OpenScanOutput> {
   return api.get<OpenScanOutput>(`/api/public/scan-file` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface PayApprovalPartInput {
+  ref: string;
+  amount: number;
+  method: "yo" | "gosentepay" | "cash" | "bank";
+  reference?: string;
+  phone?: string;
+  shownBalance: number;
+}
+export interface PayApprovalPartOutput {
+  ok: boolean;
+  state: string;
+  message: string;
+}
+export function payApprovalPart(input: PayApprovalPartInput): Promise<PayApprovalPartOutput> {
+  return api.post<PayApprovalPartOutput>(`/api/public/approval-part-payment`, input);
 }
 
 export interface PlaceCallInput {

@@ -243,6 +243,134 @@
       }
     },
     {
+      "name": "askAssistant",
+      "method": "POST",
+      "path": "/api/public/assistant",
+      "file": "src/routes/api/public/assistant.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 500
+          },
+          "messages": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "user",
+                    "assistant"
+                  ]
+                },
+                "content": {
+                  "type": "string",
+                  "maxLength": 4000
+                }
+              },
+              "required": [
+                "role",
+                "content"
+              ]
+            }
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "answer": {
+            "type": "string"
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "detail": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "path": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "title",
+                "detail",
+                "path"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "path"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "ok",
+          "answer",
+          "records",
+          "links"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "assessChristmasGift",
       "method": "POST",
       "path": "/api/public/christmas-gifts",
@@ -879,6 +1007,76 @@
         "required": [
           "id",
           "basis"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "createAnnouncement",
+      "method": "POST",
+      "path": "/api/public/announcements",
+      "file": "src/routes/api/public/announcements.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "everyone": {
+            "type": "boolean"
+          },
+          "departments": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 60
+            }
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "sendSms": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "title",
+          "message",
+          "everyone",
+          "departments",
+          "priority",
+          "sendSms"
         ]
       },
       "output": {
@@ -1844,6 +2042,10 @@
             "type": "string",
             "maxLength": 60
           },
+          "phone": {
+            "type": "string",
+            "maxLength": 20
+          },
           "shownAmount": {
             "type": "integer",
             "minimum": 0,
@@ -1907,6 +2109,11 @@
                 "type": "null"
               }
             ]
+          },
+          "vendorId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
           }
         },
         "required": [
@@ -2397,6 +2604,34 @@
         "required": [
           "ok",
           "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getAnnouncementDesk",
+      "method": "GET",
+      "path": "/api/public/announcements",
+      "file": "src/routes/api/public/announcements.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "canCreate": {
+            "type": "boolean"
+          },
+          "departments": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "canCreate",
+          "departments"
         ],
         "additionalProperties": false
       }
@@ -7999,6 +8234,37 @@
                     }
                   ]
                 },
+                "pay": {
+                  "default": null,
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "ref": {
+                          "type": "string"
+                        },
+                        "methods": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "hasPhone": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "ref",
+                        "methods",
+                        "hasPhone"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
                 "stages": {
                   "type": "array",
                   "items": {
@@ -8072,6 +8338,7 @@
                 "balance",
                 "paidPercent",
                 "approvedBy",
+                "pay",
                 "stages"
               ],
               "additionalProperties": false
@@ -8713,6 +8980,10 @@
                       "type": "null"
                     }
                   ]
+                },
+                "needsVendor": {
+                  "default": false,
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -8731,7 +9002,8 @@
                 "review",
                 "canClear",
                 "canReject",
-                "onWebsite"
+                "onWebsite",
+                "needsVendor"
               ],
               "additionalProperties": false
             }
@@ -12577,12 +12849,63 @@
                         },
                         "needsRef": {
                           "type": "boolean"
+                        },
+                        "methods": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "gosente",
+                              "yo",
+                              "cash"
+                            ]
+                          }
+                        },
+                        "canChangePhone": {
+                          "default": true,
+                          "type": "boolean"
                         }
                       },
                       "required": [
                         "recipient",
                         "phone",
-                        "needsRef"
+                        "needsRef",
+                        "canChangePhone"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "part": {
+                  "default": null,
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "total": {
+                          "type": "number"
+                        },
+                        "paid": {
+                          "type": "number"
+                        },
+                        "balance": {
+                          "type": "number"
+                        },
+                        "methods": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "total",
+                        "paid",
+                        "balance",
+                        "methods"
                       ],
                       "additionalProperties": false
                     },
@@ -12663,6 +12986,7 @@
                 "approveIsPermanent",
                 "approveLabel",
                 "pay",
+                "part",
                 "loan",
                 "confirm",
                 "facts"
@@ -13728,6 +14052,78 @@
         },
         "required": [
           "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "payApprovalPart",
+      "method": "POST",
+      "path": "/api/public/approval-part-payment",
+      "file": "src/routes/api/public/approval-part-payment.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "amount": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 1000000000
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "yo",
+              "gosentepay",
+              "cash",
+              "bank"
+            ]
+          },
+          "reference": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "shownBalance": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000
+          }
+        },
+        "required": [
+          "ref",
+          "amount",
+          "method",
+          "shownBalance"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "state": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "state",
+          "message"
         ],
         "additionalProperties": false
       }
@@ -17582,10 +17978,14 @@
     "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
     "src/integrations/supabase/client.server.ts": "sha256:56ec7f9ac40ccdf96d8aba4f7fe33a586590ac63420b81e6cd5dc1e4777ee28e",
     "src/lib/after-answer.server.ts": "sha256:cce422e46ccfeb1639a16fee94788cbaa8deb59bb4a4d80bbb1a750de31d335c",
+    "src/lib/announcements.server.ts": "sha256:a2b8197516d6c11a24416e2ce76307e37603f4f4307037838401b620b34f8c5c",
+    "src/lib/announcements.ts": "sha256:978029192bab9891dcffe92bf4bf3989c28ef38bab7ef9b4fc3222bda02f6b3f",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
+    "src/lib/api-schemas/announcements.ts": "sha256:fdc6fa67cbd354e452ae7a215525b8d30a9e4db7f14944ffd6ef327cf92cf418",
     "src/lib/api-schemas/approval-prompt.ts": "sha256:41122dcd828cf90d90891c4be1049845ede090a6bf8d320d1987701564ef794a",
-    "src/lib/api-schemas/approvals.ts": "sha256:afd91e7a87e4fd0e525d99c447fef6ad7c6566b87325496d4f38f0d4a9f676bc",
+    "src/lib/api-schemas/approvals.ts": "sha256:a9ec00366244371d5440575ac74f8a962ec2fc73355f329bf7991071fd324e50",
+    "src/lib/api-schemas/assistant.ts": "sha256:0631645326767eb1f3be521d099d266d883c84a609476cf931db289710f66d13",
     "src/lib/api-schemas/chat.ts": "sha256:8d5871eb3b27b4c175978ac0924b67d966c13f68800ecf7dc010430f80df26fa",
     "src/lib/api-schemas/christmas-gifts.ts": "sha256:ea5a2b57676523153ec7e49417554ea55f7d1cc4aefaac66af1b857b84a3d950",
     "src/lib/api-schemas/dashboard.ts": "sha256:96fa2ca1c3c5cc29186cd20313c5f6dfe455daef79369142a555699929d3cdc6",
@@ -17603,7 +18003,7 @@
     "src/lib/api-schemas/procurement.ts": "sha256:10ce854569a052cb46bfea60eee0298cde4fddb52c18bcd383a406c81d7bbcfd",
     "src/lib/api-schemas/push.ts": "sha256:cec5bd05b7be64ddfdd9159f18a4678d517aa2436e1dfa8f0dcbad484bb19845",
     "src/lib/api-schemas/quality.ts": "sha256:dbdf2ebae4ba210e328e08a23b4e8eeb7e2bfc2fa37c837c193b709ff920e177",
-    "src/lib/api-schemas/review.ts": "sha256:475a4eb84fc6d58904738c64d78f0090237f706624dea33c21756230fc037c4c",
+    "src/lib/api-schemas/review.ts": "sha256:45e78217b43b9cb0c10a3394484aab60261ddd461364c02e76c4f2764c6107e5",
     "src/lib/api-schemas/sales.ts": "sha256:c2411d96861539c2b6a97a6e20398d25cfd3c5de5d05dbcfbe548851c9842e42",
     "src/lib/api-schemas/sampling.ts": "sha256:4236204a92cf99d98b05cea5d91b94544be97b544a323d37cd2db343b231d705",
     "src/lib/api-schemas/settings-controls.ts": "sha256:8ec43cff853b48f698b2fe089443b354f32ec836f6ad75939c09610930050cdf",
@@ -17613,7 +18013,7 @@
     "src/lib/api-schemas/staff-session.ts": "sha256:cf941efa22201a2a9898ed6fe7f6d18c0b0bd11b51837defa0664a634861c456",
     "src/lib/api-schemas/store.ts": "sha256:18f8ead40b0e5bd9abff063ef186380e811a37d46c1cded2f9988bd5553a94c3",
     "src/lib/api-schemas/suppliers.ts": "sha256:8efb441265b6e33ec96e3ab9ef890fb355164e12d9168543ab30929565f75c63",
-    "src/lib/api-schemas/tracker.ts": "sha256:5a1fa4f1c7a9538fab3a35cc82b6b05b233a707f809e194b5c1ea4180f5a8233",
+    "src/lib/api-schemas/tracker.ts": "sha256:ae4c3f644d0085834c20d2c4d2ab72d0a73ba5155a670c00d2e242250da71a17",
     "src/lib/api-schemas/trade.ts": "sha256:d7c81ad26b3ef55477f38919888e7ec876178981080cd39355168cf4e7dd5f31",
     "src/lib/api-schemas/treasury.ts": "sha256:e4679f4a507dfa48c473cf0c3afde45439d938df85f4ad5fbe2551c4b6454224",
     "src/lib/api-schemas/vault-money.ts": "sha256:0dda883d9b24c2a91aa5f616ff466f4424265127351802999c3d919874f42f99",
@@ -17627,6 +18027,7 @@
     "src/lib/approvalPrompt.ts": "sha256:20ac406da519ab2a745d83368d4aa2b5ffad193f31c69b54e7ab2fa593167cec",
     "src/lib/assessmentPayload.ts": "sha256:ca98c05a6f9ba311b2bdaf940628b1b43a6bfd12ce45a59fb82a59fb90f56178",
     "src/lib/assessmentPricing.ts": "sha256:7cc35f5784da77a4ab80dd44c05d03c37f151a22585fce69f6143397199c226f",
+    "src/lib/assistant.ts": "sha256:f29ee166e8afe98471e38a1adb74a276e76720239e82412dfb43ca0899f920c3",
     "src/lib/christmas-gifts.server.ts": "sha256:7daf172e0fdfa366eacbdcbf85adc40984aa8d60e0aa543200f63eb05bb206a4",
     "src/lib/christmasGiftDesk.ts": "sha256:b9eb6ac81e44eb5bc76fff1c42299127645ee0bc1218cf0af8e9a71a0e420485",
     "src/lib/clearanceWorkflowRules.ts": "sha256:41cdc495562f6b3cd1d432dfc6bb397ba6eb64550f93ff67f849e607355cfba3",
@@ -17668,24 +18069,25 @@
     "src/lib/navigationActionCounts.ts": "sha256:d8dc8238339b61d9afc651822f7224f9bb2d5bf982b969d25bce7deb002e6147",
     "src/lib/notices.server.ts": "sha256:19deea039ccafca4e3232e6a20048f54a14537797a5ed19634cb07fa6e4174a5",
     "src/lib/notices.ts": "sha256:bf190e08fd60a26c65e321cccdc51f6bc3d52e1db8d0e9ad965b8600f09e41bf",
-    "src/lib/payment-tracker.server.ts": "sha256:611d9dbdb8bf65acbaf6888903cc0042876c5e46117b2f971a2f668f67a01d51",
+    "src/lib/payment-tracker.server.ts": "sha256:0c0cd2c6706afd2bf489dccadaff4f157c2aa2268f0f0d4371a4db02770a6716",
     "src/lib/paymentTracker.ts": "sha256:c1d2f4c03a3ffb5b05d0a032fb562c6f757f03aa8682338b1647e451dc8522a3",
     "src/lib/payoutStage.ts": "sha256:bf89a036952071ae9018b08ac0a12a2f0dbb55521a5a9ef52b1fded8cdf8cdd1",
-    "src/lib/phone-approvals.server.ts": "sha256:ebed81f55b613f5820d8c62611072e99a1d4deedd67651f5ffad40bd47beb17a",
+    "src/lib/phone-approvals.server.ts": "sha256:3e0cb927c0cfb62b444a4840a4181a966a668591fe85cbd2ede869848576518b",
     "src/lib/phone-loan-approvals.server.ts": "sha256:9892b4778dc30ec4509a442eaacf504c745d1cd6babdba62e12beb7324433148",
     "src/lib/phone-price-approvals.server.ts": "sha256:e0d0205a977968e77ac6306c8d28faa2f5d11b91befea0996021a7136a8e34ab",
-    "src/lib/phoneApprovals.ts": "sha256:a33966088f4bc9f6b121a90bcc11a057c0c5f1e96cf784ac3198ceb7c1bde415",
+    "src/lib/phone-provider-approvals.server.ts": "sha256:e01b83a57d945aed627b95b734fbb8e7c85ac50c11b4523c0cd54ac5456df78b",
+    "src/lib/phoneApprovals.ts": "sha256:40b4fcbd692d16b230a9edc70e6a37c655f3b43c748cddb5b8e4de4a89e53842",
     "src/lib/priceApproval.ts": "sha256:7c3cc09e7b66a454cc867af55203678bdc8851eab13c1bb39fdf165208fe7840",
     "src/lib/priceRequest.ts": "sha256:964d48f52851b8f71d4e37dac0873fd67a2c1c592520e4cbc84d32d81d4b4f64",
     "src/lib/procurement-desk.server.ts": "sha256:66c39615ce480e578c2bd6802964894362df2c3cd6c15e203a231b56872e9479",
     "src/lib/procurement-reminder.server.ts": "sha256:905dc9e81ff73e3008826008db1748cf98a4f3ae2c3b7d513ef0cc04987cf9d8",
     "src/lib/procurement-report.server.ts": "sha256:73530f435daf844d70685ace78c20450fdf3e6a9c3d65dbba261b585377f210c",
-    "src/lib/procurement-review.server.ts": "sha256:9f2d67df02ef1373bbb2dc55fc6df2de6b1aa6b15d6860618eaf3b532945946a",
+    "src/lib/procurement-review.server.ts": "sha256:f8c73c2008015af9dfa6e45b924286c504d09a6eed1c9d1fd1bdfaea586c9535",
     "src/lib/procurementActions.ts": "sha256:5628d5df61f4b067949b5b91861998478e4d15916b9b2309d171e8545d7b54a3",
     "src/lib/procurementAnalytics.ts": "sha256:e49c565c6c6a8fc575cb20f93759f881784d0fb555056a09cbd6a097aff657b5",
     "src/lib/procurementReminder.ts": "sha256:eb26c9eb8145b11a94dea2c47d33e7dfda46b04a1bdaaf8c21112794c53e9fb6",
     "src/lib/procurementReport.ts": "sha256:2221a89a597995cf941d23024ae9431dbbe7d8c0270669e0ec611e8b2bca855e",
-    "src/lib/procurementReviewQueue.ts": "sha256:5baed41ee90fff8397d35a71b5f852ade54afc2f188713b1379d3a86146ca93e",
+    "src/lib/procurementReviewQueue.ts": "sha256:dd9cad68e76fe03ef5d7843c45d71a6591d36340c879d371c5e5e6139381a1b9",
     "src/lib/push.server.ts": "sha256:104ff79ff7d4fe980acaf2792c312529f7e3a1f9204e9527e0239232037565ae",
     "src/lib/pushNote.ts": "sha256:dc453b2b484ec270bcdb9cd73fc1c24eb3ca8c56c1ef22002cffa8cadc61a948",
     "src/lib/quality-approval.server.ts": "sha256:9ef58ea9cbdf5e0686e3e6ed2eb0a4a1f461e5d24dc4d5683278a05a7c8366e2",
@@ -17741,9 +18143,12 @@
     "src/lib/walletWithdrawalGuard.ts": "sha256:51b2fc1df76d106004797f62510acd90e5083115a63fb044603ec921ebf6123b",
     "src/lib/withdrawalApprovalRules.ts": "sha256:8f042170ce1fb4468894e8ed9c7801756e5786a673f065acc1e7a554f16db5d7",
     "src/lib/withdrawalServiceCharge.ts": "sha256:8afeafc9fc66cf7731506891f466cf97815b558a22cf142b1a807883d415160f",
+    "src/routes/api/public/announcements.ts": "sha256:03c495a414170d703aeb4c65c055ba5e3aeefca3340f1ce486eccc3103d4a30d",
+    "src/routes/api/public/approval-part-payment.ts": "sha256:bc97c6d294b9b5cf1bc40efcc5ab1abc4ec8b21f80f3411802d9d654435a37e3",
     "src/routes/api/public/approval-prompt.take.ts": "sha256:d77345d0be9fb6db2e71d063120c475e128893864a1a47f937f075b87187d445",
     "src/routes/api/public/approval-prompt.ts": "sha256:f297afdf09971b7d99e2925cd82ca886ffac346566372b189706a93eedeed7c5",
     "src/routes/api/public/approvals.ts": "sha256:b12872ae9fe93c36591a85243fb0cc8742693cdb51cd7bb5b4a268c817117112",
+    "src/routes/api/public/assistant.ts": "sha256:10499dc51eda437738bae6b8c42e806db253de13d92e0841b5a6f39a1e72dc0e",
     "src/routes/api/public/call-incoming.ts": "sha256:1dd50d8c0e2556c1c750cb309788ce7664fb9373e8dff42bcd65277aa2244642",
     "src/routes/api/public/call-reach.ts": "sha256:15e0cf9e653409249ee9bee2b1568e70f44ca857803508c6ae9f00e102fd964f",
     "src/routes/api/public/call-ring.ts": "sha256:5b9e95a13c36482d121394cbdee5cb8b12b2cb4f33bdc501d13f2665050cf1d5",

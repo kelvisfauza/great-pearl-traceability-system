@@ -32,11 +32,14 @@ serve(async (req) => {
     const authHeader = req.headers.get("Authorization") || "";
     const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
     let actorEmail = "";
+    // Only a person signed in with their own account may change the number money goes to.
+    let signedInStaff = false;
     if (token && token === svcKey) {
       actorEmail = "AUTO System approval";
     } else if (token) {
       const { data: userData } = await svc.auth.getUser(token);
       actorEmail = userData?.user?.email || "";
+      signedInStaff = !!actorEmail;
     }
     if (!actorEmail) {
       // Fallback: verify the caller is a real admin/finance staff member by email
@@ -82,7 +85,19 @@ serve(async (req) => {
     const recipientName: string =
       details.recipient_name || details.employee_name || reqRow.requestedby_name || "Recipient";
     // Payment recipients were captured on the approved request, not on release.
-    const phone: string = reqRow.disbursement_phone || details.recipient_phone || details.phone || "";
+    let phone: string = reqRow.disbursement_phone || details.recipient_phone || details.phone || "";
+    // Finance may type or change the number before paying (owner's decision, 26 Dec 2026); the change is
+    // saved on the request and recorded with their name.
+    const typedPhone = gsNormalize(String(body?.phone || ""));
+    if (signedInStaff && !["cash", "bank"].includes(provider) && /^256\d{9}$/.test(typedPhone) && typedPhone !== gsNormalize(phone)) {
+      const { error: numberError } = await svc.from("approval_requests").update({ disbursement_phone: typedPhone }).eq("id", requestId);
+      if (numberError) return respond(false, { error: "The new payment number could not be saved; nothing was sent" });
+      await svc.from("audit_logs").insert({
+        action: "PAYMENT_NUMBER_CHANGED", table_name: "approval_requests", record_id: requestId, performed_by: actorEmail, department: "Finance",
+        reason: `Payment number changed from ${phone || "none"} to ${typedPhone} at release`, record_data: { from: phone || null, to: typedPhone },
+      } as any).then(() => {}, () => {});
+      phone = typedPhone;
+    }
     if (!["cash", "bank"].includes(provider) && !/^256\d{9}$/.test(gsNormalize(phone))) {
       return respond(false, { error: "The approved request needs a valid saved recipient phone" });
     }

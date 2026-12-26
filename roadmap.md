@@ -377,3 +377,8 @@
 # ZengaPay as a backup payment provider (Fauza, 26 Dec 2026)
 - [ ] Fauza has a live ZengaPay account; the key she saved is the live one (practice site refused it) and she closed the form to replace it; waits on the practice (test) key so the route can be tried without real money. Switching is automatic on a clear refusal only; unclear payments wait and are never resent. Nothing built yet.
 - [ ] Then: ZengaPay route on the payment server (fixed address 107.170.24.204), tried in ZengaPay's practice mode only, before any live use.
+
+# Phone app: all approvals, part payments, search and announcements (Fauza, 26 Dec)
+- [x] Approvals list shows provider and meal requests (Admin and Finance) and admin withdrawals waiting for Finance; Pay part and Pay balance from Approvals and the Payment Tracker; Finance may type or change the number, recorded with their name (payment services changed and deployed; a paper meal form keeps its number); Procurement clears requests that need a vendor account; universal search with its AI on the home screen and Dashboard; announcements from Notifications. Rule tests pass; tried in the phone preview with practice answers only, so no real payment, text or announcement was made.
+- [ ] First real use of each (a part payment, a changed number, a vendor clearance, a search, an announcement) by real Finance, Procurement and Admin sign-ins after publishing and a new app build — not possible from here.
+- [ ] On the phone a provider request is approved by an administrator at its saved amount with no withdraw charge; changing the amount or adding a charge stays on the website.

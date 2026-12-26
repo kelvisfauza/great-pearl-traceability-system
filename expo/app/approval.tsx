@@ -10,6 +10,7 @@ import { Text } from "@/components/ui/Text";
 import { useToast, useToastClearance } from "@/components/ui/Toast";
 import { ApiError, decidePendingApproval } from "@/lib/api.gen";
 import { loadApprovals, removeApproval, useApprovals } from "@/lib/approvals-store";
+import { pickPart } from "@/lib/pay-part";
 import { ugandaTime, ugx } from "@/lib/format";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
@@ -35,8 +36,10 @@ export default function ApprovalScreen() {
   const approvals = useApprovals();
   const [step, setStep] = useState<Step>("view");
   const [reason, setReason] = useState("");
-  const [provider, setProvider] = useState<Provider>("gosente");
+  const [pickedProvider, setProvider] = useState<Provider>("gosente");
   const [paperRef, setPaperRef] = useState("");
+  // A number Finance types in place of the saved one; empty keeps the saved number.
+  const [payTo, setPayTo] = useState("");
   const [busy, setBusy] = useState<"approve" | "reject" | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   // The decision bar claims its height, so a confirmation rises above the buttons of the next request.
@@ -63,6 +66,10 @@ export default function ApprovalScreen() {
   if (!ready) return <Redirect href="/" />;
 
   const item = approvals.kind === "ready" ? approvals.items.find((entry) => entry.ref === ref) : undefined;
+  // The ways this one may be paid: all three unless the request fixes them (a paper meal form).
+  const allowedWays = item?.pay?.methods;
+  const providers = allowedWays ? PROVIDERS.filter((entry) => allowedWays.includes(entry.value)) : PROVIDERS;
+  const provider: Provider = providers.some((entry) => entry.value === pickedProvider) ? pickedProvider : (providers[0]?.value ?? pickedProvider);
 
   const decide = async (decision: "approve" | "reject") => {
     if (!item || busy) return;
@@ -76,9 +83,17 @@ export default function ApprovalScreen() {
       setProblem(`Enter the reference printed on the ${item.type} paper before paying.`);
       return;
     }
-    if (paying && provider !== "cash" && !item.pay?.phone) {
-      setProblem("This request has no valid mobile money number saved. Pay it in cash, or release it on the website.");
-      return;
+    const typedNumber = payTo.trim();
+    if (paying && provider !== "cash") {
+      const digits = typedNumber.replace(/\D/g, "");
+      if (!typedNumber && !item.pay?.phone) {
+        setProblem("Enter the mobile money number to pay to, or pay it in cash.");
+        return;
+      }
+      if (typedNumber && !/^(0\d{9}|256\d{9}|\d{9})$/.test(digits)) {
+        setProblem("Enter a valid mobile money number.");
+        return;
+      }
     }
     setBusy(decision);
     setProblem(null);
@@ -96,8 +111,9 @@ export default function ApprovalScreen() {
         decision,
         version: item.version,
         ...(decision === "reject" ? { reason: why } : {}),
-        ...(paying ? { provider, ...(paperRef.trim() ? { documentRef: paperRef.trim() } : {}) } : {}),
+        ...(paying ? { provider, ...(paperRef.trim() ? { documentRef: paperRef.trim() } : {}), ...(provider !== "cash" && typedNumber ? { phone: typedNumber } : {}) } : {}),
         ...(decision === "approve" && item.loan ? { shownAmount: item.loan.receives } : {}),
+        ...(decision === "approve" && !item.loan && item.ref.startsWith("provider:") && item.amount !== null ? { shownAmount: item.amount } : {}),
       });
       if (!result.ok) {
         // The existing rules refused it: say why and read the list again, in case the request moved on.
@@ -153,6 +169,13 @@ export default function ApprovalScreen() {
       </View>
     );
   }
+
+  const part = item.part;
+  const payInParts = () => {
+    if (!part) return;
+    pickPart({ ref: item.ref, payee: item.pay?.recipient ?? item.requestedBy, title: item.title, total: part.total, paid: part.paid, balance: part.balance, methods: part.methods, phone: item.pay?.phone ?? null, hasSavedPhone: !!item.pay?.phone, canChangePhone: item.pay?.canChangePhone !== false });
+    router.push("/part-payment");
+  };
 
   const facts = [
     { label: "Requested by", value: item.requestedBy },
@@ -218,7 +241,7 @@ export default function ApprovalScreen() {
         ) : null}
       </ScrollView>
 
-      {item.canApprove || item.canReject || problem ? (
+      {item.canApprove || item.canReject || problem || part ? (
         <View
           onLayout={(event) => setBarHeight(Math.round(event.nativeEvent.layout.height - insets.bottom))}
           className="border-t-hairline border-border bg-background"
@@ -285,9 +308,28 @@ export default function ApprovalScreen() {
               <>
                 <Text className="mb-stack font-body-medium">
                   Pay {item.pay.recipient}
-                  {provider !== "cash" && item.pay.phone ? ` on ${item.pay.phone}` : ""}
+                  {provider !== "cash" && (payTo.trim() || item.pay.phone) ? ` on ${payTo.trim() || item.pay.phone}` : ""}
                 </Text>
-                <Choice label="How to pay" value={provider} onChange={(value) => { setProvider(value); setProblem(null); }} options={PROVIDERS} />
+                <Choice label="How to pay" value={provider} onChange={(value) => { setProvider(value); setProblem(null); }} options={providers} />
+                {provider !== "cash" && item.pay.canChangePhone !== false ? (
+                  <>
+                    <Input
+                      accessibilityLabel="Mobile money number to pay to"
+                      keyboardType="phone-pad"
+                      inputMode="tel"
+                      placeholder={item.pay.phone ?? "Mobile money number, e.g. 0772 123456"}
+                      value={payTo}
+                      onChangeText={(value) => {
+                        setPayTo(value);
+                        setProblem(null);
+                      }}
+                      className="mt-item"
+                    />
+                    <Text variant="caption" className="mt-inline">
+                      {item.pay.phone ? `Leave empty to pay the saved number, ${item.pay.phone}. A different number is recorded with your name.` : "No number is saved. The one you type is recorded with your name."}
+                    </Text>
+                  </>
+                ) : null}
                 {item.pay.needsRef ? (
                   <Input
                     accessibilityLabel="Reference on the paper request"
@@ -409,7 +451,12 @@ export default function ApprovalScreen() {
                 </View>
               </>
             ) : (
-              <View className="flex-row gap-item">
+              <View className="flex-row flex-wrap gap-item">
+                {part && part.balance > 0 ? (
+                  <Button variant="tinted" className="min-h-[48px] w-full" disabled={busy !== null} onPress={payInParts}>
+                    {part.paid > 0 ? `Pay balance of ${ugx(part.balance)}` : "Pay part of it"}
+                  </Button>
+                ) : null}
                 {item.canReject ? (
                   <Pressable
                     accessibilityRole="button"

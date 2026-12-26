@@ -1,11 +1,11 @@
-import { Redirect, Stack, useFocusEffect } from "expo-router";
-import { useCallback, useState } from "react";
+import { Redirect, Stack, useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
 import { FlatList, Pressable, RefreshControl, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
-import { listMyNotifications, markNotificationsRead, type ListMyNotificationsOutput } from "@/lib/api.gen";
+import { getAnnouncementDesk, listMyNotifications, markNotificationsRead, type ListMyNotificationsOutput } from "@/lib/api.gen";
 import { useDoorbell } from "@/lib/doorbell";
 import { failureWords, signedOut } from "@/lib/failure";
 import { ugandaTime } from "@/lib/format";
@@ -27,6 +27,19 @@ export default function NotificationsScreen() {
   const [open, setOpen] = useState<string | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   const ready = phase.kind === "ready";
+  const router = useRouter();
+  // Administrators and HR may write an announcement; a read that fails simply leaves the button out.
+  const [canAnnounce, setCanAnnounce] = useState(false);
+  useEffect(() => {
+    if (!ready) return;
+    let live = true;
+    getAnnouncementDesk()
+      .then((desk) => live && setCanAnnounce(desk.canCreate))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [ready]);
 
   const load = useCallback(
     async (quiet: boolean) => {
@@ -77,6 +90,11 @@ export default function NotificationsScreen() {
 
   const notices = state.kind === "ready" ? state.notices : [];
   const unread = state.kind === "ready" ? state.unread : 0;
+  const announce = canAnnounce ? (
+    <Button variant="tinted" className="mb-item min-h-[48px]" onPress={() => router.push("/announcement-new")}>
+      Create an announcement
+    </Button>
+  ) : null;
   const header =
     state.kind === "loading" ? (
       <View accessibilityLabel="Loading your notifications" className="gap-stack">
@@ -91,8 +109,9 @@ export default function NotificationsScreen() {
           Try again
         </Button>
       </View>
-    ) : unread > 0 || failed ? (
+    ) : unread > 0 || failed || announce ? (
       <View className="mb-item gap-stack">
+        {announce}
         {failed ? (
           <View accessibilityRole="alert" className="rounded-card bg-card p-inset">
             <Text>{failed}</Text>

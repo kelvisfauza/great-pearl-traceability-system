@@ -320,10 +320,22 @@ export async function decideProcurementReview(supabase: Client, input: DecisionI
   });
   if (!needsReview(existing.data?.decision))
     return { ok: false, message: "This request has already been reviewed and the decision cannot be changed." };
-  if (input.decision === "clear" ? !allowed.canClear : !allowed.canReject)
+  const withVendor = input.decision === "clear" && allowed.needsVendor && !!input.vendorId;
+  if (input.decision === "clear" && allowed.needsVendor && !input.vendorId)
+    return { ok: false, message: "Choose a vendor account before clearing this request. Update the app if it does not offer one." };
+  if (input.decision === "clear" ? !allowed.canClear && !withVendor : !allowed.canReject)
     return { ok: false, message: allowed.onWebsite ?? "This request has to be decided on the website." };
   if ((request.amount ?? null) !== (input.seenAmount ?? null))
     return { ok: false, message: "The amount on this request has changed. Go back, refresh the list and look at it again." };
+
+  // The vendor account is attached first, through the website's own routine, so the cleared request carries it.
+  if (withVendor && input.vendorId) {
+    const linked = await supabase.rpc("vendor_account_action", { p_action: "link", p_vendor: input.vendorId, p_request: id });
+    if (linked.error || (linked.data as { ok?: boolean } | null)?.ok === false) {
+      console.error("Vendor account not attached:", linked.error?.message);
+      return { ok: false, message: "That vendor account could not be attached to this request. Choose another, or try again." };
+    }
+  }
 
   const decision = input.decision === "clear" ? "approved" : "rejected";
   const notes = (input.notes ?? "").trim();

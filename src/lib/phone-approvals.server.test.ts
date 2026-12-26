@@ -89,7 +89,7 @@ describe("Finance approve-and-pay from the phone", () => {
     const noWay = fake(request());
     expect((await decidePendingApproval(noWay.client, finance, approve())).ok).toBe(false);
     const noNumber = fake(request({ disbursement_phone: null }));
-    expect((await decidePendingApproval(noNumber.client, finance, approve({ provider: "yo" }))).message).toMatch(/no valid mobile money number/);
+    expect((await decidePendingApproval(noNumber.client, finance, approve({ provider: "yo" }))).message).toMatch(/valid mobile money number/);
     const badRef = fake(request({ type: "Cash Requisition" }), { refs: ["REF-1"] });
     expect((await decidePendingApproval(badRef.client, finance, approve({ provider: "cash", documentRef: "REF-9" }))).message).toMatch(/never issued/);
     for (const db of [noWay, noNumber, badRef]) expect(db.calls.filter((c) => c.startsWith("rpc") || c.startsWith("invoke"))).toEqual([]);

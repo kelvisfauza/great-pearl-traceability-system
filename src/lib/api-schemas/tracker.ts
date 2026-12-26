@@ -35,6 +35,9 @@ export const TrackedPayment = z.object({
   balance: z.number(),
   paidPercent: z.number(),
   approvedBy: z.string().nullable(),
+  // Set when the caller may pay the balance from the phone: the handle to send back and the ways to pay
+  // ("yo", "gosentepay", "cash", "bank").
+  pay: z.object({ ref: z.string(), methods: z.array(z.string()), hasPhone: z.boolean() }).nullable().default(null),
   // Each payment made so far, oldest first.
   stages: z.array(Stage),
 });

@@ -1,4 +1,4 @@
-import { Redirect, Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { Redirect, Stack, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FlatList, KeyboardAvoidingView, Platform, RefreshControl, View } from "react-native";
@@ -12,6 +12,7 @@ import { ApiError, getPaymentTracker, type GetPaymentTrackerOutput } from "@/lib
 import { ugandaTime, ugx } from "@/lib/format";
 import { readable } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
+import { pickPart } from "@/lib/pay-part";
 import { useStaffSession } from "@/lib/staff-session";
 import { brand, space, useThemeColors } from "@/lib/theme";
 
@@ -187,7 +188,7 @@ export default function PaymentTrackerScreen() {
             tracker ? (
               <View className="mt-group">
                 <Text variant="caption">
-                  The newest 300 payments are listed. Finance pays a balance on the website; this screen only follows it.
+                  The newest 300 payments are listed. Finance can pay a balance from here; everyone else follows it.
                 </Text>
                 {url ? (
                   <Button
@@ -226,13 +227,11 @@ function Gap() {
 }
 
 function PaymentCard({ payment }: { payment: Payment }) {
+  const router = useRouter();
   const percent = Math.round(payment.paidPercent);
+  const pay = payment.pay;
   return (
-    <View
-      accessible
-      accessibilityLabel={`${payment.payee}, ${payment.title}, ${payment.state}, balance ${ugx(payment.balance)}`}
-      className="rounded-card bg-card p-inset"
-    >
+    <View accessibilityLabel={`${payment.payee}, ${payment.title}, ${payment.state}, balance ${ugx(payment.balance)}`} className="rounded-card bg-card p-inset">
       <View className="flex-row items-start gap-item">
         <View className="flex-1">
           <Text className="font-body-semibold">{payment.payee}</Text>
@@ -275,8 +274,20 @@ function PaymentCard({ payment }: { payment: Payment }) {
             </Text>
           </View>
         ))}
-        {payment.balanceOwed ? (
+        {payment.balanceOwed && !pay ? (
           <Text variant="caption">Waiting for Finance to pay the remaining {ugx(payment.balance)}</Text>
+        ) : null}
+        {pay ? (
+          <Button
+            className="mt-stack min-h-[48px]"
+            accessibilityLabel={`Pay the balance of ${ugx(payment.balance)} to ${payment.payee}`}
+            onPress={() => {
+              pickPart({ ref: pay.ref, payee: payment.payee, title: payment.title, total: payment.total, paid: payment.paid, balance: payment.balance, methods: pay.methods, phone: null, hasSavedPhone: pay.hasPhone, canChangePhone: true });
+              router.push("/part-payment");
+            }}
+          >
+            Pay balance
+          </Button>
         ) : null}
       </View>
     </View>

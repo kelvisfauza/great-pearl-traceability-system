@@ -7,6 +7,7 @@ import type { Database } from "@/integrations/supabase/types";
 
 import { apiError } from "./api-route";
 import type { PaymentTrackerOutput } from "./api-schemas/tracker";
+import { partMethods, type PartSource } from "./phoneApprovals";
 import { outstandingBalance, paidPercent, sourceLabel, stageLabel, stateLabel, trackerState } from "./paymentTracker";
 import { requireActiveStaff } from "./staff-home.server";
 import { deliverySearchTerm } from "./storeDeliveries";
@@ -35,16 +36,19 @@ export async function paymentTracker(
   let list = supabase
     .from("partial_payments")
     .select(
-      "id, payee_name, title, source_type, status, total_amount, paid_amount, balance, approved_by_name, partial_payment_installments(id, amount, balance_after, method, reference, paid_by_name, created_at)",
+      "id, payee_name, payee_phone, title, source_type, status, total_amount, paid_amount, balance, approved_by_name, partial_payment_installments(id, amount, balance_after, method, reference, paid_by_name, created_at)",
     )
     .order("updated_at", { ascending: false })
     .limit(PAGE);
   if (show === "open") list = list.eq("status", "part_paid");
   if (show === "paid") list = list.eq("status", "fully_paid");
-  const [rows, totals] = await Promise.all([
+  const [rows, totals, finance] = await Promise.all([
     list,
     supabase.from("partial_payments").select("status, balance").in("status", ["part_paid", "fully_paid"]).limit(5000),
+    supabase.rpc("can_approve_finance"),
   ]);
+  // Only Finance approvers pay a balance; everyone else follows it.
+  const canPay = finance.data === true;
   if (rows.error) throw rows.error;
   if (totals.error) throw totals.error;
   const all = totals.data ?? [];
@@ -73,6 +77,7 @@ export async function paymentTracker(
         balance: Number(row.balance) || 0,
         paidPercent: paidPercent(total, paid),
         approvedBy: row.approved_by_name || null,
+        pay: canPay && state === "part_paid" && Number(row.balance) > 0 ? { ref: `tracked:${row.id}`, methods: partMethods(row.source_type as PartSource), hasPhone: !!row.payee_phone } : null,
         stages: stages.map((stage, index) => ({
           id: stage.id,
           label: stageLabel(index, Number(stage.balance_after) || 0),

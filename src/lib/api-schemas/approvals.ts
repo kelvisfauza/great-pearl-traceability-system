@@ -32,8 +32,15 @@ export const ApprovalItem = z.object({
       phone: z.string().nullable(),
       // Whether the reference printed on the paper request must be entered.
       needsRef: z.boolean(),
+      // The ways this one may be paid, when not all three are open (a paper meal form fixes cash or mobile money).
+      methods: z.array(z.enum(["gosente", "yo", "cash"])).optional(),
+      // False when the number cannot be changed here (a paper meal form is paid to its recorded number).
+      canChangePhone: z.boolean().default(true),
     })
     .nullable(),
+  // Set when Finance may pay this in parts: what is paid so far and the ways a part may be paid
+  // ("yo", "gosentepay", "cash", "bank"). The phone sends `balance` back with a part payment.
+  part: z.object({ total: z.number(), paid: z.number(), balance: z.number(), methods: z.array(z.string()) }).nullable().default(null),
   // Set for a loan request: approving puts this amount in the borrower's wallet at once, so the phone
   // shows it and asks once more, then sends it back with the decision.
   loan: z.object({ receives: z.number(), borrower: z.string() }).nullable().default(null),
@@ -53,6 +60,8 @@ export const DecideApprovalInput = z.object({
   // For a decision that releases a payment.
   provider: z.enum(["gosente", "yo", "cash"]).optional(),
   documentRef: z.string().trim().max(60).optional(),
+  // A mobile money number Finance typed in place of the saved one; the change is recorded with their name.
+  phone: z.string().trim().max(20).optional(),
   // For a loan approval: the amount the approver was shown going to the wallet.
   shownAmount: z.number().int().nonnegative().max(1_000_000_000).optional(),
 });
@@ -62,3 +71,18 @@ export const DecideApprovalOutput = z.object({
   ok: z.boolean(),
   message: z.string(),
 });
+
+export const PartPaymentInput = z.object({
+  // The request's ref from the approvals list, or "tracked:<id>" for a payment on the Payment Tracker.
+  ref: z.string().min(1).max(100),
+  amount: z.number().int().positive().max(1_000_000_000),
+  method: z.enum(["yo", "gosentepay", "cash", "bank"]),
+  reference: z.string().trim().max(120).optional(),
+  // A mobile money number Finance typed in place of the saved one, for a part that is sent now.
+  phone: z.string().trim().max(20).optional(),
+  // The balance the person was shown; a payment recorded since then is looked at again first.
+  shownBalance: z.number().int().nonnegative().max(1_000_000_000),
+});
+
+// state: done, unknown (do not repeat; check the tracker) or refused (nothing was paid; message says why).
+export const PartPaymentOutput = z.object({ ok: z.boolean(), state: z.string(), message: z.string() });

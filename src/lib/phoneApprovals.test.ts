@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { adminDecisionSms, approvalStage, awaitsPayment, leaveDecisionEmail, outcomeLine, payOutcomeLine, payPhone, payProblem, phoneActions } from "./phoneApprovals";
+import { adminDecisionSms, approvalStage, awaitsPayment, leaveDecisionEmail, outcomeLine, payOutcomeLine, payPhone, payProblem, phoneActions, partMethods, partPayProblem, readPartPayAnswer, readReleaseAnswer } from "./phoneApprovals";
 
 const admin = { isAdmin: true, canApproveFinance: false, email: "admin@example.com", name: "Ada Admin" };
 const finance = { isAdmin: false, canApproveFinance: true, email: "fin@example.com", name: "Fin Officer" };
@@ -71,7 +71,7 @@ describe("phone approvals", () => {
     expect(ask({ type: "Cash Requisition", documentRef: "REF-001" })).toBeNull();
     // A request approved earlier already had its paper checked.
     expect(ask({ type: "Cash Requisition", approving: false })).toBeNull();
-    expect(ask({ phone: "12345" })).toMatch(/no valid mobile money number/);
+    expect(ask({ phone: "12345" })).toMatch(/valid mobile money number/);
     expect(ask({ phone: null, provider: "cash" })).toBeNull();
   });
 
@@ -122,5 +122,33 @@ describe("phone approvals", () => {
     );
     expect(outcomeLine("approve", "Pending Admin 2")).toBe("Approved. Waiting for a second administrator");
     expect(outcomeLine("approve", "Pending Finance")).toBe("Approved. Sent to Finance");
+  });
+});
+
+describe("paying in parts", () => {
+  it("offers sending only where the service can send, and keeps a paper meal form's choice", () => {
+    expect(partMethods("provider")).toEqual(["yo", "gosentepay", "cash", "bank"]);
+    expect(partMethods("expense")).toEqual(["cash", "bank"]);
+    expect(partMethods("wallet_op")).toEqual(["yo", "gosentepay", "cash"]);
+    expect(partMethods("provider", "cash")).toEqual(["cash"]);
+    expect(partMethods("provider", "mobile_money")).toEqual(["yo", "gosentepay"]);
+  });
+  it("refuses more than the balance and a send with no number", () => {
+    const base = { balance: 90_000, allowed: ["yo", "cash"], hasPhone: true };
+    expect(partPayProblem({ ...base, amount: 90_000, method: "yo" })).toBeNull();
+    expect(partPayProblem({ ...base, amount: 90_001, method: "yo" })).toContain("more than the balance");
+    expect(partPayProblem({ ...base, amount: 0, method: "cash" })).toContain("whole shillings");
+    expect(partPayProblem({ ...base, amount: 1000, method: "bank" })).toContain("Choose how");
+    expect(partPayProblem({ ...base, hasPhone: false, amount: 1000, method: "yo" })).toContain("Enter the mobile money number");
+    expect(partPayProblem({ ...base, hasPhone: false, amount: 1000, method: "yo", typedPhone: "0772123456" })).toBeNull();
+    expect(partPayProblem({ ...base, amount: 1000, method: "yo", typedPhone: "12345" })).toContain("valid mobile money number");
+  });
+  it("never reads a missing answer as a failure", () => {
+    expect(readPartPayAnswer(null).state).toBe("unknown");
+    expect(readPartPayAnswer({ ok: false, error: "Amount is more than the balance left (UGX 90,000)" })).toMatchObject({ state: "refused" });
+    expect(readPartPayAnswer({ ok: true, fullyPaid: false, paid: 60_000, total: 120_000, balance: 60_000 }).message).toContain("Balance left UGX 60,000");
+    expect(readPartPayAnswer({ ok: true, fullyPaid: true, total: 120_000 }).message).toContain("Fully paid");
+    expect(readReleaseAnswer(undefined, false).state).toBe("unknown");
+    expect(readReleaseAnswer({ ok: false, error: "GosentePay: insufficient float {x}" }, false).message).not.toContain("GosentePay");
   });
 });

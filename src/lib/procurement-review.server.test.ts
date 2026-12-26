@@ -48,8 +48,13 @@ describe("deciding a Procurement Review request from the phone", () => {
 
   it("leaves a meal plan without a vendor account, and a meal-plan correction, to the website, but may reject the first", async () => {
     const meal = fake({ request: MEAL });
-    expect(await decideProcurementReview(meal.client, { key: `provider_submission_requests:${ID}`, decision: "clear", seenAmount: 120000 })).toEqual({ ok: false, message: "Choose a vendor account on the website before clearing this request." });
+    expect(await decideProcurementReview(meal.client, { key: `provider_submission_requests:${ID}`, decision: "clear", seenAmount: 120000 })).toMatchObject({ ok: false, message: expect.stringContaining("Choose a vendor account") });
     expect(meal.calls.rpc).toHaveLength(0);
+    // With a vendor account chosen on the phone, it is attached first and then the request is cleared.
+    const VENDOR = "b2000000-0000-4000-8000-000000000002";
+    const withVendor = fake({ request: MEAL });
+    expect((await decideProcurementReview(withVendor.client, { key: `provider_submission_requests:${ID}`, decision: "clear", seenAmount: 120000, vendorId: VENDOR })).ok).toBe(true);
+    expect(withVendor.calls.rpc).toHaveLength(2);
     const reject = fake({ request: MEAL });
     expect((await decideProcurementReview(reject.client, { key: `provider_submission_requests:${ID}`, decision: "reject", notes: "Too costly", seenAmount: 120000 })).ok).toBe(true);
     expect(reject.calls.rpc).toHaveLength(1);

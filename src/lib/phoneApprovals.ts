@@ -129,7 +129,7 @@ export function payProblem(input: { provider: PayProvider | undefined; type: str
     return `Enter the reference printed on the ${input.type} paper before paying.`;
   }
   if (input.provider !== "cash" && !payPhone(input.phone)) {
-    return "This request has no valid mobile money number saved. Pay it in cash, or release it on the website.";
+    return "Enter a valid mobile money number to pay to, or pay it in cash.";
   }
   return null;
 }
@@ -225,4 +225,65 @@ export function outcomeLine(decision: "approve" | "reject", newStatus: string | 
   if (key === "pending_admin_2") return "Approved. Waiting for a second administrator";
   if (key === "pending_finance") return "Approved. Sent to Finance";
   return "Request approved";
+}
+
+// ---- Paying in parts (the website's "Pay part / Pay balance"), recorded by the finance-partial-payment service ----
+
+/** What a part payment is paid against: the service's own source names. */
+export type PartSource = "provider" | "withdrawal" | "supplier" | "expense" | "wallet_op";
+export const PART_METHODS = ["yo", "gosentepay", "cash", "bank"] as const;
+export type PartMethod = (typeof PART_METHODS)[number];
+
+/** Only these can be sent to a phone now; the rest are recorded after the money was handed over. */
+const SENDABLE: readonly PartSource[] = ["provider", "withdrawal", "wallet_op"];
+
+/** The ways a part of this payment may be paid. A paper meal form's cash or mobile-money choice is kept. */
+export function partMethods(source: PartSource, paperChoice?: string | null): PartMethod[] {
+  if (paperChoice === "cash") return ["cash"];
+  const send: PartMethod[] = SENDABLE.includes(source) ? ["yo", "gosentepay"] : [];
+  if (paperChoice === "mobile_money") return send;
+  return [...send, "cash", ...(source === "wallet_op" ? [] : (["bank"] as PartMethod[]))];
+}
+
+export const partSends = (method: PartMethod) => method === "yo" || method === "gosentepay";
+
+/** Why a part cannot be paid as typed, or null. The service repeats these against the saved figures. */
+export function partPayProblem(entry: { amount: number; balance: number; method: string; allowed: readonly string[]; hasPhone: boolean; typedPhone?: string | undefined }): string | null {
+  if (!Number.isInteger(entry.amount) || entry.amount <= 0) return "Enter the amount in whole shillings.";
+  if (entry.amount > entry.balance) return `That is more than the balance left (UGX ${entry.balance.toLocaleString("en-US")}).`;
+  if (!entry.allowed.includes(entry.method)) return "Choose how this part is paid.";
+  if (partSends(entry.method as PartMethod) && entry.typedPhone && !payPhone(entry.typedPhone)) return "Enter a valid mobile money number.";
+  if (partSends(entry.method as PartMethod) && !entry.hasPhone && !entry.typedPhone) return "Enter the mobile money number to send this to, or record it as cash or bank.";
+  return null;
+}
+
+// A payment service's own reply is not shown raw; our own refusals are.
+const plainRefusal = (error: unknown, fallback: string) => {
+  const text = typeof error === "string" ? error.trim().replace(/\s+/g, " ") : "";
+  if (!text || /^(gosentepay|yo payments|yo)\b/i.test(text) || text.includes("{")) return fallback;
+  return text.replace(/[.\s]+$/, "").slice(0, 220);
+};
+
+export type PayState = "done" | "unknown" | "refused";
+
+/** Reads the part-payment service's answer. Only a stated refusal is a refusal: no answer is "unknown", never a failure. */
+export function readPartPayAnswer(reply: unknown): { state: PayState; message: string } {
+  const answer = reply && typeof reply === "object" ? (reply as Record<string, unknown>) : null;
+  const ugx = (value: unknown) => `UGX ${Math.round(Number(value) || 0).toLocaleString("en-US")}`;
+  if (answer?.["ok"] === true) {
+    return {
+      state: "done",
+      message: answer["fullyPaid"] === true ? `Fully paid: ${ugx(answer["total"])}. The payee and the approver were told.` : `Paid ${ugx(answer["paid"])} of ${ugx(answer["total"])}. Balance left ${ugx(answer["balance"])}.`,
+    };
+  }
+  if (answer?.["ok"] === false) return { state: "refused", message: `Nothing was paid: ${plainRefusal(answer["error"], "the payment was not accepted")}.` };
+  return { state: "unknown", message: "We could not tell whether this payment went through. Do not pay it again: check the Payment Tracker first." };
+}
+
+/** Reads a full release by the provider-payment service the same way. */
+export function readReleaseAnswer(reply: unknown, cash: boolean): { state: PayState; message: string } {
+  const answer = reply && typeof reply === "object" ? (reply as Record<string, unknown>) : null;
+  if (answer?.["ok"] === true) return { state: "done", message: cash ? "Recorded as paid in cash." : "Payment sent." };
+  if (answer?.["ok"] === false) return { state: "refused", message: `The payment was not sent: ${plainRefusal(answer["error"], "it was not accepted")}.` };
+  return { state: "unknown", message: "We could not confirm whether the payment went through. Do not pay it again; check it on the Payment Tracker first." };
 }
