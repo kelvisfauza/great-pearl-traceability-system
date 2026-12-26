@@ -17649,7 +17649,7 @@
     "src/lib/leaveRequest.ts": "sha256:22f3a3b8981ead2d1ff25056688bf4fba74fc6138881491f6dde0b426dd2a719",
     "src/lib/loan-repay.server.ts": "sha256:447748d92ba9f1d36e9d58d7a6be3a664a8a27c0c2904c36defd627cb76bd7ce",
     "src/lib/loan-request.server.ts": "sha256:1939095356ec29b49e3d8203e4d537d22c5e78698c774b22b94344aaf90a156b",
-    "src/lib/loan-tracker.server.ts": "sha256:1548e5964d01df0ce6a738fd72e4d390da3a7b297c7a3382b24df45459931fdf",
+    "src/lib/loan-tracker.server.ts": "sha256:fb4a33a7d36bb508bf1cddce6d970105b0c4e16f3e31812afdb00d3e676417b7",
     "src/lib/loanApproval.ts": "sha256:001008d65ea035f13f454f34ed60bc2849f9088f85dab251462ef79eb3634a76",
     "src/lib/loanApprovalRules.ts": "sha256:4c87218f26cdcd2a72155f1fc7efae23367af4188ae90062a4c7cfff84fdefd1",
     "src/lib/loanMath.ts": "sha256:c2beec1fe7296612f170928e99b0e246e8cdba7d60a907bf47034e6dfdedfa96",
