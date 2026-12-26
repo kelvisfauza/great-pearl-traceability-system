@@ -27,6 +27,7 @@ type Look = {
 };
 const LOOKS: Record<string, Look> = {
   "/": { icon: "chart.bar", detail: "Today's figures" },
+  "/human-resources": { icon: "person.2", detail: "New staff and sign-ins" },
   "/vault": { icon: "lock", detail: "Wallet, loans, advances" },
   "/quality-control": { icon: "checklist", detail: "Assess deliveries" },
   "/store": { icon: "storefront", detail: "Deliveries received" },

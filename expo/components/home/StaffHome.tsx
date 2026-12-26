@@ -30,6 +30,7 @@ import { ugandaTime, ugx } from "@/lib/format";
 import { giftWorkText } from "@/lib/gift-form";
 import { readable } from "@/lib/layout";
 import { useNoticeCount } from "@/lib/notice-count";
+import { LessonsCard } from "@/components/home/LessonsCard";
 import { RepaymentRequestCard } from "@/components/home/RepaymentRequestCard";
 import { useNotificationPermission } from "@/lib/os/notifications";
 import { BackendUnavailableError } from "@/lib/lovable-api";
@@ -391,7 +392,7 @@ export function StaffHome({
                   ? "Your balance stays hidden until you ask to see it."
                   : nextFee > 0
                     ? `You have already looked today. This look costs ${ugx(nextFee)} from your wallet.`
-                    : "Your first look each day is free."}
+                    : "Looking at your balance is free."}
             </Text>
             <Pressable
               accessibilityRole="button"
@@ -460,6 +461,7 @@ export function StaffHome({
         ) : null}
       </View>
 
+      {!sample && staff.onboarding === "approved" ? <LessonsCard /> : null}
       {!sample ? <RepaymentRequestCard /> : null}
 
       {data?.christmasGifts ? (
@@ -574,7 +576,7 @@ export function StaffHome({
         </>
       ) : null}
 
-      <SectionTitle>Recent transactions</SectionTitle>
+      <SectionTitle>Last 3 transactions</SectionTitle>
       {wallet.kind !== "shown" ? (
         <View className="rounded-card bg-card p-inset">
           <Text variant="caption">

@@ -1,3 +1,4 @@
+import { makeApplicantCredentials } from "@/lib/onboardingClient";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -82,6 +83,28 @@ const JobApplicationsManager = () => {
   const [newStatus, setNewStatus] = useState("");
   const [statusNote, setStatusNote] = useState("");
   const [statusEmail, setStatusEmail] = useState("");
+  const [credentialsBusy, setCredentialsBusy] = useState<string | null>(null);
+
+  // Makes the applicant's sign-in and emails it to them, with a text asking them to check their email.
+  const createCredentials = async (app: { id: string; applicant_name: string; email?: string | null }) => {
+    if (credentialsBusy) return;
+    if (!app.email) {
+      toast.error("Add the applicant's email first: the sign-in details are sent by email.");
+      return;
+    }
+    const department = window.prompt(`Create a sign-in for ${app.applicant_name} and email it to ${app.email}?\n\nEnter the department they will work in:`);
+    if (!department || department.trim().length < 2) return;
+    setCredentialsBusy(app.id);
+    try {
+      const answer = await makeApplicantCredentials(app.id, department.trim());
+      if (answer.ok) toast.success(answer.message);
+      else toast.error(answer.message);
+    } catch {
+      toast.error("We could not tell whether the sign-in was created. Check the staff list before trying again.");
+    } finally {
+      setCredentialsBusy(null);
+    }
+  };
   const [docsDate, setDocsDate] = useState("");
   const msgExtra = () => {
     if (newStatus === "Submit Documents") {
@@ -418,6 +441,11 @@ const JobApplicationsManager = () => {
                         <Button size="sm" variant="secondary" onClick={() => openCv(app.cv_url)}>
                           <ExternalLink className="h-3 w-3 mr-1" />
                           View CV
+                        </Button>
+                      )}
+                      {app.status !== "Rejected" && (
+                        <Button size="sm" disabled={credentialsBusy === app.id} onClick={() => void createCredentials(app)}>
+                          {credentialsBusy === app.id ? "Creating…" : "Create credentials"}
                         </Button>
                       )}
                       <Button

@@ -1,5 +1,7 @@
 import { z } from "zod/v4";
 
+import { BuyingPricesOutput } from "./trade";
+
 const Total = z.object({ kg: z.number(), bags: z.number(), deliveries: z.number() });
 const Month = Total.extend({ batches: z.number() });
 
@@ -19,4 +21,6 @@ export const DashboardOutput = z.object({
       changeOnLastMonth: z.number().nullable(),
     })
     .nullable(),
+  // The saved buying prices; left out by older servers and when they could not be read.
+  buyingPrices: BuyingPricesOutput.nullable().optional(),
 });

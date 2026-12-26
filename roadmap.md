@@ -384,11 +384,13 @@
 - [ ] On the phone a provider request is approved by an administrator at its saved amount with no withdraw charge; changing the amount or adding a charge stays on the website.
 
 # Fauza, 26 Dec 2026: sign-in, HR and balance changes
-- [ ] Balance check free everywhere (remove the 200); phone shows only the 3 newest transactions.
-- [ ] Phone: download a statement as a PDF for UGX 500 (500 per page, Fauza 26 Dec; total shown before paying).
-- [ ] Phone sign-in screen: view today's prices; phone Dashboard shows the buying prices.
-- [ ] Phone password reset; the new password works only after an administrator approves (Fauza confirmed 26 Dec).
-- [ ] Phone HR: an administrator creates a new user and password.
-- [ ] HR job applications: "Create credentials" makes the sign-in and sends the link by email, with a text asking them to check email.
-- [ ] First sign-in (website and phone) asks personal, contact, education, bank and mobile money details; an administrator reviews and approves.
-- [ ] After approval: guided training on the tools (guided lessons in their own account, Fauza 26 Dec).
+- [x] Balance check free everywhere (the 200 removed in the database); phone shows only the 3 newest transactions.
+- [x] Phone: download a statement as a PDF at UGX 500 per page, price shown first, vault open. Tried with practice answers; no real statement was bought.
+- [x] Phone sign-in screen: View today's prices; phone Dashboard shows the buying prices. Tried against the saved prices.
+- [x] Phone password reset: code to the saved phone, new password works only after an administrator approves (Password resets, in IT and HR). Tried with a made-up email and practice answers; no real code was sent and no real password changed.
+- [x] Phone HR: an administrator creates a new user (own or system-made password); Create credentials for a job applicant on the phone and on the website's Job Applications. Details go by email, with a text asking to check email. Practice answers only; no real account was created.
+- [x] First sign-in on website and phone asks personal, contact, education, bank and mobile money details; an administrator reviews on the phone (HR → New staff details).
+- [x] After approval: guided lessons in the person's own account, on phone and website.
+- [ ] First real use after publishing and a new app build: one reset, one new user, one applicant sign-in, one statement — not possible from here (no test sign-in; live accounts and money must not be used for testing).
+- [ ] Reviewing new staff details and approving password resets on the website (today both are done on the phone) — waits on Fauza asking for it.
+- [ ] The website's own "forgot password" still emails a reset link without administrator approval — waits on Fauza's choice.

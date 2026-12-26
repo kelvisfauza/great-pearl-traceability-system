@@ -39,3 +39,10 @@ export const SubmitPriceRequestInput = z.object({
   textSuppliers: z.boolean(),
 });
 export const SubmitPriceRequestOutput = z.object({ ok: z.boolean(), message: z.string() });
+
+// The buying prices shown before sign-in and on the Dashboard: saved figures only, a missing one is null.
+export const BuyingPricesOutput = z.object({
+  updatedAt: z.iso.datetime({ offset: true }).nullable(),
+  buying: z.array(z.object({ coffee: z.string(), price: z.number().nullable() })),
+  localPrices: z.array(Price),
+});

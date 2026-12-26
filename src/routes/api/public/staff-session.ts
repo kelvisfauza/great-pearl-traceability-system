@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { apiHandlers, apiPost } from "@/lib/api-route";
 import { StaffSessionInput, StaffSessionOutput } from "@/lib/api-schemas/staff-session";
 import { callStaffService, tokenEmail } from "@/lib/staff-session.server";
+import { withOnboarding } from "@/lib/onboarding.server";
 import { staffAccess } from "@/lib/staffAccess";
 import { viewOnlyRequest } from "@/lib/viewOnly";
 
@@ -24,7 +25,8 @@ export const Route = createFileRoute("/api/public/staff-session")({
         name: "checkStaffSession",
         input: StaffSessionInput,
         output: StaffSessionOutput,
-        handler: async ({ input, supabase, userId, request }) => {
+        handler: async (ctx) =>
+          withOnboarding(ctx.userId, await (async ({ input, supabase, userId, request }: typeof ctx) => {
           const { data: employee, error: employeeError } = await supabase
             .from("employees")
             .select("name, email, department, role, disabled, status")
@@ -209,7 +211,7 @@ export const Route = createFileRoute("/api/public/staff-session")({
             deviceApproved: access === "granted",
             viewOnly: false,
           };
-        },
+        })(ctx)),
       }),
     ),
   },

@@ -53,6 +53,7 @@ import { OvertimeNotification } from "@/components/OvertimeNotification";
 import MaintenanceGuard from "@/components/MaintenanceGuard";
 import LocationPermissionGate from "@/components/LocationPermissionGate";
 import BankDetailsPrompt from "@/components/BankDetailsPrompt";
+import OnboardingGate from "@/components/OnboardingGate";
 import BirthdayNotification from "@/components/BirthdayNotification";
 import BirthdaySplash from "@/components/BirthdaySplash";
 import ContractRenewalGate from "@/components/ContractRenewalGate";
@@ -203,6 +204,8 @@ function AppProviders() {
                 <DailyReportReminder />
                 <MonthlyReportReminder />
                 {/* Profile completion paused: staff update details in their settings */}
+                {/* New staff: first sign-in details, then guided lessons after approval */}
+                <OnboardingGate />
                 <BankDetailsPrompt />
                 <BirthdaySplash />
                 <BirthdayNotification />

@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { ActivityIndicator, Pressable, View, type TextInputInstance } from "react-native";
 
@@ -11,6 +12,7 @@ import { useThemeColors } from "@/lib/theme";
 export function SignInForm({ notice }: { notice: string | null }) {
   const { signIn, quick } = useStaffSession();
   const colors = useThemeColors();
+  const router = useRouter();
   const passwordRef = useRef<TextInputInstance>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -122,9 +124,14 @@ export function SignInForm({ notice }: { notice: string | null }) {
         )}
       </View>
 
-      <Text variant="caption" className="mt-inset">
-        Forgot your password? Reset it from the sign-in page on the website.
-      </Text>
+      <View className="mt-inset gap-inline">
+        <Button variant="ghost" className="min-h-[48px]" disabled={busy} onPress={() => router.push("/forgot-password")}>
+          Forgot your password?
+        </Button>
+        <Button variant="tinted" className="min-h-[48px]" disabled={busy} onPress={() => router.push("/today-prices")}>
+          View today's prices
+        </Button>
+      </View>
     </AuthShell>
   );
 }

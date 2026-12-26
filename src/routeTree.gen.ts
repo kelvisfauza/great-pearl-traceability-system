@@ -168,6 +168,7 @@ import { Route as ApiPublicDispatchReportRouteImport } from './routes/api/public
 import { Route as ApiPublicEudrDeskRouteImport } from './routes/api/public/eudr-desk'
 import { Route as ApiPublicEudrDocumentRouteImport } from './routes/api/public/eudr-document'
 import { Route as ApiPublicGroupCallRouteImport } from './routes/api/public/group-call'
+import { Route as ApiPublicHrRouteImport } from './routes/api/public/hr'
 import { Route as ApiPublicInventoryBatchRouteImport } from './routes/api/public/inventory-batch'
 import { Route as ApiPublicInventoryStockRouteImport } from './routes/api/public/inventory-stock'
 import { Route as ApiPublicInvestmentEarlyExitRouteImport } from './routes/api/public/investment-early-exit'
@@ -199,9 +200,14 @@ import { Route as ApiPublicMyLoansRouteImport } from './routes/api/public/my-loa
 import { Route as ApiPublicMyPhotoRouteImport } from './routes/api/public/my-photo'
 import { Route as ApiPublicMyRepaymentRequestsRouteImport } from './routes/api/public/my-repayment-requests'
 import { Route as ApiPublicMySettingsRouteImport } from './routes/api/public/my-settings'
+import { Route as ApiPublicMyStatementRouteImport } from './routes/api/public/my-statement'
 import { Route as ApiPublicNoticePushRouteImport } from './routes/api/public/notice-push'
 import { Route as ApiPublicNotificationsRouteImport } from './routes/api/public/notifications'
+import { Route as ApiPublicOnboardingRouteImport } from './routes/api/public/onboarding'
+import { Route as ApiPublicOnboardingReviewsRouteImport } from './routes/api/public/onboarding-reviews'
 import { Route as ApiPublicOverdraftRouteImport } from './routes/api/public/overdraft'
+import { Route as ApiPublicPasswordResetRouteImport } from './routes/api/public/password-reset'
+import { Route as ApiPublicPasswordResetsRouteImport } from './routes/api/public/password-resets'
 import { Route as ApiPublicPaymentTrackerRouteImport } from './routes/api/public/payment-tracker'
 import { Route as ApiPublicPerDiemRouteImport } from './routes/api/public/per-diem'
 import { Route as ApiPublicProcurementDeskRouteImport } from './routes/api/public/procurement-desk'
@@ -235,6 +241,7 @@ import { Route as ApiPublicStoreDeliveryBatchRouteImport } from './routes/api/pu
 import { Route as ApiPublicStoreSamplingOrdersRouteImport } from './routes/api/public/store-sampling-orders'
 import { Route as ApiPublicStoreSuppliersRouteImport } from './routes/api/public/store-suppliers'
 import { Route as ApiPublicSuppliersRouteImport } from './routes/api/public/suppliers'
+import { Route as ApiPublicTodayPricesRouteImport } from './routes/api/public/today-prices'
 import { Route as ApiPublicTradeRouteImport } from './routes/api/public/trade'
 import { Route as ApiPublicTradePricesRouteImport } from './routes/api/public/trade-prices'
 import { Route as ApiPublicTreasuryRouteImport } from './routes/api/public/treasury'
@@ -1075,6 +1082,11 @@ const ApiPublicGroupCallRoute = ApiPublicGroupCallRouteImport.update({
   path: '/api/public/group-call',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicHrRoute = ApiPublicHrRouteImport.update({
+  id: '/api/public/hr',
+  path: '/api/public/hr',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicInventoryBatchRoute = ApiPublicInventoryBatchRouteImport.update({
   id: '/api/public/inventory-batch',
   path: '/api/public/inventory-batch',
@@ -1237,6 +1249,11 @@ const ApiPublicMySettingsRoute = ApiPublicMySettingsRouteImport.update({
   path: '/api/public/my-settings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicMyStatementRoute = ApiPublicMyStatementRouteImport.update({
+  id: '/api/public/my-statement',
+  path: '/api/public/my-statement',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicNoticePushRoute = ApiPublicNoticePushRouteImport.update({
   id: '/api/public/notice-push',
   path: '/api/public/notice-push',
@@ -1247,9 +1264,30 @@ const ApiPublicNotificationsRoute = ApiPublicNotificationsRouteImport.update({
   path: '/api/public/notifications',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicOnboardingRoute = ApiPublicOnboardingRouteImport.update({
+  id: '/api/public/onboarding',
+  path: '/api/public/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicOnboardingReviewsRoute =
+  ApiPublicOnboardingReviewsRouteImport.update({
+    id: '/api/public/onboarding-reviews',
+    path: '/api/public/onboarding-reviews',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicOverdraftRoute = ApiPublicOverdraftRouteImport.update({
   id: '/api/public/overdraft',
   path: '/api/public/overdraft',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicPasswordResetRoute = ApiPublicPasswordResetRouteImport.update({
+  id: '/api/public/password-reset',
+  path: '/api/public/password-reset',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicPasswordResetsRoute = ApiPublicPasswordResetsRouteImport.update({
+  id: '/api/public/password-resets',
+  path: '/api/public/password-resets',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicPaymentTrackerRoute = ApiPublicPaymentTrackerRouteImport.update({
@@ -1430,6 +1468,11 @@ const ApiPublicStoreSuppliersRoute = ApiPublicStoreSuppliersRouteImport.update({
 const ApiPublicSuppliersRoute = ApiPublicSuppliersRouteImport.update({
   id: '/api/public/suppliers',
   path: '/api/public/suppliers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicTodayPricesRoute = ApiPublicTodayPricesRouteImport.update({
+  id: '/api/public/today-prices',
+  path: '/api/public/today-prices',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicTradeRoute = ApiPublicTradeRouteImport.update({
@@ -1803,6 +1846,7 @@ export interface FileRoutesByFullPath {
   '/api/public/eudr-desk': typeof ApiPublicEudrDeskRoute
   '/api/public/eudr-document': typeof ApiPublicEudrDocumentRoute
   '/api/public/group-call': typeof ApiPublicGroupCallRoute
+  '/api/public/hr': typeof ApiPublicHrRoute
   '/api/public/inventory-batch': typeof ApiPublicInventoryBatchRoute
   '/api/public/inventory-stock': typeof ApiPublicInventoryStockRoute
   '/api/public/investment-early-exit': typeof ApiPublicInvestmentEarlyExitRoute
@@ -1834,9 +1878,14 @@ export interface FileRoutesByFullPath {
   '/api/public/my-photo': typeof ApiPublicMyPhotoRoute
   '/api/public/my-repayment-requests': typeof ApiPublicMyRepaymentRequestsRoute
   '/api/public/my-settings': typeof ApiPublicMySettingsRoute
+  '/api/public/my-statement': typeof ApiPublicMyStatementRoute
   '/api/public/notice-push': typeof ApiPublicNoticePushRoute
   '/api/public/notifications': typeof ApiPublicNotificationsRoute
+  '/api/public/onboarding': typeof ApiPublicOnboardingRoute
+  '/api/public/onboarding-reviews': typeof ApiPublicOnboardingReviewsRoute
   '/api/public/overdraft': typeof ApiPublicOverdraftRoute
+  '/api/public/password-reset': typeof ApiPublicPasswordResetRoute
+  '/api/public/password-resets': typeof ApiPublicPasswordResetsRoute
   '/api/public/payment-tracker': typeof ApiPublicPaymentTrackerRoute
   '/api/public/per-diem': typeof ApiPublicPerDiemRoute
   '/api/public/procurement-desk': typeof ApiPublicProcurementDeskRoute
@@ -1870,6 +1919,7 @@ export interface FileRoutesByFullPath {
   '/api/public/store-sampling-orders': typeof ApiPublicStoreSamplingOrdersRoute
   '/api/public/store-suppliers': typeof ApiPublicStoreSuppliersRoute
   '/api/public/suppliers': typeof ApiPublicSuppliersRouteWithChildren
+  '/api/public/today-prices': typeof ApiPublicTodayPricesRoute
   '/api/public/trade': typeof ApiPublicTradeRoute
   '/api/public/trade-prices': typeof ApiPublicTradePricesRoute
   '/api/public/treasury': typeof ApiPublicTreasuryRoute
@@ -2071,6 +2121,7 @@ export interface FileRoutesByTo {
   '/api/public/eudr-desk': typeof ApiPublicEudrDeskRoute
   '/api/public/eudr-document': typeof ApiPublicEudrDocumentRoute
   '/api/public/group-call': typeof ApiPublicGroupCallRoute
+  '/api/public/hr': typeof ApiPublicHrRoute
   '/api/public/inventory-batch': typeof ApiPublicInventoryBatchRoute
   '/api/public/inventory-stock': typeof ApiPublicInventoryStockRoute
   '/api/public/investment-early-exit': typeof ApiPublicInvestmentEarlyExitRoute
@@ -2102,9 +2153,14 @@ export interface FileRoutesByTo {
   '/api/public/my-photo': typeof ApiPublicMyPhotoRoute
   '/api/public/my-repayment-requests': typeof ApiPublicMyRepaymentRequestsRoute
   '/api/public/my-settings': typeof ApiPublicMySettingsRoute
+  '/api/public/my-statement': typeof ApiPublicMyStatementRoute
   '/api/public/notice-push': typeof ApiPublicNoticePushRoute
   '/api/public/notifications': typeof ApiPublicNotificationsRoute
+  '/api/public/onboarding': typeof ApiPublicOnboardingRoute
+  '/api/public/onboarding-reviews': typeof ApiPublicOnboardingReviewsRoute
   '/api/public/overdraft': typeof ApiPublicOverdraftRoute
+  '/api/public/password-reset': typeof ApiPublicPasswordResetRoute
+  '/api/public/password-resets': typeof ApiPublicPasswordResetsRoute
   '/api/public/payment-tracker': typeof ApiPublicPaymentTrackerRoute
   '/api/public/per-diem': typeof ApiPublicPerDiemRoute
   '/api/public/procurement-desk': typeof ApiPublicProcurementDeskRoute
@@ -2138,6 +2194,7 @@ export interface FileRoutesByTo {
   '/api/public/store-sampling-orders': typeof ApiPublicStoreSamplingOrdersRoute
   '/api/public/store-suppliers': typeof ApiPublicStoreSuppliersRoute
   '/api/public/suppliers': typeof ApiPublicSuppliersRouteWithChildren
+  '/api/public/today-prices': typeof ApiPublicTodayPricesRoute
   '/api/public/trade': typeof ApiPublicTradeRoute
   '/api/public/trade-prices': typeof ApiPublicTradePricesRoute
   '/api/public/treasury': typeof ApiPublicTreasuryRoute
@@ -2340,6 +2397,7 @@ export interface FileRoutesById {
   '/api/public/eudr-desk': typeof ApiPublicEudrDeskRoute
   '/api/public/eudr-document': typeof ApiPublicEudrDocumentRoute
   '/api/public/group-call': typeof ApiPublicGroupCallRoute
+  '/api/public/hr': typeof ApiPublicHrRoute
   '/api/public/inventory-batch': typeof ApiPublicInventoryBatchRoute
   '/api/public/inventory-stock': typeof ApiPublicInventoryStockRoute
   '/api/public/investment-early-exit': typeof ApiPublicInvestmentEarlyExitRoute
@@ -2371,9 +2429,14 @@ export interface FileRoutesById {
   '/api/public/my-photo': typeof ApiPublicMyPhotoRoute
   '/api/public/my-repayment-requests': typeof ApiPublicMyRepaymentRequestsRoute
   '/api/public/my-settings': typeof ApiPublicMySettingsRoute
+  '/api/public/my-statement': typeof ApiPublicMyStatementRoute
   '/api/public/notice-push': typeof ApiPublicNoticePushRoute
   '/api/public/notifications': typeof ApiPublicNotificationsRoute
+  '/api/public/onboarding': typeof ApiPublicOnboardingRoute
+  '/api/public/onboarding-reviews': typeof ApiPublicOnboardingReviewsRoute
   '/api/public/overdraft': typeof ApiPublicOverdraftRoute
+  '/api/public/password-reset': typeof ApiPublicPasswordResetRoute
+  '/api/public/password-resets': typeof ApiPublicPasswordResetsRoute
   '/api/public/payment-tracker': typeof ApiPublicPaymentTrackerRoute
   '/api/public/per-diem': typeof ApiPublicPerDiemRoute
   '/api/public/procurement-desk': typeof ApiPublicProcurementDeskRoute
@@ -2407,6 +2470,7 @@ export interface FileRoutesById {
   '/api/public/store-sampling-orders': typeof ApiPublicStoreSamplingOrdersRoute
   '/api/public/store-suppliers': typeof ApiPublicStoreSuppliersRoute
   '/api/public/suppliers': typeof ApiPublicSuppliersRouteWithChildren
+  '/api/public/today-prices': typeof ApiPublicTodayPricesRoute
   '/api/public/trade': typeof ApiPublicTradeRoute
   '/api/public/trade-prices': typeof ApiPublicTradePricesRoute
   '/api/public/treasury': typeof ApiPublicTreasuryRoute
@@ -2610,6 +2674,7 @@ export interface FileRouteTypes {
     | '/api/public/eudr-desk'
     | '/api/public/eudr-document'
     | '/api/public/group-call'
+    | '/api/public/hr'
     | '/api/public/inventory-batch'
     | '/api/public/inventory-stock'
     | '/api/public/investment-early-exit'
@@ -2641,9 +2706,14 @@ export interface FileRouteTypes {
     | '/api/public/my-photo'
     | '/api/public/my-repayment-requests'
     | '/api/public/my-settings'
+    | '/api/public/my-statement'
     | '/api/public/notice-push'
     | '/api/public/notifications'
+    | '/api/public/onboarding'
+    | '/api/public/onboarding-reviews'
     | '/api/public/overdraft'
+    | '/api/public/password-reset'
+    | '/api/public/password-resets'
     | '/api/public/payment-tracker'
     | '/api/public/per-diem'
     | '/api/public/procurement-desk'
@@ -2677,6 +2747,7 @@ export interface FileRouteTypes {
     | '/api/public/store-sampling-orders'
     | '/api/public/store-suppliers'
     | '/api/public/suppliers'
+    | '/api/public/today-prices'
     | '/api/public/trade'
     | '/api/public/trade-prices'
     | '/api/public/treasury'
@@ -2878,6 +2949,7 @@ export interface FileRouteTypes {
     | '/api/public/eudr-desk'
     | '/api/public/eudr-document'
     | '/api/public/group-call'
+    | '/api/public/hr'
     | '/api/public/inventory-batch'
     | '/api/public/inventory-stock'
     | '/api/public/investment-early-exit'
@@ -2909,9 +2981,14 @@ export interface FileRouteTypes {
     | '/api/public/my-photo'
     | '/api/public/my-repayment-requests'
     | '/api/public/my-settings'
+    | '/api/public/my-statement'
     | '/api/public/notice-push'
     | '/api/public/notifications'
+    | '/api/public/onboarding'
+    | '/api/public/onboarding-reviews'
     | '/api/public/overdraft'
+    | '/api/public/password-reset'
+    | '/api/public/password-resets'
     | '/api/public/payment-tracker'
     | '/api/public/per-diem'
     | '/api/public/procurement-desk'
@@ -2945,6 +3022,7 @@ export interface FileRouteTypes {
     | '/api/public/store-sampling-orders'
     | '/api/public/store-suppliers'
     | '/api/public/suppliers'
+    | '/api/public/today-prices'
     | '/api/public/trade'
     | '/api/public/trade-prices'
     | '/api/public/treasury'
@@ -3146,6 +3224,7 @@ export interface FileRouteTypes {
     | '/api/public/eudr-desk'
     | '/api/public/eudr-document'
     | '/api/public/group-call'
+    | '/api/public/hr'
     | '/api/public/inventory-batch'
     | '/api/public/inventory-stock'
     | '/api/public/investment-early-exit'
@@ -3177,9 +3256,14 @@ export interface FileRouteTypes {
     | '/api/public/my-photo'
     | '/api/public/my-repayment-requests'
     | '/api/public/my-settings'
+    | '/api/public/my-statement'
     | '/api/public/notice-push'
     | '/api/public/notifications'
+    | '/api/public/onboarding'
+    | '/api/public/onboarding-reviews'
     | '/api/public/overdraft'
+    | '/api/public/password-reset'
+    | '/api/public/password-resets'
     | '/api/public/payment-tracker'
     | '/api/public/per-diem'
     | '/api/public/procurement-desk'
@@ -3213,6 +3297,7 @@ export interface FileRouteTypes {
     | '/api/public/store-sampling-orders'
     | '/api/public/store-suppliers'
     | '/api/public/suppliers'
+    | '/api/public/today-prices'
     | '/api/public/trade'
     | '/api/public/trade-prices'
     | '/api/public/treasury'
@@ -3415,6 +3500,7 @@ export interface RootRouteChildren {
   ApiPublicEudrDeskRoute: typeof ApiPublicEudrDeskRoute
   ApiPublicEudrDocumentRoute: typeof ApiPublicEudrDocumentRoute
   ApiPublicGroupCallRoute: typeof ApiPublicGroupCallRoute
+  ApiPublicHrRoute: typeof ApiPublicHrRoute
   ApiPublicInventoryBatchRoute: typeof ApiPublicInventoryBatchRoute
   ApiPublicInventoryStockRoute: typeof ApiPublicInventoryStockRoute
   ApiPublicInvestmentEarlyExitRoute: typeof ApiPublicInvestmentEarlyExitRoute
@@ -3446,9 +3532,14 @@ export interface RootRouteChildren {
   ApiPublicMyPhotoRoute: typeof ApiPublicMyPhotoRoute
   ApiPublicMyRepaymentRequestsRoute: typeof ApiPublicMyRepaymentRequestsRoute
   ApiPublicMySettingsRoute: typeof ApiPublicMySettingsRoute
+  ApiPublicMyStatementRoute: typeof ApiPublicMyStatementRoute
   ApiPublicNoticePushRoute: typeof ApiPublicNoticePushRoute
   ApiPublicNotificationsRoute: typeof ApiPublicNotificationsRoute
+  ApiPublicOnboardingRoute: typeof ApiPublicOnboardingRoute
+  ApiPublicOnboardingReviewsRoute: typeof ApiPublicOnboardingReviewsRoute
   ApiPublicOverdraftRoute: typeof ApiPublicOverdraftRoute
+  ApiPublicPasswordResetRoute: typeof ApiPublicPasswordResetRoute
+  ApiPublicPasswordResetsRoute: typeof ApiPublicPasswordResetsRoute
   ApiPublicPaymentTrackerRoute: typeof ApiPublicPaymentTrackerRoute
   ApiPublicPerDiemRoute: typeof ApiPublicPerDiemRoute
   ApiPublicProcurementDeskRoute: typeof ApiPublicProcurementDeskRoute
@@ -3482,6 +3573,7 @@ export interface RootRouteChildren {
   ApiPublicStoreSamplingOrdersRoute: typeof ApiPublicStoreSamplingOrdersRoute
   ApiPublicStoreSuppliersRoute: typeof ApiPublicStoreSuppliersRoute
   ApiPublicSuppliersRoute: typeof ApiPublicSuppliersRouteWithChildren
+  ApiPublicTodayPricesRoute: typeof ApiPublicTodayPricesRoute
   ApiPublicTradeRoute: typeof ApiPublicTradeRoute
   ApiPublicTradePricesRoute: typeof ApiPublicTradePricesRoute
   ApiPublicTreasuryRoute: typeof ApiPublicTreasuryRoute
@@ -4635,6 +4727,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicGroupCallRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hr': {
+      id: '/api/public/hr'
+      path: '/api/public/hr'
+      fullPath: '/api/public/hr'
+      preLoaderRoute: typeof ApiPublicHrRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/inventory-batch': {
       id: '/api/public/inventory-batch'
       path: '/api/public/inventory-batch'
@@ -4852,6 +4951,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMySettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/my-statement': {
+      id: '/api/public/my-statement'
+      path: '/api/public/my-statement'
+      fullPath: '/api/public/my-statement'
+      preLoaderRoute: typeof ApiPublicMyStatementRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/notice-push': {
       id: '/api/public/notice-push'
       path: '/api/public/notice-push'
@@ -4866,11 +4972,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicNotificationsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/onboarding': {
+      id: '/api/public/onboarding'
+      path: '/api/public/onboarding'
+      fullPath: '/api/public/onboarding'
+      preLoaderRoute: typeof ApiPublicOnboardingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/onboarding-reviews': {
+      id: '/api/public/onboarding-reviews'
+      path: '/api/public/onboarding-reviews'
+      fullPath: '/api/public/onboarding-reviews'
+      preLoaderRoute: typeof ApiPublicOnboardingReviewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/overdraft': {
       id: '/api/public/overdraft'
       path: '/api/public/overdraft'
       fullPath: '/api/public/overdraft'
       preLoaderRoute: typeof ApiPublicOverdraftRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/password-reset': {
+      id: '/api/public/password-reset'
+      path: '/api/public/password-reset'
+      fullPath: '/api/public/password-reset'
+      preLoaderRoute: typeof ApiPublicPasswordResetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/password-resets': {
+      id: '/api/public/password-resets'
+      path: '/api/public/password-resets'
+      fullPath: '/api/public/password-resets'
+      preLoaderRoute: typeof ApiPublicPasswordResetsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/payment-tracker': {
@@ -5102,6 +5236,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/suppliers'
       fullPath: '/api/public/suppliers'
       preLoaderRoute: typeof ApiPublicSuppliersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/today-prices': {
+      id: '/api/public/today-prices'
+      path: '/api/public/today-prices'
+      fullPath: '/api/public/today-prices'
+      preLoaderRoute: typeof ApiPublicTodayPricesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/trade': {
@@ -5594,6 +5735,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicEudrDeskRoute: ApiPublicEudrDeskRoute,
   ApiPublicEudrDocumentRoute: ApiPublicEudrDocumentRoute,
   ApiPublicGroupCallRoute: ApiPublicGroupCallRoute,
+  ApiPublicHrRoute: ApiPublicHrRoute,
   ApiPublicInventoryBatchRoute: ApiPublicInventoryBatchRoute,
   ApiPublicInventoryStockRoute: ApiPublicInventoryStockRoute,
   ApiPublicInvestmentEarlyExitRoute: ApiPublicInvestmentEarlyExitRoute,
@@ -5625,9 +5767,14 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMyPhotoRoute: ApiPublicMyPhotoRoute,
   ApiPublicMyRepaymentRequestsRoute: ApiPublicMyRepaymentRequestsRoute,
   ApiPublicMySettingsRoute: ApiPublicMySettingsRoute,
+  ApiPublicMyStatementRoute: ApiPublicMyStatementRoute,
   ApiPublicNoticePushRoute: ApiPublicNoticePushRoute,
   ApiPublicNotificationsRoute: ApiPublicNotificationsRoute,
+  ApiPublicOnboardingRoute: ApiPublicOnboardingRoute,
+  ApiPublicOnboardingReviewsRoute: ApiPublicOnboardingReviewsRoute,
   ApiPublicOverdraftRoute: ApiPublicOverdraftRoute,
+  ApiPublicPasswordResetRoute: ApiPublicPasswordResetRoute,
+  ApiPublicPasswordResetsRoute: ApiPublicPasswordResetsRoute,
   ApiPublicPaymentTrackerRoute: ApiPublicPaymentTrackerRoute,
   ApiPublicPerDiemRoute: ApiPublicPerDiemRoute,
   ApiPublicProcurementDeskRoute: ApiPublicProcurementDeskRoute,
@@ -5661,6 +5808,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicStoreSamplingOrdersRoute: ApiPublicStoreSamplingOrdersRoute,
   ApiPublicStoreSuppliersRoute: ApiPublicStoreSuppliersRoute,
   ApiPublicSuppliersRoute: ApiPublicSuppliersRouteWithChildren,
+  ApiPublicTodayPricesRoute: ApiPublicTodayPricesRoute,
   ApiPublicTradeRoute: ApiPublicTradeRoute,
   ApiPublicTradePricesRoute: ApiPublicTradePricesRoute,
   ApiPublicTreasuryRoute: ApiPublicTreasuryRoute,

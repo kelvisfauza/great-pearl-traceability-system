@@ -5,6 +5,7 @@ import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { CodeForm } from "@/components/auth/CodeForm";
 import { QuickSignInOffer } from "@/components/auth/QuickSignInOffer";
+import { Onboarding } from "@/components/home/Onboarding";
 import { StaffHome } from "@/components/home/StaffHome";
 import { ViewOnlyHome } from "@/components/home/ViewOnlyHome";
 import { SignInForm } from "@/components/auth/SignInForm";
@@ -23,6 +24,8 @@ export default function HomeScreen() {
 
   if (phase.kind === "ready" && phase.staff.viewOnly) return <ViewOnlyHome staff={phase.staff} />;
   if (phase.kind === "ready" && quick.offered) return <QuickSignInOffer />;
+  // A new staff member gives their details first, then waits for an administrator.
+  if (phase.kind === "ready" && ["required", "sent_back", "submitted"].includes(phase.staff.onboarding ?? "none")) return <Onboarding staff={phase.staff} />;
   if (phase.kind === "ready") return <StaffHome staff={phase.staff} deviceApproved={phase.deviceApproved} />;
   if (phase.kind === "code") return <CodeForm staff={phase.staff} sentToPhone={phase.sentToPhone} />;
   if (phase.kind === "signedOut") return <SignInForm notice={phase.notice} />;

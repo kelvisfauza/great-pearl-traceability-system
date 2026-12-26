@@ -10,6 +10,7 @@ import type { DashboardOutput } from "./api-schemas/dashboard";
 import { dashboardFigures, RECENT_DAYS, ugandaMonthStart, type DeliveryRow } from "./dashboardFigures";
 import { ugandaDay } from "./priceRequest";
 import { requireActiveStaff } from "./staff-home.server";
+import { buyingPriceBoard } from "./trade.server";
 
 type Client = SupabaseClient<Database>;
 const PAGE = 1000;
@@ -49,11 +50,16 @@ export async function dashboard(supabase: Client, userId: string, now = new Date
   // The website lists Dashboard for Reports staff and administrators.
   if (!admin && !reports) throw apiError(403, "You do not have access to the Dashboard.");
   const day = ugandaDay(now);
+  // A price read that fails must not take the purchase figures down with it.
+  const buyingPrices = await buyingPriceBoard().catch((error: unknown) => {
+    console.error("Dashboard buying prices not read:", error);
+    return null;
+  });
   // Delivery records answer only for these staff; for anyone else an empty answer would read as "nothing bought".
-  if (!admin && !store && !quality && !finance) return { day, purchases: null };
+  if (!admin && !store && !quality && !finance) return { day, purchases: null, buyingPrices };
   const [recent, entered] = await Promise.all([
     deliveries(supabase, { datedFrom: ugandaDay(now, 1 - RECENT_DAYS), datedTo: day }),
     deliveries(supabase, { enteredFrom: ugandaMonthStart(now, -1).toISOString() }),
   ]);
-  return { day, purchases: dashboardFigures(recent, entered, now) };
+  return { day, purchases: dashboardFigures(recent, entered, now), buyingPrices };
 }

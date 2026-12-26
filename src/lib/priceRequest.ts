@@ -7,7 +7,7 @@ export const NEXT_DAY_FROM_HOUR = 19;
 /** No coffee is bought above this per kilogram; a larger figure is a typing slip. */
 export const PRICE_PER_KG_MAX = 100_000;
 
-const UGANDA_OFFSET_MS = 3 * 60 * 60 * 1000;
+export const UGANDA_OFFSET_MS = 3 * 60 * 60 * 1000;
 
 export function ugandaDay(now: Date, addDays = 0): string {
   const local = new Date(now.getTime() + UGANDA_OFFSET_MS);

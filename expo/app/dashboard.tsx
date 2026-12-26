@@ -5,6 +5,7 @@ import { FlatList, Pressable, RefreshControl, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/ui/Button";
+import { PriceBoard } from "@/components/ui/PriceBoard";
 import { Text } from "@/components/ui/Text";
 import { getDashboard, type GetDashboardOutput } from "@/lib/api.gen";
 import { failureWords, signedOut } from "@/lib/failure";
@@ -90,6 +91,14 @@ export default function DashboardScreen() {
           <Button className="mt-item" onPress={() => void load(false)}>
             Try again
           </Button>
+        </View>
+      ) : null}
+      {data?.buyingPrices ? (
+        <View className="mb-group">
+          <Text accessibilityRole="header" className="mb-stack font-body-semibold text-lg">
+            Today's buying prices
+          </Text>
+          <PriceBoard prices={data.buyingPrices} />
         </View>
       ) : null}
       {data && !figures ? (

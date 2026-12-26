@@ -11,8 +11,7 @@ type Status = { checks_today: number; fees_today: number; next_fee: number; dail
 
 /**
  * The wallet balance stays hidden until the user asks to see it.
- * The first look each day is free; each extra look costs UGX 200,
- * capped at UGX 1,000 of charges per day.
+ * Looking at the balance is free (owner, 26 Dec 2026); the routine only notes each look.
  */
 export const useBalanceReveal = () => {
   const { toast } = useToast();

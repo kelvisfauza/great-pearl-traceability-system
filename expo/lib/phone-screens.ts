@@ -25,6 +25,7 @@ export const PHONE_SCREENS: Record<
   | "/settings"
   | "/christmas-gifts"
   | "/loan-tracker"
+  | "/hr"
 > = {
   "/": "/dashboard",
   "/sales-marketing": "/sales",
@@ -45,6 +46,7 @@ export const PHONE_SCREENS: Record<
   "/data-analyst": "/trade",
   "/it-department": "/it",
   "/settings": "/settings",
+  "/human-resources": "/hr",
   "/christmas-gifts": "/christmas-gifts",
   "/admin/lunch-allowances": "/lunch",
   "/my-expenses": "/per-diem",

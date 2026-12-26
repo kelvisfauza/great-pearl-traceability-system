@@ -153,6 +153,21 @@ export function attachScan(input: AttachScanInput): Promise<AttachScanOutput> {
   return api.post<AttachScanOutput>(`/api/public/scan-file`, input);
 }
 
+export interface BuyMyStatementInput {
+  period: string;
+  fee: number;
+}
+export interface BuyMyStatementOutput {
+  ok: boolean;
+  message: string;
+  url: string | null;
+  fee: number;
+  pages: number;
+}
+export function buyMyStatement(input: BuyMyStatementInput): Promise<BuyMyStatementOutput> {
+  return api.post<BuyMyStatementOutput>(`/api/public/my-statement`, input);
+}
+
 export interface ChangeItAccountPermissionsInput {
   id: string;
   /**
@@ -244,6 +259,7 @@ export interface CheckStaffSessionOutput {
   email: string | null;
   deviceApproved: boolean;
   viewOnly: boolean;
+  onboarding?: string;
 }
 export function checkStaffSession(input: CheckStaffSessionInput): Promise<CheckStaffSessionOutput> {
   return api.post<CheckStaffSessionOutput>(`/api/public/staff-session`, input).then((data) => _knownEnums(data, {"props":{"access":{"enum":["granted","code_required","disabled","no_staff_record","device_blocked"]}}}) as CheckStaffSessionOutput);
@@ -271,6 +287,17 @@ export interface CollectLoanByPhoneOutput {
 }
 export function collectLoanByPhone(input: CollectLoanByPhoneInput): Promise<CollectLoanByPhoneOutput> {
   return api.post<CollectLoanByPhoneOutput>(`/api/public/loan-tracker-collect`, input);
+}
+
+export interface CompleteMyLessonInput {
+  id: string;
+}
+export interface CompleteMyLessonOutput {
+  ok: boolean;
+  message: string;
+}
+export function completeMyLesson(input: CompleteMyLessonInput): Promise<CompleteMyLessonOutput> {
+  return api.put<CompleteMyLessonOutput>(`/api/public/onboarding`, input);
 }
 
 export interface ConfirmClearanceInput {
@@ -303,6 +330,18 @@ export interface CreateAnnouncementOutput {
 }
 export function createAnnouncement(input: CreateAnnouncementInput): Promise<CreateAnnouncementOutput> {
   return api.post<CreateAnnouncementOutput>(`/api/public/announcements`, input);
+}
+
+export interface CreateApplicantCredentialsInput {
+  applicationId: string;
+  department: string;
+}
+export interface CreateApplicantCredentialsOutput {
+  ok: boolean;
+  message: string;
+}
+export function createApplicantCredentials(input: CreateApplicantCredentialsInput): Promise<CreateApplicantCredentialsOutput> {
+  return api.put<CreateApplicantCredentialsOutput>(`/api/public/hr`, input);
 }
 
 export interface CreateLunchListInput {
@@ -408,6 +447,22 @@ export function createSamplingOrder(input: CreateSamplingOrderInput): Promise<Cr
   return api.post<CreateSamplingOrderOutput>(`/api/public/sampling-orders`, input);
 }
 
+export interface CreateStaffAccountInput {
+  name: string;
+  email: string;
+  phone: string;
+  position: string;
+  department: string;
+  password?: string;
+}
+export interface CreateStaffAccountOutput {
+  ok: boolean;
+  message: string;
+}
+export function createStaffAccount(input: CreateStaffAccountInput): Promise<CreateStaffAccountOutput> {
+  return api.post<CreateStaffAccountOutput>(`/api/public/hr`, input);
+}
+
 export interface CreateStoreDeliveryInput {
   opId: string;
   supplierId: string;
@@ -501,6 +556,32 @@ export interface DecideMyRepaymentRequestOutput {
 }
 export function decideMyRepaymentRequest(input: DecideMyRepaymentRequestInput): Promise<DecideMyRepaymentRequestOutput> {
   return api.post<DecideMyRepaymentRequestOutput>(`/api/public/my-repayment-requests`, input);
+}
+
+export interface DecideOnboardingInput {
+  employeeId: string;
+  approve: boolean;
+  note?: string;
+}
+export interface DecideOnboardingOutput {
+  ok: boolean;
+  message: string;
+}
+export function decideOnboarding(input: DecideOnboardingInput): Promise<DecideOnboardingOutput> {
+  return api.post<DecideOnboardingOutput>(`/api/public/onboarding-reviews`, input);
+}
+
+export interface DecidePasswordResetInput {
+  id: string;
+  approve: boolean;
+  reason?: string;
+}
+export interface DecidePasswordResetOutput {
+  ok: boolean;
+  message: string;
+}
+export function decidePasswordReset(input: DecidePasswordResetInput): Promise<DecidePasswordResetOutput> {
+  return api.post<DecidePasswordResetOutput>(`/api/public/password-resets`, input);
 }
 
 export interface DecidePendingApprovalInput {
@@ -624,6 +705,19 @@ export interface FinishCallOutput {
 }
 export function finishCall(input: FinishCallInput): Promise<FinishCallOutput> {
   return api.post<FinishCallOutput>(`/api/public/call-state`, input);
+}
+
+export interface FinishPasswordResetInput {
+  email: string;
+  code: string;
+  password: string;
+}
+export interface FinishPasswordResetOutput {
+  ok: boolean;
+  message: string;
+}
+export function finishPasswordReset(input: FinishPasswordResetInput): Promise<FinishPasswordResetOutput> {
+  return api.put<FinishPasswordResetOutput>(`/api/public/password-reset`, input);
 }
 
 export interface ForgetPushDeviceInput {
@@ -934,6 +1028,17 @@ export interface GetDashboardOutput {
     };
     changeOnLastMonth: number | null;
   } | null;
+  buyingPrices?: {
+    updatedAt: string | null;
+    buying: {
+      coffee: string;
+      price: number | null;
+    }[];
+    localPrices: {
+      label: string;
+      price: number;
+    }[];
+  } | null;
 }
 export function getDashboard(): Promise<GetDashboardOutput> {
   return api.get<GetDashboardOutput>(`/api/public/dashboard`);
@@ -1100,6 +1205,27 @@ export interface GetGroupCallStateOutput {
 }
 export function getGroupCallState(input: GetGroupCallStateInput): Promise<GetGroupCallStateOutput> {
   return api.get<GetGroupCallStateOutput>(`/api/public/group-call` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface GetHrDeskOutput {
+  canCreateUsers: boolean;
+  canReview: boolean;
+  departments: string[];
+  waitingReviews: number | null;
+  waitingResets: number | null;
+  applicants: {
+    id: string;
+    name: string;
+    refCode: string;
+    job: string;
+    status: string;
+    email: string | null;
+    phone: string | null;
+    credentialsCreated: boolean;
+  }[];
+}
+export function getHrDesk(): Promise<GetHrDeskOutput> {
+  return api.get<GetHrDeskOutput>(`/api/public/hr`);
 }
 
 export interface GetIncomingCallOutput {
@@ -1664,6 +1790,38 @@ export interface GetMyLoansOutput {
 }
 export function getMyLoans(): Promise<GetMyLoansOutput> {
   return api.get<GetMyLoansOutput>(`/api/public/my-loans`);
+}
+
+export interface GetMyOnboardingOutput {
+  state: string;
+  note: string | null;
+  sections: {
+    title: string;
+    note?: string;
+    fields: {
+      key: string;
+      label: string;
+      required: boolean;
+      kind: string;
+      options?: string[];
+      hint?: string;
+    }[];
+  }[];
+  details: {
+    [k: string]: string | undefined;
+  };
+  lessons: {
+    id: string;
+    title: string;
+    steps: string[];
+    screen: string | null;
+    page: string | null;
+    done: boolean;
+  }[];
+  trainingDone: boolean;
+}
+export function getMyOnboarding(): Promise<GetMyOnboardingOutput> {
+  return api.get<GetMyOnboardingOutput>(`/api/public/onboarding`);
 }
 
 export interface GetMyOverdraftOutput {
@@ -2254,6 +2412,21 @@ export function getSupplier(input: GetSupplierInput): Promise<GetSupplierOutput>
   return api.get<GetSupplierOutput>(`/api/public/suppliers/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
+export interface GetTodayPricesOutput {
+  updatedAt: string | null;
+  buying: {
+    coffee: string;
+    price: number | null;
+  }[];
+  localPrices: {
+    label: string;
+    price: number;
+  }[];
+}
+export function getTodayPrices(): Promise<GetTodayPricesOutput> {
+  return api.get<GetTodayPricesOutput>(`/api/public/today-prices`);
+}
+
 export interface GetTradeDeskOutput {
   updatedAt: string | null;
   iceArabica: number | null;
@@ -2709,6 +2882,96 @@ export function listMyWithdrawals(): Promise<ListMyWithdrawalsOutput> {
   return api.get<ListMyWithdrawalsOutput>(`/api/public/withdrawal-progress`).then((data) => _knownEnums(data, {"props":{"withdrawals":{"items":{"props":{"state":{"enum":["waiting","checking","paid","stopped"]},"steps":{"items":{"props":{"state":{"enum":["done","now","later","stopped"]}}}}}}}}}) as ListMyWithdrawalsOutput);
 }
 
+export interface ListOnboardingReviewsOutput {
+  waiting: {
+    employeeId: string;
+    name: string;
+    email: string;
+    position: string | null;
+    department: string | null;
+    status: string;
+    submittedAt: string | null;
+    reviewedBy: string | null;
+    note: string | null;
+    answers: {
+      title: string;
+      rows: {
+        label: string;
+        value: string;
+      }[];
+    }[];
+  }[];
+  notSent: {
+    employeeId: string;
+    name: string;
+    email: string;
+    position: string | null;
+    department: string | null;
+    status: string;
+    submittedAt: string | null;
+    reviewedBy: string | null;
+    note: string | null;
+    answers: {
+      title: string;
+      rows: {
+        label: string;
+        value: string;
+      }[];
+    }[];
+  }[];
+  decided: {
+    employeeId: string;
+    name: string;
+    email: string;
+    position: string | null;
+    department: string | null;
+    status: string;
+    submittedAt: string | null;
+    reviewedBy: string | null;
+    note: string | null;
+    answers: {
+      title: string;
+      rows: {
+        label: string;
+        value: string;
+      }[];
+    }[];
+  }[];
+}
+export function listOnboardingReviews(): Promise<ListOnboardingReviewsOutput> {
+  return api.get<ListOnboardingReviewsOutput>(`/api/public/onboarding-reviews`);
+}
+
+export interface ListPasswordResetsOutput {
+  waiting: {
+    id: string;
+    name: string;
+    email: string;
+    department: string | null;
+    requestedAt: string;
+    status: string;
+    decidedBy: string | null;
+    decidedAt: string | null;
+    reason: string | null;
+    canDecide: boolean;
+  }[];
+  decided: {
+    id: string;
+    name: string;
+    email: string;
+    department: string | null;
+    requestedAt: string;
+    status: string;
+    decidedBy: string | null;
+    decidedAt: string | null;
+    reason: string | null;
+    canDecide: boolean;
+  }[];
+}
+export function listPasswordResets(): Promise<ListPasswordResetsOutput> {
+  return api.get<ListPasswordResetsOutput>(`/api/public/password-resets`);
+}
+
 export interface ListPendingApprovalsOutput {
   items: {
     ref: string;
@@ -3029,6 +3292,22 @@ export interface PlaceCallOutput {
 }
 export function placeCall(input: PlaceCallInput): Promise<PlaceCallOutput> {
   return api.post<PlaceCallOutput>(`/api/public/calls`, input).then((data) => _knownEnums(data, {"props":{"reach":{"enum":["online","phone"]}}}) as PlaceCallOutput);
+}
+
+export interface QuoteMyStatementInput {
+  period: string;
+}
+export interface QuoteMyStatementOutput {
+  from: string;
+  to: string;
+  transactions: number;
+  pages: number;
+  fee: number;
+  feePerPage: number;
+  available: number;
+}
+export function quoteMyStatement(input: QuoteMyStatementInput): Promise<QuoteMyStatementOutput> {
+  return api.get<QuoteMyStatementOutput>(`/api/public/my-statement` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface ReactToMessageInput {
@@ -3696,6 +3975,17 @@ export function startMyPhoto(input: StartMyPhotoInput): Promise<StartMyPhotoOutp
   return api.post<StartMyPhotoOutput>(`/api/public/my-photo`, input);
 }
 
+export interface StartPasswordResetInput {
+  email: string;
+}
+export interface StartPasswordResetOutput {
+  ok: boolean;
+  message: string;
+}
+export function startPasswordReset(input: StartPasswordResetInput): Promise<StartPasswordResetOutput> {
+  return api.post<StartPasswordResetOutput>(`/api/public/password-reset`, input);
+}
+
 export interface StartQualityAssessmentInput {
   deliveryId: string;
 }
@@ -3762,6 +4052,19 @@ export interface SubmitLoanRequestOutput {
 }
 export function submitLoanRequest(input: SubmitLoanRequestInput): Promise<SubmitLoanRequestOutput> {
   return api.post<SubmitLoanRequestOutput>(`/api/public/loan-request`, input);
+}
+
+export interface SubmitMyOnboardingInput {
+  details: {
+    [k: string]: string | undefined;
+  };
+}
+export interface SubmitMyOnboardingOutput {
+  ok: boolean;
+  message: string;
+}
+export function submitMyOnboarding(input: SubmitMyOnboardingInput): Promise<SubmitMyOnboardingOutput> {
+  return api.post<SubmitMyOnboardingOutput>(`/api/public/onboarding`, input);
 }
 
 export interface SubmitMyPerDiemInput {

@@ -110,7 +110,10 @@ export default function ItScreen() {
               onPress={() => router.push("/it-maintenance")}
             />
             {desk.isAdministrator ? (
-              <Row title="User accounts" detail="Disable or enable an account, change permissions" onPress={() => router.push("/it-accounts")} />
+              <>
+                <Row title="User accounts" detail="Disable or enable an account, change permissions" onPress={() => router.push("/it-accounts")} />
+                <Row title="Password resets" detail="Approve or reject a new password someone asked for" onPress={() => router.push("/password-resets")} />
+              </>
             ) : (
               <View className="rounded-card bg-card p-inset">
                 <Text className="font-body-semibold">User accounts</Text>
@@ -118,7 +121,7 @@ export default function ItScreen() {
               </View>
             )}
             <Text variant="caption" className="mt-stack">
-              Creating users, password resets, backups, the email tracker, resending texts and scheduled downtime are on the website.
+              Creating users, backups, the email tracker, resending texts and scheduled downtime are on the website.
             </Text>
             {url ? (
               <Button

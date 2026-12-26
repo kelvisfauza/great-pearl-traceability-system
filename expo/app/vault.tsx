@@ -512,6 +512,7 @@ export default function VaultScreen() {
 
   const shortcuts = info
     ? [
+        { label: "Download statement", detail: "All your transactions as a PDF, UGX 500 per page", href: "/vault-statement" as const },
         { label: "My withdrawals", detail: "See which approval stage each request has reached", href: "/withdrawal-progress" as const },
         { label: "Invest & Earn", detail: "Grow your money, see it and take it out", href: "/vault-invest" as const },
         { label: "Loans", detail: "See what you owe and your installments", href: "/vault-loans" as const },
@@ -582,7 +583,7 @@ export default function VaultScreen() {
                   ? "Your balance stays hidden until you ask to see it."
                   : nextFee > 0
                     ? `You have already looked today. This look costs ${ugx(nextFee)} from your wallet.`
-                    : "Your first look each day is free."}
+                    : "Looking at your balance is free."}
             </Text>
             <Pressable
               accessibilityRole="button"
@@ -618,7 +619,7 @@ export default function VaultScreen() {
       {wallet.kind === "shown" ? (
         <>
           <Text accessibilityRole="header" className="mb-stack mt-group font-body-semibold text-lg">
-            Latest wallet activity
+            Last 3 transactions
           </Text>
           <View className="rounded-card bg-card px-inset">
             {wallet.data.transactions.length === 0 ? (
@@ -670,7 +671,7 @@ export default function VaultScreen() {
       </View>
 
       <Text variant="caption" className="mt-group">
-        Asking for a loan or repaying one, cash and bank withdrawals, statements and savings are on the website.
+        Asking for a loan or repaying one, cash and bank withdrawals and savings are on the website.
       </Text>
       {url ? (
         <Button variant="tinted" className="mt-item min-h-[48px]" onPress={() => openSite(url)}>

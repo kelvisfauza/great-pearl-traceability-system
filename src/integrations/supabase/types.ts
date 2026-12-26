@@ -10358,6 +10358,67 @@ export type Database = {
         }
         Relationships: []
       }
+      password_reset_requests: {
+        Row: {
+          auth_user_id: string
+          code_attempts: number
+          code_expires_at: string | null
+          code_hash: string | null
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          decided_by_user_id: string | null
+          decision_reason: string | null
+          email: string
+          employee_id: string
+          employee_name: string | null
+          id: string
+          requested_at: string | null
+          sealed_password: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          auth_user_id: string
+          code_attempts?: number
+          code_expires_at?: string | null
+          code_hash?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decided_by_user_id?: string | null
+          decision_reason?: string | null
+          email: string
+          employee_id: string
+          employee_name?: string | null
+          id?: string
+          requested_at?: string | null
+          sealed_password?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          auth_user_id?: string
+          code_attempts?: number
+          code_expires_at?: string | null
+          code_hash?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decided_by_user_id?: string | null
+          decision_reason?: string | null
+          email?: string
+          employee_id?: string
+          employee_name?: string | null
+          id?: string
+          requested_at?: string | null
+          sealed_password?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       patricia_salary_instalments: {
         Row: {
           amount: number
@@ -14662,6 +14723,64 @@ export type Database = {
           reference_id?: string | null
           sent_at?: string | null
           status?: string
+        }
+        Relationships: []
+      }
+      staff_onboarding: {
+        Row: {
+          auth_user_id: string
+          created_at: string
+          created_by: string | null
+          details: NonNullable<Json>
+          employee_id: string
+          id: string
+          job_application_id: string | null
+          lessons_done: string[]
+          review_note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          reviewed_by_user_id: string | null
+          status: string
+          submitted_at: string | null
+          training_completed_at: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          auth_user_id: string
+          created_at?: string
+          created_by?: string | null
+          details?: NonNullable<Json>
+          employee_id: string
+          id?: string
+          job_application_id?: string | null
+          lessons_done?: string[]
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          reviewed_by_user_id?: string | null
+          status?: string
+          submitted_at?: string | null
+          training_completed_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          auth_user_id?: string
+          created_at?: string
+          created_by?: string | null
+          details?: NonNullable<Json>
+          employee_id?: string
+          id?: string
+          job_application_id?: string | null
+          lessons_done?: string[]
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          reviewed_by_user_id?: string | null
+          status?: string
+          submitted_at?: string | null
+          training_completed_at?: string | null
+          updated_at?: string
         }
         Relationships: []
       }

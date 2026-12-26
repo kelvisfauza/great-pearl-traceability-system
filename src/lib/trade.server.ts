@@ -27,15 +27,10 @@ const saved = (value: unknown): number | null => {
   return value === null || value === undefined || !Number.isFinite(n) || n <= 0 ? null : n;
 };
 
-export async function tradeDesk(supabase: Client): Promise<z.infer<typeof TradeDeskOutput>> {
-  const [prices, history] = await Promise.all([
-    supabase.from("market_prices").select("*").eq("price_type", "reference_prices").maybeSingle(),
-    supabase.from("price_history").select("price_date, arabica_buying_price, robusta_buying_price, sorted_price, recorded_by").order("price_date", { ascending: false }).limit(30),
-  ]);
-  if (prices.error) throw prices.error;
-  if (history.error) throw history.error;
-  const p = prices.data;
-  const local: [string, unknown][] = p
+type PriceRow = Database["public"]["Tables"]["market_prices"]["Row"];
+
+function localList(p: PriceRow | null): [string, unknown][] {
+  return p
     ? [
         ["Drugar (local)", p.drugar_local],
         ["Wugar (local)", p.wugar_local],
@@ -50,6 +45,38 @@ export async function tradeDesk(supabase: Client): Promise<z.infer<typeof TradeD
         ["Rubirizi ordinary", p.rubirizi_ordinary],
       ]
     : [];
+}
+
+
+/**
+ * The saved buying prices anyone may see: on the phone's sign-in screen (nobody signed in) and on the Dashboard.
+ * Read with the server key because these few figures are the ones already texted to suppliers and shown on the
+ * office screen; market references, quality terms and history stay behind Trade access.
+ */
+export async function buyingPriceBoard() {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: p, error } = await supabaseAdmin.from("market_prices").select("*").eq("price_type", "reference_prices").maybeSingle();
+  if (error) throw error;
+  const stamp = p?.last_updated ?? p?.updated_at ?? null;
+  return {
+    updatedAt: stamp ? new Date(stamp).toISOString() : null,
+    buying: p ? [{ coffee: "Arabica", price: saved(p.arabica_buying_price) }, { coffee: "Robusta", price: saved(p.robusta_buying_price) }] : [],
+    localPrices: localList(p).flatMap(([label, value]) => {
+      const price = saved(value);
+      return price === null ? [] : [{ label, price }];
+    }),
+  };
+}
+
+export async function tradeDesk(supabase: Client): Promise<z.infer<typeof TradeDeskOutput>> {
+  const [prices, history] = await Promise.all([
+    supabase.from("market_prices").select("*").eq("price_type", "reference_prices").maybeSingle(),
+    supabase.from("price_history").select("price_date, arabica_buying_price, robusta_buying_price, sorted_price, recorded_by").order("price_date", { ascending: false }).limit(30),
+  ]);
+  if (prices.error) throw prices.error;
+  if (history.error) throw history.error;
+  const p = prices.data;
+  const local = localList(p);
   const stamp = p?.last_updated ?? p?.updated_at ?? null;
   return {
     updatedAt: stamp ? new Date(stamp).toISOString() : null,

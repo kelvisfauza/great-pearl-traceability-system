@@ -487,6 +487,65 @@
       }
     },
     {
+      "name": "buyMyStatement",
+      "method": "POST",
+      "path": "/api/public/my-statement",
+      "file": "src/routes/api/public/my-statement.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string"
+          },
+          "fee": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "period",
+          "fee"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fee": {
+            "type": "number"
+          },
+          "pages": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "ok",
+          "message",
+          "url",
+          "fee",
+          "pages"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "changeItAccountPermissions",
       "method": "PATCH",
       "path": "/api/public/it-accounts/$id",
@@ -876,6 +935,9 @@
           },
           "viewOnly": {
             "type": "boolean"
+          },
+          "onboarding": {
+            "type": "string"
           }
         },
         "required": [
@@ -956,6 +1018,43 @@
         "required": [
           "loanId",
           "amount"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "completeMyLesson",
+      "method": "PUT",
+      "path": "/api/public/onboarding",
+      "file": "src/routes/api/public/onboarding.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 60
+          }
+        },
+        "required": [
+          "id"
         ]
       },
       "output": {
@@ -1077,6 +1176,50 @@
           "departments",
           "priority",
           "sendSms"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "createApplicantCredentials",
+      "method": "PUT",
+      "path": "/api/public/hr",
+      "file": "src/routes/api/public/hr.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "applicationId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "department": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "applicationId",
+          "department"
         ]
       },
       "output": {
@@ -1567,6 +1710,71 @@
       }
     },
     {
+      "name": "createStaffAccount",
+      "method": "POST",
+      "path": "/api/public/hr",
+      "file": "src/routes/api/public/hr.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "email": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 200
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "position": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "department": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 72
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "phone",
+          "position",
+          "department"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "createStoreDelivery",
       "method": "POST",
       "path": "/api/public/store-deliveries",
@@ -1989,6 +2197,98 @@
           "message",
           "amount",
           "remaining"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "decideOnboarding",
+      "method": "POST",
+      "path": "/api/public/onboarding-reviews",
+      "file": "src/routes/api/public/onboarding-reviews.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "employeeId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "approve": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 400
+          }
+        },
+        "required": [
+          "employeeId",
+          "approve"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "decidePasswordReset",
+      "method": "POST",
+      "path": "/api/public/password-resets",
+      "file": "src/routes/api/public/password-resets.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "approve": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "id",
+          "approve"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "message"
         ],
         "additionalProperties": false
       }
@@ -2496,6 +2796,56 @@
         "required": [
           "id",
           "outcome"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "finishPasswordReset",
+      "method": "PUT",
+      "path": "/api/public/password-reset",
+      "file": "src/routes/api/public/password-reset.ts",
+      "public": true,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200
+          },
+          "code": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 8
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "email",
+          "code",
+          "password"
         ]
       },
       "output": {
@@ -3904,6 +4254,81 @@
                 "type": "null"
               }
             ]
+          },
+          "buyingPrices": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "updatedAt": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "buying": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "coffee": {
+                          "type": "string"
+                        },
+                        "price": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "coffee",
+                        "price"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "localPrices": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "label": {
+                          "type": "string"
+                        },
+                        "price": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "label",
+                        "price"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "updatedAt",
+                  "buying",
+                  "localPrices"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -4673,6 +5098,118 @@
         "required": [
           "over",
           "people"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getHrDesk",
+      "method": "GET",
+      "path": "/api/public/hr",
+      "file": "src/routes/api/public/hr.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "canCreateUsers": {
+            "type": "boolean"
+          },
+          "canReview": {
+            "type": "boolean"
+          },
+          "departments": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "waitingReviews": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "waitingResets": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "applicants": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "refCode": {
+                  "type": "string"
+                },
+                "job": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "email": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "phone": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "credentialsCreated": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "refCode",
+                "job",
+                "status",
+                "email",
+                "phone",
+                "credentialsCreated"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "canCreateUsers",
+          "canReview",
+          "departments",
+          "waitingReviews",
+          "waitingResets",
+          "applicants"
         ],
         "additionalProperties": false
       }
@@ -7370,6 +7907,161 @@
           "loans",
           "guaranteeing",
           "website"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getMyOnboarding",
+      "method": "GET",
+      "path": "/api/public/onboarding",
+      "file": "src/routes/api/public/onboarding.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "note": {
+                  "type": "string"
+                },
+                "fields": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "required": {
+                        "type": "boolean"
+                      },
+                      "kind": {
+                        "type": "string"
+                      },
+                      "options": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "hint": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "label",
+                      "required",
+                      "kind"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "title",
+                "fields"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "details": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "lessons": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "steps": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "screen": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "page": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "done": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "steps",
+                "screen",
+                "page",
+                "done"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "trainingDone": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "state",
+          "note",
+          "sections",
+          "details",
+          "lessons",
+          "trainingDone"
         ],
         "additionalProperties": false
       }
@@ -10494,6 +11186,83 @@
       }
     },
     {
+      "name": "getTodayPrices",
+      "method": "GET",
+      "path": "/api/public/today-prices",
+      "file": "src/routes/api/public/today-prices.ts",
+      "public": true,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "updatedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "buying": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "coffee": {
+                  "type": "string"
+                },
+                "price": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "coffee",
+                "price"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "localPrices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "label",
+                "price"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "updatedAt",
+          "buying",
+          "localPrices"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getTradeDesk",
       "method": "GET",
       "path": "/api/public/trade",
@@ -12868,6 +13637,571 @@
       }
     },
     {
+      "name": "listOnboardingReviews",
+      "method": "GET",
+      "path": "/api/public/onboarding-reviews",
+      "file": "src/routes/api/public/onboarding-reviews.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "waiting": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "employeeId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string"
+                },
+                "position": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "department": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "status": {
+                  "type": "string"
+                },
+                "submittedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reviewedBy": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "note": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "answers": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string"
+                      },
+                      "rows": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "label": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "label",
+                            "value"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "title",
+                      "rows"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "employeeId",
+                "name",
+                "email",
+                "position",
+                "department",
+                "status",
+                "submittedAt",
+                "reviewedBy",
+                "note",
+                "answers"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "notSent": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "employeeId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string"
+                },
+                "position": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "department": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "status": {
+                  "type": "string"
+                },
+                "submittedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reviewedBy": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "note": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "answers": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string"
+                      },
+                      "rows": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "label": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "label",
+                            "value"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "title",
+                      "rows"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "employeeId",
+                "name",
+                "email",
+                "position",
+                "department",
+                "status",
+                "submittedAt",
+                "reviewedBy",
+                "note",
+                "answers"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "decided": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "employeeId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string"
+                },
+                "position": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "department": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "status": {
+                  "type": "string"
+                },
+                "submittedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reviewedBy": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "note": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "answers": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string"
+                      },
+                      "rows": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "label": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "label",
+                            "value"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "title",
+                      "rows"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "employeeId",
+                "name",
+                "email",
+                "position",
+                "department",
+                "status",
+                "submittedAt",
+                "reviewedBy",
+                "note",
+                "answers"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "waiting",
+          "notSent",
+          "decided"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listPasswordResets",
+      "method": "GET",
+      "path": "/api/public/password-resets",
+      "file": "src/routes/api/public/password-resets.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "waiting": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string"
+                },
+                "department": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "requestedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "decidedBy": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "decidedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reason": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "canDecide": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "email",
+                "department",
+                "requestedAt",
+                "status",
+                "decidedBy",
+                "decidedAt",
+                "reason",
+                "canDecide"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "decided": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string"
+                },
+                "department": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "requestedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "decidedBy": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "decidedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reason": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "canDecide": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "email",
+                "department",
+                "requestedAt",
+                "status",
+                "decidedBy",
+                "decidedAt",
+                "reason",
+                "canDecide"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "waiting",
+          "decided"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "listPendingApprovals",
       "method": "GET",
       "path": "/api/public/approvals",
@@ -14369,6 +15703,62 @@
           "me",
           "name",
           "iceServers"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "quoteMyStatement",
+      "method": "GET",
+      "path": "/api/public/my-statement",
+      "file": "src/routes/api/public/my-statement.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "period"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "transactions": {
+            "type": "number"
+          },
+          "pages": {
+            "type": "number"
+          },
+          "fee": {
+            "type": "number"
+          },
+          "feePerPage": {
+            "type": "number"
+          },
+          "available": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "transactions",
+          "pages",
+          "fee",
+          "feePerPage",
+          "available"
         ],
         "additionalProperties": false
       }
@@ -17229,6 +18619,44 @@
       }
     },
     {
+      "name": "startPasswordReset",
+      "method": "POST",
+      "path": "/api/public/password-reset",
+      "file": "src/routes/api/public/password-reset.ts",
+      "public": true,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "startQualityAssessment",
       "method": "GET",
       "path": "/api/public/quality-assessment",
@@ -17532,6 +18960,49 @@
           "signature",
           "seenTotal",
           "agreed"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "submitMyOnboarding",
+      "method": "POST",
+      "path": "/api/public/onboarding",
+      "file": "src/routes/api/public/onboarding.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "details": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 400
+            }
+          }
+        },
+        "required": [
+          "details"
         ]
       },
       "output": {
@@ -18131,7 +19602,7 @@
     "src/lib/api-schemas/assistant.ts": "sha256:0631645326767eb1f3be521d099d266d883c84a609476cf931db289710f66d13",
     "src/lib/api-schemas/chat.ts": "sha256:8d5871eb3b27b4c175978ac0924b67d966c13f68800ecf7dc010430f80df26fa",
     "src/lib/api-schemas/christmas-gifts.ts": "sha256:ea5a2b57676523153ec7e49417554ea55f7d1cc4aefaac66af1b857b84a3d950",
-    "src/lib/api-schemas/dashboard.ts": "sha256:96fa2ca1c3c5cc29186cd20313c5f6dfe455daef79369142a555699929d3cdc6",
+    "src/lib/api-schemas/dashboard.ts": "sha256:8e96f60b732304786a43a58efab125f37d3c7c900acfd9d101b1c427e212d633",
     "src/lib/api-schemas/dispatch.ts": "sha256:0a9df3bb04f7f13b1cac7243f2f696885e9cff173bac46899f1c73bb46901c32",
     "src/lib/api-schemas/eudr.ts": "sha256:5a0fbb665cf210316328df13b751e3c40b904b13f037b2f29d0e1a6525a71e34",
     "src/lib/api-schemas/inventory.ts": "sha256:3855275105df58fde3a0b047b6c237bcb62e6c746a79c4c561745584bfd9b518",
@@ -18142,7 +19613,10 @@
     "src/lib/api-schemas/loan-tracker.ts": "sha256:0037562a89079d4c8ac2252dda03db4b54d45d29226ef38d2b193a75ab022bf7",
     "src/lib/api-schemas/lunch.ts": "sha256:ae24df679659276aa0302a181254ca5c17cd50afd1390dc314330581074fbeed",
     "src/lib/api-schemas/milling.ts": "sha256:ef1fd8224c3cc25b3be0de52333a39736b67bfcaeffb90c65684a8395807e546",
+    "src/lib/api-schemas/my-statement.ts": "sha256:54fcc966a11025a36ad11d66dbbe119c0cc459f201f432438c152e943a509f1c",
     "src/lib/api-schemas/notices.ts": "sha256:d6e4b9af4e7f3e323e9035d62fda84b17f38682f858193589793f4e3e281cd22",
+    "src/lib/api-schemas/onboarding.ts": "sha256:7ba4906f1f36d11488a0b3760cf691b1d5ff6b475c05480b3195cd25dabe3c7f",
+    "src/lib/api-schemas/password-reset.ts": "sha256:d3d42d8dbcc7947b5a66dda97a833bad19cf9bebfab8dcd9c11731f7a1fc0372",
     "src/lib/api-schemas/procurement.ts": "sha256:10ce854569a052cb46bfea60eee0298cde4fddb52c18bcd383a406c81d7bbcfd",
     "src/lib/api-schemas/push.ts": "sha256:cec5bd05b7be64ddfdd9159f18a4678d517aa2436e1dfa8f0dcbad484bb19845",
     "src/lib/api-schemas/quality.ts": "sha256:dbdf2ebae4ba210e328e08a23b4e8eeb7e2bfc2fa37c837c193b709ff920e177",
@@ -18153,11 +19627,11 @@
     "src/lib/api-schemas/settings.ts": "sha256:32be6164ba9f4e36c74b370f365369b8e2a8d9f835f308d5a2a434c74f345bfc",
     "src/lib/api-schemas/staff-home.ts": "sha256:8c5590eb4cbeaabbae76935cacff0f9829731cb19f0bd9ff764c0056d2ff064c",
     "src/lib/api-schemas/staff-menu.ts": "sha256:7c266959266439f61a62fe88387be00d1d7077ed50970bd9cd5115c8f8316a6b",
-    "src/lib/api-schemas/staff-session.ts": "sha256:cf941efa22201a2a9898ed6fe7f6d18c0b0bd11b51837defa0664a634861c456",
+    "src/lib/api-schemas/staff-session.ts": "sha256:9459ab3c85caaf4cdd8eba590953a068f510c5ef4a4c077316c0f91cea372001",
     "src/lib/api-schemas/store.ts": "sha256:18f8ead40b0e5bd9abff063ef186380e811a37d46c1cded2f9988bd5553a94c3",
     "src/lib/api-schemas/suppliers.ts": "sha256:8efb441265b6e33ec96e3ab9ef890fb355164e12d9168543ab30929565f75c63",
     "src/lib/api-schemas/tracker.ts": "sha256:ae4c3f644d0085834c20d2c4d2ab72d0a73ba5155a670c00d2e242250da71a17",
-    "src/lib/api-schemas/trade.ts": "sha256:d7c81ad26b3ef55477f38919888e7ec876178981080cd39355168cf4e7dd5f31",
+    "src/lib/api-schemas/trade.ts": "sha256:1afe2b39f4701f4ae1619802c15c3342a4b9e27a668967362dc5ba9a06ac3540",
     "src/lib/api-schemas/treasury.ts": "sha256:e4679f4a507dfa48c473cf0c3afde45439d938df85f4ad5fbe2551c4b6454224",
     "src/lib/api-schemas/vault-money.ts": "sha256:0dda883d9b24c2a91aa5f616ff466f4424265127351802999c3d919874f42f99",
     "src/lib/api-schemas/vault-services.ts": "sha256:a489c2dd4635867db9dcc23c80c2448d862939c2a62e369817d782d7fbce419c",
@@ -18176,7 +19650,7 @@
     "src/lib/christmasGiftDesk.ts": "sha256:b9eb6ac81e44eb5bc76fff1c42299127645ee0bc1218cf0af8e9a71a0e420485",
     "src/lib/clearanceWorkflowRules.ts": "sha256:41cdc495562f6b3cd1d432dfc6bb397ba6eb64550f93ff67f849e607355cfba3",
     "src/lib/coffeeRejectionRules.ts": "sha256:9ccb481a026c99dbf2adf7091fb6fe765bd602dd6b526c4ccbc083e54969c346",
-    "src/lib/dashboard.server.ts": "sha256:bda18222c9b64f1164d12d2d5d361d34140fd033145428dbdcb33d18c0ea5c34",
+    "src/lib/dashboard.server.ts": "sha256:3f3b224454bbfae1582555c6ca32ae97fc27c60134367beba1991073405d9a95",
     "src/lib/dashboardFigures.ts": "sha256:86ff07d08d182496279f096e410d49190a8a9c5b4d4f42adf1a5e051e8c9fa9f",
     "src/lib/deliveryQuality.ts": "sha256:b51d75e3bb623069124e2ec7ad6a7d2ff1e5c0c87d140403e1999968d241d69a",
     "src/lib/dispatch.server.ts": "sha256:d969bdcfff212f4c1961b176f343dee0345378e3f2d31e0a9b5a6d6730725ef1",
@@ -18209,10 +19683,15 @@
     "src/lib/milling-record.server.ts": "sha256:6810c7a6d37f50e382d523ce007ca9267a3db4cc170f602e251c9f43c37e9ee4",
     "src/lib/millingEntry.ts": "sha256:a6913258d0c5bfc6a236a1534ab41040e466af1c6fc65925494c8811379d6a2b",
     "src/lib/millingSummary.ts": "sha256:8dcd19c0a44ac01db7f4d73609ad4b7a940075bafca614af21056f0ea7dc7367",
+    "src/lib/my-statement.server.ts": "sha256:11b303a6ae4659c9b88af8f9f599c3b97ab68dadf3194588d599a6dbd30c1a2b",
     "src/lib/myProfile.ts": "sha256:1998497a752505ac4ba8ebc62abbbf52c70b70666a0c0d3f0d1911bca0872231",
     "src/lib/navigationActionCounts.ts": "sha256:d8dc8238339b61d9afc651822f7224f9bb2d5bf982b969d25bce7deb002e6147",
     "src/lib/notices.server.ts": "sha256:19deea039ccafca4e3232e6a20048f54a14537797a5ed19634cb07fa6e4174a5",
     "src/lib/notices.ts": "sha256:bf190e08fd60a26c65e321cccdc51f6bc3d52e1db8d0e9ad965b8600f09e41bf",
+    "src/lib/onboarding.server.ts": "sha256:70f9a4aaa3e73d61b5ab9ff6ff94c39f287bba6ad450c3b29bd03633a9c2ea35",
+    "src/lib/onboarding.ts": "sha256:0f6601d786d82645189dc3345d41d2163fef244d6c7dccc188ec3eda94691456",
+    "src/lib/password-reset.server.ts": "sha256:5f39c3122c7afb8c6f714e887341b62a87389221a836ff70d38d9e18bb596250",
+    "src/lib/passwordReset.ts": "sha256:8178ea366fa8ff80afe7393233bf3785a638454c32fe0e4febfb0eeaa6e445dd",
     "src/lib/payment-tracker.server.ts": "sha256:0c0cd2c6706afd2bf489dccadaff4f157c2aa2268f0f0d4371a4db02770a6716",
     "src/lib/paymentTracker.ts": "sha256:c1d2f4c03a3ffb5b05d0a032fb562c6f757f03aa8682338b1647e451dc8522a3",
     "src/lib/payoutStage.ts": "sha256:bf89a036952071ae9018b08ac0a12a2f0dbb55521a5a9ef52b1fded8cdf8cdd1",
@@ -18222,7 +19701,7 @@
     "src/lib/phone-provider-approvals.server.ts": "sha256:e01b83a57d945aed627b95b734fbb8e7c85ac50c11b4523c0cd54ac5456df78b",
     "src/lib/phoneApprovals.ts": "sha256:40b4fcbd692d16b230a9edc70e6a37c655f3b43c748cddb5b8e4de4a89e53842",
     "src/lib/priceApproval.ts": "sha256:7c3cc09e7b66a454cc867af55203678bdc8851eab13c1bb39fdf165208fe7840",
-    "src/lib/priceRequest.ts": "sha256:964d48f52851b8f71d4e37dac0873fd67a2c1c592520e4cbc84d32d81d4b4f64",
+    "src/lib/priceRequest.ts": "sha256:e18f0dab966427cffb8acebd54ea6571f6a1d08e31295f30bd82aca9c9ed5490",
     "src/lib/procurement-desk.server.ts": "sha256:66c39615ce480e578c2bd6802964894362df2c3cd6c15e203a231b56872e9479",
     "src/lib/procurement-reminder.server.ts": "sha256:905dc9e81ff73e3008826008db1748cf98a4f3ae2c3b7d513ef0cc04987cf9d8",
     "src/lib/procurement-report.server.ts": "sha256:73530f435daf844d70685ace78c20450fdf3e6a9c3d65dbba261b585377f210c",
@@ -18253,23 +19732,28 @@
     "src/lib/settings.server.ts": "sha256:78843600227d4e4e91a4bfe4e9ccc4dc3ffeed83c73bb5e0cb76b801e2582390",
     "src/lib/settingsControls.ts": "sha256:b0feb857cb75bb2541508f791be2ea4945b0d7b3e984310104692867fbafb2ae",
     "src/lib/settingsList.ts": "sha256:3f326eb124703a334f92a30ee91b4c11892da1a24a135244b37e03cb5857a756",
+    "src/lib/staff-accounts.server.ts": "sha256:9be8c051e5193e4df221d9ab9d0f7bb9c3bccc6d9891d5c3b52f4b6fb323bc5b",
     "src/lib/staff-chat.server.ts": "sha256:7c807c2635d54b545c125f7a4af81ba91a23fdc387920ff6243a172ccb998fbb",
-    "src/lib/staff-home.server.ts": "sha256:28a287cdd8d9ef9d16a3b757dccc4fd4aa9ed52fd68b8313cb85ce1ecb5f2382",
+    "src/lib/staff-home.server.ts": "sha256:d9e5a8e731a7035df9f25819fdcfe2b7acee2e0f90c0f67a8400ca7424d29239",
     "src/lib/staff-photos.server.ts": "sha256:039552493e44751d39f5730cfbf633510cba0cfd4cd51ee8b735c2a8b6e0d449",
     "src/lib/staff-session.server.ts": "sha256:fda8b8bb29efe057df41ad37b9c35b0f360a700b9139722f8e4f4eab1667ff8b",
     "src/lib/staffAccess.ts": "sha256:781a8b5ecb7f1effaf696d8827875ce79591d9bcaca7ce0b8d836ccc56c83070",
+    "src/lib/staffAccount.ts": "sha256:2dbec73eb5d86257339d188eda62fbbd554b0df052beb7b0972fc3287fc9dc9b",
     "src/lib/staffChat.ts": "sha256:6988ef38d85a976c378a9ac312b84337d54d9abf35b104fa291ce22ffe1eefe4",
     "src/lib/staffHome.ts": "sha256:415f52f2f0bfd42168c25d0475e84a0090c5f55c04f260fbbe91c99f0650ef56",
     "src/lib/staffMenu.ts": "sha256:3afa1807eeb8f31e227dde14da62e27fce600244e87914345959a1f7761a1df6",
     "src/lib/staffPhoto.ts": "sha256:360204ad48b21b6b2a4f9e1a4ac582106b2dbf8a5a6efa7cc416afdc46393e9c",
+    "src/lib/statementFees.ts": "sha256:c51913fc3d167df354ecead47a5190779e39649f86fce36a7c8fe38f2bd4c36f",
+    "src/lib/statementPdf.ts": "sha256:209e2d375668b27b9de548062819e132c70ba4b584b6a74e0c05dc23beac39db",
     "src/lib/store-delivery.server.ts": "sha256:96e65a8f7605b36c0a1a4704edec2608f92c81d16a57ea6ed2a834bf70b33571",
     "src/lib/storeDeliveries.ts": "sha256:863e946f4abb304b45cd92ce34b9f08ba40101f10dc3678f7f878883b4a9ed3a",
     "src/lib/storeDeliveryRules.ts": "sha256:cce688d767058d3aa1c0fbcb6028c6878d3bb016a267432f75347b37fac33450",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/lib/suppliers.server.ts": "sha256:dc4b1502ef724583e4d812b0eba1ed014287bc8f3a911e9da050041a37244ba4",
     "src/lib/trade-prices.server.ts": "sha256:fec2e107d476934e949fa679c4dc019ae9d6d0bb8399a93ee878c9c2f386321f",
-    "src/lib/trade.server.ts": "sha256:ce79f920430390563b161621dd783ed0473f9be76af04999b0785b738eeb5dda",
+    "src/lib/trade.server.ts": "sha256:0b69f49614bc68a57130fe240bde102301f3f88438064644a8d861fef578cba7",
     "src/lib/trainee.ts": "sha256:4039bcf9982f38b422eb8794b753ab5a520d8ff7d193dcf19e604837c7a24917",
+    "src/lib/trainingLessons.ts": "sha256:664cab64cdf2abb5b009afe60c338cabcc81f11c8a88e628cbf89ed09da97e23",
     "src/lib/transactionLabel.ts": "sha256:8fe2d46f2919eb91f367a3f31e21243d17edc699797080c67a81fcaf84fc414c",
     "src/lib/treasury.server.ts": "sha256:08cb0470ec067ba087e016e15a443e129e16f644ab19cf06301e2e82769d84fa",
     "src/lib/treasuryMove.ts": "sha256:82646e0bce31eaf6edb093a7e0dafc623bb5826f846bfbe25a131657d3881efa",
@@ -18319,6 +19803,7 @@
     "src/routes/api/public/eudr-desk.ts": "sha256:21586f5eb34c9c3748cd55fb30ee65acb0770035e11e3b355ad715c378937011",
     "src/routes/api/public/eudr-document.ts": "sha256:eb4f89c8c1ae26763d2a8defd3536de9682988b0345678e86715a31cf40af709",
     "src/routes/api/public/group-call.ts": "sha256:b7d6ae519447dfff4beb2ab8aef3724370890f9474a60c6091b899c434b955b6",
+    "src/routes/api/public/hr.ts": "sha256:3058b4acf9528f2fc144ceb8d662141a731ac58968aa8aa34ec947217737b2a4",
     "src/routes/api/public/inventory-batch.ts": "sha256:3bbfffb9614f1b24d67ad30dd9aedf4882090d66fd1cfc4594726c7839471f6a",
     "src/routes/api/public/inventory-stock.ts": "sha256:f63f580f22d40ac9dacc8569cf28080809f055e6d3099de3894e93bb170b3f59",
     "src/routes/api/public/investment-early-exit.ts": "sha256:d7458a0b2bac5a75c06a46db5d1e51f62e19f1d08928f3f28e898b2530c8c121",
@@ -18351,9 +19836,14 @@
     "src/routes/api/public/my-photo.ts": "sha256:15d639f000fed25d8f34ffdd3e4d301eb1b0827a77a3639a22bb10b0e240fc1d",
     "src/routes/api/public/my-repayment-requests.ts": "sha256:88fd26ccc7cd1292fae9231ce619b3080f0403737c90359d289bb466bf122418",
     "src/routes/api/public/my-settings.ts": "sha256:189b5376a18635670ba26c4d983d501f5f0ee3440a445bb94f0e943479cda41a",
+    "src/routes/api/public/my-statement.ts": "sha256:ff10f0995e773ef9578f21c1cb3b4202f2dff48441b119db0df9da4a87fbe790",
     "src/routes/api/public/notice-push.ts": "sha256:e10dfbc2267f5812b25d98f4484d8a0f5076e04e4ca0966958e9a8e0af59071f",
     "src/routes/api/public/notifications.ts": "sha256:f7db9ad0b87970e094599108c80a2ab47ffb3246ae04bb8ca0d4caf2ec0eff53",
+    "src/routes/api/public/onboarding-reviews.ts": "sha256:69854289ef7bda64e650caf470ce9aad925ce3473d4e05a241e127d5a3d057a3",
+    "src/routes/api/public/onboarding.ts": "sha256:3e330ec9f3a92859ddea9bc04b2cf66ba618ca494c57569997d918bf4f4e6eae",
     "src/routes/api/public/overdraft.ts": "sha256:d42c609963aefa279aff5ce129af7a79f817f8977c2ea0c42785a12879385fd4",
+    "src/routes/api/public/password-reset.ts": "sha256:238c36150142fc3450a55fdd13ded3cae1b232ed910ab2a5e78864f3952ec525",
+    "src/routes/api/public/password-resets.ts": "sha256:dce31aa497d01ba6cb86b594feedcf39587ec6f7221f52edf24c9d86af83683e",
     "src/routes/api/public/payment-tracker.ts": "sha256:d3eb83e187ce80e9b3d2abaee262b74251a275d2f29b6a393e09cedaa7abcbc7",
     "src/routes/api/public/per-diem.ts": "sha256:d68dc9819323fbcfcc829a3a946aec6fd7f43c948ff56f8f0f8eeacddfde453c",
     "src/routes/api/public/procurement-desk.ts": "sha256:4b52022f8d0b9038145849daa1ea9ddc7e21dbbe04192bda965d668d00f532eb",
@@ -18382,13 +19872,14 @@
     "src/routes/api/public/sign-in-email.ts": "sha256:34df886a98c49d28330dd0c6a22f02d59a070d55afde877e845912af97121fa8",
     "src/routes/api/public/staff-home.ts": "sha256:47c7ec734abac4ee283337394a5cb18bc93a4964f04810d87f960ce4e9f9ee6a",
     "src/routes/api/public/staff-menu.ts": "sha256:deb3784b7b1f764b21a04ae99b292849c04cad15653d00fe74dee19a02f20deb",
-    "src/routes/api/public/staff-session.ts": "sha256:88977cd2af8a3b796174f55433c2c2ce18a17733f46d2a9f1dcfac9bc8d9bacc",
+    "src/routes/api/public/staff-session.ts": "sha256:6e036ebdaa51eb88f248f64f904f176e8ad9acb38c625d700662d7b0fd37dc82",
     "src/routes/api/public/store-deliveries.ts": "sha256:b737a82b5e1b188a8e81ab56f9bea5e116fd131eb8c09c5451baa4d36efecd51",
     "src/routes/api/public/store-delivery-batch.ts": "sha256:d35d476f19a75aa414ecaab0f5b8563bb913f5ff29947a5afa2fc41a9f80d40f",
     "src/routes/api/public/store-sampling-orders.ts": "sha256:ddc6663a566ea9169735399b4367ce8e347d0b925d1d32c14844b9c23e7e70fd",
     "src/routes/api/public/store-suppliers.ts": "sha256:63b024ae51cd58c9b2e1af41a6544e50d7aee61e89cef6b9061eb369f38dbc8c",
     "src/routes/api/public/suppliers.$id.ts": "sha256:ed5af4b4be0291ab5ad55a3759fad954d81f872a733a9e9c110ba5169b14bcef",
     "src/routes/api/public/suppliers.ts": "sha256:0ef8997f1d2eb06421f83ba7760d7371f6cfb9b74d8ef4922cce3e7fa7d4e51e",
+    "src/routes/api/public/today-prices.ts": "sha256:6a0794b229e76c9c848cd343a5b59ddcdb43887de127454364e40fcd118bee6a",
     "src/routes/api/public/trade-prices.ts": "sha256:47b34004cafba4bfced845339d1733649d0902c3c170d1aa13f188d439bff0cb",
     "src/routes/api/public/trade.ts": "sha256:443a6ba2a4bc8630afbf7075d6f631bc719f668dc272e074d1f808b73acd8ec4",
     "src/routes/api/public/treasury-fund.ts": "sha256:913c741bcdc457f006254fd7618c488a5b864688121efae1bad2c5cfe2fb5089",

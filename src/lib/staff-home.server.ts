@@ -74,7 +74,8 @@ export async function readWallet(supabase: Client, userId: string, email: string
     .eq("is_hidden", false)
     .in("entry_type", ENTRY_TYPES)
     .order("created_at", { ascending: false })
-    .limit(10);
+    // The phone shows the three newest only; the rest is in the paid statement.
+    .limit(3);
   if (entriesError) throw entriesError;
 
   return {

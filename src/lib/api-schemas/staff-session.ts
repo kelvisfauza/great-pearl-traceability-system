@@ -22,6 +22,8 @@ export const StaffSessionOutput = z.object({
   deviceApproved: z.boolean(),
   // A sign-in that may only look at Dashboard, Inventory, Quality and Store.
   viewOnly: z.boolean(),
+  // Whether a new staff member still owes their first sign-in details: none, required, submitted, sent_back or approved.
+  onboarding: z.string().optional(),
 });
 
 export const SendSignInCodeOutput = z.object({ sent: z.boolean(), sentToPhone: z.boolean() });

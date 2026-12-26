@@ -28,6 +28,8 @@ export interface Staff {
   email: string;
   /** A sign-in that may only look at Dashboard, Inventory, Quality and Store. */
   viewOnly: boolean;
+  /** Where a new staff member's first sign-in details stand; "none" for everyone else and for an older backend. */
+  onboarding?: string;
 }
 
 export type StaffPhase =
@@ -81,6 +83,7 @@ function staffOf(result: CheckStaffSessionOutput): Staff {
     email,
     // An older backend does not send it.
     viewOnly: result.viewOnly === true,
+    onboarding: result.onboarding ?? "none",
   };
 }
 
