@@ -375,5 +375,5 @@
 - [ ] Animated thank-you and New Year greeting for TikTok: storyboard approved; music draft made; waits on Fauza approving the music before the video is made.
 
 # ZengaPay as a backup payment provider (Fauza, 26 Dec 2026)
-- [ ] Waits on Fauza: whether a ZengaPay account exists. Switching is automatic on a clear refusal only; unclear payments wait and are never resent. Nothing built yet.
+- [ ] Fauza has a live ZengaPay account; waits on a practice (test) account key so the route can be tried without real money. Switching is automatic on a clear refusal only; unclear payments wait and are never resent. Nothing built yet.
 - [ ] Then: ZengaPay route on the payment server (fixed address 107.170.24.204), tried in ZengaPay's practice mode only, before any live use.
