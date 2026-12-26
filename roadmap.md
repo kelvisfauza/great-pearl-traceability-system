@@ -382,3 +382,13 @@
 - [x] Approvals list shows provider and meal requests (Admin and Finance) and admin withdrawals waiting for Finance; Pay part and Pay balance from Approvals and the Payment Tracker; Finance may type or change the number, recorded with their name (payment services changed and deployed; a paper meal form keeps its number); Procurement clears requests that need a vendor account; universal search with its AI on the home screen and Dashboard; announcements from Notifications. Rule tests pass; tried in the phone preview with practice answers only, so no real payment, text or announcement was made.
 - [ ] First real use of each (a part payment, a changed number, a vendor clearance, a search, an announcement) by real Finance, Procurement and Admin sign-ins after publishing and a new app build — not possible from here.
 - [ ] On the phone a provider request is approved by an administrator at its saved amount with no withdraw charge; changing the amount or adding a charge stays on the website.
+
+# Fauza, 26 Dec 2026: sign-in, HR and balance changes
+- [ ] Balance check free everywhere (remove the 200); phone shows only the 3 newest transactions.
+- [ ] Phone: download a statement as a PDF for UGX 500 (500 per page, Fauza 26 Dec; total shown before paying).
+- [ ] Phone sign-in screen: view today's prices; phone Dashboard shows the buying prices.
+- [ ] Phone password reset; the new password works only after an administrator approves (Fauza confirmed 26 Dec).
+- [ ] Phone HR: an administrator creates a new user and password.
+- [ ] HR job applications: "Create credentials" makes the sign-in and sends the link by email, with a text asking them to check email.
+- [ ] First sign-in (website and phone) asks personal, contact, education, bank and mobile money details; an administrator reviews and approves.
+- [ ] After approval: guided training on the tools (guided lessons in their own account, Fauza 26 Dec).
