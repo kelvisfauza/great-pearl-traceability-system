@@ -1,0 +1,52 @@
+# HTTPS front door. Caddy obtains and renews the certificate for GATEWAY_DOMAIN by itself,
+# which needs the domain's DNS record to point at this server and ports 80 and 443 open.
+{
+	servers {
+		timeouts {
+			read_body 10s
+			read_header 10s
+		}
+	}
+}
+
+{$GATEWAY_DOMAIN} {
+	encode zstd gzip
+	request_body {
+		max_size 8KB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+
+	@allowed {
+		path /healthz /v1/yo/payouts /v1/yo/payouts/* /v1/yo/status /v1/yo/balance
+	}
+	handle @allowed {
+		reverse_proxy {$GATEWAY_UPSTREAM:127.0.0.1:8000} {
+			header_up X-Forwarded-For {remote_host}
+			transport http {
+				response_header_timeout 200s
+			}
+		}
+	}
+	handle {
+		respond 404
+	}
+
+	log {
+		output file /data/access.log {
+			roll_size 10MB
+			roll_keep 10
+		}
+		format filter {
+			wrap json
+			fields {
+				request>headers>X-Yeda-Signature delete
+				request>headers>X-Yeda-Nonce delete
+				request>headers>Authorization delete
+			}
+		}
+	}
+}

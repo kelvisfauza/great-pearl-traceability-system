@@ -14,6 +14,7 @@ type Field = { key: AutomationNumberKey; label: string; help: string; unit: stri
 
 const WITHDRAWAL_FIELDS: Field[] = [
   { key: "withdrawal_limit", label: "Automatic limit", unit: "UGX", help: "Withdrawals up to and including this amount can be paid automatically. The service charge is not counted; higher amounts follow normal approval." },
+  { key: "salary_percent", label: "Share of a paid salary", unit: "%", help: "After a salary is paid into the wallet, this share of it can be sent to the phone without approval, even above the automatic limit. Counted across the month until the next salary." },
   { key: "work_days", label: "Must have worked within", unit: "days", help: "Staff with no sign-in or clock-in in this many days go to normal approval." },
   { key: "max_per_day", label: "Automatic withdrawals per person per day", unit: "per day", help: "Only automatic approvals count. Admin-approved withdrawals do not use this allowance; extra automatic withdrawals go to normal approval." },
   { key: "source_days", label: "Check money received in the last", unit: "days", help: "Money from fellow employees in this period is always rejected; recent points or rewards go to normal approval." },
@@ -23,7 +24,7 @@ const MEAL_FIELDS: Field[] = [
   { key: "meal_usual_multiplier", label: "Unusual amount check", unit: "× usual", step: 0.1, help: "Meal plans above this many times the usual amount are left for Finance." },
 ];
 
-const Section = ({ icon: Icon, title, desc, toggle, fields }: { icon: any; title: string; desc: string; toggle: AutomationKey; fields: Field[] }) => {
+const Section = ({ icon: Icon, title, desc, toggle, fields, extra }: { icon: any; title: string; desc: string; toggle: AutomationKey; fields: Field[]; extra?: { key: AutomationKey; label: string; help: string } }) => {
   const { data, save } = useAutomationControls();
   const { toast } = useToast();
   const [draft, setDraft] = useState<Record<string, string>>({});
@@ -51,6 +52,14 @@ const Section = ({ icon: Icon, title, desc, toggle, fields }: { icon: any; title
         </div>
       </CardHeader>
       {fields.length > 0 && <CardContent className="space-y-4">
+        {extra && <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-md border p-3">
+          <div className="min-w-0 space-y-1">
+            <p className="text-sm font-medium">{extra.label} {data && <Badge variant={data[extra.key] ? "default" : "secondary"}>{data[extra.key] ? "ON" : "OFF"}</Badge>}</p>
+            <p className="text-xs text-muted-foreground">{extra.help}</p>
+          </div>
+          <Switch checked={!!data?.[extra.key]} disabled={!data || save.isPending} aria-label={extra.label}
+            onCheckedChange={(on) => save.mutate({ [extra.key]: on } as any, done(`${extra.label} turned ${on ? "ON" : "OFF"}`))} />
+        </div>}
         <div className="grid gap-4 sm:grid-cols-2">
           {fields.map(f => (
             <div key={f.key} className="space-y-1">
@@ -77,7 +86,7 @@ const AutomationControls = () => {
   return (
     <div className="space-y-4">
       {error && <p role="alert" className="text-sm text-destructive">Settings could not be loaded. Reload to try again.</p>}
-      <Section icon={Wallet} toggle="withdrawal_auto" fields={WITHDRAWAL_FIELDS} title="Automatic mobile money withdrawals"
+      <Section icon={Wallet} toggle="withdrawal_auto" fields={WITHDRAWAL_FIELDS} extra={{ key: "salary_auto", label: "Salary withdrawals without approval", help: "Lets staff send the set share of a salary already paid into their wallet to their phone without approval. All the other checks still apply. When OFF, only the automatic limit applies." }} title="Automatic mobile money withdrawals"
         desc="Pays small mobile money withdrawals without approval after the system checks the wallet, source of money, work activity, leave, suspension and GosentePay balance. When OFF, every withdrawal follows normal Admin and Finance approval." />
       <Section icon={Utensils} toggle="meal_auto" fields={MEAL_FIELDS} title="Automatic meal plan Finance approval"
         desc="After Admin approves, the first itemised mobile money meal plan each day is approved and paid by the system. When OFF, Finance approves every meal plan by hand." />

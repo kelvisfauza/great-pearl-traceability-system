@@ -1,0 +1,39 @@
+# Container option. Only the reverse proxy is published; the gateway is never exposed directly.
+#   Sandbox on a test machine:  docker compose --profile sandbox up --build
+#   Server (after review):      docker compose up -d --build
+services:
+  gateway:
+    build: .
+    restart: unless-stopped
+    env_file: /etc/yeda-gateway/gateway.env
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: [/tmp]
+    volumes:
+      - gateway-data:/var/lib/yeda-gateway
+    expose: ["8000"]
+
+  proxy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      GATEWAY_DOMAIN: ${GATEWAY_DOMAIN:?set GATEWAY_DOMAIN to the gateway's host name}
+      GATEWAY_UPSTREAM: gateway:8000
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on: [gateway]
+
+  mock-yo:
+    profiles: [sandbox]
+    build: .
+    command: ["uvicorn", "fixtures.mock_yo:build_server", "--factory", "--host", "0.0.0.0", "--port", "9099", "--no-access-log"]
+    read_only: true
+    cap_drop: [ALL]
+    expose: ["9099"]
+
+volumes:
+  gateway-data:
+  caddy-data:

@@ -5,6 +5,45 @@ export const POINTS_CATEGORIES = ['SYSTEM_AWARD', 'LOYALTY', 'LOYALTY_REWARD', '
 export const WORK_ACTIVITY_DAYS = 3; // must have signed in or attended within this many days
 export const POINTS_ENTRY_TYPES = ['LOYALTY_REWARD', 'BONUS'];
 
+// Salary rule (owner, 23 Dec 2026): once a salary is in the wallet, up to this share of it may be sent to the
+// phone without approval, above the small-amount limit too. Every automatic [REDACTED]al since that pay counts.
+export const SALARY_AUTO_PERCENT = 50;
+export const SALARY_RULE_DAYS = 31;      // the allowance ends this many days after the pay
+export const SALARY_SAME_PAY_DAYS = 3;   // salaries released within this many days of the latest count as one pay
+type LedgerRow = { amount?: number | string | null; source_category?: string | null; reference?: string | null; created_at?: string | null };
+// A salary paid by payroll: reference SAL-<payment id>. Salary advances (SALARY-ADVANCE-...) are not salary.
+export const isSalaryCredit = (c: LedgerRow): boolean =>
+  c.source_category === 'SALARY' && String(c.reference || '').startsWith('SAL-') && Number(c.amount || 0) > 0;
+
+export function latestSalaryPay(rows: LedgerRow[], nowMs: number): { total: number; since: string } | null {
+  const pays = rows.filter(isSalaryCredit).filter(c => c.created_at && new Date(c.created_at).getTime() <= nowMs)
+    .sort((a, b) => new Date(a.created_at!).getTime() - new Date(b.created_at!).getTime());
+  const last = pays[pays.length - 1];
+  if (!last) return null;
+  const lastMs = new Date(last.created_at!).getTime();
+  if (nowMs - lastMs > SALARY_RULE_DAYS * 86400_000) return null;
+  const group = pays.filter(c => lastMs - new Date(c.created_at!).getTime() <= SALARY_SAME_PAY_DAYS * 86400_000);
+  return { total: group.reduce((s, c) => s + Number(c.amount), 0), since: group[0]!.created_at! };
+}
+
+// Salary money that can still be in the wallet: every later debit uses it up first.
+// Rows are everything on the wallet since the pay; at the same instant the credit is counted before the debit.
+export function salaryStillHeld(rows: LedgerRow[]): number {
+  const sorted = [...rows].sort((a, b) =>
+    new Date(a.created_at || 0).getTime() - new Date(b.created_at || 0).getTime() || Number(b.amount || 0) - Number(a.amount || 0));
+  let left = 0;
+  for (const c of sorted) {
+    const a = Number(c.amount || 0);
+    if (isSalaryCredit(c)) left += a; else if (a < 0) left = Math.max(0, left + a);
+  }
+  return left;
+}
+
+// What is left of the salary allowance after the automatic [REDACTED]als already made since the pay.
+export function salaryAutoRoom(salaryTotal: number, percent: number, automaticSincePay: number): number {
+  return Math.max(0, Math.floor(salaryTotal * percent / 100) - Math.max(0, automaticSincePay));
+}
+
 // Points and rewards are unconfirmed until someone has approved them. A Christmas gift is assessed by one
 // administrator, approved by another and paid from a treasury account before it reaches the wallet, so it is confirmed.
 export function isUnconfirmedPoints(c: { entry_type?: string | null; metadata?: Record<string, unknown> | null }): boolean {
@@ -34,6 +73,8 @@ export interface WithdrawalAutoInput {
   limit?: number;          // Settings override of WITHDRAWAL_AUTO_LIMIT
   workDays?: number;       // Settings override of WORK_ACTIVITY_DAYS
   maxPerDay?: number;      // automatic withdrawals allowed per person per day (default 1)
+  salaryRoom?: number;     // salary allowance left (salaryAutoRoom); absent or 0 = salary rule does not apply
+  salaryHeld?: number;     // salary money still in the wallet (salaryStillHeld)
 }
 
 export type Decision = { decision: 'approve' | 'manual' | 'reject'; reasons: string[]; watch: boolean };
@@ -58,7 +99,11 @@ export function evaluateWithdrawalAutoApproval(i: WithdrawalAutoInput): Decision
     return { decision: 'reject', reasons: ['This withdrawal uses money transferred from a fellow employee'], watch };
   }
   const reasons: string[] = [];
-  if (i.amount > limit) reasons.push(`Amount is above UGX ${limit.toLocaleString()}`);
+  const salaryRoom = Math.max(0, i.salaryRoom ?? 0);
+  const withinSalary = salaryRoom > 0 && i.amount <= salaryRoom && i.amount <= Math.max(0, i.salaryHeld ?? 0);
+  if (i.amount > limit && !withinSalary) reasons.push(salaryRoom > 0
+    ? `Amount is above UGX ${limit.toLocaleString()} and above the salary allowance left (UGX ${Math.min(salaryRoom, Math.max(0, i.salaryHeld ?? 0)).toLocaleString()})`
+    : `Amount is above UGX ${limit.toLocaleString()}`);
   if (i.channel !== 'MOBILE_MONEY') reasons.push('Only mobile money withdrawals are paid automatically');
   if (i.walletFrozen) reasons.push('Wallet is frozen');
   if (i.employeeActive === false) reasons.push('Employee is not active');

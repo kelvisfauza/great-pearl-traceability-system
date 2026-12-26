@@ -362,3 +362,11 @@
 - [ ] First real call text — Fauza or a colleague to call someone who is not in the app after publishing and confirm the text arrives.
 - [x] Phone Wallet operations (Fauza, 25 Dec): administrators credit, debit, transfer or withdraw from a staff wallet, approve, reject or enter the owner's code, through the website's own service. Rule tests pass; tried in the phone preview with practice records only, so no real money moved.
 - [ ] First real wallet operation from the phone, after publishing and a new app build; Finance's release of approved operations stays on the website.
+
+# YEDA Payments Gateway for Yo, sandbox build (Fauza, 23 Dec 2026)
+- [x] Standalone gateway in `yeda-payments-gateway/` (payout, status lookup, balance only), stand-in for Yo, deployment files, switched-off adapter, documents. 90 gateway tests and 6 adapter tests pass; run end to end on this machine only.
+- [ ] Fauza's review of the draft. Not to be merged, deployed or connected before she says so.
+- [ ] Waits on YEDA: confirm the Droplet (owner, address, access, workload), a host name, a server administrator.
+- [ ] Waits on Yo: current API specification and the open items in docs/YO_API_CONTRACT.md (reference tag, provider codes, signed-payout option, status values), sandbox account, allowlisting process.
+- [ ] Not tried: Docker image, systemd unit and firewall on a real server; any request to Yo.
+- [ ] Offer to Fauza: today's release treats a lost Yo reply as "refused" and returns the money (disburse-approval-request); to be checked across the other Yo payout functions.

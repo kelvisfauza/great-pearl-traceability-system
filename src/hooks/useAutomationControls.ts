@@ -1,16 +1,16 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
-export type AutomationKey = "meal_auto" | "withdrawal_auto" | "outlook_ooo";
-export type AutomationNumberKey = "withdrawal_limit" | "work_days" | "max_per_day" | "source_days" | "meal_limit" | "meal_usual_multiplier";
+export type AutomationKey = "meal_auto" | "withdrawal_auto" | "outlook_ooo" | "salary_auto";
+export type AutomationNumberKey = "withdrawal_limit" | "work_days" | "max_per_day" | "source_days" | "meal_limit" | "meal_usual_multiplier" | "salary_percent";
 export type AutomationControls = Record<AutomationKey, boolean> & Record<AutomationNumberKey, number> & { changed_by?: string; changed_at?: string };
 
 /** Defaults and bounds match the server (supabase/functions/_shared/automation-controls.ts). */
-export const AUTOMATION_DEFAULTS: Record<AutomationNumberKey, number> = { withdrawal_limit: 30000, work_days: 3, max_per_day: 1, source_days: 7, meal_limit: 50000, meal_usual_multiplier: 1.5 };
-export const AUTOMATION_BOUNDS: Record<AutomationNumberKey, [number, number]> = { withdrawal_limit: [1000, 500000], work_days: [1, 30], max_per_day: [1, 5], source_days: [1, 60], meal_limit: [1000, 500000], meal_usual_multiplier: [1, 5] };
+export const AUTOMATION_DEFAULTS: Record<AutomationNumberKey, number> = { withdrawal_limit: 30000, work_days: 3, max_per_day: 1, source_days: 7, meal_limit: 50000, meal_usual_multiplier: 1.5, salary_percent: 50 };
+export const AUTOMATION_BOUNDS: Record<AutomationNumberKey, [number, number]> = { withdrawal_limit: [1000, 500000], work_days: [1, 30], max_per_day: [1, 5], source_days: [1, 60], meal_limit: [1000, 500000], meal_usual_multiplier: [1, 5], salary_percent: [1, 100] };
 
 const parse = (v: Record<string, any>): AutomationControls => {
-  const out: any = { meal_auto: v["meal_auto"] !== false, withdrawal_auto: v["withdrawal_auto"] !== false, outlook_ooo: v["outlook_ooo"] !== false, changed_by: v["changed_by"], changed_at: v["changed_at"] };
+  const out: any = { meal_auto: v["meal_auto"] !== false, withdrawal_auto: v["withdrawal_auto"] !== false, outlook_ooo: v["outlook_ooo"] !== false, salary_auto: v["salary_auto"] !== false, changed_by: v["changed_by"], changed_at: v["changed_at"] };
   (Object.keys(AUTOMATION_DEFAULTS) as AutomationNumberKey[]).forEach(k => {
     const n = Number(v[k]); const [lo, hi] = AUTOMATION_BOUNDS[k];
     out[k] = Number.isFinite(n) && n > 0 ? Math.min(hi, Math.max(lo, n)) : AUTOMATION_DEFAULTS[k];

@@ -1,0 +1,10 @@
+tests
+docs
+integration
+deploy
+tools
+*.db*
+.env
+gateway.env
+__pycache__
+.pytest_cache

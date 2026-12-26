@@ -4,7 +4,7 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3";
 import { requireStaff } from "../_shared/internal-auth.ts";
 import { gosenteWithdrawFee } from "../_shared/gosentepay-fees.ts";
-import { availableForCurrentRequest, evaluateWithdrawalAutoApproval, TRANSFER_CATEGORIES, isUnconfirmedPoints } from "../_shared/withdrawal-auto-approval.ts";
+import { availableForCurrentRequest, evaluateWithdrawalAutoApproval, TRANSFER_CATEGORIES, isUnconfirmedPoints, latestSalaryPay, salaryAutoRoom, salaryStillHeld, SALARY_RULE_DAYS, SALARY_SAME_PAY_DAYS } from "../_shared/withdrawal-auto-approval.ts";
 
 const reply = (body: Record<string, unknown>) =>
   new Response(JSON.stringify(body), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
@@ -83,6 +83,27 @@ Deno.serve(async (req) => {
       t.admin_approved_by === AUTO || t.finance_approved_by === AUTO || t.details?.auto_review?.decision === "approve"
     ).length;
     const chg = Number(fee || 0);
+    // Salary rule: half (Settings) of the latest salary paid into the wallet may go out without approval.
+    // A failed read leaves the allowance at zero, so the request simply follows the small-amount rule.
+    let salary: { total: number; since: string; room: number; held: number; used: number } | null = null;
+    if (controls.salaryAuto && userId) {
+      const lookback = new Date(Date.now() - (SALARY_RULE_DAYS + SALARY_SAME_PAY_DAYS) * 86400_000).toISOString();
+      const { data: pays, error: payErr } = await db.from("ledger_entries").select("amount, source_category, reference, created_at")
+        .eq("user_id", userId).eq("source_category", "SALARY").like("reference", "SAL-%").gte("created_at", lookback).limit(50);
+      const pay = payErr ? null : latestSalaryPay(pays || [], Date.now());
+      if (pay) {
+        const [{ data: moves, error: moveErr }, { data: sincePay, error: reqErr }] = await Promise.all([
+          db.from("ledger_entries").select("amount, source_category, reference, created_at").eq("user_id", userId).gte("created_at", pay.since).order("created_at", { ascending: true }).limit(2000),
+          db.from("approval_requests").select("amount, status, admin_approved_by, finance_approved_by, details").eq("type", "Withdrawal Request").ilike("requestedby", email).gte("created_at", pay.since).neq("id", requestId).limit(500),
+        ]);
+        if (!moveErr && !reqErr && (moves || []).length < 2000) {
+          const used = (sincePay || []).filter((t: any) => !/reject|cancel|fail|expire/i.test(String(t.status)) &&
+            (t.admin_approved_by === AUTO || t.finance_approved_by === AUTO || t.details?.auto_review?.decision === "approve"))
+            .reduce((n: number, t: any) => n + Number(t.amount || 0), 0);
+          salary = { total: pay.total, since: pay.since, used, room: salaryAutoRoom(pay.total, controls.salaryPercent, used), held: salaryStillHeld(moves || []) };
+        }
+      }
+    }
     const reportedAvailable = (bal as any)?.[0]?.available_balance;
     const availableBalance = reportedAvailable === null || reportedAvailable === undefined
       ? Number((bal as any)?.[0]?.wallet_balance ?? 0)
@@ -101,8 +122,10 @@ Deno.serve(async (req) => {
       employeeActive: !!emp && (emp as any).status === "Active" && !(emp as any).disabled,
       onLeave, suspended, daysSinceLastWork,
       limit: controls.withdrawalLimit, workDays: controls.workDays, maxPerDay: controls.maxPerDay,
+      salaryRoom: salary?.room ?? 0, salaryHeld: salary?.held ?? 0,
     });
-    const review = { decision: d.decision, reasons: d.reasons, checked_at: new Date().toISOString(), fee: chg, other_withdrawals_today: otherToday, automatic_withdrawals_today: automaticToday, rechecked: recheck || undefined };
+    const review = { decision: d.decision, reasons: d.reasons, checked_at: new Date().toISOString(), fee: chg, other_withdrawals_today: otherToday, automatic_withdrawals_today: automaticToday, rechecked: recheck || undefined,
+      salary_rule: salary ? { salary_paid: salary.total, paid_since: salary.since, percent: controls.salaryPercent, automatic_since_pay: salary.used, allowance_left: salary.room, salary_still_in_wallet: salary.held, used: d.decision === "approve" && amount > controls.withdrawalLimit } : undefined };
     const name = (emp as any)?.name || r.requestedby_name || "Staff";
     const sms = async (phone: string | null | undefined, message: string, userName: string, messageType = "payout_confirmation") => {
       if (!phone) return;
