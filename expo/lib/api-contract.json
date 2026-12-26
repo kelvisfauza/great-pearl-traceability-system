@@ -5187,6 +5187,12 @@
                 },
                 "credentialsCreated": {
                   "type": "boolean"
+                },
+                "hasAccount": {
+                  "type": "boolean"
+                },
+                "canResend": {
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -16654,6 +16660,44 @@
       }
     },
     {
+      "name": "resendApplicantCredentials",
+      "method": "PATCH",
+      "path": "/api/public/hr",
+      "file": "src/routes/api/public/hr.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "applicationId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "applicationId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "reserveStoreDeliveryBatch",
       "method": "POST",
       "path": "/api/public/store-delivery-batch",
@@ -19615,7 +19659,7 @@
     "src/lib/api-schemas/milling.ts": "sha256:ef1fd8224c3cc25b3be0de52333a39736b67bfcaeffb90c65684a8395807e546",
     "src/lib/api-schemas/my-statement.ts": "sha256:54fcc966a11025a36ad11d66dbbe119c0cc459f201f432438c152e943a509f1c",
     "src/lib/api-schemas/notices.ts": "sha256:d6e4b9af4e7f3e323e9035d62fda84b17f38682f858193589793f4e3e281cd22",
-    "src/lib/api-schemas/onboarding.ts": "sha256:7ba4906f1f36d11488a0b3760cf691b1d5ff6b475c05480b3195cd25dabe3c7f",
+    "src/lib/api-schemas/onboarding.ts": "sha256:8fecdb8d9180411d5fca95380a54a5b186b2008458810611682eb64a9855f8c1",
     "src/lib/api-schemas/password-reset.ts": "sha256:d3d42d8dbcc7947b5a66dda97a833bad19cf9bebfab8dcd9c11731f7a1fc0372",
     "src/lib/api-schemas/procurement.ts": "sha256:10ce854569a052cb46bfea60eee0298cde4fddb52c18bcd383a406c81d7bbcfd",
     "src/lib/api-schemas/push.ts": "sha256:cec5bd05b7be64ddfdd9159f18a4678d517aa2436e1dfa8f0dcbad484bb19845",
@@ -19655,13 +19699,14 @@
     "src/lib/deliveryQuality.ts": "sha256:b51d75e3bb623069124e2ec7ad6a7d2ff1e5c0c87d140403e1999968d241d69a",
     "src/lib/dispatch.server.ts": "sha256:d969bdcfff212f4c1961b176f343dee0345378e3f2d31e0a9b5a6d6730725ef1",
     "src/lib/dispatchEntry.ts": "sha256:fb4438b667a31ce4442a31b701667294b42f03bed1746da25ea892b8d65cfe74",
+    "src/lib/edge-internal.server.ts": "sha256:58bc8645fb1a4c5bbbe7e7ffacc555168eaa8507f93e2445ea92a53f82f38970",
     "src/lib/eudr-desk.server.ts": "sha256:1b11ccea97bb1f45f99a6f78537e64ea336b7856b23157374463964f64ffebfb",
     "src/lib/eudrSummary.ts": "sha256:a08a1c1354c9bcfed026ff8962f18e2cec744e8bcab29f088b303286708bce54",
     "src/lib/inventory-stock.server.ts": "sha256:2dab444e9cc292a34948ee17c3754c03f2cfaaa4321fac835762f6c3c5f69c74",
     "src/lib/inventoryStock.ts": "sha256:ae70b2d92debb423556358728459197d1ff8849e5027e8a84cdf986666d0c839",
     "src/lib/invest.server.ts": "sha256:5cb243899a6b165eb238551b09319d557ab3a3e4e4114aa5dfa3cf7856b1563a",
     "src/lib/investEarn.ts": "sha256:bf71e5110248599580c91997e346133456cb0b759bdb5655f27cbf3f1030b6da",
-    "src/lib/it-desk.server.ts": "sha256:45b12cc785adb9c748b11907c2886db7d962a03eccb2ecee629401113953202c",
+    "src/lib/it-desk.server.ts": "sha256:aa22b75e6b02b05f52e0941311b47ed244f61fa8ad7329b10a7d3a15aa519cf1",
     "src/lib/itDesk.ts": "sha256:5f0be1d2b416976ad3f83fa2fd06d3abea2f77df8b2e62c52440f64dda1c5960",
     "src/lib/lab-samples.server.ts": "sha256:c30e1ec6205c8ed9e03c314736f18332bf8b2185558527c10387a113d57af06e",
     "src/lib/leave.server.ts": "sha256:90bbf08567cf8558ab0a9984df30e035a3efd53da0342a9e11ddc67566e6be32",
@@ -19688,9 +19733,9 @@
     "src/lib/navigationActionCounts.ts": "sha256:d8dc8238339b61d9afc651822f7224f9bb2d5bf982b969d25bce7deb002e6147",
     "src/lib/notices.server.ts": "sha256:19deea039ccafca4e3232e6a20048f54a14537797a5ed19634cb07fa6e4174a5",
     "src/lib/notices.ts": "sha256:bf190e08fd60a26c65e321cccdc51f6bc3d52e1db8d0e9ad965b8600f09e41bf",
-    "src/lib/onboarding.server.ts": "sha256:70f9a4aaa3e73d61b5ab9ff6ff94c39f287bba6ad450c3b29bd03633a9c2ea35",
+    "src/lib/onboarding.server.ts": "sha256:e11dd78ec6c894bdc6644bb2c74eb60b401d9915cbcd5aff98f8ac7c6f2db889",
     "src/lib/onboarding.ts": "sha256:0f6601d786d82645189dc3345d41d2163fef244d6c7dccc188ec3eda94691456",
-    "src/lib/password-reset.server.ts": "sha256:5f39c3122c7afb8c6f714e887341b62a87389221a836ff70d38d9e18bb596250",
+    "src/lib/password-reset.server.ts": "sha256:87e52277d2198fa5900e503858ae4d8e9e734971901c799ab2cdb7cfdeeb06b9",
     "src/lib/passwordReset.ts": "sha256:8178ea366fa8ff80afe7393233bf3785a638454c32fe0e4febfb0eeaa6e445dd",
     "src/lib/payment-tracker.server.ts": "sha256:0c0cd2c6706afd2bf489dccadaff4f157c2aa2268f0f0d4371a4db02770a6716",
     "src/lib/paymentTracker.ts": "sha256:c1d2f4c03a3ffb5b05d0a032fb562c6f757f03aa8682338b1647e451dc8522a3",
@@ -19732,13 +19777,13 @@
     "src/lib/settings.server.ts": "sha256:78843600227d4e4e91a4bfe4e9ccc4dc3ffeed83c73bb5e0cb76b801e2582390",
     "src/lib/settingsControls.ts": "sha256:b0feb857cb75bb2541508f791be2ea4945b0d7b3e984310104692867fbafb2ae",
     "src/lib/settingsList.ts": "sha256:3f326eb124703a334f92a30ee91b4c11892da1a24a135244b37e03cb5857a756",
-    "src/lib/staff-accounts.server.ts": "sha256:9be8c051e5193e4df221d9ab9d0f7bb9c3bccc6d9891d5c3b52f4b6fb323bc5b",
+    "src/lib/staff-accounts.server.ts": "sha256:10f4afca7192efd71558aafe0e0f2c9f6a8b9c3bd93229405f51c02252b1d2dd",
     "src/lib/staff-chat.server.ts": "sha256:7c807c2635d54b545c125f7a4af81ba91a23fdc387920ff6243a172ccb998fbb",
     "src/lib/staff-home.server.ts": "sha256:d9e5a8e731a7035df9f25819fdcfe2b7acee2e0f90c0f67a8400ca7424d29239",
     "src/lib/staff-photos.server.ts": "sha256:039552493e44751d39f5730cfbf633510cba0cfd4cd51ee8b735c2a8b6e0d449",
     "src/lib/staff-session.server.ts": "sha256:fda8b8bb29efe057df41ad37b9c35b0f360a700b9139722f8e4f4eab1667ff8b",
     "src/lib/staffAccess.ts": "sha256:781a8b5ecb7f1effaf696d8827875ce79591d9bcaca7ce0b8d836ccc56c83070",
-    "src/lib/staffAccount.ts": "sha256:2dbec73eb5d86257339d188eda62fbbd554b0df052beb7b0972fc3287fc9dc9b",
+    "src/lib/staffAccount.ts": "sha256:b98f60f1ed8be3c45cdfedbeee294a75898a5bc5abf5d8bbe7fd1cacca1b2a57",
     "src/lib/staffChat.ts": "sha256:6988ef38d85a976c378a9ac312b84337d54d9abf35b104fa291ce22ffe1eefe4",
     "src/lib/staffHome.ts": "sha256:415f52f2f0bfd42168c25d0475e84a0090c5f55c04f260fbbe91c99f0650ef56",
     "src/lib/staffMenu.ts": "sha256:3afa1807eeb8f31e227dde14da62e27fce600244e87914345959a1f7761a1df6",
@@ -19803,7 +19848,7 @@
     "src/routes/api/public/eudr-desk.ts": "sha256:21586f5eb34c9c3748cd55fb30ee65acb0770035e11e3b355ad715c378937011",
     "src/routes/api/public/eudr-document.ts": "sha256:eb4f89c8c1ae26763d2a8defd3536de9682988b0345678e86715a31cf40af709",
     "src/routes/api/public/group-call.ts": "sha256:b7d6ae519447dfff4beb2ab8aef3724370890f9474a60c6091b899c434b955b6",
-    "src/routes/api/public/hr.ts": "sha256:3058b4acf9528f2fc144ceb8d662141a731ac58968aa8aa34ec947217737b2a4",
+    "src/routes/api/public/hr.ts": "sha256:f63510d60924f13f97021fb2fd941293112425f8553fed862dc09cb68c2d82db",
     "src/routes/api/public/inventory-batch.ts": "sha256:3bbfffb9614f1b24d67ad30dd9aedf4882090d66fd1cfc4594726c7839471f6a",
     "src/routes/api/public/inventory-stock.ts": "sha256:f63f580f22d40ac9dacc8569cf28080809f055e6d3099de3894e93bb170b3f59",
     "src/routes/api/public/investment-early-exit.ts": "sha256:d7458a0b2bac5a75c06a46db5d1e51f62e19f1d08928f3f28e898b2530c8c121",

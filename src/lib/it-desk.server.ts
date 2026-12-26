@@ -74,13 +74,20 @@ export async function maintenanceState(supabase: Client): Promise<z.infer<typeof
 
 const weekAgo = (now: Date) => new Date(now.getTime() - 7 * 86_400_000).toISOString();
 
-async function openErrorCount(supabase: Client): Promise<number> {
-  const { count, error } = await supabase.from("system_errors").select("id", { count: "exact", head: true }).neq("status", "resolved");
+// Counted with the server's own key, after the caller was let into the IT Department: counting as the caller
+// checks every one of several hundred thousand rows against their access and times out, which stopped the
+// screen from opening. The same people may see these rows, so the figure is the one they would count themselves.
+async function serverDb(): Promise<Client> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return supabaseAdmin;
+}
+async function openErrorCount(): Promise<number> {
+  const { count, error } = await (await serverDb()).from("system_errors").select("id", { count: "exact", head: true }).neq("status", "resolved");
   if (error) throw error;
   return count ?? 0;
 }
-async function failedTextCount(supabase: Client, now: Date): Promise<number> {
-  const { count, error } = await supabase.from("sms_logs").select("id", { count: "exact", head: true }).eq("status", "failed").gte("created_at", weekAgo(now));
+async function failedTextCount(now: Date): Promise<number> {
+  const { count, error } = await (await serverDb()).from("sms_logs").select("id", { count: "exact", head: true }).eq("status", "failed").gte("created_at", weekAgo(now));
   if (error) throw error;
   return count ?? 0;
 }
@@ -89,8 +96,8 @@ export async function itDesk(supabase: Client, userId: string, now: Date = new D
   const staff = await requireItStaff(supabase, userId);
   const [presence, errors, texts, maintenance, hr, itLogs] = await Promise.all([
     supabase.from("user_presence").select("status, last_seen"),
-    openErrorCount(supabase),
-    failedTextCount(supabase, now),
+    openErrorCount(),
+    failedTextCount(now),
     maintenanceState(supabase),
     allowed(supabase, "Human Resources"),
     allowed(supabase, "IT"),
@@ -181,9 +188,9 @@ export async function itProblems(supabase: Client, userId: string, now: Date = n
   await requireItStaff(supabase, userId);
   const [errors, open, texts, failed] = await Promise.all([
     supabase.from("system_errors").select("id, title, description, component, severity, status, user_email, recommendation, created_at").neq("status", "resolved").order("created_at", { ascending: false }).limit(50),
-    openErrorCount(supabase),
+    openErrorCount(),
     supabase.from("sms_logs").select("id, recipient_name, recipient_phone, message_type, failure_reason, created_at").eq("status", "failed").gte("created_at", weekAgo(now)).order("created_at", { ascending: false }).limit(50),
-    failedTextCount(supabase, now),
+    failedTextCount(now),
   ]);
   if (errors.error) throw errors.error;
   if (texts.error) throw texts.error;

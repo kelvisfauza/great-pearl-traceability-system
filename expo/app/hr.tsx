@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
-import { createApplicantCredentials, getHrDesk, type GetHrDeskOutput } from "@/lib/api.gen";
+import { createApplicantCredentials, getHrDesk, resendApplicantCredentials, type GetHrDeskOutput } from "@/lib/api.gen";
 import { failureWords, signedOut } from "@/lib/failure";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
@@ -36,6 +36,7 @@ export default function HrScreen() {
   const [picked, setPicked] = useState<string | null>(null);
   const [department, setDepartment] = useState("");
   const [busy, setBusy] = useState(false);
+  const [resending, setResending] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const ready = phase.kind === "ready";
@@ -84,6 +85,27 @@ export default function HrScreen() {
       await load(true);
     } finally {
       setBusy(false);
+    }
+  };
+
+  const resend = async (applicant: Applicant) => {
+    if (busy) return;
+    setBusy(true);
+    setResending(applicant.id);
+    setProblem(null);
+    setNotice(null);
+    try {
+      const answer = await resendApplicantCredentials({ applicationId: applicant.id });
+      if (!answer.ok) return setProblem(answer.message);
+      success();
+      setNotice(answer.message);
+      await load(true);
+    } catch (error) {
+      if (signedOut(error)) return void recheckSession();
+      setProblem("We could not tell whether the sign-in details were sent again. Ask the person to check their email before trying again.");
+    } finally {
+      setBusy(false);
+      setResending(null);
     }
   };
 
@@ -170,7 +192,21 @@ export default function HrScreen() {
                 {item.phone ? ` · ${item.phone}` : ""}
               </Text>
               {item.credentialsCreated ? (
-                <Text className="mt-stack">Sign-in details created and sent.</Text>
+                <View className="mt-stack">
+                  <Text>{item.canResend ? "Sign-in created. They have not signed in yet." : "Sign-in created, and they have signed in."}</Text>
+                  {item.canResend ? (
+                    <>
+                      <Text variant="caption" className="mt-inline">
+                        If the email did not reach them, send it again. This makes a new temporary password; any earlier one stops working.
+                      </Text>
+                      <Button variant="tinted" className="mt-stack min-h-[48px]" disabled={busy} onPress={() => void resend(item)}>
+                        {resending === item.id ? "Sending…" : "Send sign-in details again"}
+                      </Button>
+                    </>
+                  ) : null}
+                </View>
+              ) : item.hasAccount ? (
+                <Text className="mt-stack">Already a staff member with an account.</Text>
               ) : item.status === "Rejected" ? null : !item.email ? (
                 <Text className="mt-stack">Add an email to this application on the website before creating a sign-in.</Text>
               ) : picked === item.id ? (

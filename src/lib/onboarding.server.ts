@@ -176,8 +176,8 @@ export async function decideOnboarding(supabase: Client, userId: string, input: 
     const message = input.approve
       ? "Great Agro Coffee: your details were approved. Sign in to start your guided lessons on the system."
       : `Great Agro Coffee: your details need a correction before approval. Sign in to fix them. Note: ${note}`;
-    const sent = await db.functions.invoke("send-sms", { body: { phone, message, userName: employee?.name ?? "Staff", messageType: "account_creation" } });
-    if (sent.error) console.error("Staff details text not sent:", sent.error.message);
+    const { trustedText } = await import("./edge-internal.server");
+    if (!(await trustedText(phone, message, employee?.name ?? "Staff", "account_creation"))) console.error("Staff details text not sent.");
   }
   return { ok: true, message: input.approve ? `${employee?.name ?? "The person"} is approved and can now use the system, starting with their lessons.` : "Sent back for correction. The person was told by text." };
 }

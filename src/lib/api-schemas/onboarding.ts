@@ -41,7 +41,7 @@ export const HrDeskOutput = z.object({
   waitingReviews: z.number().nullable(),
   waitingResets: z.number().nullable(),
   applicants: z.array(
-    z.object({ id: z.string(), name: z.string(), refCode: z.string(), job: z.string(), status: z.string(), email: z.string().nullable(), phone: z.string().nullable(), credentialsCreated: z.boolean() }),
+    z.object({ id: z.string(), name: z.string(), refCode: z.string(), job: z.string(), status: z.string(), email: z.string().nullable(), phone: z.string().nullable(), credentialsCreated: z.boolean(), hasAccount: z.boolean().optional(), canResend: z.boolean().optional() }),
   ),
 });
 export const CreateStaffInput = z.object({
@@ -54,4 +54,5 @@ export const CreateStaffInput = z.object({
   password: z.string().max(72).optional(),
 });
 export const ApplicantCredentialsInput = z.object({ applicationId: z.string().uuid(), department: z.string().trim().min(2).max(80) });
+export const ResendCredentialsInput = z.object({ applicationId: z.string().uuid() });
 export const CreateStaffOutput = z.object({ ok: z.boolean(), message: z.string() });

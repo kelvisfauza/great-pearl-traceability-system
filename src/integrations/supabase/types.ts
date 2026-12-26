@@ -22305,6 +22305,7 @@ export type Database = {
         Args: { p_job_ids: string[]; p_recipient_user_id: string }
         Returns: number
       }
+      server_edge_headers: { Args: Record<PropertyKey, never>; Returns: Json }
       set_loyalty_awards_enabled: {
         Args: { p_enabled: boolean }
         Returns: Json

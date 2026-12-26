@@ -111,6 +111,7 @@ export default function ItScreen() {
             />
             {desk.isAdministrator ? (
               <>
+                <Row title="Create a new user" detail="Make a sign-in and password for a new staff member" onPress={() => router.push("/hr-user-new")} />
                 <Row title="User accounts" detail="Disable or enable an account, change permissions" onPress={() => router.push("/it-accounts")} />
                 <Row title="Password resets" detail="Approve or reject a new password someone asked for" onPress={() => router.push("/password-resets")} />
               </>
@@ -121,7 +122,7 @@ export default function ItScreen() {
               </View>
             )}
             <Text variant="caption" className="mt-stack">
-              Creating users, backups, the email tracker, resending texts and scheduled downtime are on the website.
+              Attendance, the email tracker, reminders, deletions, security, backups and scheduled downtime are on the website.
             </Text>
             {url ? (
               <Button

@@ -23,3 +23,13 @@ export function makePassword(random: (max: number) => number): string {
   }
   return chars.join("");
 }
+
+const last9 = (phone: string | null | undefined) => (phone ?? "").replace(/\D/g, "").slice(-9);
+
+/** Whether a job applicant is already a staff member: taken on before, or their email or phone is on a staff record. */
+export function applicantHasAccount(applicant: { status: string; email: string | null; phone: string | null }, staff: { email: string | null; phone: string | null }[]): boolean {
+  if (applicant.status === "Onboarded") return true;
+  const email = (applicant.email ?? "").trim().toLowerCase();
+  const phone = last9(applicant.phone);
+  return staff.some((person) => (email !== "" && (person.email ?? "").trim().toLowerCase() === email) || (phone.length === 9 && last9(person.phone) === phone));
+}

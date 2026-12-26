@@ -1222,6 +1222,8 @@ export interface GetHrDeskOutput {
     email: string | null;
     phone: string | null;
     credentialsCreated: boolean;
+    hasAccount?: boolean;
+    canResend?: boolean;
   }[];
 }
 export function getHrDesk(): Promise<GetHrDeskOutput> {
@@ -3529,6 +3531,17 @@ export interface RequestMyWithdrawalOutput {
 }
 export function requestMyWithdrawal(input: RequestMyWithdrawalInput): Promise<RequestMyWithdrawalOutput> {
   return api.post<RequestMyWithdrawalOutput>(`/api/public/vault-withdrawal`, input);
+}
+
+export interface ResendApplicantCredentialsInput {
+  applicationId: string;
+}
+export interface ResendApplicantCredentialsOutput {
+  ok: boolean;
+  message: string;
+}
+export function resendApplicantCredentials(input: ResendApplicantCredentialsInput): Promise<ResendApplicantCredentialsOutput> {
+  return api.patch<ResendApplicantCredentialsOutput>(`/api/public/hr`, input);
 }
 
 export interface ReserveStoreDeliveryBatchInput {

@@ -443,7 +443,7 @@ const JobApplicationsManager = () => {
                           View CV
                         </Button>
                       )}
-                      {app.status !== "Rejected" && (
+                      {app.status !== "Rejected" && app.status !== "Onboarded" && (
                         <Button size="sm" disabled={credentialsBusy === app.id} onClick={() => void createCredentials(app)}>
                           {credentialsBusy === app.id ? "Creating…" : "Create credentials"}
                         </Button>

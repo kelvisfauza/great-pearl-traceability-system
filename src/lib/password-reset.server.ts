@@ -64,10 +64,10 @@ async function unseal(value: string): Promise<string> {
 }
 
 // The text service sends only the kinds it knows: "verification" for a code, "account_creation" for account notices.
-async function text(db: Loose, phone: string | null, message: string, name: string | null, messageType: "verification" | "account_creation"): Promise<void> {
+async function text(_db: Loose, phone: string | null, message: string, name: string | null, messageType: "verification" | "account_creation"): Promise<void> {
   if (!phone) return;
-  const sent = await db.functions.invoke("send-sms", { body: { phone, message, userName: name ?? "Staff", messageType } });
-  if (sent.error) console.error("Password reset text not sent:", sent.error.message);
+  const { trustedText } = await import("./edge-internal.server");
+  if (!(await trustedText(phone, message, name ?? "Staff", messageType))) console.error("Password reset text not sent.");
 }
 
 async function activeEmployee(db: Loose, email: string) {
