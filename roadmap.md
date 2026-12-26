@@ -372,8 +372,8 @@
 - [ ] Offer to Fauza: today's release treats a lost Yo reply as "refused" and returns the money (disburse-approval-request); to be checked across the other Yo payout functions.
 
 # TikTok festive greeting (Fauza, 26 Dec 2026)
-- [ ] Animated thank-you and New Year greeting for TikTok: storyboard approved; music approved by Fauza; video being made.
+- [x] Animated thank-you and New Year greeting for TikTok made (Files: great_agro_new_year_greeting.mp4); checked from still frames only. Fauza posts it herself.
 
 # ZengaPay as a backup payment provider (Fauza, 26 Dec 2026)
-- [ ] Fauza has a live ZengaPay account; waits on a practice (test) account key so the route can be tried without real money. Switching is automatic on a clear refusal only; unclear payments wait and are never resent. Nothing built yet.
+- [ ] Fauza has a live ZengaPay account; the key she saved is the live one (practice site refused it) and she closed the form to replace it; waits on the practice (test) key so the route can be tried without real money. Switching is automatic on a clear refusal only; unclear payments wait and are never resent. Nothing built yet.
 - [ ] Then: ZengaPay route on the payment server (fixed address 107.170.24.204), tried in ZengaPay's practice mode only, before any live use.
