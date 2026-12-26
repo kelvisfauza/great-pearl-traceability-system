@@ -6,6 +6,7 @@ import type {
   GetInventoryStockOutput,
   GetQualityDeskOutput,
   GetStaffHomeOutput,
+  ListMyWithdrawalsOutput,
   ListStoreDeliveriesOutput,
   ShowMyWalletOutput,
 } from "@/lib/api.gen";
@@ -80,9 +81,67 @@ export function sampleHome(): GetStaffHomeOutput {
     ],
     myRequests: [
       { id: "sample-request-1", title: "Field visit transport", amount: 85_000, stage: "With Admin", createdAt: ago(5) },
+      { id: "sample-request-3", title: "Withdrawal Request", amount: 180_000, stage: "With Admin", createdAt: ago(2), withdrawal: true },
       { id: "sample-request-2", title: "Annual leave, 3 days", amount: null, stage: "With HR", createdAt: ago(27) },
     ],
     christmasGifts: null,
+  };
+}
+
+/** Made-up withdrawals at different stages, so the progress screen can be looked at without a real account. */
+export function sampleWithdrawals(): ListMyWithdrawalsOutput {
+  return {
+    withdrawals: [
+      {
+        id: "sample-withdrawal-1",
+        reference: "WR-SAMPLE-0001",
+        amount: 180_000,
+        phone: "0772000111",
+        requestedAt: ago(2),
+        state: "waiting",
+        headline: "Waiting for a second Admin",
+        detail: "Withdrawals above UGX 150,000 need two different administrators.",
+        steps: [
+          { label: "Request received", state: "done", note: null, at: ago(2) },
+          { label: "Admin approval", state: "done", note: "By Daniel Okello", at: ago(1) },
+          { label: "Second Admin approval", state: "now", note: null, at: null },
+          { label: "Finance release", state: "later", note: null, at: null },
+          { label: "Money sent to your phone", state: "later", note: null, at: null },
+        ],
+      },
+      {
+        id: "sample-withdrawal-2",
+        reference: "WR-SAMPLE-0002",
+        amount: 30_000,
+        phone: "0772000111",
+        requestedAt: ago(30),
+        state: "paid",
+        headline: "Sent to your phone",
+        detail: null,
+        steps: [
+          { label: "Request received", state: "done", note: null, at: ago(30) },
+          { label: "Admin approval", state: "done", note: "Approved automatically", at: ago(30) },
+          { label: "Finance release", state: "done", note: "Approved automatically", at: ago(30) },
+          { label: "Money sent to your phone", state: "done", note: null, at: ago(30) },
+        ],
+      },
+      {
+        id: "sample-withdrawal-3",
+        reference: "WR-SAMPLE-0003",
+        amount: 60_000,
+        phone: "0772000111",
+        requestedAt: ago(75),
+        state: "stopped",
+        headline: "Rejected",
+        detail: "Reason: The number given is not registered in your name.",
+        steps: [
+          { label: "Request received", state: "done", note: null, at: ago(75) },
+          { label: "Admin approval", state: "done", note: "By Daniel Okello", at: ago(74) },
+          { label: "Finance release", state: "stopped", note: null, at: null },
+          { label: "Money sent to your phone", state: "later", note: null, at: null },
+        ],
+      },
+    ],
   };
 }
 

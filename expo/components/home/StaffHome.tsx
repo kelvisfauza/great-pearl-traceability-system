@@ -538,24 +538,37 @@ export function StaffHome({
                 You have no requests waiting for approval.
               </Text>
             ) : (
-              data.myRequests.map((request, index) => (
-                <View
-                  key={request.id}
-                  className={`flex-row items-center gap-item py-item ${index > 0 ? "border-t-hairline border-border" : ""}`}
-                >
-                  <View className="flex-1">
-                    <Text numberOfLines={2}>{request.title}</Text>
-                    <Text variant="caption" className="mt-inline">
-                      {request.stage} · {ugandaTime(request.createdAt)}
-                    </Text>
+              data.myRequests.map((request, index) => {
+                const row = (
+                  <>
+                    <View className="flex-1">
+                      <Text numberOfLines={2}>{request.title}</Text>
+                      <Text variant="caption" className="mt-inline">
+                        {request.stage} · {ugandaTime(request.createdAt)}
+                      </Text>
+                    </View>
+                    {request.amount !== null ? <Text className="font-body-medium">{ugx(request.amount)}</Text> : null}
+                  </>
+                );
+                const line = `flex-row items-center gap-item py-item ${index > 0 ? "border-t-hairline border-border" : ""}`;
+                // A withdrawal opens its approval stages.
+                return request.withdrawal ? (
+                  <Pressable
+                    key={request.id}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${request.title}, ${request.stage}. See its stages`}
+                    onPress={() => router.push("/withdrawal-progress")}
+                    className={`min-h-[44px] active:opacity-70 ${line}`}
+                  >
+                    {row}
+                    <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={colors.mutedForeground} />
+                  </Pressable>
+                ) : (
+                  <View key={request.id} className={line}>
+                    {row}
                   </View>
-                  {request.amount !== null ? (
-                    <Text className="font-body-medium">
-                      {ugx(request.amount)}
-                    </Text>
-                  ) : null}
-                </View>
-              ))
+                );
+              })
             )}
           </View>
         </>

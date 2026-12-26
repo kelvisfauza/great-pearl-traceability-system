@@ -2193,6 +2193,7 @@ export interface GetStaffHomeOutput {
     amount: number | null;
     stage: string;
     createdAt: string;
+    withdrawal?: boolean;
   }[];
   christmasGifts?: {
     waiting: number;
@@ -2684,6 +2685,28 @@ export interface ListMyRepaymentRequestsOutput {
 }
 export function listMyRepaymentRequests(): Promise<ListMyRepaymentRequestsOutput> {
   return api.get<ListMyRepaymentRequestsOutput>(`/api/public/my-repayment-requests`);
+}
+
+export interface ListMyWithdrawalsOutput {
+  withdrawals: {
+    id: string;
+    reference: string | null;
+    amount: number;
+    phone: string | null;
+    requestedAt: string;
+    state: "waiting" | "checking" | "paid" | "stopped" | "__unknown__";
+    headline: string;
+    detail: string | null;
+    steps: {
+      label: string;
+      state: "done" | "now" | "later" | "stopped" | "__unknown__";
+      note: string | null;
+      at: string | null;
+    }[];
+  }[];
+}
+export function listMyWithdrawals(): Promise<ListMyWithdrawalsOutput> {
+  return api.get<ListMyWithdrawalsOutput>(`/api/public/withdrawal-progress`).then((data) => _knownEnums(data, {"props":{"withdrawals":{"items":{"props":{"state":{"enum":["waiting","checking","paid","stopped"]},"steps":{"items":{"props":{"state":{"enum":["done","now","later","stopped"]}}}}}}}}}) as ListMyWithdrawalsOutput);
 }
 
 export interface ListPendingApprovalsOutput {

@@ -10170,6 +10170,9 @@
                   "type": "string",
                   "format": "date-time",
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                },
+                "withdrawal": {
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -12720,6 +12723,146 @@
         },
         "required": [
           "requests"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listMyWithdrawals",
+      "method": "GET",
+      "path": "/api/public/withdrawal-progress",
+      "file": "src/routes/api/public/withdrawal-progress.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "withdrawals": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "reference": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "phone": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "requestedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "waiting",
+                    "checking",
+                    "paid",
+                    "stopped"
+                  ]
+                },
+                "headline": {
+                  "type": "string"
+                },
+                "detail": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "steps": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "done",
+                          "now",
+                          "later",
+                          "stopped"
+                        ]
+                      },
+                      "note": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "at": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "state",
+                      "note",
+                      "at"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "reference",
+                "amount",
+                "phone",
+                "requestedAt",
+                "state",
+                "headline",
+                "detail",
+                "steps"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "withdrawals"
         ],
         "additionalProperties": false
       }
@@ -18008,7 +18151,7 @@
     "src/lib/api-schemas/sampling.ts": "sha256:4236204a92cf99d98b05cea5d91b94544be97b544a323d37cd2db343b231d705",
     "src/lib/api-schemas/settings-controls.ts": "sha256:8ec43cff853b48f698b2fe089443b354f32ec836f6ad75939c09610930050cdf",
     "src/lib/api-schemas/settings.ts": "sha256:32be6164ba9f4e36c74b370f365369b8e2a8d9f835f308d5a2a434c74f345bfc",
-    "src/lib/api-schemas/staff-home.ts": "sha256:ffd0c082ab91eac3cbc9095ac28493f6a7f1c5933b94a8aebda2066d77711ff9",
+    "src/lib/api-schemas/staff-home.ts": "sha256:8c5590eb4cbeaabbae76935cacff0f9829731cb19f0bd9ff764c0056d2ff064c",
     "src/lib/api-schemas/staff-menu.ts": "sha256:7c266959266439f61a62fe88387be00d1d7077ed50970bd9cd5115c8f8316a6b",
     "src/lib/api-schemas/staff-session.ts": "sha256:cf941efa22201a2a9898ed6fe7f6d18c0b0bd11b51837defa0664a634861c456",
     "src/lib/api-schemas/store.ts": "sha256:18f8ead40b0e5bd9abff063ef186380e811a37d46c1cded2f9988bd5553a94c3",
@@ -18021,6 +18164,7 @@
     "src/lib/api-schemas/vault.ts": "sha256:1bc742c3f35c7c3aa8021eed9c461ac252bfc798749f6e3ce7d4121fe276d753",
     "src/lib/api-schemas/vendors.ts": "sha256:673b27d19ae7d2a6fc4f39829fd662806976a8b8aed2b4e5c8553dd1198c6516",
     "src/lib/api-schemas/wallet-ops.ts": "sha256:ed0044e5f0b631510810d29aaa9abc843c01e0aa467a99539ecfc13e78ac4a90",
+    "src/lib/api-schemas/withdrawal-progress.ts": "sha256:ccbe10a0b549b297e4844b44615dc059203131e741705caf112b6e7012c9c4f6",
     "src/lib/apple-push.server.ts": "sha256:e95c11201715fedb0a129128163d6203fb5a63d4147b4bb9a3da63d7d3c62eba",
     "src/lib/approval-prompt.server.ts": "sha256:2461ad6ed6bff0a69480aa89ffc887e895873b38e5597b9e0d370e6cd0d97f48",
     "src/lib/approvalActionEmails.core.ts": "sha256:5957dcd5890deebcd85e0d23edec55e440ba48a3c12b4bce652ac54c022a4ab8",
@@ -18142,6 +18286,7 @@
     "src/lib/walletStatement.ts": "sha256:6a1e3e5f588e7ae42c0441055ebc3e8770bbfdb967f4a0ad722950c8dd5f7fdf",
     "src/lib/walletWithdrawalGuard.ts": "sha256:51b2fc1df76d106004797f62510acd90e5083115a63fb044603ec921ebf6123b",
     "src/lib/withdrawalApprovalRules.ts": "sha256:8f042170ce1fb4468894e8ed9c7801756e5786a673f065acc1e7a554f16db5d7",
+    "src/lib/withdrawalProgress.ts": "sha256:e448449c477ce2708211e9d14d64909e694c0258f1bf2ea5ab0da1d28b462025",
     "src/lib/withdrawalServiceCharge.ts": "sha256:8afeafc9fc66cf7731506891f466cf97815b558a22cf142b1a807883d415160f",
     "src/routes/api/public/announcements.ts": "sha256:03c495a414170d703aeb4c65c055ba5e3aeefca3340f1ce486eccc3103d4a30d",
     "src/routes/api/public/approval-part-payment.ts": "sha256:bc97c6d294b9b5cf1bc40efcc5ab1abc4ec8b21f80f3411802d9d654435a37e3",
@@ -18235,7 +18380,7 @@
     "src/routes/api/public/sign-in-code.ts": "sha256:3538c91b724f9271f5c8375dab71c9f605562e211282a7aea54d2a406aa67973",
     "src/routes/api/public/sign-in-code.verify.ts": "sha256:9dd689f07440882c82d0b69431e6ec516e5ebbde6994b25904c5859c2cba1bc4",
     "src/routes/api/public/sign-in-email.ts": "sha256:34df886a98c49d28330dd0c6a22f02d59a070d55afde877e845912af97121fa8",
-    "src/routes/api/public/staff-home.ts": "sha256:8093308be07e7947adc2834b9c2bac85b00de915155d3a510df01da202691418",
+    "src/routes/api/public/staff-home.ts": "sha256:47c7ec734abac4ee283337394a5cb18bc93a4964f04810d87f960ce4e9f9ee6a",
     "src/routes/api/public/staff-menu.ts": "sha256:deb3784b7b1f764b21a04ae99b292849c04cad15653d00fe74dee19a02f20deb",
     "src/routes/api/public/staff-session.ts": "sha256:88977cd2af8a3b796174f55433c2c2ce18a17733f46d2a9f1dcfac9bc8d9bacc",
     "src/routes/api/public/store-deliveries.ts": "sha256:b737a82b5e1b188a8e81ab56f9bea5e116fd131eb8c09c5451baa4d36efecd51",
@@ -18267,6 +18412,7 @@
     "src/routes/api/public/wallet-ops-decide.ts": "sha256:4264c14fa841ffb40370d6fc371ccd23d06590d3fd092c8001183ab2fdc9a78d",
     "src/routes/api/public/wallet-ops.ts": "sha256:f073e498927908c36ed65ea451b29056be376c40d060751a33312906f5d9156c",
     "src/routes/api/public/wallet.ts": "sha256:398482122180e391c05259b4379db5666016d91c46ca7bad773f86557ea6374e",
+    "src/routes/api/public/withdrawal-progress.ts": "sha256:63375a6f6ca3aae2a6cf0ac58790a4f93fc8e9154c10e4e856a1e7b3296bab0b",
     "src/types/granularPermissions.ts": "sha256:df84614f3e5c78aef09e7f7b4ad66cb2e6e0ef63423412b5f1d2d76aa8d53043",
     "src/utils/stationPrices.ts": "sha256:d84ec21b60a710f8891189222e16842aa266283088629d2d2bcc910a3d9917ea",
     "supabase/functions/_shared/station-prices.ts": "sha256:a7516fcf12edf72417cea9358a25f6889d3e3c5071d42d289babcb2f40a97b15"

@@ -16,6 +16,8 @@ export const StaffHomeOutput = z.object({
       amount: z.number().nullable(),
       stage: z.string(),
       createdAt: timestamp,
+      // True for a withdrawal, whose stages the phone can open.
+      withdrawal: z.boolean().optional(),
     }),
   ),
   // Christmas gifts this person may decide and saved vouchers they may still assess; null for staff who manage neither.

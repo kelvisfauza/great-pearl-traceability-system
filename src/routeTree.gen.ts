@@ -258,6 +258,7 @@ import { Route as ApiPublicVersionRouteImport } from './routes/api/public/versio
 import { Route as ApiPublicWalletRouteImport } from './routes/api/public/wallet'
 import { Route as ApiPublicWalletOpsRouteImport } from './routes/api/public/wallet-ops'
 import { Route as ApiPublicWalletOpsDecideRouteImport } from './routes/api/public/wallet-ops-decide'
+import { Route as ApiPublicWithdrawalProgressRouteImport } from './routes/api/public/withdrawal-progress'
 import { Route as V2HrIndexRouteImport } from './routes/v2/hr/index'
 import { Route as V2HrAbsenceAppealsRouteImport } from './routes/v2/hr/absence-appeals'
 import { Route as V2HrAirtimeRouteImport } from './routes/v2/hr/airtime'
@@ -1553,6 +1554,12 @@ const ApiPublicWalletOpsDecideRoute =
     path: '/api/public/wallet-ops-decide',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicWithdrawalProgressRoute =
+  ApiPublicWithdrawalProgressRouteImport.update({
+    id: '/api/public/withdrawal-progress',
+    path: '/api/public/withdrawal-progress',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const V2HrIndexRoute = V2HrIndexRouteImport.update({
   id: '/v2/hr/',
   path: '/v2/hr/',
@@ -1886,6 +1893,7 @@ export interface FileRoutesByFullPath {
   '/api/public/wallet': typeof ApiPublicWalletRoute
   '/api/public/wallet-ops': typeof ApiPublicWalletOpsRoute
   '/api/public/wallet-ops-decide': typeof ApiPublicWalletOpsDecideRoute
+  '/api/public/withdrawal-progress': typeof ApiPublicWithdrawalProgressRoute
   '/v2/hr/absence-appeals': typeof V2HrAbsenceAppealsRoute
   '/v2/hr/airtime': typeof V2HrAirtimeRoute
   '/v2/hr/attendance': typeof V2HrAttendanceRoute
@@ -2153,6 +2161,7 @@ export interface FileRoutesByTo {
   '/api/public/wallet': typeof ApiPublicWalletRoute
   '/api/public/wallet-ops': typeof ApiPublicWalletOpsRoute
   '/api/public/wallet-ops-decide': typeof ApiPublicWalletOpsDecideRoute
+  '/api/public/withdrawal-progress': typeof ApiPublicWithdrawalProgressRoute
   '/v2/hr/absence-appeals': typeof V2HrAbsenceAppealsRoute
   '/v2/hr/airtime': typeof V2HrAirtimeRoute
   '/v2/hr/attendance': typeof V2HrAttendanceRoute
@@ -2421,6 +2430,7 @@ export interface FileRoutesById {
   '/api/public/wallet': typeof ApiPublicWalletRoute
   '/api/public/wallet-ops': typeof ApiPublicWalletOpsRoute
   '/api/public/wallet-ops-decide': typeof ApiPublicWalletOpsDecideRoute
+  '/api/public/withdrawal-progress': typeof ApiPublicWithdrawalProgressRoute
   '/v2/hr/absence-appeals': typeof V2HrAbsenceAppealsRoute
   '/v2/hr/airtime': typeof V2HrAirtimeRoute
   '/v2/hr/attendance': typeof V2HrAttendanceRoute
@@ -2690,6 +2700,7 @@ export interface FileRouteTypes {
     | '/api/public/wallet'
     | '/api/public/wallet-ops'
     | '/api/public/wallet-ops-decide'
+    | '/api/public/withdrawal-progress'
     | '/v2/hr/absence-appeals'
     | '/v2/hr/airtime'
     | '/v2/hr/attendance'
@@ -2957,6 +2968,7 @@ export interface FileRouteTypes {
     | '/api/public/wallet'
     | '/api/public/wallet-ops'
     | '/api/public/wallet-ops-decide'
+    | '/api/public/withdrawal-progress'
     | '/v2/hr/absence-appeals'
     | '/v2/hr/airtime'
     | '/v2/hr/attendance'
@@ -3224,6 +3236,7 @@ export interface FileRouteTypes {
     | '/api/public/wallet'
     | '/api/public/wallet-ops'
     | '/api/public/wallet-ops-decide'
+    | '/api/public/withdrawal-progress'
     | '/v2/hr/absence-appeals'
     | '/v2/hr/airtime'
     | '/v2/hr/attendance'
@@ -3492,6 +3505,7 @@ export interface RootRouteChildren {
   ApiPublicWalletRoute: typeof ApiPublicWalletRoute
   ApiPublicWalletOpsRoute: typeof ApiPublicWalletOpsRoute
   ApiPublicWalletOpsDecideRoute: typeof ApiPublicWalletOpsDecideRoute
+  ApiPublicWithdrawalProgressRoute: typeof ApiPublicWithdrawalProgressRoute
   V2HrAbsenceAppealsRoute: typeof V2HrAbsenceAppealsRoute
   V2HrAirtimeRoute: typeof V2HrAirtimeRoute
   V2HrAttendanceRoute: typeof V2HrAttendanceRoute
@@ -5251,6 +5265,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicWalletOpsDecideRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/withdrawal-progress': {
+      id: '/api/public/withdrawal-progress'
+      path: '/api/public/withdrawal-progress'
+      fullPath: '/api/public/withdrawal-progress'
+      preLoaderRoute: typeof ApiPublicWithdrawalProgressRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/v2/hr/': {
       id: '/v2/hr/'
       path: '/v2/hr'
@@ -5663,6 +5684,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicWalletRoute: ApiPublicWalletRoute,
   ApiPublicWalletOpsRoute: ApiPublicWalletOpsRoute,
   ApiPublicWalletOpsDecideRoute: ApiPublicWalletOpsDecideRoute,
+  ApiPublicWithdrawalProgressRoute: ApiPublicWithdrawalProgressRoute,
   V2HrAbsenceAppealsRoute: V2HrAbsenceAppealsRoute,
   V2HrAirtimeRoute: V2HrAirtimeRoute,
   V2HrAttendanceRoute: V2HrAttendanceRoute,

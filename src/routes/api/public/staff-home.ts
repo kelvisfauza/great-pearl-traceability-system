@@ -120,6 +120,7 @@ export const Route = createFileRoute("/api/public/staff-home")({
                   amount: Number.isFinite(amount) && amount > 0 ? amount : null,
                   stage,
                   createdAt: new Date(row.created_at).toISOString(),
+                  withdrawal: (row.type ?? "").toLowerCase().includes("withdraw"),
                 },
               ];
             }),

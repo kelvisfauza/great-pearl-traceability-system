@@ -336,10 +336,13 @@ export default function VaultWithdrawScreen() {
               <View className="rounded-card bg-card p-inset">
                 <Text>{done}</Text>
                 <Text variant="caption" className="mt-stack">
-                  Nothing has left your wallet yet. You can follow the request under "Your requests" on the home screen.
+                  Nothing has left your wallet yet. You can follow each approval stage until the money reaches you.
                 </Text>
               </View>
-              <Button className="min-h-[48px]" onPress={() => (router.canGoBack() ? router.back() : router.replace("/vault"))}>
+              <Button className="min-h-[48px]" onPress={() => router.replace("/withdrawal-progress")}>
+                Track this withdrawal
+              </Button>
+              <Button variant="tinted" className="min-h-[48px]" onPress={() => (router.canGoBack() ? router.back() : router.replace("/vault"))}>
                 Back to my vault
               </Button>
             </View>
