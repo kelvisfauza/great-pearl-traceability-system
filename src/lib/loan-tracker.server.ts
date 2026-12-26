@@ -96,10 +96,12 @@ export async function loanTrackerLoan(supabase: Client, userId: string, id: stri
   const me = await requireTrackerAdmin(supabase, userId);
   const loan = await loanFor(supabase, id);
   const today = ugandaToday(now);
+  // The payoff and wallet routines are closed to staff sign-ins, so they run with the server's own key, only after the administrator check above.
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const [installments, payoff, wallet, requests, waivers, collecting] = await Promise.all([
     supabase.from("loan_repayments").select("installment_number, amount_due, amount_paid, due_date, status, penalty_applied").eq("loan_id", id).order("installment_number"),
-    supabase.rpc("loan_early_payoff_by_id", { p_loan_id: id }),
-    supabase.rpc("loan_repay_wallet_available", { p_email: loan.employee_email }),
+    supabaseAdmin.rpc("loan_early_payoff_by_id", { p_loan_id: id }),
+    supabaseAdmin.rpc("loan_repay_wallet_available", { p_email: loan.employee_email }),
     supabase.from("loan_repayment_requests").select("id, amount, requested_by_name, created_at, expires_at").eq("loan_id", id).eq("status", "pending").gt("expires_at", now.toISOString()).order("created_at", { ascending: false }).limit(1),
     supabase.from("loan_penalty_waivers").select("amount, reason, waived_by_name, created_at").eq("loan_id", id).order("created_at", { ascending: false }).limit(20),
     loan.status === "active" ? recentCollection(id, now) : null,
@@ -165,7 +167,9 @@ export async function collectByPhone(supabase: Client, userId: string, entry: { 
   if (loan.status !== "active") return { ok: false, message: "This loan is not open for repayment." };
   if (loan.employee_email.trim().toLowerCase() === me.email) return { ok: false, message: "You cannot collect on your own loan here. Repay it from your vault." };
 
-  const payoff = await supabase.rpc("loan_early_payoff_by_id", { p_loan_id: loan.id });
+  // Closed to staff sign-ins: asked with the server's own key, after the administrator check above.
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const payoff = await supabaseAdmin.rpc("loan_early_payoff_by_id", { p_loan_id: loan.id });
   if (payoff.error) throw payoff.error;
   const problem = repaymentAmountProblem(entry.amount, num(payoff.data));
   if (problem) return { ok: false, message: problem };
@@ -183,7 +187,6 @@ export async function collectByPhone(supabase: Client, userId: string, entry: { 
   if (earlier) return { ok: false, message: "A payment request was sent for this loan a few minutes ago. Wait for it to be paid or to lapse before sending another." };
 
   // The saved request is the borrower's, marked with who started it, which is what lets the collection service accept it from this administrator.
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const reference = `LOANREPAY-${loan.id.slice(0, 8)}-${now.getTime()}`;
   const saved = await supabaseAdmin.from("mobile_money_transactions").insert({
     user_id: owner,

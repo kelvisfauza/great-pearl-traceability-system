@@ -114,7 +114,8 @@ export async function applePushes(request: AppleRequest): Promise<Record<string,
   }
   const results = await Promise.all(pushes.map((push) => send(push, bearer)));
   for (const result of results) if (!result.ok) console.error(`apple push not delivered [${result.status}] ${result.reason}`);
-  // A refused key is refused for every phone: forget the signed token so a corrected key is picked up.
-  if (results.some((result) => result.status === 403)) signed = null;
+  // Sign again only when Apple says the signed token itself is stale or wrong. Any other refusal, such as a key made
+  // for the wrong environment, is not cured by signing again, and Apple blocks tokens renewed too often.
+  if (results.some((result) => result.status === 403 && (result.reason === "ExpiredProviderToken" || result.reason === "InvalidProviderToken"))) signed = null;
   return { ok: true, configured, results };
 }
