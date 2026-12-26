@@ -373,3 +373,7 @@
 
 # TikTok festive greeting (Fauza, 26 Dec 2026)
 - [ ] Animated thank-you and New Year greeting for TikTok (no own footage). Storyboard shown; waits on Fauza's approval of the scenes and words before the video is made.
+
+# ZengaPay as a backup payment provider (Fauza, 26 Dec 2026)
+- [ ] Waits on Fauza: whether a ZengaPay account exists, and how the switch to the backup should happen. Nothing built yet.
+- [ ] Then: ZengaPay route on the payment server (fixed address 107.170.24.204), tried in ZengaPay's practice mode only, before any live use.
