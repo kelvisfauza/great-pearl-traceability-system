@@ -22,7 +22,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCalls } from "@/components/calls/CallProvider";
 import { Avatar } from "@/components/chat/Avatar";
 import { IconButton } from "@/components/chat/IconButton";
-import { MessageActions } from "@/components/chat/MessageActions";
+import { MessageActions, type ReportReason } from "@/components/chat/MessageActions";
 import { attachmentLink, MessageBubble, type ChatMessage } from "@/components/chat/MessageBubble";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -31,6 +31,8 @@ import { useToast } from "@/components/ui/Toast";
 import { useDoorbell } from "@/lib/doorbell";
 import {
   deleteChatMessage,
+  reportChatMessage,
+  setChatBlock,
   getChatThread,
   reactToMessage,
   sendChatAttachment,
@@ -350,6 +352,42 @@ export default function MessageThreadScreen() {
     [warn],
   );
 
+  const report = useCallback(
+    async (message: Message, reason: ReportReason) => {
+      setPicked(null);
+      try {
+        const result = await reportChatMessage({ messageId: message.id, reason });
+        if (!result.ok) return warn(result.message);
+        toast.show({ message: "Reported. An administrator will review it.", symbol: "flag" });
+      } catch (error) {
+        if (signedOut(error)) return void recheckSession();
+        warn("The report was not sent. Check your connection and try again.");
+      }
+    },
+    [recheckSession, toast, warn],
+  );
+
+  const block = useCallback(
+    async (message: Message) => {
+      setPicked(null);
+      const person = message.senderId;
+      if (!person) return;
+      try {
+        const result = await setChatBlock({ userId: person, blocked: true });
+        if (!result.ok) return warn(result.message);
+        // Their messages leave this view at once.
+        setReplyTo((now) => (now?.senderId === person ? null : now));
+        changeMessages((list) => list.filter((entry) => entry.senderId !== person));
+        toast.show({ message: `${message.sender} is blocked`, symbol: "hand.raised" });
+        void load(true);
+      } catch (error) {
+        if (signedOut(error)) return void recheckSession();
+        warn("That person was not blocked. Check your connection and try again.");
+      }
+    },
+    [changeMessages, load, recheckSession, toast, warn],
+  );
+
   if (!ready || !id) return <Redirect href="/" />;
   const title =
     thread?.title ?? (typeof params.title === "string" ? params.title : "Chat");
@@ -624,7 +662,7 @@ export default function MessageThreadScreen() {
             />
           ) : null}
         </View>
-        <MessageActions message={picked} onClose={() => setPicked(null)} onReact={(message, emoji) => void react(message, emoji)} onReply={reply} onDelete={(message, scope) => void remove(message, scope)} />
+        <MessageActions message={picked} onClose={() => setPicked(null)} onReact={(message, emoji) => void react(message, emoji)} onReply={reply} onDelete={(message, scope) => void remove(message, scope)} onReport={(message, reason) => void report(message, reason)} onBlock={(message) => void block(message)} />
       </View>
     </KeyboardAvoidingView>
   );

@@ -9,7 +9,7 @@ import { Avatar } from "@/components/chat/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
-import { clearChat, getChatInfo, muteChat, type GetChatInfoOutput } from "@/lib/api.gen";
+import { clearChat, getChatInfo, muteChat, setChatBlock, type GetChatInfoOutput } from "@/lib/api.gen";
 import { failureWords, signedOut } from "@/lib/failure";
 import { readable } from "@/lib/layout";
 import { useStaffSession } from "@/lib/staff-session";
@@ -24,6 +24,7 @@ const SEARCH = symbolProps("magnifyingglass");
 const MEDIA = symbolProps("photo.on.rectangle");
 const CLEAR = symbolProps("trash");
 const NEXT = symbolProps("chevron.right");
+const BLOCK = symbolProps("hand.raised");
 
 /** A chat's details: who it is with and when they were last seen, calling, searching, its files, muting and clearing it. */
 export default function ChatInfoScreen() {
@@ -38,6 +39,9 @@ export default function ChatInfoScreen() {
   const [state, setState] = useState<State>({ kind: "loading" });
   const [confirming, setConfirming] = useState(false);
   const [clearing, setClearing] = useState(false);
+  // The person about to be blocked, shown with what blocking does before it happens.
+  const [blocking, setBlocking] = useState<{ userId: string; name: string } | null>(null);
+  const [saving, setSaving] = useState(false);
   const ready = phase.kind === "ready";
 
   const load = useCallback(
@@ -93,6 +97,23 @@ export default function ChatInfoScreen() {
       warn("The chat was not cleared. Check your connection and try again.");
     } finally {
       setClearing(false);
+    }
+  };
+
+  const setBlocked = async (person: { userId: string; name: string }, blocked: boolean) => {
+    if (saving) return;
+    setSaving(true);
+    try {
+      const result = await setChatBlock({ userId: person.userId, blocked });
+      if (!result.ok) throw new Error(result.message);
+      setBlocking(null);
+      toast.show({ message: blocked ? `${person.name} is blocked` : `${person.name} is unblocked`, symbol: "hand.raised" });
+      await load(true);
+    } catch (error) {
+      if (signedOut(error)) return void recheckSession();
+      warn("That was not saved. Check your connection and try again.");
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -181,13 +202,60 @@ export default function ChatInfoScreen() {
                 <View className="rounded-card bg-card px-inset">
                   <Member name="You" detail="" photo={null} last={info.members.length === 0} />
                   {info.members.map((member, index) => (
-                    <Member key={member.userId} name={member.name} detail={member.position} photo={member.photo} last={index === info.members.length - 1} />
+                    <Member
+                      key={member.userId}
+                      name={member.name}
+                      detail={member.blocked ? "Blocked" : member.position}
+                      photo={member.photo}
+                      last={index === info.members.length - 1}
+                      action={member.blocked ? "Unblock" : "Block"}
+                      onAction={() => (member.blocked ? void setBlocked(member, false) : setBlocking({ userId: member.userId, name: member.name }))}
+                    />
                   ))}
                 </View>
               </View>
             ) : null}
 
-            <View className="mt-group rounded-card bg-card px-inset">
+            {blocking ? (
+              <View className="mt-group rounded-card bg-card p-inset">
+                <Text className="font-body-semibold">Block {blocking.name}?</Text>
+                <Text variant="caption" className="mt-inline">
+                  Their messages leave your view in every chat, and you and they cannot call each other. They are not told, and you can unblock them here at any time.
+                </Text>
+                <View className="mt-item flex-row gap-item">
+                  <Button variant="tinted" className="flex-1" disabled={saving} onPress={() => setBlocking(null)}>
+                    Cancel
+                  </Button>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Block ${blocking.name}`}
+                    accessibilityState={{ disabled: saving }}
+                    disabled={saving}
+                    onPress={() => void setBlocked(blocking, true)}
+                    className="min-h-[44px] flex-1 items-center justify-center rounded-control bg-destructive px-4 py-3 active:opacity-80"
+                  >
+                    <Text className="font-body-semibold text-destructive-foreground">{saving ? "Blocking" : "Block"}</Text>
+                  </Pressable>
+                </View>
+              </View>
+            ) : other && info ? (
+              <View className="mt-group rounded-card bg-card px-inset">
+                <Pressable
+                  accessibilityRole="button"
+                  disabled={saving}
+                  onPress={() => (info.blocked ? void setBlocked({ userId: other, name: title }, false) : setBlocking({ userId: other, name: title }))}
+                  className="min-h-[56px] flex-row py-stack items-center gap-item active:opacity-60"
+                >
+                  <SymbolView {...BLOCK} size={22} tintColor={colors.destructive} />
+                  <View className="flex-1">
+                    <Text className="text-destructive">{info.blocked ? `Unblock ${title}` : `Block ${title}`}</Text>
+                    {info.blocked ? <Text variant="caption">You blocked this person. Their messages are hidden from you.</Text> : null}
+                  </View>
+                </Pressable>
+              </View>
+            ) : null}
+
+            <View className="mt-item rounded-card bg-card px-inset">
               {confirming ? (
                 <View className="py-inset">
                   <Text className="font-body-semibold">Clear this chat?</Text>
@@ -241,7 +309,7 @@ function Action({ label, symbol, disabled, onPress }: { label: string; symbol: R
   );
 }
 
-function Member({ name, detail, photo, last }: { name: string; detail: string; photo: string | null; last: boolean }): ReactNode {
+function Member({ name, detail, photo, last, action, onAction }: { name: string; detail: string; photo: string | null; last: boolean; action?: string; onAction?: () => void }): ReactNode {
   return (
     <View className={`min-h-[60px] flex-row items-center gap-item py-stack ${last ? "" : "border-b-hairline border-border"}`}>
       <Avatar name={name} photo={photo} size={40} />
@@ -255,6 +323,11 @@ function Member({ name, detail, photo, last }: { name: string; detail: string; p
           </Text>
         ) : null}
       </View>
+      {action && onAction ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={`${action} ${name}`} onPress={onAction} className="min-h-[44px] min-w-[44px] items-center justify-center px-2 active:opacity-60">
+          <Text className="text-sm font-body-semibold text-destructive">{action}</Text>
+        </Pressable>
+      ) : null}
     </View>
   );
 }

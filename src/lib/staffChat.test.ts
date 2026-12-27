@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { callerGaveUp, ringIsStale, callFinish, callLogLabel, callLogOutcome, callSeconds, callStateLabel, conversationTitle, messageProblem, messageText, MESSAGE_MAX, ATTACHMENT_MAX_BYTES, attachmentPath, attachmentPathOf, attachmentProblem, groupCallProblem, GROUP_CALL_LIMIT, lastSeenLabel, withAway, deleteProblem, isReaction, reactionSummary, replyPreview, afterClear, searchPattern, callTextOnMiss, callTextOnPlace, callTextWords } from "./staffChat";
+import { callerGaveUp, ringIsStale, callFinish, callLogLabel, callLogOutcome, callSeconds, callStateLabel, conversationTitle, messageProblem, messageText, MESSAGE_MAX, ATTACHMENT_MAX_BYTES, attachmentPath, attachmentPathOf, attachmentProblem, groupCallProblem, GROUP_CALL_LIMIT, lastSeenLabel, withAway, deleteProblem, isReaction, reactionSummary, replyPreview, afterClear, searchPattern, callTextOnMiss, callTextOnPlace, callTextWords, reportProblem, REPORT_REASONS, REPORT_REASON_LABEL } from "./staffChat";
 
 const call = (over: Partial<{ status: string; answered_at: string | null; ended_at: string | null }> = {}) => ({ caller_id: "me", callee_id: "alex", status: "ringing", answered_at: null, ended_at: null, ...over });
 
@@ -117,6 +117,13 @@ describe("replies, reactions, deleting and voice notes", () => {
     expect(deleteProblem(mine, "me", "everyone")).toBeNull();
     expect(deleteProblem(theirs, "me", "everyone")).toBe("Only the person who sent a message can delete it for everyone.");
     expect(deleteProblem({ sender_id: "me", systemLine: true }, "me", "everyone")).toBe("A call line cannot be deleted for everyone.");
+  });
+
+  it("lets a person report only what someone else wrote", () => {
+    expect(reportProblem({ sender_id: "alex", systemLine: false }, "me")).toBeNull();
+    expect(reportProblem({ sender_id: "me", systemLine: false }, "me")).toBe("You cannot report your own message.");
+    expect(reportProblem({ sender_id: "alex", systemLine: true }, "me")).toBe("A call line cannot be reported.");
+    expect(REPORT_REASONS.every((reason) => REPORT_REASON_LABEL[reason].length > 0)).toBe(true);
   });
 
   it("accepts only the reactions offered and counts one per person", () => {

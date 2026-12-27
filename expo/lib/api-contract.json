@@ -3420,6 +3420,9 @@
                 },
                 "position": {
                   "type": "string"
+                },
+                "blocked": {
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -3430,6 +3433,9 @@
               ],
               "additionalProperties": false
             }
+          },
+          "blocked": {
+            "type": "boolean"
           },
           "muted": {
             "type": "boolean"
@@ -3526,6 +3532,9 @@
               }
             ]
           },
+          "blocked": {
+            "type": "boolean"
+          },
           "status": {
             "type": "string"
           },
@@ -3580,6 +3589,16 @@
               "properties": {
                 "id": {
                   "type": "string"
+                },
+                "senderId": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 },
                 "mine": {
                   "type": "boolean"
@@ -16508,6 +16527,55 @@
       }
     },
     {
+      "name": "reportChatMessage",
+      "method": "POST",
+      "path": "/api/public/chat-safety",
+      "file": "src/routes/api/public/chat-safety.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "messageId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "abusive",
+              "harassment",
+              "inappropriate",
+              "spam",
+              "other"
+            ]
+          }
+        },
+        "required": [
+          "messageId",
+          "reason"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "requestLoanWalletRepayment",
       "method": "POST",
       "path": "/api/public/loan-tracker-request",
@@ -17466,6 +17534,16 @@
                   "id": {
                     "type": "string"
                   },
+                  "senderId": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "mine": {
                     "type": "boolean"
                   },
@@ -17656,6 +17734,16 @@
                 "properties": {
                   "id": {
                     "type": "string"
+                  },
+                  "senderId": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "mine": {
                     "type": "boolean"
@@ -18054,6 +18142,52 @@
         "required": [
           "ok",
           "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "setChatBlock",
+      "method": "PUT",
+      "path": "/api/public/chat-safety",
+      "file": "src/routes/api/public/chat-safety.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "blocked": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "userId",
+          "blocked"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "blocked": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "message",
+          "blocked"
         ],
         "additionalProperties": false
       }
@@ -19644,7 +19778,7 @@
     "src/lib/api-schemas/approval-prompt.ts": "sha256:41122dcd828cf90d90891c4be1049845ede090a6bf8d320d1987701564ef794a",
     "src/lib/api-schemas/approvals.ts": "sha256:a9ec00366244371d5440575ac74f8a962ec2fc73355f329bf7991071fd324e50",
     "src/lib/api-schemas/assistant.ts": "sha256:0631645326767eb1f3be521d099d266d883c84a609476cf931db289710f66d13",
-    "src/lib/api-schemas/chat.ts": "sha256:8d5871eb3b27b4c175978ac0924b67d966c13f68800ecf7dc010430f80df26fa",
+    "src/lib/api-schemas/chat.ts": "sha256:4b9721fb3443a1077416f0ce0fedba573f423ea430c89a5803078cc95cdb291c",
     "src/lib/api-schemas/christmas-gifts.ts": "sha256:ea5a2b57676523153ec7e49417554ea55f7d1cc4aefaac66af1b857b84a3d950",
     "src/lib/api-schemas/dashboard.ts": "sha256:8e96f60b732304786a43a58efab125f37d3c7c900acfd9d101b1c427e212d633",
     "src/lib/api-schemas/dispatch.ts": "sha256:0a9df3bb04f7f13b1cac7243f2f696885e9cff173bac46899f1c73bb46901c32",
@@ -19778,13 +19912,13 @@
     "src/lib/settingsControls.ts": "sha256:b0feb857cb75bb2541508f791be2ea4945b0d7b3e984310104692867fbafb2ae",
     "src/lib/settingsList.ts": "sha256:3f326eb124703a334f92a30ee91b4c11892da1a24a135244b37e03cb5857a756",
     "src/lib/staff-accounts.server.ts": "sha256:10f4afca7192efd71558aafe0e0f2c9f6a8b9c3bd93229405f51c02252b1d2dd",
-    "src/lib/staff-chat.server.ts": "sha256:7c807c2635d54b545c125f7a4af81ba91a23fdc387920ff6243a172ccb998fbb",
+    "src/lib/staff-chat.server.ts": "sha256:8152a776f1b1067cf2b4d3984b618e24eb800adacaead994dc3ca50cb45440ba",
     "src/lib/staff-home.server.ts": "sha256:d9e5a8e731a7035df9f25819fdcfe2b7acee2e0f90c0f67a8400ca7424d29239",
     "src/lib/staff-photos.server.ts": "sha256:039552493e44751d39f5730cfbf633510cba0cfd4cd51ee8b735c2a8b6e0d449",
     "src/lib/staff-session.server.ts": "sha256:fda8b8bb29efe057df41ad37b9c35b0f360a700b9139722f8e4f4eab1667ff8b",
     "src/lib/staffAccess.ts": "sha256:781a8b5ecb7f1effaf696d8827875ce79591d9bcaca7ce0b8d836ccc56c83070",
     "src/lib/staffAccount.ts": "sha256:b98f60f1ed8be3c45cdfedbeee294a75898a5bc5abf5d8bbe7fd1cacca1b2a57",
-    "src/lib/staffChat.ts": "sha256:6988ef38d85a976c378a9ac312b84337d54d9abf35b104fa291ce22ffe1eefe4",
+    "src/lib/staffChat.ts": "sha256:99ca9c3b729fe4c26cfe01119d1a98b81f252877a617a5aa58410b263e7130ef",
     "src/lib/staffHome.ts": "sha256:415f52f2f0bfd42168c25d0475e84a0090c5f55c04f260fbbe91c99f0650ef56",
     "src/lib/staffMenu.ts": "sha256:3afa1807eeb8f31e227dde14da62e27fce600244e87914345959a1f7761a1df6",
     "src/lib/staffPhoto.ts": "sha256:360204ad48b21b6b2a4f9e1a4ac582106b2dbf8a5a6efa7cc416afdc46393e9c",
@@ -19834,6 +19968,7 @@
     "src/routes/api/public/chat-media.ts": "sha256:e2300e86a9bf35f8c2b032f2f772663b415756a91715b365aa093c37c593db68",
     "src/routes/api/public/chat-message.ts": "sha256:ec31679da8d942887fac179e97c2560fc30255a905cda6e65ac21227003cc6e4",
     "src/routes/api/public/chat-people.ts": "sha256:506268b8bc60b2d575b4fa0dff7a4c008e00a4596c3fd7ac1b1d2de581abec37",
+    "src/routes/api/public/chat-safety.ts": "sha256:c0823c949ea997fdd15996aaebcea397446f97858c0a148f80fb9e8140b56e7e",
     "src/routes/api/public/chat-search.ts": "sha256:7be6c18d4927dd502ca587bddad1cb36103d22e32322c6f89427fc818444a43b",
     "src/routes/api/public/chat-summary.ts": "sha256:1c0c740bbbf18b47c7396c3498a38ec479a9031bf9ee1f0463a4a15199789473",
     "src/routes/api/public/chat-thread.ts": "sha256:5316409f45906ac127a0b4bd005ece61ecd5c27129905ebd35b3a6ac3dbf786e",

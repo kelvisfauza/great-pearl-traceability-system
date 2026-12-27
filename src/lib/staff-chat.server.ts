@@ -30,7 +30,9 @@ import type {
   OpenChatOutput,
   PlaceCallOutput,
   ReactOutput,
+  ReportMessageOutput,
   RingCallOutput,
+  SetBlockOutput,
   SendMessageOutput,
   StartAttachmentOutput,
 } from "./api-schemas/chat";
@@ -68,6 +70,9 @@ import {
   offlineCallWords,
   reactionSummary,
   replyPreview,
+  reportProblem,
+  REPORT_REASON_LABEL,
+  type ReportReason,
   withAway,
   RING_WINDOW_MS,
   asCallReach,
@@ -187,19 +192,38 @@ async function notMuted(conversationId: string, people: string[]): Promise<strin
   }
 }
 
+/** Who the caller has blocked (mine) and who has blocked the caller (me). A read that fails blocks nobody, so chats keep opening. */
+async function blocksOf(supabase: Client, userId: string): Promise<{ mine: Set<string>; me: Set<string> }> {
+  const mine = new Set<string>();
+  const me = new Set<string>();
+  try {
+    const { data, error } = await supabase.from("chat_blocks").select("blocker_id, blocked_id").or(`blocker_id.eq.${userId},blocked_id.eq.${userId}`);
+    if (error) throw error;
+    for (const row of data ?? []) {
+      if (row.blocker_id === userId) mine.add(row.blocked_id);
+      else me.add(row.blocker_id);
+    }
+  } catch (error) {
+    console.error("Chat blocks could not be read:", error instanceof Error ? error.message : error);
+  }
+  return { mine, me };
+}
+
 /** How many messages from other people the caller has not read. */
 export async function chatSummary(supabase: Client, userId: string): Promise<{ unread: number; loud?: number }> {
   // The open app asks for this every minute, which is what keeps the person shown as online.
   await markSeen(supabase, userId).catch(() => undefined);
   const ids = await myConversationIds(supabase, userId);
   if (ids.length === 0) return { unread: 0, loud: 0 };
-  const [{ data, error }, choices] = await Promise.all([
-    supabase.from("messages").select("conversation_id").in("conversation_id", ids).neq("sender_id", userId).is("read_at", null).limit(5000),
+  const [{ data, error }, choices, blocks] = await Promise.all([
+    supabase.from("messages").select("conversation_id, sender_id").in("conversation_id", ids).neq("sender_id", userId).is("read_at", null).limit(5000),
     // A failed read of the person's choices mutes nothing.
     chatChoices(supabase, userId).catch(() => new Map<string, Choices>()),
+    blocksOf(supabase, userId),
   ]);
   if (error) throw error;
-  const rows = data ?? [];
+  // Messages from someone the reader blocked are never counted as waiting.
+  const rows = (data ?? []).filter((row) => !blocks.mine.has(row.sender_id ?? ""));
   return { unread: rows.length, loud: rows.filter((row) => !choices.get(row.conversation_id ?? "")?.muted).length };
 }
 
@@ -208,13 +232,14 @@ export async function chatDesk(supabase: Client, userId: string): Promise<z.infe
   const ids = await myConversationIds(supabase, userId);
   if (ids.length === 0) return { unread: 0, conversations: [] };
 
-  const [conversations, members, recent, unreadRows, hidden, choices] = await Promise.all([
+  const [conversations, members, recent, unreadRows, hidden, choices, blocks] = await Promise.all([
     supabase.from("conversations").select("id, name, type, updated_at").in("id", ids),
     supabase.from("conversation_participants").select("conversation_id, user_id").in("conversation_id", ids),
     supabase.from("messages").select("id, conversation_id, sender_id, sender_name, content, type, created_at, metadata").in("conversation_id", ids).order("created_at", { ascending: false }).limit(1000),
-    supabase.from("messages").select("conversation_id").in("conversation_id", ids).neq("sender_id", userId).is("read_at", null).limit(5000),
+    supabase.from("messages").select("conversation_id, sender_id").in("conversation_id", ids).neq("sender_id", userId).is("read_at", null).limit(5000),
     hiddenIds(supabase, userId),
     chatChoices(supabase, userId),
+    blocksOf(supabase, userId),
   ]);
   for (const result of [conversations, members, recent, unreadRows]) if (result.error) throw result.error;
 
@@ -223,21 +248,21 @@ export async function chatDesk(supabase: Client, userId: string): Promise<z.infe
 
   const newest = new Map<string, NonNullable<typeof recent.data>[number]>();
   // A message the reader deleted for themselves is never the line under a chat's name.
-  for (const row of recent.data ?? []) if (row.conversation_id && !hidden.has(row.id) && !newest.has(row.conversation_id) && afterClear(row.created_at, choices.get(row.conversation_id)?.clearedAt)) newest.set(row.conversation_id, row);
+  for (const row of recent.data ?? []) if (row.conversation_id && !hidden.has(row.id) && !blocks.mine.has(row.sender_id ?? "") && !newest.has(row.conversation_id) && afterClear(row.created_at, choices.get(row.conversation_id)?.clearedAt)) newest.set(row.conversation_id, row);
   // A quiet conversation whose last message is older than the newest thousand is looked up on its own.
   if ((recent.data ?? []).length === 1000) {
     const quiet = ids.filter((id) => !newest.has(id));
     const found = await Promise.all(
       quiet.map((id) => supabase.from("messages").select("id, conversation_id, sender_id, sender_name, content, type, created_at, metadata").eq("conversation_id", id).order("created_at", { ascending: false }).limit(1)),
     );
-    for (const result of found) if (result.data?.[0]?.conversation_id && afterClear(result.data[0].created_at, choices.get(result.data[0].conversation_id)?.clearedAt)) newest.set(result.data[0].conversation_id, result.data[0]);
+    for (const result of found) if (result.data?.[0]?.conversation_id && !blocks.mine.has(result.data[0].sender_id ?? "") && afterClear(result.data[0].created_at, choices.get(result.data[0].conversation_id)?.clearedAt)) newest.set(result.data[0].conversation_id, result.data[0]);
   }
 
   const otherIds = memberRows.map((row) => row.user_id).filter((id): id is string => !!id && id !== userId);
   const [seen, photoOf] = await Promise.all([presence(supabase, otherIds), staffPhotos(supabase, otherIds)]);
 
   const unread = new Map<string, number>();
-  for (const row of unreadRows.data ?? []) if (row.conversation_id) unread.set(row.conversation_id, (unread.get(row.conversation_id) ?? 0) + 1);
+  for (const row of unreadRows.data ?? []) if (row.conversation_id && !blocks.mine.has(row.sender_id ?? "")) unread.set(row.conversation_id, (unread.get(row.conversation_id) ?? 0) + 1);
 
   // The messages have now reached this phone: the website shows that to the sender as two ticks.
   await supabase.from("messages").update({ delivered_at: new Date().toISOString() }).in("conversation_id", ids).neq("sender_id", userId).is("delivered_at", null);
@@ -335,6 +360,7 @@ function toMessage(row: MessageRow, userId: string, nameOf: Map<string, string>,
     replyTo: (row.reply_to_id ? extra.quoted?.get(row.reply_to_id) : null) ?? null,
     reactions: extra.reactions?.get(row.id) ?? [],
     id: row.id,
+    senderId: note ? null : row.sender_id,
     mine: row.sender_id === userId,
     sender: note ? "" : (nameOf.get(row.sender_id ?? "") ?? row.sender_name ?? "Colleague"),
     text: attached ? "" : messageText(row.type, row.content),
@@ -359,11 +385,12 @@ async function conversationFor(supabase: Client, userId: string, id: string) {
 export async function chatThread(supabase: Client, userId: string, id: string): Promise<z.infer<typeof ChatThreadOutput>> {
   // The checks and the messages are asked for together: a chat is opened and refreshed often, so every wait counts.
   // Nothing is returned unless the account and membership checks pass; the messages read is itself limited to members.
-  const [, { conversation, people }, choices, { data, error }] = await Promise.all([
+  const [, { conversation, people }, choices, { data, error }, blocks] = await Promise.all([
     requireActiveStaff(supabase, userId),
     conversationFor(supabase, userId, id),
     chatChoices(supabase, userId, id),
     supabase.from("messages").select(MESSAGE_COLUMNS).eq("conversation_id", id).order("created_at", { ascending: false }).limit(THREAD_SIZE + 1),
+    blocksOf(supabase, userId),
   ]);
   if (error) throw error;
   // A chat the reader cleared starts again from that moment.
@@ -372,7 +399,8 @@ export async function chatThread(supabase: Client, userId: string, id: string): 
   const read = kept.slice(0, THREAD_SIZE).reverse();
   const ids = read.map((row) => row.id);
   const [hidden, reactions] = await Promise.all([hiddenIds(supabase, userId, ids), reactionsOf(supabase, userId, ids)]);
-  const rows = read.filter((row) => !hidden.has(row.id));
+  // What a blocked person wrote is not shown to the one who blocked them.
+  const rows = read.filter((row) => !hidden.has(row.id) && !blocks.mine.has(row.sender_id ?? ""));
   const others = people.filter((person) => person !== userId);
   const group = conversation.type === "group";
 
@@ -398,6 +426,7 @@ export async function chatThread(supabase: Client, userId: string, id: string): 
     photo: group ? null : (photoOf.get(others[0] ?? "") ?? null),
     group,
     otherUserId: !group && others.length === 1 ? (others[0] ?? null) : null,
+    blocked: !group && others.length === 1 && blocks.mine.has(others[0] ?? ""),
     messages: rows.map((row) => toMessage(row, userId, nameOf, { quoted, reactions })),
     older: kept.length > THREAD_SIZE,
   };
@@ -421,14 +450,23 @@ async function textFirstUnread(supabase: Client, conversationId: string, sent: {
  * What follows a saved message: the first-unread text, the chat's place in the list and the alert to closed phones.
  * They run together, not one after another, so the sender waits for the slowest of them only; none can fail the send.
  */
-async function afterMessage(supabase: Client, conversationId: string, saved: { id: string; created_at: string }, senderName: string, others: string[], words: string) {
-  // Someone who muted this chat gets no text and no alert; the message still waits for them in the chat.
-  const loud = await notMuted(conversationId, others);
+async function afterMessage(supabase: Client, conversationId: string, saved: { id: string; created_at: string }, senderName: string, others: string[], words: string, senderId: string) {
+  // Someone who blocked the sender, or muted this chat, gets no text and no alert.
+  const blocks = await blocksOf(supabase, senderId);
+  const loud = await notMuted(conversationId, others.filter((person) => !blocks.me.has(person)));
   await Promise.allSettled([
     textFirstUnread(supabase, conversationId, saved, senderName, loud),
     supabase.from("conversations").update({ updated_at: new Date().toISOString() }).eq("id", conversationId),
     pushToPeople(loud, { kind: "message", conversationId, from: senderName, text: words }),
   ]);
+}
+
+/** Why the caller cannot write in this chat: in a private chat, they blocked the other person. Null when they can. */
+async function blockedSend(supabase: Client, userId: string, type: string | null, people: string[]): Promise<string | null> {
+  const others = people.filter((person) => person !== userId);
+  if (type === "group" || others.length !== 1) return null;
+  const blocks = await blocksOf(supabase, userId);
+  return blocks.mine.has(others[0] ?? "") ? "You blocked this person. Unblock them in the chat's details to write to them." : null;
 }
 
 /** The message being answered, only when it is in this same conversation; anything else is sent as a plain message. */
@@ -446,8 +484,10 @@ async function sentMessage(supabase: Client, saved: MessageRow, original: Messag
 
 export async function sendChatMessage(supabase: Client, userId: string, entry: { id: string; text: string; replyToId?: string | undefined }): Promise<z.infer<typeof SendMessageOutput>> {
   const problem = messageProblem(entry.text);
-  const [me, { people }] = await Promise.all([requireActiveStaff(supabase, userId), conversationFor(supabase, userId, entry.id)]);
+  const [me, { conversation, people }] = await Promise.all([requireActiveStaff(supabase, userId), conversationFor(supabase, userId, entry.id)]);
   if (problem) return { ok: false, message: problem, sent: null };
+  const refused = await blockedSend(supabase, userId, conversation.type, people);
+  if (refused) return { ok: false, message: refused, sent: null };
   const original = await answered(supabase, entry.id, entry.replyToId);
 
   const { data: saved, error } = await supabase
@@ -458,7 +498,7 @@ export async function sendChatMessage(supabase: Client, userId: string, entry: {
   if (error) throw error;
 
   // The message is saved; a text or an ordering update that fails never turns it into a failure.
-  await afterMessage(supabase, entry.id, saved, me.name, people.filter((person) => person !== userId), entry.text);
+  await afterMessage(supabase, entry.id, saved, me.name, people.filter((person) => person !== userId), entry.text, userId);
   return { ok: true, message: "Sent.", sent: await sentMessage(supabase, saved, original, userId, me.name) };
 }
 
@@ -544,7 +584,9 @@ export async function finishChatAttachment(
   if (problem) return { ok: false, message: problem, sent: null };
   // Only a file in the sender's own folder, and one that really arrived, becomes a message.
   if (!entry.path.startsWith(`${userId}/`) || entry.path.includes("..")) return { ok: false, message: "This file was not found. Attach it again.", sent: null };
-  const { people } = await conversationFor(supabase, userId, entry.id);
+  const { conversation, people } = await conversationFor(supabase, userId, entry.id);
+  const refused = await blockedSend(supabase, userId, conversation.type, people);
+  if (refused) return { ok: false, message: refused, sent: null };
   const link = await supabase.storage.from(ATTACHMENTS).createSignedUrl(entry.path, SAVED_LINK_SECONDS);
   if (link.error || !link.data?.signedUrl) return { ok: false, message: "The file did not finish uploading. Attach it again.", sent: null };
   const original = await answered(supabase, entry.id, entry.replyToId);
@@ -564,7 +606,7 @@ export async function finishChatAttachment(
     .select(MESSAGE_COLUMNS)
     .single();
   if (error) throw error;
-  await afterMessage(supabase, entry.id, saved, me.name, people.filter((person) => person !== userId), isImageType(entry.mime) ? "Sent a photo" : voice ? "Sent a voice message" : `Sent a document: ${entry.name}`);
+  await afterMessage(supabase, entry.id, saved, me.name, people.filter((person) => person !== userId), isImageType(entry.mime) ? "Sent a photo" : voice ? "Sent a voice message" : `Sent a document: ${entry.name}`, userId);
   return { ok: true, message: "Sent.", sent: await sentMessage(supabase, saved, original, userId, me.name) };
 }
 
@@ -640,16 +682,67 @@ export async function deleteChatMessage(supabase: Client, userId: string, entry:
   return { ok: true, message: "Deleted for everyone." };
 }
 
+// ---- Blocking and reporting ----
+
+/** Blocks or unblocks a colleague for the caller only: their messages leave the caller's view and neither can call the other. */
+export async function setChatBlock(supabase: Client, userId: string, entry: { userId: string; blocked: boolean }): Promise<z.infer<typeof SetBlockOutput>> {
+  await requireActiveStaff(supabase, userId);
+  if (entry.userId === userId) return { ok: false, message: "You cannot block yourself.", blocked: false };
+  const change = entry.blocked
+    ? await supabase.from("chat_blocks").upsert({ blocker_id: userId, blocked_id: entry.userId }, { onConflict: "blocker_id,blocked_id", ignoreDuplicates: true })
+    : await supabase.from("chat_blocks").delete().eq("blocker_id", userId).eq("blocked_id", entry.userId);
+  if (change.error) throw change.error;
+  return { ok: true, message: entry.blocked ? "Blocked." : "Unblocked.", blocked: entry.blocked };
+}
+
+/** Records a report of someone else's message and tells the administrators, who review it. Reporting twice keeps the first report. */
+export async function reportChatMessage(supabase: Client, userId: string, entry: { messageId: string; reason: ReportReason }): Promise<z.infer<typeof ReportMessageOutput>> {
+  const me = await requireActiveStaff(supabase, userId);
+  const message = await messageFor(supabase, userId, entry.messageId);
+  const problem = reportProblem({ sender_id: message.sender_id, systemLine: message.sender_name === CALL_NOTE }, userId);
+  if (problem) return { ok: false, message: problem };
+  const words = messageText(message.type, message.content).slice(0, 500);
+  const { error } = await supabase
+    .from("message_reports")
+    .upsert({ message_id: message.id, conversation_id: message.conversation_id ?? "", reporter_id: userId, reported_user_id: message.sender_id, reason: entry.reason, message_text: words }, { onConflict: "message_id,reporter_id", ignoreDuplicates: true });
+  if (error) throw error;
+
+  // The report is saved; telling the administrators never turns it into a failure.
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: admins } = await supabaseAdmin.from("employees").select("id, department, disabled, status, auth_user_id").in("role", ["Administrator", "Super Admin"]);
+    const notices = (admins ?? [])
+      .filter((admin) => admin.disabled !== true && admin.status === "Active" && admin.auth_user_id !== message.sender_id)
+      .map((admin) => ({
+        type: "chat_report",
+        title: "Chat message reported",
+        message: `${me.name} reported a chat message from ${message.sender_name ?? "a colleague"} as ${REPORT_REASON_LABEL[entry.reason].toLowerCase()}: "${words.slice(0, 200)}". Please review it within 24 hours.`,
+        priority: "high",
+        target_user_id: admin.id,
+        target_department: admin.department,
+        is_read: false,
+      }));
+    if (notices.length) {
+      const told = await supabaseAdmin.from("notifications").insert(notices as never);
+      if (told.error) console.error("Administrators not told of the chat report:", told.error.message);
+    }
+  } catch (error) {
+    console.error("Administrators not told of the chat report:", error instanceof Error ? error.message : error);
+  }
+  return { ok: true, message: "Reported. An administrator will review it." };
+}
+
 // ---- Chat details ----
 
 /** Who a chat is with, the caller's own choices for it, and how many files it holds. */
 export async function chatInfo(supabase: Client, userId: string, id: string): Promise<z.infer<typeof ChatInfoOutput>> {
-  const [, { conversation, people }, choices, staff, files] = await Promise.all([
+  const [, { conversation, people }, choices, staff, files, blocks] = await Promise.all([
     requireActiveStaff(supabase, userId),
     conversationFor(supabase, userId, id),
     chatChoices(supabase, userId, id),
     directory(supabase).catch((): Person[] => []),
     mediaRows(supabase, userId, id),
+    blocksOf(supabase, userId),
   ]);
   const others = people.filter((person) => person !== userId);
   const group = conversation.type === "group";
@@ -668,7 +761,8 @@ export async function chatInfo(supabase: Client, userId: string, id: string): Pr
     online: seen?.online ?? false,
     position: one ? (staffOf.get(one)?.position ?? "") : "",
     department: one ? (staffOf.get(one)?.department ?? "") : "",
-    members: others.map((person) => ({ userId: person, name: nameFor(person), photo: photoOf.get(person) ?? null, position: staffOf.get(person)?.position ?? "" })),
+    members: others.map((person) => ({ userId: person, name: nameFor(person), photo: photoOf.get(person) ?? null, position: staffOf.get(person)?.position ?? "", blocked: blocks.mine.has(person) })),
+    blocked: !!one && blocks.mine.has(one),
     muted: choices.get(id)?.muted ?? false,
     media: files.length,
   };
@@ -684,8 +778,8 @@ async function mediaRows(supabase: Client, userId: string, id: string): Promise<
   ]);
   if (error) throw error;
   const rows = (data ?? []).filter((row) => afterClear(row.created_at, choices.get(id)?.clearedAt));
-  const hidden = await hiddenIds(supabase, userId, rows.map((row) => row.id));
-  return rows.filter((row) => !hidden.has(row.id));
+  const [hidden, blocks] = await Promise.all([hiddenIds(supabase, userId, rows.map((row) => row.id)), blocksOf(supabase, userId)]);
+  return rows.filter((row) => !hidden.has(row.id) && !blocks.mine.has(row.sender_id ?? ""));
 }
 
 export async function chatMedia(supabase: Client, userId: string, id: string): Promise<z.infer<typeof ChatMediaOutput>> {
@@ -731,8 +825,8 @@ export async function searchChat(supabase: Client, userId: string, entry: { id: 
   ]);
   if (error) throw error;
   const found = (data ?? []).filter((row) => row.sender_name !== CALL_NOTE && afterClear(row.created_at, choices.get(entry.id)?.clearedAt));
-  const [hidden, nameOf] = await Promise.all([hiddenIds(supabase, userId, found.map((row) => row.id)), names(supabase, people)]);
-  const rows = found.filter((row) => !hidden.has(row.id)).slice(0, SEARCH_SIZE);
+  const [hidden, nameOf, blocks] = await Promise.all([hiddenIds(supabase, userId, found.map((row) => row.id)), names(supabase, people), blocksOf(supabase, userId)]);
+  const rows = found.filter((row) => !hidden.has(row.id) && !blocks.mine.has(row.sender_id ?? "")).slice(0, SEARCH_SIZE);
   return {
     matches: rows.map((row) => {
       const message = toMessage(row, userId, nameOf);
@@ -887,14 +981,18 @@ export async function placeCall(
   const kind = video ? "video" : "audio";
   const since = new Date(now.getTime() - RING_WINDOW_MS).toISOString();
   // The three checks are asked for together, so the colleague's phone starts ringing sooner; all must pass before anything is saved.
-  const [me, person, { data: ringing, error: busyError }, reach] = await Promise.all([
+  const [me, person, { data: ringing, error: busyError }, reach, blocks] = await Promise.all([
     requireActiveStaff(supabase, userId),
     colleague(supabase, userId, other),
     supabase.from("call_sessions").select("id").or(`caller_id.eq.${userId},callee_id.eq.${userId}`).eq("status", "ringing").gte("started_at", since).limit(1),
     reachOf(other),
+    blocksOf(supabase, userId),
   ]);
   const none = { callId: null, me: userId, name: person.name, iceServers: [] };
   if (busyError) throw busyError;
+  // A block stops calls both ways; nothing rings and nothing is written down.
+  if (blocks.mine.has(other)) return { ok: false, message: `You blocked ${person.name}. Unblock them in the chat's details to call them.`, ...none };
+  if (blocks.me.has(other)) return { ok: false, message: `${person.name} cannot be reached right now.`, ...none };
   if (ringing && ringing.length > 0) return { ok: false, message: "You already have a call ringing. Finish it first.", ...none };
 
   // Signed in nowhere: nothing can ring, so the caller is told at once instead of waiting through a ring.

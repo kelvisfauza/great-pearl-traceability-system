@@ -4,6 +4,8 @@ const Stamp = z.iso.datetime({ offset: true });
 
 const Message = z.object({
   id: z.string(),
+  // Who wrote it, so the reader can block them from the message. Null for a call line.
+  senderId: z.string().nullable().optional(),
   mine: z.boolean(),
   sender: z.string(),
   text: z.string(),
@@ -51,6 +53,8 @@ export const ChatThreadOutput = z.object({
   group: z.boolean(),
   // The other person in a private chat, so they can be called from the conversation.
   otherUserId: z.uuid().nullable(),
+  // The reader blocked the other person in this private chat.
+  blocked: z.boolean().optional(),
   // Under the name: online or last seen for one person, the members for a group.
   status: z.string().optional(),
   online: z.boolean().optional(),
@@ -182,7 +186,9 @@ export const ChatInfoOutput = z.object({
   online: z.boolean(),
   position: z.string(),
   department: z.string(),
-  members: z.array(z.object({ userId: z.uuid(), name: z.string(), photo: z.string().nullable(), position: z.string() })),
+  members: z.array(z.object({ userId: z.uuid(), name: z.string(), photo: z.string().nullable(), position: z.string(), blocked: z.boolean().optional() })),
+  // The reader blocked the other person in this private chat.
+  blocked: z.boolean().optional(),
   // The reader's own choice: no alert or sound for new messages in this chat. Calls still ring.
   muted: z.boolean(),
   // How many photos, documents and voice notes the reader can still see in this chat.
@@ -202,3 +208,10 @@ export const ChatSearchOutput = z.object({
   // True when more messages match than the ones listed.
   more: z.boolean(),
 });
+
+// ---- Blocking and reporting ----
+
+export const SetBlockInput = z.object({ userId: z.uuid(), blocked: z.boolean() });
+export const SetBlockOutput = z.object({ ok: z.boolean(), message: z.string(), blocked: z.boolean() });
+export const ReportMessageInput = z.object({ messageId: z.uuid(), reason: z.enum(["abusive", "harassment", "inappropriate", "spam", "other"]) });
+export const ReportMessageOutput = z.object({ ok: z.boolean(), message: z.string() });

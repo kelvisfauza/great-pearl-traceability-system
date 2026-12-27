@@ -850,7 +850,9 @@ export interface GetChatInfoOutput {
     name: string;
     photo: string | null;
     position: string;
+    blocked?: boolean;
   }[];
+  blocked?: boolean;
   muted: boolean;
   media: number;
 }
@@ -874,6 +876,7 @@ export interface GetChatThreadOutput {
   title: string;
   group: boolean;
   otherUserId: string | null;
+  blocked?: boolean;
   status?: string;
   online?: boolean;
   members?: {
@@ -884,6 +887,7 @@ export interface GetChatThreadOutput {
   photo?: string | null;
   messages: {
     id: string;
+    senderId?: string | null;
     mine: boolean;
     sender: string;
     text: string;
@@ -3494,6 +3498,18 @@ export function repayMySalaryAdvance(input: RepayMySalaryAdvanceInput): Promise<
   return api.post<RepayMySalaryAdvanceOutput>(`/api/public/salary-advance-repayment`, input);
 }
 
+export interface ReportChatMessageInput {
+  messageId: string;
+  reason: "abusive" | "harassment" | "inappropriate" | "spam" | "other";
+}
+export interface ReportChatMessageOutput {
+  ok: boolean;
+  message: string;
+}
+export function reportChatMessage(input: ReportChatMessageInput): Promise<ReportChatMessageOutput> {
+  return api.post<ReportChatMessageOutput>(`/api/public/chat-safety`, input);
+}
+
 export interface RequestLoanWalletRepaymentInput {
   loanId: string;
   amount: number;
@@ -3715,6 +3731,7 @@ export interface SendChatAttachmentOutput {
   message: string;
   sent: {
     id: string;
+    senderId?: string | null;
     mine: boolean;
     sender: string;
     text: string;
@@ -3754,6 +3771,7 @@ export interface SendChatMessageOutput {
   message: string;
   sent: {
     id: string;
+    senderId?: string | null;
     mine: boolean;
     sender: string;
     text: string;
@@ -3847,6 +3865,19 @@ export interface SendSupplierReminderOutput {
 }
 export function sendSupplierReminder(input: SendSupplierReminderInput): Promise<SendSupplierReminderOutput> {
   return api.post<SendSupplierReminderOutput>(`/api/public/procurement-reminder`, input);
+}
+
+export interface SetChatBlockInput {
+  userId: string;
+  blocked: boolean;
+}
+export interface SetChatBlockOutput {
+  ok: boolean;
+  message: string;
+  blocked: boolean;
+}
+export function setChatBlock(input: SetChatBlockInput): Promise<SetChatBlockOutput> {
+  return api.put<SetChatBlockOutput>(`/api/public/chat-safety`, input);
 }
 
 export interface SetItAccountStatusInput {

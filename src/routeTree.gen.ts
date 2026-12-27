@@ -155,6 +155,7 @@ import { Route as ApiPublicChatInfoRouteImport } from './routes/api/public/chat-
 import { Route as ApiPublicChatMediaRouteImport } from './routes/api/public/chat-media'
 import { Route as ApiPublicChatMessageRouteImport } from './routes/api/public/chat-message'
 import { Route as ApiPublicChatPeopleRouteImport } from './routes/api/public/chat-people'
+import { Route as ApiPublicChatSafetyRouteImport } from './routes/api/public/chat-safety'
 import { Route as ApiPublicChatSearchRouteImport } from './routes/api/public/chat-search'
 import { Route as ApiPublicChatSummaryRouteImport } from './routes/api/public/chat-summary'
 import { Route as ApiPublicChatThreadRouteImport } from './routes/api/public/chat-thread'
@@ -1015,6 +1016,11 @@ const ApiPublicChatPeopleRoute = ApiPublicChatPeopleRouteImport.update({
   path: '/api/public/chat-people',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicChatSafetyRoute = ApiPublicChatSafetyRouteImport.update({
+  id: '/api/public/chat-safety',
+  path: '/api/public/chat-safety',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicChatSearchRoute = ApiPublicChatSearchRouteImport.update({
   id: '/api/public/chat-search',
   path: '/api/public/chat-search',
@@ -1833,6 +1839,7 @@ export interface FileRoutesByFullPath {
   '/api/public/chat-media': typeof ApiPublicChatMediaRoute
   '/api/public/chat-message': typeof ApiPublicChatMessageRoute
   '/api/public/chat-people': typeof ApiPublicChatPeopleRoute
+  '/api/public/chat-safety': typeof ApiPublicChatSafetyRoute
   '/api/public/chat-search': typeof ApiPublicChatSearchRoute
   '/api/public/chat-summary': typeof ApiPublicChatSummaryRoute
   '/api/public/chat-thread': typeof ApiPublicChatThreadRoute
@@ -2108,6 +2115,7 @@ export interface FileRoutesByTo {
   '/api/public/chat-media': typeof ApiPublicChatMediaRoute
   '/api/public/chat-message': typeof ApiPublicChatMessageRoute
   '/api/public/chat-people': typeof ApiPublicChatPeopleRoute
+  '/api/public/chat-safety': typeof ApiPublicChatSafetyRoute
   '/api/public/chat-search': typeof ApiPublicChatSearchRoute
   '/api/public/chat-summary': typeof ApiPublicChatSummaryRoute
   '/api/public/chat-thread': typeof ApiPublicChatThreadRoute
@@ -2384,6 +2392,7 @@ export interface FileRoutesById {
   '/api/public/chat-media': typeof ApiPublicChatMediaRoute
   '/api/public/chat-message': typeof ApiPublicChatMessageRoute
   '/api/public/chat-people': typeof ApiPublicChatPeopleRoute
+  '/api/public/chat-safety': typeof ApiPublicChatSafetyRoute
   '/api/public/chat-search': typeof ApiPublicChatSearchRoute
   '/api/public/chat-summary': typeof ApiPublicChatSummaryRoute
   '/api/public/chat-thread': typeof ApiPublicChatThreadRoute
@@ -2661,6 +2670,7 @@ export interface FileRouteTypes {
     | '/api/public/chat-media'
     | '/api/public/chat-message'
     | '/api/public/chat-people'
+    | '/api/public/chat-safety'
     | '/api/public/chat-search'
     | '/api/public/chat-summary'
     | '/api/public/chat-thread'
@@ -2936,6 +2946,7 @@ export interface FileRouteTypes {
     | '/api/public/chat-media'
     | '/api/public/chat-message'
     | '/api/public/chat-people'
+    | '/api/public/chat-safety'
     | '/api/public/chat-search'
     | '/api/public/chat-summary'
     | '/api/public/chat-thread'
@@ -3211,6 +3222,7 @@ export interface FileRouteTypes {
     | '/api/public/chat-media'
     | '/api/public/chat-message'
     | '/api/public/chat-people'
+    | '/api/public/chat-safety'
     | '/api/public/chat-search'
     | '/api/public/chat-summary'
     | '/api/public/chat-thread'
@@ -3487,6 +3499,7 @@ export interface RootRouteChildren {
   ApiPublicChatMediaRoute: typeof ApiPublicChatMediaRoute
   ApiPublicChatMessageRoute: typeof ApiPublicChatMessageRoute
   ApiPublicChatPeopleRoute: typeof ApiPublicChatPeopleRoute
+  ApiPublicChatSafetyRoute: typeof ApiPublicChatSafetyRoute
   ApiPublicChatSearchRoute: typeof ApiPublicChatSearchRoute
   ApiPublicChatSummaryRoute: typeof ApiPublicChatSummaryRoute
   ApiPublicChatThreadRoute: typeof ApiPublicChatThreadRoute
@@ -4636,6 +4649,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicChatPeopleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/chat-safety': {
+      id: '/api/public/chat-safety'
+      path: '/api/public/chat-safety'
+      fullPath: '/api/public/chat-safety'
+      preLoaderRoute: typeof ApiPublicChatSafetyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/chat-search': {
       id: '/api/public/chat-search'
       path: '/api/public/chat-search'
@@ -5722,6 +5742,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicChatMediaRoute: ApiPublicChatMediaRoute,
   ApiPublicChatMessageRoute: ApiPublicChatMessageRoute,
   ApiPublicChatPeopleRoute: ApiPublicChatPeopleRoute,
+  ApiPublicChatSafetyRoute: ApiPublicChatSafetyRoute,
   ApiPublicChatSearchRoute: ApiPublicChatSearchRoute,
   ApiPublicChatSummaryRoute: ApiPublicChatSummaryRoute,
   ApiPublicChatThreadRoute: ApiPublicChatThreadRoute,

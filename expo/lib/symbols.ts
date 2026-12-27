@@ -139,6 +139,7 @@ const material: Partial<Record<string, AndroidSymbol>> = {
   trophy: "emoji_events",
   "rosette": "military_tech",
   "hand.thumbsup": "thumb_up",
+  "hand.raised": "block",
   "hand.thumbsdown": "thumb_down",
   "face.smiling": "mood",
   "brain.head.profile": "psychology",

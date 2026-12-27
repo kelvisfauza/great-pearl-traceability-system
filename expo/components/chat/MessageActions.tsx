@@ -11,24 +11,44 @@ import type { ChatMessage } from "./MessageBubble";
 /** The reactions a message can be given; the server accepts these and no others. */
 export const REACTIONS = ["👍", "❤️", "😂", "😮", "😢", "🙏"] as const;
 
-/** What opens when a message is held: a reaction, reply, or delete for yourself or for everyone. */
+/** Why a message can be reported; the server accepts these and no others. */
+export const REPORT_REASONS = [
+  { key: "abusive", label: "Abusive or insulting" },
+  { key: "harassment", label: "Harassment or threats" },
+  { key: "inappropriate", label: "Inappropriate content" },
+  { key: "spam", label: "Spam or scam" },
+  { key: "other", label: "Something else" },
+] as const;
+export type ReportReason = (typeof REPORT_REASONS)[number]["key"];
+
+/** What opens when a message is held: a reaction, reply, delete, and for someone else's message, report it or block its sender. */
 export function MessageActions({
   message,
   onClose,
   onReact,
   onReply,
   onDelete,
+  onReport,
+  onBlock,
 }: {
   message: ChatMessage | null;
   onClose: () => void;
   onReact: (message: ChatMessage, emoji: string | null) => void;
   onReply: (message: ChatMessage) => void;
   onDelete: (message: ChatMessage, scope: "me" | "everyone") => void;
+  onReport: (message: ChatMessage, reason: ReportReason) => void;
+  onBlock: (message: ChatMessage) => void;
 }) {
   const insets = useSafeAreaInsets();
   // Deleting cannot be undone, so it is a second step that says who the message goes away for.
   const [deleting, setDeleting] = useState(false);
-  useEffect(() => setDeleting(false), [message?.id]);
+  // Reporting asks why; blocking says what it does before it happens.
+  const [step, setStep] = useState<"menu" | "report" | "block">("menu");
+  useEffect(() => {
+    setDeleting(false);
+    setStep("menu");
+  }, [message?.id]);
+  const theirs = !!message && !message.mine && !message.note && !!message.senderId;
   const mineNow = message?.reactions?.find((entry) => entry.mine)?.emoji ?? null;
   const said = message ? (message.attachment?.audio ? "Voice message" : message.attachment?.image ? "Photo" : message.attachment ? message.attachment.name : message.text) : "";
 
@@ -45,7 +65,24 @@ export function MessageActions({
               <Text numberOfLines={2} variant="caption" className="mb-item">
                 {message.mine ? "You" : message.sender}: {said}
               </Text>
-              {deleting ? (
+              {step === "report" && message ? (
+                <>
+                  <Text className="mb-stack font-body-semibold">Why are you reporting this message?</Text>
+                  {REPORT_REASONS.map((reason) => (
+                    <Row key={reason.key} label={reason.label} onPress={() => onReport(message, reason.key)} />
+                  ))}
+                  <Row label="Cancel" onPress={() => setStep("menu")} />
+                </>
+              ) : step === "block" && message ? (
+                <>
+                  <Text className="mb-stack font-body-semibold">Block {message.sender}?</Text>
+                  <Text variant="caption" className="mb-stack">
+                    Their messages leave your view in every chat, and you and they cannot call each other. They are not told. You can unblock them in the chat's details.
+                  </Text>
+                  <Row label={`Block ${message.sender}`} danger onPress={() => onBlock(message)} />
+                  <Row label="Cancel" onPress={() => setStep("menu")} />
+                </>
+              ) : deleting ? (
                 <>
                   <Text className="mb-stack font-body-semibold">Delete this message?</Text>
                   <Row label="Delete for me" detail="It stays for the others in this chat." danger onPress={() => onDelete(message, "me")} />
@@ -70,6 +107,8 @@ export function MessageActions({
                   </View>
                   <Row label="Reply" onPress={() => onReply(message)} />
                   <Row label="Delete" danger onPress={() => setDeleting(true)} />
+                  {theirs ? <Row label="Report message" detail="Send it to the administrators to review." danger onPress={() => setStep("report")} /> : null}
+                  {theirs ? <Row label={`Block ${message.sender}`} danger onPress={() => setStep("block")} /> : null}
                   <Row label="Cancel" onPress={onClose} />
                 </>
               )}

@@ -236,6 +236,25 @@ export function deleteProblem(message: { sender_id: string | null; systemLine: b
   return null;
 }
 
+// ---- Reporting and blocking ----
+
+export const REPORT_REASONS = ["abusive", "harassment", "inappropriate", "spam", "other"] as const;
+export type ReportReason = (typeof REPORT_REASONS)[number];
+export const REPORT_REASON_LABEL: Record<ReportReason, string> = {
+  abusive: "Abusive or insulting",
+  harassment: "Harassment or threats",
+  inappropriate: "Inappropriate content",
+  spam: "Spam or scam",
+  other: "Something else",
+};
+
+/** Why a message cannot be reported: only what someone else wrote can be. Null when it can. */
+export function reportProblem(message: { sender_id: string | null; systemLine: boolean }, me: string): string | null {
+  if (message.systemLine) return "A call line cannot be reported.";
+  if (message.sender_id === me) return "You cannot report your own message.";
+  return null;
+}
+
 /** The short line quoted above a reply. */
 export function replyPreview(type: string, content: string, fileName?: string | null, mime?: string | null): string {
   return messageText(type, content, fileName, mime).replace(/\s+/g, " ").trim().slice(0, 120);

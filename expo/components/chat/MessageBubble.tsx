@@ -120,8 +120,8 @@ export function MessageBubble({
       <View className={mine ? "items-end" : "items-start"}>
         <Pressable
           accessibilityLabel={`${mine ? "You" : message.sender}: ${said}`}
-          accessibilityHint={usable ? "Hold for reactions, reply and delete" : undefined}
-          accessibilityActions={usable ? [{ name: "reply", label: "Reply" }, { name: "more", label: "Reactions and delete" }] : []}
+          accessibilityHint={usable ? "Hold for reactions, reply, delete, report and block" : undefined}
+          accessibilityActions={usable ? [{ name: "reply", label: "Reply" }, { name: "more", label: "Reactions, delete, report and block" }] : []}
           onAccessibilityAction={(event) => (event.nativeEvent.actionName === "reply" ? onReply(message) : onActions(message))}
           onLongPress={hold}
           delayLongPress={320}
