@@ -394,3 +394,8 @@
 - [ ] First real use after publishing and a new app build: one reset, one new user, one applicant sign-in, one statement — not possible from here (no test sign-in; live accounts and money must not be used for testing).
 - [ ] Reviewing new staff details and approving password resets on the website (today both are done on the phone) — waits on Fauza asking for it.
 - [ ] The website's own "forgot password" still emails a reset link without administrator approval — waits on Fauza's choice.
+
+# Payment API for Yo (own server, 107.170.24.204)
+- [x] Yo confirmed the address is whitelisted (Fauza, 28 Dec 2026); commands for the first check written and saved in Files.
+- [ ] First real check: Fauza enters the Yo API details on the server and reads the balance (payouts off) — waits on her running it and sending the RESULT line.
+- [ ] Status lookup, then one small payout she chooses, then connecting the live system — each waits on her say-so.
