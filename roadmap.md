@@ -397,5 +397,6 @@
 
 # Payment API for Yo (own server, 107.170.24.204)
 - [x] Yo confirmed the address is whitelisted (Fauza, 28 Dec 2026); commands for the first check written and saved in Files.
-- [ ] First real check: Fauza enters the Yo API details on the server and reads the balance (payouts off) — waits on her running it and sending the RESULT line.
+- [x] First real check done 28 Dec 2026: Yo answered the balance read from the server; payouts still off.
+- [ ] One small payout and status check through the server (waits on Fauza's say-so), then connecting the live system (also her say-so).
 - [ ] Status lookup, then one small payout she chooses, then connecting the live system — each waits on her say-so.
