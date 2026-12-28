@@ -399,6 +399,7 @@
 - [x] Yo confirmed the address is whitelisted (Fauza, 28 Dec 2026); commands for the first check written and saved in Files.
 - [x] First real check done 28 Dec 2026: Yo answered the balance read from the server; payouts still off.
 - [x] Finance's Yo releases (approval requests and withdrawals) can go through the server; built and tested with practice answers, switched off.
-- [ ] Switch on: Fauza generates the signing key in the secure box and runs `yoconnect` on the server; then set YO_GATEWAY_ENABLED=true and watch one small payout she chooses.
+- [x] Switched on 28 Dec 2026: server CONNECTED and YO_GATEWAY_ENABLED=true.
+- [ ] Watch the first small Yo release Fauza chooses and confirm it went through the server (waits on her doing it).
 - [ ] Move the other Yo payout paths (provider/meal releases, part payments, budget) through the server once each keeps an unclear answer as uncertain.
 - [ ] Status lookup, then one small payout she chooses, then connecting the live system — each waits on her say-so.
