@@ -1,4 +1,5 @@
 import "./redact-logs.ts";
+import { gatewayPayout, yoGatewayConfig, type GatewayPayout } from "./yo-gateway.ts";
 /**
  * Yo Payments Uganda - Mobile Money Payout Helper
  * API Docs: https://paymentsapi1.yo.co.ug/ybs/task.php
@@ -12,6 +13,11 @@ interface YoPayoutParams {
   amount: number;
   narrative: string;   // Payment description/reason
   privateRef?: string; // Our own PrivateTransactionReference (used to poll status later)
+  /**
+   * Send through YEDA's own payment server when it is switched on. Only for callers that
+   * save privateRef before calling and treat a thrown error as "uncertain, never resend".
+   */
+  viaGateway?: boolean;
 }
 
 interface YoPayoutResult {
@@ -100,22 +106,7 @@ function parseYoResponse(xml: string): YoPayoutResult {
   }
 
   const rawMsg = statusMsgMatch?.[1]?.trim() || `Yo Payments returned status: ${status}`;
-  // Detect insufficient float / unfunded Yo Payments account and normalize the
-  // user-facing message so the UI can surface a clear "Account not funded" error.
-  const lower = rawMsg.toLowerCase();
-  const isUnfunded =
-    lower.includes("insufficient") ||
-    lower.includes("not enough") ||
-    lower.includes("balance") ||
-    lower.includes("no funds") ||
-    lower.includes("unfunded") ||
-    lower.includes("float") ||
-    lower.includes("low funds") ||
-    statusCode === "1217" || // Yo: insufficient funds on payment account
-    statusCode === "10403" ||
-    statusCode === "-13"; // Yo: payment account balance too low
-
-  if (isUnfunded) {
+  if (isUnfundedYo(rawMsg, statusCode)) {
     return {
       success: false,
       errorMessage: "Company mobile money disbursement account has insufficient float",
@@ -132,10 +123,71 @@ function parseYoResponse(xml: string): YoPayoutResult {
   };
 }
 
+// Detect insufficient float / unfunded Yo Payments account so the UI can surface a
+// clear "Account not funded" error.
+function isUnfundedYo(message: string, statusCode?: string | null): boolean {
+  const lower = message.toLowerCase();
+  return lower.includes("insufficient") ||
+    lower.includes("not enough") ||
+    lower.includes("balance") ||
+    lower.includes("no funds") ||
+    lower.includes("unfunded") ||
+    lower.includes("float") ||
+    lower.includes("low funds") ||
+    statusCode === "1217" || // Yo: insufficient funds on payment account
+    statusCode === "10403" ||
+    statusCode === "-13"; // Yo: payment account balance too low
+}
+
+const UNFUNDED_MESSAGE = "Company mobile money disbursement account has insufficient float";
+
+/** The payment server accepts only plain single-line text of 3 to 160 characters. */
+export function gatewayNarrative(text: string): string {
+  const plain = text.replace(/[^\P{C}]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 160).trim();
+  return plain.length >= 3 ? plain : "Payment";
+}
+
+/**
+ * Turns the payment server's answer into the shape direct Yo calls return.
+ * An uncertain outcome is thrown, never returned as a failure: Yo may have the request,
+ * so the caller must keep the money secured and reconcile by reference.
+ */
+export function gatewayResultToYo(r: GatewayPayout, reference: string): YoPayoutResult {
+  if (r.outcome === "succeeded") return { success: true, transactionRef: r.transactionRef || undefined, statusMessage: r.statusMessage || "Transaction accepted" };
+  if (r.outcome === "pending") {
+    if (r.reason === "provider_awaiting_authorization" || r.statusCode === "-22") {
+      return { success: false, transactionRef: r.transactionRef || undefined, statusMessage: `StatusCode:-22 ${r.statusMessage || "Pending authorization"}` };
+    }
+    return { success: true, transactionRef: r.transactionRef || undefined, statusMessage: r.statusMessage || "Transaction accepted" };
+  }
+  if (r.outcome === "failed") {
+    const message = r.statusMessage || (r.reason.startsWith("gateway_refused_")
+      ? `The payment server refused this request before asking Yo (${r.reason.replace("gateway_refused_", "")})`
+      : r.reason === "not_sent_connection_not_made" ? "The payment server could not reach Yo; nothing was sent" : `Yo Payments rejected the transfer (${r.reason || "no reason given"})`);
+    if (r.statusMessage && isUnfundedYo(r.statusMessage, r.statusCode)) return { success: false, errorMessage: UNFUNDED_MESSAGE, statusMessage: UNFUNDED_MESSAGE };
+    return { success: false, errorMessage: message, statusMessage: r.statusMessage || undefined };
+  }
+  throw new Error(`payment server outcome unknown (${r.reason || "no reason"}) for reference ${reference}`);
+}
+
 /**
  * Send money to a mobile money account via Yo Payments
  */
 export async function yoPayout(params: YoPayoutParams): Promise<YoPayoutResult> {
+  const gateway = params.viaGateway && params.privateRef && Number.isInteger(params.amount) ? yoGatewayConfig((n) => Deno.env.get(n)) : null;
+  if (gateway) {
+    console.log(`[Yo Payments] Sending UGX ${params.amount} through the payment server, reference ${params.privateRef}`);
+    const sent = await gatewayPayout(gateway, {
+      reference: params.privateRef!,
+      phone: params.phone,
+      amount: params.amount,
+      narrative: gatewayNarrative(params.narrative),
+      providerCode: getProviderCode(params.phone),
+    });
+    console.log(`[Yo Payments] Payment server answered ${sent.outcome} (${sent.reason}) for ${params.privateRef}`);
+    return gatewayResultToYo(sent, params.privateRef!);
+  }
+
   const username = Deno.env.get("YO_API_USERNAME");
   const password = Deno.env.get("YO_API_PASSWORD");
 
