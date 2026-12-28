@@ -401,10 +401,10 @@
 - [x] Finance's Yo releases (approval requests and withdrawals) can go through the server; built and tested with practice answers, switched off.
 - [x] Switched on 28 Dec 2026: server CONNECTED and YO_GATEWAY_ENABLED=true.
 - [x] First release through the server reached Yo (28 Dec 2026); Yo refused it for low Airtel balance, nothing deducted.
-- [x] First successful Yo payout through the server: UGX 20,000 to the number ending 681 at 19:10 UTC 28 Dec 2026 (operation completed; Yo balance fell by 21,790).
+- [x] First successful Yo payout through the server: UGX 20,000 to the number ending 681 at 19:10 UTC 28 Dec 2026 (operation AWO-21a299f3 recorded completed; NOT confirmed on Yo: Yo still reported MTN money 207,956 / total 474,966 at 20:05 and 20:43 UTC, unchanged. The 21,790 fall was the system's own pool figure. Waits on Fauza saying whether 0778 536 681 received it.)
 - [x] All Yo payout paths (web, phone, USSD advance and refund) go through the server; unclear answers are kept and alerted, never refunded or resent (28 Dec 2026).
 - [x] Airtime and collection prompts added to the server and the live side, tested with practice answers only (28 Dec 2026); live side keeps the direct call until the server is updated.
-- [ ] Server update for airtime and collections: Fauza pastes yo-airtime-update-commands.txt in the DigitalOcean console and types youpdate, then sends the RESULT line — waits on her.
+- [x] Server update for airtime and collections ran 28 Dec 2026 ~20:43 UTC: RESULT UPDATED; both new routes answer 401 from outside.
 - [ ] After the update: resend the December airtime batch and confirm one airtime and one collection really go through — waits on her.
 - [ ] Instant withdrawals at or above the GosentePay routing amount still call Yo directly and will be refused for the address — waits on Fauza's go-ahead to move them.
 - [ ] USSD menu callback address with the new code — waits on Yo support.
