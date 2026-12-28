@@ -1,5 +1,5 @@
 import { assertEquals, assertRejects } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { gatewayNarrative, gatewayResultToYo, yoPayout } from "./yo-payments.ts";
+import { gatewayNarrative, gatewayResultToYo, yoCollect, yoPayout, yoSendAirtime } from "./yo-payments.ts";
 
 const blank = { duplicate: false, transactionRef: null, statusCode: null, statusMessage: null };
 const ON = { YO_GATEWAY_ENABLED: "true", YO_GATEWAY_URL: "https://gateway.invalid", YO_GATEWAY_KEY_ID: "prod-test", YO_GATEWAY_HMAC_SECRET: "x".repeat(40), YO_API_USERNAME: "u", YO_API_PASSWORD: "p" };
@@ -81,4 +81,85 @@ Deno.test("a local number is sent to the payment server as a 256 number", async 
     assertEquals(JSON.parse(body).msisdn, "256770000000");
   });
   globalThis.fetch = realFetch;
+});
+
+const OFF = { ...ON, YO_GATEWAY_ENABLED: "false" };
+const saved = (state: string, extra: Record<string, unknown> = {}) => json(200, { state, state_reason: "practice", duplicate: false, provider: { transaction_reference: "YO-1", status_code: null, status_message: null }, ...extra });
+
+Deno.test("airtime goes to the payment server's airtime operation with a fresh reference each attempt", async () => {
+  const seen: string[] = [];
+  const realFetch = globalThis.fetch;
+  await withEnv(ON, () => saved("succeeded"), async (urls) => {
+    const inner = globalThis.fetch;
+    globalThis.fetch = (async (input: any, init: any) => { seen.push(String(init?.body ?? "")); return await inner(input, init); }) as typeof fetch;
+    const a = await yoSendAirtime({ phone: "0770000000", amount: 10000, narrative: "2026-12 Airtime - Synthetic" });
+    const b = await yoSendAirtime({ phone: "0770000000", amount: 10000, narrative: "2026-12 Airtime - Synthetic" });
+    assertEquals([a.success, b.success], [true, true]);
+    assertEquals(urls, ["https://gateway.invalid/v1/yo/airtime", "https://gateway.invalid/v1/yo/airtime"]);
+    const [first, second] = seen.map((s) => JSON.parse(s));
+    assertEquals(first.msisdn, "256770000000");
+    assertEquals(/^AIR-\d+-[0-9A-F]{8}$/.test(first.reference), true);
+    assertEquals(first.reference === second.reference, false);
+  });
+  globalThis.fetch = realFetch;
+});
+
+Deno.test("airtime with a lost answer is kept like awaiting authorisation, never as a failure to send again", async () => {
+  await withEnv(ON, (url) => url.includes("/rest/v1/") ? json(201, {}) : json(500, { error: "internal_error" }), async () => {
+    const r = await yoSendAirtime({ phone: "256770000000", amount: 10000, narrative: "Synthetic airtime" });
+    assertEquals([r.success, r.uncertain, (r.statusMessage || "").includes("-22")], [false, true, true]);
+  });
+});
+
+Deno.test("airtime the payment server has switched off is a plain failure", async () => {
+  await withEnv(ON, () => json(503, { error: "airtime_disabled" }), async (urls) => {
+    const r = await yoSendAirtime({ phone: "256770000000", amount: 10000, narrative: "Synthetic airtime" });
+    assertEquals([r.success, r.uncertain ?? false, (r.statusMessage || "").includes("-22")], [false, false, false]);
+    assertEquals(/before asking Yo/.test(r.errorMessage || ""), true);
+    assertEquals(urls.length, 1);
+  });
+});
+
+Deno.test("a payment server without the new operations yet leaves airtime and collections on the direct call", async () => {
+  const direct = "<AutoCreate><Response><Status>ERROR</Status><StatusCode>-21</StatusCode><StatusMessage>Your IP address is not permitted</StatusMessage></Response></AutoCreate>";
+  await withEnv(ON, (url) => url.startsWith("https://gateway.invalid") ? new Response("", { status: 404 }) : new Response(direct), async (urls) => {
+    const a = await yoSendAirtime({ phone: "256770000000", amount: 10000, narrative: "Synthetic airtime" });
+    const c = await yoCollect({ reference: "POOLDEP-1700000000000-AB12", phone: "256770000000", amount: 5000, narrative: "Treasury pool deposit" });
+    assertEquals([a.success, c.started, c.errorMessage], [false, false, "Your IP address is not permitted"]);
+    assertEquals(urls, ["https://gateway.invalid/v1/yo/airtime", "https://paymentsapi1.yo.co.ug/ybs/task.php", "https://gateway.invalid/v1/yo/collections", "https://paymentsapi1.yo.co.ug/ybs/task.php"]);
+  });
+});
+
+Deno.test("airtime keeps the direct call while the payment server is switched off", async () => {
+  await withEnv(OFF, () => new Response("<AutoCreate><Response><Status>OK</Status><StatusCode>0</StatusCode><TransactionReference>T9</TransactionReference></Response></AutoCreate>"), async (urls) => {
+    await yoSendAirtime({ phone: "256770000000", amount: 10000, narrative: "Synthetic airtime" });
+    assertEquals(urls, ["https://paymentsapi1.yo.co.ug/ybs/task.php"]);
+  });
+});
+
+Deno.test("a collection prompt goes through the payment server and reports started, refused or unclear", async () => {
+  const ask = () => yoCollect({ reference: "MILL-1700000000000-ABC123", phone: "0770000000", amount: 20000, narrative: "Milling payment from Synthetic", providerReferenceText: "Milling UGX 20,000", notifyUrl: "https://x.invalid/functions/v1/cb?secret=s", failureUrl: "https://x.invalid/functions/v1/cb?secret=s" });
+  await withEnv(ON, () => saved("pending"), async (urls) => {
+    assertEquals(await ask(), { started: true, transactionRef: "YO-1", statusCode: undefined });
+    assertEquals(urls, ["https://gateway.invalid/v1/yo/collections"]);
+  });
+  await withEnv(ON, () => saved("failed", { provider: { transaction_reference: null, status_code: "-21", status_message: "Not permitted" } }), async () => {
+    assertEquals(await ask(), { started: false, statusCode: "-21", errorMessage: "Not permitted" });
+  });
+  await withEnv(ON, () => json(422, { error: "notify_url_not_allowed" }), async () => {
+    const r = await ask();
+    assertEquals([r.started, /notify_url_not_allowed/.test(r.errorMessage || "")], [false, true]);
+  });
+  await withEnv(ON, (url) => url.includes("/rest/v1/") ? json(201, {}) : json(502, {}), async () => {
+    const r = await ask();
+    assertEquals([r.started, r.uncertain], [true, true]);
+  });
+});
+
+Deno.test("a collection keeps the direct call while the payment server is switched off", async () => {
+  await withEnv(OFF, () => new Response("<AutoCreate><Response><Status>ERROR</Status><StatusCode>-21</StatusCode><StatusMessage>Your IP address is not permitted</StatusMessage></Response></AutoCreate>"), async (urls) => {
+    const r = await yoCollect({ reference: "POOLDEP-1700000000000-AB12", phone: "256770000000", amount: 5000, narrative: "Treasury pool deposit" });
+    assertEquals(urls, ["https://paymentsapi1.yo.co.ug/ybs/task.php"]);
+    assertEquals([r.started, r.errorMessage], [false, "Your IP address is not permitted"]);
+  });
 });

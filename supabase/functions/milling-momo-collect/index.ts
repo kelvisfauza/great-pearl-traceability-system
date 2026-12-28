@@ -3,7 +3,7 @@ import { requireMilling } from "../_shared/milling-access.ts";
 import { validateCollection } from './collection-rules.ts';
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
-import { normalizePhone } from "../_shared/yo-payments.ts";
+import { normalizePhone, yoCollect } from "../_shared/yo-payments.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -32,13 +32,6 @@ serve(async (req) => {
   if (__caller instanceof Response) return __caller;
 
   try {
-    const username = Deno.env.get("YO_API_USERNAME");
-    const password = Deno.env.get("YO_API_PASSWORD");
-
-    if (!username || !password) {
-      throw new Error("Yo Payments API credentials not configured");
-    }
-
     const body = await req.json();
     const { phone, amount, customer_id } = body;
     const db = createClient(Deno.env.get('SUPABASE_URL') || '',Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '');
@@ -116,44 +109,12 @@ serve(async (req) => {
       ? `Bulk Milling UGX ${numAmount.toLocaleString()}`
       : `Milling UGX ${numAmount.toLocaleString()}`;
 
-    // Build XML for acdepositfunds (collect money FROM customer's mobile money)
-    const xmlBody = `<?xml version="1.0" encoding="UTF-8"?>
-<AutoCreate>
-  <Request>
-    <APIUsername>${username}</APIUsername>
-    <APIPassword>${password}</APIPassword>
-    <Method>acdepositfunds</Method>
-    <NonBlocking>TRUE</NonBlocking>
-    <Amount>${numAmount}</Amount>
-    <Account>${cleanPhone}</Account>
-    <AccountProviderCode>${getProviderCode(cleanPhone)}</AccountProviderCode>
-    <Narrative>${escapeXml(narrative)}</Narrative>
-    <ExternalReference>${escapeXml(ref)}</ExternalReference>
-    <ProviderReferenceText>${escapeXml(providerRefText)}</ProviderReferenceText>
-    <InstantNotificationUrl>${escapeXml(callbackUrl)}</InstantNotificationUrl>
-    <FailureNotificationUrl>${escapeXml(callbackUrl)}</FailureNotificationUrl>
-  </Request>
-</AutoCreate>`;
+    // Ask the customer to approve the payment (through the payment server when it is switched on)
+    const collected = await yoCollect({ reference: ref, phone: cleanPhone, amount: numAmount, narrative, providerReferenceText: providerRefText, notifyUrl: callbackUrl, failureUrl: callbackUrl });
+    console.log(`[Milling MoMo] Collection ${ref}: started=${collected.started}${collected.uncertain ? " (answer not confirmed)" : ""}`);
+    const txRefMatch = collected.transactionRef ? [collected.transactionRef, collected.transactionRef] : null;
 
-    console.log('Operation recorded; private details omitted');
-
-    const response = await fetch(YO_API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/xml", "Content-Transfer-Encoding": "text" },
-      body: xmlBody,
-    });
-
-    const responseText = await response.text();
-    console.log(`[Milling MoMo] HTTP ${response.status}, Response: ${responseText}`);
-
-    const statusMatch = responseText.match(/<Status>(.*?)<\/Status>/);
-    const status = statusMatch?.[1]?.trim();
-    const statusCodeMatch = responseText.match(/<StatusCode>(.*?)<\/StatusCode>/);
-    const statusCode = statusCodeMatch?.[1]?.trim();
-    const txRefMatch = responseText.match(/<TransactionReference>(.*?)<\/TransactionReference>/);
-    const statusMsgMatch = responseText.match(/<StatusMessage>(.*?)<\/StatusMessage>/);
-
-    if (status === "OK" || statusCode === "-22") {
+    if (collected.started) {
       // Store pending transaction in milling_momo_transactions
       const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
       const supabaseClient = createClient(supabaseUrl, supabaseServiceKey);
@@ -189,7 +150,7 @@ serve(async (req) => {
         { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     } else {
-      const errorMsg = statusMsgMatch?.[1]?.trim() || `Yo Payments returned status: ${status}`;
+      const errorMsg = collected.errorMessage || "Yo Payments rejected the request";
       console.error(`[Milling MoMo] Failed: ${errorMsg}`);
       return new Response(
         JSON.stringify({ status: "error", message: errorMsg }),

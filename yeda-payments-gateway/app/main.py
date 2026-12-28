@@ -1,4 +1,4 @@
-"""YEDA Payments Gateway: three fixed Yo operations behind signed requests. Not a proxy."""
+"""YEDA Payments Gateway: five fixed Yo operations behind signed requests. Not a proxy."""
 from __future__ import annotations
 
 import hashlib
@@ -18,7 +18,7 @@ from pydantic import BaseModel, ValidationError
 
 from . import auth
 from .config import Settings, load_settings
-from .models import REFERENCE_PATTERN, PayoutRequest, StatusRequest
+from .models import REFERENCE_PATTERN, AirtimeRequest, CollectionRequest, PayoutRequest, StatusRequest
 from .ratelimit import RateLimiter
 from .redact import audit, mask_msisdn, scrub_text
 from .store import Store
@@ -28,7 +28,9 @@ from .yo_client import (
     YoParseError,
     YoResponse,
     YoUncertain,
+    build_airtime_xml,
     build_balance_xml,
+    build_collection_xml,
     build_payout_xml,
     build_status_xml,
     classify_payout,
@@ -149,27 +151,58 @@ def create_app(settings: Settings, transport: httpx.BaseTransport | None = None,
         except (ValueError, RecursionError):
             raise ApiError(422, "invalid_request", fields=["body"]) from None
 
-    def fingerprint(data: PayoutRequest) -> str:
-        text = "|".join([data.reference, str(data.amount), data.msisdn, data.narrative, data.account_provider_code or ""])
-        return hmac.new(settings.fingerprint_secret.encode(), text.encode(), hashlib.sha256).hexdigest()
+    def fingerprint(kind: str, data: Any) -> str:
+        parts = [data.reference, str(data.amount), data.msisdn, data.narrative, getattr(data, "account_provider_code", None) or ""]
+        if kind != "payout":  # payouts keep their original fingerprint so saved records still match
+            parts = [kind, *parts, getattr(data, "provider_reference_text", None) or "", getattr(data, "notify_url", None) or "", getattr(data, "failure_url", None) or ""]
+        return hmac.new(settings.fingerprint_secret.encode(), "|".join(parts).encode(), hashlib.sha256).hexdigest()
 
-    def do_payout(data: PayoutRequest, key_id: str, rid: str) -> dict[str, Any]:
-        if not settings.payouts_enabled:
-            audit("payout_refused", request_id=rid, reference=data.reference, reason="payouts_disabled")
-            raise ApiError(503, "payouts_disabled")
-        assert settings.max_payout_ugx is not None
-        if not settings.min_payout_ugx <= data.amount <= settings.max_payout_ugx:
+    def notify_url_allowed(url: str | None) -> bool:
+        """Callback addresses may only point at the live system's own functions, never anywhere else."""
+        return url is None or any(url.startswith(prefix) for prefix in settings.notify_url_prefixes)
+
+    def guard(kind: str, data: Any, rid: str) -> None:
+        def refuse(reason: str) -> None:
+            audit("payout_refused", request_id=rid, kind=kind, reference=data.reference, reason=reason)
+            raise ApiError(503, reason)
+
+        if kind == "collection":
+            if not settings.collections_enabled:
+                refuse("collections_disabled")
+            top = settings.max_collection_ugx
+        else:
+            if not settings.payouts_enabled:
+                refuse("payouts_disabled")
+            if kind == "airtime" and not settings.airtime_enabled:
+                refuse("airtime_disabled")
+            assert settings.max_payout_ugx is not None
+            top = settings.max_payout_ugx if kind == "payout" else min(settings.max_airtime_ugx, settings.max_payout_ugx)
+        if not settings.min_payout_ugx <= data.amount <= top:
             raise ApiError(422, "amount_out_of_bounds")
-        if data.account_provider_code and data.account_provider_code not in settings.yo_account_provider_codes:
+        code = getattr(data, "account_provider_code", None)
+        if code and code not in settings.yo_account_provider_codes:
             raise ApiError(422, "provider_code_not_allowed")
+        if kind == "collection" and not (notify_url_allowed(data.notify_url) and notify_url_allowed(data.failure_url)):
+            raise ApiError(422, "notify_url_not_allowed")
+
+    def request_xml(kind: str, data: Any) -> str:
+        if kind == "airtime":
+            return build_airtime_xml(settings, data.reference, data.amount, data.msisdn, data.narrative)
+        if kind == "collection":
+            return build_collection_xml(settings, data.reference, data.amount, data.msisdn, data.narrative, data.account_provider_code, data.provider_reference_text, data.notify_url, data.failure_url)
+        return build_payout_xml(settings, data.reference, data.amount, data.msisdn, data.narrative, data.account_provider_code)
+
+    def do_payout(data: Any, key_id: str, rid: str, kind: str = "payout") -> dict[str, Any]:
+        """One saved record and one Yo request per reference, for a payout, airtime or a collection prompt."""
+        guard(kind, data, rid)
         masked = mask_msisdn(data.msisdn)
         try:
-            record, created = store.claim(data.reference, fingerprint(data), data.amount, masked, key_id)
+            record, created = store.claim(data.reference, fingerprint(kind, data), data.amount, masked, key_id)
         except Exception as exc:  # no durable record means no provider call
             audit("payout_refused", request_id=rid, reference=data.reference, reason="store_unavailable", kind=type(exc).__name__)
             raise ApiError(503, "store_unavailable") from None
         if not created:
-            if not hmac.compare_digest(record["fingerprint"], fingerprint(data)):
+            if not hmac.compare_digest(record["fingerprint"], fingerprint(kind, data)):
                 store.note(data.reference, "reference_conflict", {"key_id": key_id})
                 audit("payout_conflict", request_id=rid, reference=data.reference)
                 raise ApiError(409, "reference_conflict")
@@ -179,8 +212,7 @@ def create_app(settings: Settings, transport: httpx.BaseTransport | None = None,
         provider: dict[str, Any] = {}
         started = clock()
         try:
-            xml = build_payout_xml(settings, data.reference, data.amount, data.msisdn, data.narrative, data.account_provider_code)
-            resp = parse_response(client.post(xml))
+            resp = parse_response(client.post(request_xml(kind, data)))
             state, reason = classify_payout(resp)
             provider = _provider_fields(resp)
         except YoNotSent:
@@ -201,6 +233,7 @@ def create_app(settings: Settings, transport: httpx.BaseTransport | None = None,
         audit(
             "payout_outcome",
             request_id=rid,
+            kind=kind,
             reference=data.reference,
             amount=data.amount,
             msisdn_masked=masked,
@@ -266,6 +299,18 @@ def create_app(settings: Settings, transport: httpx.BaseTransport | None = None,
         key_id, body = await enter(request, "payout", settings.rate_payout_per_min, True)
         data = parse(PayoutRequest, body)
         return reply(await run_in_threadpool(do_payout, data, key_id, request.state.rid), 200, request.state.rid)
+
+    @app.post("/v1/yo/airtime")
+    async def airtime(request: Request) -> JSONResponse:
+        key_id, body = await enter(request, "airtime", settings.rate_payout_per_min, True)
+        data = parse(AirtimeRequest, body)
+        return reply(await run_in_threadpool(do_payout, data, key_id, request.state.rid, "airtime"), 200, request.state.rid)
+
+    @app.post("/v1/yo/collections")
+    async def collections(request: Request) -> JSONResponse:
+        key_id, body = await enter(request, "collection", settings.rate_payout_per_min, True)
+        data = parse(CollectionRequest, body)
+        return reply(await run_in_threadpool(do_payout, data, key_id, request.state.rid, "collection"), 200, request.state.rid)
 
     @app.get("/v1/yo/payouts/{reference}")
     async def payout_record(reference: str, request: Request) -> JSONResponse:

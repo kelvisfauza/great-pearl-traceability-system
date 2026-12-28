@@ -403,5 +403,9 @@
 - [x] First release through the server reached Yo (28 Dec 2026); Yo refused it for low Airtel balance, nothing deducted.
 - [ ] Confirm one successful Yo payout through the server (waits on Yo having money in the right wallet and Fauza releasing one).
 - [x] All Yo payout paths (web, phone, USSD advance and refund) go through the server; unclear answers are kept and alerted, never refunded or resent (28 Dec 2026).
-- [ ] Airtime, deposits/collections (incl. USSD collections), status and balance reads still call Yo directly: the server does not offer them yet (needs Fauza's go-ahead to extend the server).
+- [x] Airtime and collection prompts added to the server and the live side, tested with practice answers only (28 Dec 2026); live side keeps the direct call until the server is updated.
+- [ ] Server update for airtime and collections: Fauza pastes yo-airtime-update-commands.txt in the DigitalOcean console and types youpdate, then sends the RESULT line — waits on her.
+- [ ] After the update: resend the December airtime batch and confirm one airtime and one collection really go through — waits on her.
+- [ ] Instant withdrawals at or above the GosentePay routing amount still call Yo directly and will be refused for the address — waits on Fauza's go-ahead to move them.
+- [ ] USSD menu callback address with the new code — waits on Yo support.
 - [ ] Status lookup, then one small payout she chooses, then connecting the live system — each waits on her say-so.

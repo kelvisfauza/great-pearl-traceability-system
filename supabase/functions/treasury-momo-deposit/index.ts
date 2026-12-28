@@ -3,7 +3,7 @@ import { withIpnSecret } from "../_shared/ipn-auth.ts";
 // number, via Yo Payments or GosentePay. The pool is credited only after the
 // provider confirms the payment (action "status").
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
-import { normalizePhone } from "../_shared/yo-payments.ts";
+import { normalizePhone, yoCollect } from "../_shared/yo-payments.ts";
 import { gosenteDeposit, gosenteStatus, interpretGosenteTxStatus, isGosenteSuccess } from "../_shared/gosentepay.ts";
 
 const corsHeaders = {
@@ -99,10 +99,10 @@ Deno.serve(async (req) => {
 
     let started = false; let providerRef: string | null = null; let errMsg = "";
     if (provider === "yo") {
-      const x = await yoCall(`<Method>acdepositfunds</Method><NonBlocking>TRUE</NonBlocking><Amount>${amount}</Amount><Account>${phone}</Account><AccountProviderCode>${providerCode(phone)}</AccountProviderCode><Narrative>${esc(`Treasury pool deposit ${reference}`)}</Narrative><ExternalReference>${esc(reference)}</ExternalReference><PrivateTransactionReference>${esc(reference)}</PrivateTransactionReference><ProviderReferenceText>${esc(`Pool deposit UGX ${amount}`)}</ProviderReferenceText>`);
-      started = tag(x, "Status") === "OK" || tag(x, "StatusCode") === "-22" || tag(x, "StatusCode") === "1";
-      providerRef = tag(x, "TransactionReference") || null;
-      errMsg = tag(x, "StatusMessage") || tag(x, "ErrorMessage") || "Yo Payments rejected the request";
+      const c = await yoCollect({ reference, phone, amount, narrative: `Treasury pool deposit ${reference}`, providerReferenceText: `Pool deposit UGX ${amount}` });
+      started = c.started;
+      providerRef = c.transactionRef || null;
+      errMsg = c.errorMessage || "Yo Payments rejected the request";
     } else {
       const r = await gosenteDeposit({ phone, amount, email, ref: reference, callback: await withIpnSecret(`${url}/functions/v1/gosentepay-callback`) });
       started = isGosenteSuccess(r.status, r.body);

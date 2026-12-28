@@ -85,6 +85,8 @@ class MockYo:
             )
         if method == "acwithdrawfunds":
             return self._payout(fields)
+        if method in {"acsendairtimemobile", "acdepositfunds"}:
+            return self._payout(fields)
         return "xml", _error(-9999, "Invalid XML or unsupported method")
 
     def _payout(self, fields: dict[str, str]) -> tuple[str, str]:

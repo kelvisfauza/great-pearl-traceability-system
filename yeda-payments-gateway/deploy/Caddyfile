@@ -21,7 +21,7 @@
 	}
 
 	@allowed {
-		path /healthz /v1/yo/payouts /v1/yo/payouts/* /v1/yo/status /v1/yo/balance
+		path /healthz /v1/yo/airtime /v1/yo/collections /v1/yo/payouts /v1/yo/payouts/* /v1/yo/status /v1/yo/balance
 	}
 	handle @allowed {
 		reverse_proxy {$GATEWAY_UPSTREAM:127.0.0.1:8000} {

@@ -2,7 +2,7 @@
 
 A small, standalone FastAPI service that YEDA owns and runs on its own server with one
 fixed public IPv4 address, so Yo! Payments can allowlist that address. It forwards exactly
-three Yo operations and nothing else.
+five Yo operations (payout, airtime, collection prompt, status lookup, balance) and nothing else.
 
 **Status: sandbox build for review. Not deployed. Not connected to the live system.**
 No server was provisioned, no real credential exists anywhere in this folder, no request

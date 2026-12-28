@@ -39,3 +39,4 @@
 - Call texts use the incoming_call and missed_call types through send-sms (YoolaSMS route, exempt from the repeat check because each call is a new event); the wording and when one is sent are decided in src/lib/staffChat.ts.
 
 - Every yoPayout() caller passes a privateRef saved or derived per attempt, so payouts go through the YEDA payment server when it is switched on (airtime, collections, status and balance reads stay direct). An unclear answer raises one payout_uncertain treasury alert and is either thrown (unclear: "throw", for callers with their own uncertain state) or returned as StatusCode:-22, which callers must keep without refunding or resending.
+- Airtime (yoSendAirtime) and collection prompts (yoCollect) go through the payment server like payouts, with a new reference per airtime attempt; only its "not offered yet" answer falls back to the direct Yo call, since Yo was never asked. An unclear answer is kept as pending, never resent.

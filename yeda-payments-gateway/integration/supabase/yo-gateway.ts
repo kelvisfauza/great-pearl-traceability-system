@@ -83,10 +83,36 @@ const NOT_SENT_STATUS = new Set([401, 413, 415, 422, 429]);
  * Never call it again with a new reference because of an "uncertain" result.
  */
 export async function gatewayPayout(cfg: GatewayConfig, p: { reference: string; phone: string; amount: number; narrative: string; providerCode?: string }): Promise<GatewayPayout> {
+  return send(cfg, "/v1/yo/payouts", { reference: p.reference, amount: p.amount, msisdn: p.phone, narrative: p.narrative, ...(p.providerCode ? { account_provider_code: p.providerCode } : {}) }, false);
+}
+
+/** Sends airtime to one phone. Same rules as a payout: one reference, one request, never resent when uncertain. */
+export async function gatewayAirtime(cfg: GatewayConfig, p: { reference: string; phone: string; amount: number; narrative: string }): Promise<GatewayPayout> {
+  return send(cfg, "/v1/yo/airtime", { reference: p.reference, amount: p.amount, msisdn: p.phone, narrative: p.narrative }, true);
+}
+
+/**
+ * Sends a payment prompt to a payer's phone. "pending" is the normal answer; the final result
+ * arrives at notifyUrl / failureUrl or through a status lookup on the same reference.
+ */
+export async function gatewayCollection(cfg: GatewayConfig, p: { reference: string; phone: string; amount: number; narrative: string; providerCode?: string; providerReferenceText?: string; notifyUrl?: string; failureUrl?: string }): Promise<GatewayPayout> {
+  return send(cfg, "/v1/yo/collections", {
+    reference: p.reference, amount: p.amount, msisdn: p.phone, narrative: p.narrative,
+    ...(p.providerCode ? { account_provider_code: p.providerCode } : {}),
+    ...(p.providerReferenceText ? { provider_reference_text: p.providerReferenceText } : {}),
+    ...(p.notifyUrl ? { notify_url: p.notifyUrl } : {}),
+    ...(p.failureUrl ? { failure_url: p.failureUrl } : {}),
+  }, true);
+}
+
+const SWITCHED_OFF = new Set(["payouts_disabled", "airtime_disabled", "collections_disabled", "store_unavailable"]);
+
+/** newRoute: a 404 or 405 means the payment server does not offer this operation yet, so Yo was never asked. */
+async function send(cfg: GatewayConfig, path: string, payload: unknown, newRoute: boolean): Promise<GatewayPayout> {
   const blank = { duplicate: false, transactionRef: null, statusCode: null, statusMessage: null };
   let res: { status: number; json: any };
   try {
-    res = await call(cfg, "POST", "/v1/yo/payouts", { reference: p.reference, amount: p.amount, msisdn: p.phone, narrative: p.narrative, ...(p.providerCode ? { account_provider_code: p.providerCode } : {}) }, 150_000);
+    res = await call(cfg, "POST", path, payload, 150_000);
   } catch {
     return { ...blank, outcome: "uncertain", reason: "gateway_unreachable_or_timed_out" };
   }
@@ -102,8 +128,11 @@ export async function gatewayPayout(cfg: GatewayConfig, p: { reference: string; 
       statusMessage: res.json.provider?.status_message ?? null,
     };
   }
-  if (NOT_SENT_STATUS.has(res.status) || (res.status === 503 && (res.json?.error === "payouts_disabled" || res.json?.error === "store_unavailable"))) {
+  if (NOT_SENT_STATUS.has(res.status) || (res.status === 503 && SWITCHED_OFF.has(res.json?.error))) {
     return { ...blank, outcome: "failed", reason: `gateway_refused_${res.json?.error ?? res.status}` };
+  }
+  if (newRoute && (res.status === 404 || res.status === 405)) {
+    return { ...blank, outcome: "failed", reason: "gateway_refused_not_offered_yet" };
   }
   return { ...blank, outcome: "uncertain", reason: `gateway_http_${res.status}` };
 }

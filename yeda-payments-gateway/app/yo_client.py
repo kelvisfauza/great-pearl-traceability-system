@@ -1,4 +1,4 @@
-"""The only place that talks to Yo! Payments: three fixed XML requests, nothing else.
+"""The only place that talks to Yo! Payments: five fixed XML requests, nothing else.
 
 Field names follow Yo's API Specification (general formats 3.2-3.5, status codes 10)
 and Yo's own published client library. See docs/YO_API_CONTRACT.md for what was
@@ -17,6 +17,8 @@ from .config import Settings
 
 MAX_RESPONSE_BYTES = 64 * 1024
 METHOD_PAYOUT = "acwithdrawfunds"
+METHOD_AIRTIME = "acsendairtimemobile"
+METHOD_COLLECTION = "acdepositfunds"
 METHOD_STATUS = "actransactioncheckstatus"
 METHOD_BALANCE = "acacctbalance"
 
@@ -68,6 +70,41 @@ def build_payout_xml(settings: Settings, reference: str, amount: int, msisdn: st
     tag = settings.yo_payout_reference_tag
     inner += f"<{tag}>{escape(reference)}</{tag}>"
     return _envelope(settings, METHOD_PAYOUT, inner)
+
+
+def build_airtime_xml(settings: Settings, reference: str, amount: int, msisdn: str, narrative: str) -> str:
+    """Same fields the live system has always sent for airtime; a reference tag only if configured."""
+    inner = f"<NonBlocking>TRUE</NonBlocking><Amount>{int(amount)}</Amount><Account>{escape(msisdn)}</Account><Narrative>{escape(narrative)}</Narrative>"
+    tag = settings.yo_airtime_reference_tag
+    if tag:
+        inner += f"<{tag}>{escape(reference)}</{tag}>"
+    return _envelope(settings, METHOD_AIRTIME, inner)
+
+
+def build_collection_xml(
+    settings: Settings,
+    reference: str,
+    amount: int,
+    msisdn: str,
+    narrative: str,
+    provider_code: str | None,
+    provider_reference_text: str | None,
+    notify_url: str | None,
+    failure_url: str | None,
+) -> str:
+    inner = f"<NonBlocking>TRUE</NonBlocking><Amount>{int(amount)}</Amount><Account>{escape(msisdn)}</Account>"
+    if provider_code:
+        inner += f"<AccountProviderCode>{escape(provider_code)}</AccountProviderCode>"
+    inner += f"<Narrative>{escape(narrative)}</Narrative>"
+    inner += f"<ExternalReference>{escape(reference)}</ExternalReference>"
+    inner += f"<PrivateTransactionReference>{escape(reference)}</PrivateTransactionReference>"
+    if provider_reference_text:
+        inner += f"<ProviderReferenceText>{escape(provider_reference_text)}</ProviderReferenceText>"
+    if notify_url:
+        inner += f"<InstantNotificationUrl>{escape(notify_url)}</InstantNotificationUrl>"
+    if failure_url:
+        inner += f"<FailureNotificationUrl>{escape(failure_url)}</FailureNotificationUrl>"
+    return _envelope(settings, METHOD_COLLECTION, inner)
 
 
 def build_status_xml(settings: Settings, reference: str) -> str:

@@ -27,6 +27,12 @@ class Settings:
     yo_api_password: str
     yo_payout_reference_tag: str
     yo_account_provider_codes: frozenset[str]
+    yo_airtime_reference_tag: str | None
+    airtime_enabled: bool
+    max_airtime_ugx: int
+    collections_enabled: bool
+    max_collection_ugx: int
+    notify_url_prefixes: tuple[str, ...]
     hmac_key_id: str
     hmac_secret: str
     hmac_secret_previous: str | None
@@ -105,6 +111,15 @@ def load_settings(env: Mapping[str, str]) -> Settings:
     if any(not re.fullmatch(r"[A-Z0-9_]{2,32}", c) for c in codes):
         raise ConfigError("YO_ACCOUNT_PROVIDER_CODES holds an invalid code")
 
+    airtime_tag = (env.get("YO_AIRTIME_REFERENCE_TAG") or "").strip() or None
+    if airtime_tag is not None and airtime_tag not in REFERENCE_TAGS:
+        raise ConfigError("YO_AIRTIME_REFERENCE_TAG must be empty, PrivateTransactionReference or ExternalReference")
+    prefixes = tuple(p.strip() for p in (env.get("GATEWAY_NOTIFY_URL_PREFIXES") or "").split(",") if p.strip())
+    for prefix in prefixes:
+        parts = urlparse(prefix)
+        if parts.scheme != "https" or not parts.hostname or parts.username or parts.password or not parts.path.startswith("/") or parts.query or parts.fragment or not prefix.isprintable() or " " in prefix:
+            raise ConfigError("GATEWAY_NOTIFY_URL_PREFIXES must be https addresses with a path, such as https://example.org/functions/")
+
     key_id = _need(env, "GATEWAY_HMAC_KEY_ID")
     if not KEY_ID_RE.fullmatch(key_id):
         raise ConfigError("GATEWAY_HMAC_KEY_ID must look like sandbox-<name> or prod-<name>")
@@ -133,6 +148,12 @@ def load_settings(env: Mapping[str, str]) -> Settings:
         yo_api_password=_need(env, "YO_API_PASSWORD"),
         yo_payout_reference_tag=tag,
         yo_account_provider_codes=codes,
+        yo_airtime_reference_tag=airtime_tag,
+        airtime_enabled=_flag(env, "GATEWAY_AIRTIME_ENABLED"),
+        max_airtime_ugx=_int(env, "GATEWAY_MAX_AIRTIME_UGX", 50_000, 1, 10**7),
+        collections_enabled=_flag(env, "GATEWAY_COLLECTIONS_ENABLED"),
+        max_collection_ugx=_int(env, "GATEWAY_MAX_COLLECTION_UGX", 5_000_000, 1, 10**9),
+        notify_url_prefixes=prefixes,
         hmac_key_id=key_id,
         hmac_secret=secret,
         hmac_secret_previous=previous,

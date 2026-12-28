@@ -11,7 +11,7 @@ from app import auth
 from tests.conftest import HMAC_SECRET, PHONE, YO_PASSWORD, base_env
 
 
-@pytest.mark.parametrize("path", ["/docs", "/redoc", "/openapi.json", "/ybs/task.php", "/v1/yo/transfer", "/v1/yo/airtime", "/v1/proxy", "/"])
+@pytest.mark.parametrize("path", ["/docs", "/redoc", "/openapi.json", "/ybs/task.php", "/v1/yo/transfer", "/v1/yo/refund", "/v1/proxy", "/"])
 def test_only_the_listed_operations_exist(gw, path):
     body = json.dumps({"url": "https://paymentsapi1.yo.co.ug/ybs/task.php"}).encode()
     assert gw.client.get(path).status_code == 404

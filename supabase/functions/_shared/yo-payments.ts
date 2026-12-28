@@ -1,5 +1,5 @@
 import "./redact-logs.ts";
-import { gatewayPayout, yoGatewayConfig, type GatewayPayout } from "./yo-gateway.ts";
+import { gatewayAirtime, gatewayCollection, gatewayPayout, yoGatewayConfig, type GatewayPayout } from "./yo-gateway.ts";
 /**
  * Yo Payments Uganda - Mobile Money Payout Helper
  * API Docs: https://paymentsapi1.yo.co.ug/ybs/task.php
@@ -178,10 +178,12 @@ export function gatewayResultToYo(r: GatewayPayout, reference: string, unclear: 
   throw new Error(`payment server outcome unknown (${r.reason || "no reason"}) for reference ${reference}`);
 }
 
+/** The payment server's answer when it does not have the airtime or collection operation yet. */
+const NOT_OFFERED = "gateway_refused_not_offered_yet";
 const GATEWAY_REFERENCE = /^[A-Za-z0-9][A-Za-z0-9_-]{5,63}$/;
 
 /** One alert for administrators when a payout's outcome is unknown. Never blocks or fails the payout path. */
-async function noteUnclearPayout(reference: string, amount: number, phone: string, reason: string): Promise<void> {
+async function noteUnclearPayout(reference: string, amount: number, phone: string, reason: string, what = "A mobile money payout", advice = "Do not pay it again until it has been checked."): Promise<void> {
   const url = Deno.env.get("SUPABASE_URL"), key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !key) return;
   try {
@@ -190,7 +192,7 @@ async function noteUnclearPayout(reference: string, amount: number, phone: strin
       headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json", Prefer: "return=minimal" },
       body: JSON.stringify({
         alert_type: "payout_uncertain", reference, amount_required: amount,
-        message: `A mobile money payout of UGX ${amount.toLocaleString()} to the number ending ${phone.slice(-3)} has an unclear outcome (reference ${reference}). Do not pay it again until it has been checked.`,
+        message: `${what} of UGX ${amount.toLocaleString()} to the number ending ${phone.slice(-3)} has an unclear outcome (reference ${reference}). ${advice}`,
         metadata: { reason, reference },
       }),
       signal: AbortSignal.timeout(8000),
@@ -268,6 +270,21 @@ export async function yoPayout(params: YoPayoutParams): Promise<YoPayoutResult> 
  * Requires that your Yo account holds airtime stock (UGX-MTNAT / UGX-AIRAT).
  */
 export async function yoSendAirtime(params: YoPayoutParams): Promise<YoPayoutResult> {
+  // Yo accepts transactions only from the payment server's address, so airtime goes through it when it is switched on.
+  const gatewayPhone = normalizePhone(String(params.phone || ""));
+  const gateway = Number.isInteger(params.amount) && /^256[0-9]{9}$/.test(gatewayPhone) ? yoGatewayConfig((n) => Deno.env.get(n)) : null;
+  airtimeGateway: if (gateway) {
+    // A new reference for every attempt: the payment server never sends the same reference twice.
+    const reference = params.privateRef && GATEWAY_REFERENCE.test(params.privateRef) ? params.privateRef : attemptReference("AIR");
+    console.log(`[Yo Airtime] Sending UGX ${params.amount} airtime through the payment server, reference ${reference}`);
+    const sent = await gatewayAirtime(gateway, { reference, phone: gatewayPhone, amount: params.amount, narrative: gatewayNarrative(params.narrative) });
+    console.log(`[Yo Airtime] Payment server answered ${sent.outcome} (${sent.reason}) for ${reference}`);
+    // A payment server that has not been updated yet never asked Yo, so the direct call below is still safe.
+    if (sent.outcome === "failed" && sent.reason === NOT_OFFERED) break airtimeGateway;
+    if (sent.outcome === "uncertain") await noteUnclearPayout(reference, params.amount, gatewayPhone, sent.reason, "An airtime send", "Do not send it again until it has been checked.");
+    return gatewayResultToYo(sent, reference, params.unclear ?? "pending");
+  }
+
   const username = Deno.env.get("YO_API_USERNAME");
   const password = Deno.env.get("YO_API_PASSWORD");
 
@@ -312,6 +329,76 @@ export async function yoSendAirtime(params: YoPayoutParams): Promise<YoPayoutRes
     console.error(`[Yo Airtime] Error: ${errMsg}`);
     return { success: false, errorMessage: errMsg };
   }
+}
+
+function attemptReference(prefix: string): string {
+  return `${prefix}-${Date.now()}-${crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase()}`;
+}
+
+export interface YoCollectParams {
+  /** Our saved reference for this prompt; sent to Yo as both ExternalReference and PrivateTransactionReference. */
+  reference: string;
+  phone: string;
+  amount: number;
+  narrative: string;
+  providerReferenceText?: string;
+  notifyUrl?: string;
+  failureUrl?: string;
+}
+
+export interface YoCollectResult {
+  /** True when the prompt was accepted, or may have been: keep the saved request pending and never start it again. */
+  started: boolean;
+  /** True when the answer was lost; the payer may still receive the prompt. */
+  uncertain?: boolean;
+  transactionRef?: string;
+  statusCode?: string;
+  errorMessage?: string;
+}
+
+/**
+ * Ask a payer to approve a mobile money payment (acdepositfunds). Goes through the payment
+ * server when it is switched on, because Yo accepts transactions only from that address.
+ */
+export async function yoCollect(params: YoCollectParams): Promise<YoCollectResult> {
+  const phone = normalizePhone(String(params.phone || ""));
+  const fits = GATEWAY_REFERENCE.test(params.reference) && Number.isInteger(params.amount) && /^256[0-9]{9}$/.test(phone);
+  const gateway = fits ? yoGatewayConfig((n) => Deno.env.get(n)) : null;
+  collectGateway: if (gateway) {
+    console.log(`[Yo Collect] Requesting UGX ${params.amount} through the payment server, reference ${params.reference}`);
+    const sent = await gatewayCollection(gateway, {
+      reference: params.reference, phone, amount: params.amount, narrative: gatewayNarrative(params.narrative),
+      providerCode: getProviderCode(phone),
+      providerReferenceText: params.providerReferenceText ? gatewayNarrative(params.providerReferenceText).slice(0, 80).trim() : undefined,
+      notifyUrl: params.notifyUrl, failureUrl: params.failureUrl,
+    });
+    console.log(`[Yo Collect] Payment server answered ${sent.outcome} (${sent.reason}) for ${params.reference}`);
+    if (sent.outcome === "failed" && sent.reason === NOT_OFFERED) break collectGateway;
+    if (sent.outcome === "failed") {
+      const message = sent.statusMessage || (sent.reason.startsWith("gateway_refused_")
+        ? `The payment server refused this request before asking Yo (${sent.reason.replace("gateway_refused_", "")})`
+        : sent.reason === "not_sent_connection_not_made" ? "The payment server could not reach Yo; nothing was sent" : `Yo Payments rejected the request (${sent.reason || "no reason given"})`);
+      return { started: false, statusCode: sent.statusCode ?? undefined, errorMessage: message };
+    }
+    if (sent.outcome === "uncertain") {
+      await noteUnclearPayout(params.reference, params.amount, phone, sent.reason, "A mobile money collection request", "Do not ask the payer again until it has been checked.");
+      return { started: true, uncertain: true, statusCode: sent.statusCode ?? undefined };
+    }
+    return { started: true, transactionRef: sent.transactionRef ?? undefined, statusCode: sent.statusCode ?? undefined };
+  }
+
+  const username = Deno.env.get("YO_API_USERNAME");
+  const password = Deno.env.get("YO_API_PASSWORD");
+  if (!username || !password) return { started: false, errorMessage: "Yo Payments API credentials not configured" };
+  const optional = (tag: string, value?: string) => value ? `<${tag}>${escapeXml(value)}</${tag}>` : "";
+  const xml = `<?xml version="1.0" encoding="UTF-8"?><AutoCreate><Request><APIUsername>${username}</APIUsername><APIPassword>${password}</APIPassword><Method>acdepositfunds</Method><NonBlocking>TRUE</NonBlocking><Amount>${params.amount}</Amount><Account>${phone}</Account><AccountProviderCode>${getProviderCode(phone)}</AccountProviderCode><Narrative>${escapeXml(params.narrative)}</Narrative><ExternalReference>${escapeXml(params.reference)}</ExternalReference><PrivateTransactionReference>${escapeXml(params.reference)}</PrivateTransactionReference>${optional("ProviderReferenceText", params.providerReferenceText)}${optional("InstantNotificationUrl", params.notifyUrl)}${optional("FailureNotificationUrl", params.failureUrl)}</Request></AutoCreate>`;
+  const response = await fetch(YO_API_URL, { method: "POST", headers: { "Content-Type": "text/xml", "Content-Transfer-Encoding": "text" }, body: xml });
+  const text = await response.text();
+  const tag = (name: string) => text.match(new RegExp(`<${name}>(.*?)</${name}>`))?.[1]?.trim();
+  const statusCode = tag("StatusCode");
+  console.log(`[Yo Collect] HTTP ${response.status}, status ${tag("Status")}, code ${statusCode}`);
+  const started = tag("Status") === "OK" || statusCode === "-22" || statusCode === "1";
+  return { started, transactionRef: tag("TransactionReference"), statusCode, errorMessage: started ? undefined : tag("StatusMessage") || tag("ErrorMessage") || "Yo Payments rejected the request" };
 }
 
 /**
