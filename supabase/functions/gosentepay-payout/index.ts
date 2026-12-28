@@ -144,7 +144,16 @@ serve(async (req) => {
       phone: cleanPhone,
       amount: numAmount,
       narrative: ref ? `Wallet withdrawal - ${ref}` : "Wallet withdrawal",
+      privateRef: `WD-${String(saved.id).slice(0, 8)}-${Date.now()}`,
     });
+    // -22 = Yo holds the request (awaiting authorisation or confirmation). It is reported as sent with
+    // our reference so the status checker settles it; it must not be treated as failed or sent again.
+    if (!result.success && /StatusCode:\s*-22/.test(String(result.statusMessage || ""))) {
+      return new Response(
+        JSON.stringify({ status: "success", code: 200, message: "Payout sent; awaiting confirmation", ref: result.transactionRef || ref }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
 
     if (result.success) {
       const txRef = result.transactionRef || ref || `YO-${Date.now()}`;

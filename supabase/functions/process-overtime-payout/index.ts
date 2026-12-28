@@ -215,7 +215,7 @@ serve(async (req) => {
         if (sent) payoutReference = gRef;
         payoutMessage = `sent to your mobile money (${cleanPhone})`;
       } else {
-        const yo = await yoPayout({ phone: cleanPhone, amount, narrative: `Overtime reward ${monthLabel} - ${review.employee_name}` });
+        const yo = await yoPayout({ phone: cleanPhone, amount, narrative: `Overtime reward ${monthLabel} - ${review.employee_name}`, privateRef: `OT-${String(review.id).slice(0, 8)}-${Date.now()}` });
         if (yo.success) { sent = true; payoutReference = yo.transactionRef || payoutReference; }
         else if (yo.statusMessage?.includes("StatusCode:-22")) { pendingYo = true; payoutReference = yo.transactionRef || payoutReference; }
         else detail = `Yo Payments: ${yo.errorMessage || yo.statusMessage}`;

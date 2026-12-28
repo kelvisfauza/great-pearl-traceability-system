@@ -225,7 +225,7 @@ serve(async (req) => {
         displayMessage = `GosentePay error: ${rawResp}`;
       }
     } else {
-      const result = await yoPayout({ phone: cleanPhone, amount: totalAmount, narrative });
+      const result = await yoPayout({ phone: cleanPhone, amount: totalAmount, narrative, privateRef: `SSP-${String(record.id).slice(0, 8)}-${Date.now()}` });
       rawResp = result.rawResponse || "";
       payoutRef = result.transactionRef || null;
       const isPending22 =

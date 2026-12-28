@@ -402,5 +402,6 @@
 - [x] Switched on 28 Dec 2026: server CONNECTED and YO_GATEWAY_ENABLED=true.
 - [x] First release through the server reached Yo (28 Dec 2026); Yo refused it for low Airtel balance, nothing deducted.
 - [ ] Confirm one successful Yo payout through the server (waits on Yo having money in the right wallet and Fauza releasing one).
-- [ ] Move the other Yo payout paths (provider/meal releases, part payments, budget) through the server once each keeps an unclear answer as uncertain.
+- [x] All Yo payout paths (web, phone, USSD advance and refund) go through the server; unclear answers are kept and alerted, never refunded or resent (28 Dec 2026).
+- [ ] Airtime, deposits/collections (incl. USSD collections), status and balance reads still call Yo directly: the server does not offer them yet (needs Fauza's go-ahead to extend the server).
 - [ ] Status lookup, then one small payout she chooses, then connecting the live system — each waits on her say-so.

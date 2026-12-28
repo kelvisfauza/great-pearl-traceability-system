@@ -163,7 +163,7 @@ Deno.serve(async (req) => {
             uncertain = !accepted && !rejected;
             if (!accepted) outcomeError = String(g.body?.message || g.body?.data?.message || `GosentePay error ${g.status}`);
           } else {
-            const y = await yoPayout({ phone: normalizePhone(payPhone), amount, narrative: `Wallet withdrawal ${reference}` });
+            const y = await yoPayout({ phone: normalizePhone(payPhone), amount, narrative: `Wallet withdrawal ${reference}`, privateRef: reference, unclear: "throw" });
             const pendingAuthorization = /StatusCode:\s*-22/.test(String(y.statusMessage || y.errorMessage || ""));
             accepted = y.success || pendingAuthorization;
             rejected = !accepted;

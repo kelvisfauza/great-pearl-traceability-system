@@ -73,8 +73,12 @@ Deno.serve(async (req) => {
       });
     }
 
-    const payout = await yoPayout({ phone: recipientPhone, amount, narrative });
-    if (!payout.success) {
+    const payoutRef = `SALREM-${String(agreement.id).slice(0, 8)}-${String(month).replace(/[^A-Za-z0-9]/g, '')}-${Date.now()}`;
+    const payout = await yoPayout({ phone: recipientPhone, amount, narrative, privateRef: payoutRef });
+    // -22 = Yo holds the request (awaiting authorisation or confirmation): keep the money reserved, never resend.
+    const awaiting = !payout.success && /StatusCode:\s*-22/.test(String(payout.statusMessage || ''));
+    const yoStatus = payout.success ? 'success' : awaiting ? 'pending' : 'failed';
+    if (yoStatus === 'failed') {
       await treasuryRelease({
         account: 'general',
         amount,
@@ -95,19 +99,19 @@ Deno.serve(async (req) => {
       net_salary: netSalary,
       percentage: pct,
       amount,
-      yo_reference: payout.transactionRef || null,
-      yo_status: payout.success ? 'success' : 'failed',
+      yo_reference: payout.transactionRef || (awaiting ? payoutRef : null),
+      yo_status: yoStatus,
       yo_raw_response: { raw: payout.rawResponse || null, error: payout.errorMessage || null },
     });
 
     return new Response(JSON.stringify({
-      ok: payout.success,
+      ok: payout.success || awaiting,
       amount,
       recipient: agreement.recipient_name,
       recipientPhone,
       yo_reference: payout.transactionRef,
-      yo_status: payout.success ? 'success' : 'failed',
-      error: payout.errorMessage || null,
+      yo_status: yoStatus,
+      error: awaiting ? null : payout.errorMessage || null,
     }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
   } catch (e) {
     console.error('trigger-salary-remittance error:', e);

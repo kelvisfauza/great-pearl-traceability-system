@@ -14,10 +14,13 @@ interface YoPayoutParams {
   narrative: string;   // Payment description/reason
   privateRef?: string; // Our own PrivateTransactionReference (used to poll status later)
   /**
-   * Send through YEDA's own payment server when it is switched on. Only for callers that
-   * save privateRef before calling and treat a thrown error as "uncertain, never resend".
+   * What to do when the payment server cannot say whether Yo took the request.
+   * "throw": for callers that keep a thrown error as uncertain (money stays secured, never resent).
+   * "pending" (default): answered like Yo's awaiting-authorisation reply (StatusCode:-22), which
+   * every caller already keeps without refunding or resending; transactionRef is our reference so
+   * the status checker can look it up.
    */
-  viaGateway?: boolean;
+  unclear?: "throw" | "pending";
 }
 
 interface YoPayoutResult {
@@ -26,6 +29,8 @@ interface YoPayoutResult {
   statusMessage?: string;
   errorMessage?: string;
   rawResponse?: string;
+  /** True when the outcome is not known; the money must stay secured and nothing may be resent. */
+  uncertain?: boolean;
 }
 
 /**
@@ -152,13 +157,13 @@ export function gatewayNarrative(text: string): string {
  * An uncertain outcome is thrown, never returned as a failure: Yo may have the request,
  * so the caller must keep the money secured and reconcile by reference.
  */
-export function gatewayResultToYo(r: GatewayPayout, reference: string): YoPayoutResult {
-  if (r.outcome === "succeeded") return { success: true, transactionRef: r.transactionRef || undefined, statusMessage: r.statusMessage || "Transaction accepted" };
+export function gatewayResultToYo(r: GatewayPayout, reference: string, unclear: "throw" | "pending" = "throw"): YoPayoutResult {
+  if (r.outcome === "succeeded") return { success: true, transactionRef: r.transactionRef || reference, statusMessage: r.statusMessage || "Transaction accepted" };
   if (r.outcome === "pending") {
     if (r.reason === "provider_awaiting_authorization" || r.statusCode === "-22") {
-      return { success: false, transactionRef: r.transactionRef || undefined, statusMessage: `StatusCode:-22 ${r.statusMessage || "Pending authorization"}` };
+      return { success: false, transactionRef: r.transactionRef || reference, statusMessage: `StatusCode:-22 ${r.statusMessage || "Pending authorization"}` };
     }
-    return { success: true, transactionRef: r.transactionRef || undefined, statusMessage: r.statusMessage || "Transaction accepted" };
+    return { success: true, transactionRef: r.transactionRef || reference, statusMessage: r.statusMessage || "Transaction accepted" };
   }
   if (r.outcome === "failed") {
     const message = r.statusMessage || (r.reason.startsWith("gateway_refused_")
@@ -167,25 +172,54 @@ export function gatewayResultToYo(r: GatewayPayout, reference: string): YoPayout
     if (r.statusMessage && isUnfundedYo(r.statusMessage, r.statusCode)) return { success: false, errorMessage: UNFUNDED_MESSAGE, statusMessage: UNFUNDED_MESSAGE };
     return { success: false, errorMessage: message, statusMessage: r.statusMessage || undefined };
   }
+  if (unclear === "pending") {
+    return { success: false, uncertain: true, transactionRef: reference, statusMessage: `StatusCode:-22 Outcome not confirmed yet (${r.reason || "no reason"}). Do not pay again until reference ${reference} is checked.` };
+  }
   throw new Error(`payment server outcome unknown (${r.reason || "no reason"}) for reference ${reference}`);
+}
+
+const GATEWAY_REFERENCE = /^[A-Za-z0-9][A-Za-z0-9_-]{5,63}$/;
+
+/** One alert for administrators when a payout's outcome is unknown. Never blocks or fails the payout path. */
+async function noteUnclearPayout(reference: string, amount: number, phone: string, reason: string): Promise<void> {
+  const url = Deno.env.get("SUPABASE_URL"), key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !key) return;
+  try {
+    await fetch(`${url}/rest/v1/treasury_alerts`, {
+      method: "POST",
+      headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify({
+        alert_type: "payout_uncertain", reference, amount_required: amount,
+        message: `A mobile money payout of UGX ${amount.toLocaleString()} to the number ending ${phone.slice(-3)} has an unclear outcome (reference ${reference}). Do not pay it again until it has been checked.`,
+        metadata: { reason, reference },
+      }),
+      signal: AbortSignal.timeout(8000),
+    });
+  } catch (e) {
+    console.error(`[Yo Payments] Could not save the unclear-payout alert for ${reference}: ${e instanceof Error ? e.message : e}`);
+  }
 }
 
 /**
  * Send money to a mobile money account via Yo Payments
  */
 export async function yoPayout(params: YoPayoutParams): Promise<YoPayoutResult> {
-  const gateway = params.viaGateway && params.privateRef && Number.isInteger(params.amount) ? yoGatewayConfig((n) => Deno.env.get(n)) : null;
+  // The payment server needs a saved reference, whole shillings and a 256 number; anything else keeps the direct call.
+  const gatewayPhone = normalizePhone(String(params.phone || ""));
+  const fits = !!params.privateRef && GATEWAY_REFERENCE.test(params.privateRef) && Number.isInteger(params.amount) && /^256[0-9]{9}$/.test(gatewayPhone);
+  const gateway = fits ? yoGatewayConfig((n) => Deno.env.get(n)) : null;
   if (gateway) {
     console.log(`[Yo Payments] Sending UGX ${params.amount} through the payment server, reference ${params.privateRef}`);
     const sent = await gatewayPayout(gateway, {
       reference: params.privateRef!,
-      phone: params.phone,
+      phone: gatewayPhone,
       amount: params.amount,
       narrative: gatewayNarrative(params.narrative),
-      providerCode: getProviderCode(params.phone),
+      providerCode: getProviderCode(gatewayPhone),
     });
     console.log(`[Yo Payments] Payment server answered ${sent.outcome} (${sent.reason}) for ${params.privateRef}`);
-    return gatewayResultToYo(sent, params.privateRef!);
+    if (sent.outcome === "uncertain") await noteUnclearPayout(params.privateRef!, params.amount, gatewayPhone, sent.reason);
+    return gatewayResultToYo(sent, params.privateRef!, params.unclear ?? "pending");
   }
 
   const username = Deno.env.get("YO_API_USERNAME");

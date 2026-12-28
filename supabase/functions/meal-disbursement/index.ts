@@ -159,6 +159,7 @@ serve(async (req) => {
         phone: cleanPhone,
         amount: totalAmount,
         narrative,
+        privateRef: `MEAL-${String(record.id).slice(0, 8)}-${Date.now()}`,
       });
     }
 

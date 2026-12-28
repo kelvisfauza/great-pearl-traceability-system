@@ -135,9 +135,12 @@ serve(async (req) => {
             narrative: `Budget: ${reqRow.reason}`.slice(0, 120),
             privateRef: payoutRef,
           });
-          if (!res.success) throw new Error(`Yo Payments failed: ${res.errorMessage || res.statusMessage || "unknown"}`);
+          // -22 = Yo holds the request (awaiting authorisation or confirmation): the money may still
+          // leave, so it is kept as sent and never returned to treasury or sent again.
+          const awaiting = /StatusCode:\s*-22/.test(String(res.statusMessage || ""));
+          if (!res.success && !awaiting) throw new Error(`Yo Payments failed: ${res.errorMessage || res.statusMessage || "unknown"}`);
           payoutStatus = "sent_yo";
-          payoutMessage = "Sent via Yo Payments";
+          payoutMessage = awaiting ? "Sent via Yo Payments (awaiting confirmation)" : "Sent via Yo Payments";
         }
       }
 

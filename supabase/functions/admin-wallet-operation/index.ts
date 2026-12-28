@@ -1022,10 +1022,13 @@ serve(async (req) => {
             }
           } else if (op.payout_provider === "yo") {
             providerAttempted = true;
+            externalGatewayRef = ref;
             const yoRes = await yoPayout({
               phone: normalizePhone(op.destination_phone),
               amount,
               narrative: `Wallet withdrawal - ${ref}`.slice(0, 120),
+              privateRef: ref,
+              unclear: "throw",
             });
             gatewayRef = yoRes.transactionRef || `YO-${Date.now()}`;
             // StatusCode -22 = accepted by Yo, awaiting extra authorization.

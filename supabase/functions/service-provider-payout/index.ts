@@ -155,6 +155,7 @@ serve(async (req) => {
         phone: cleanPhone,
         amount: totalAmount,
         narrative,
+        privateRef: `SPP-${String(record.id).slice(0, 8)}-${Date.now()}`,
       });
       rawResponseStr = result.rawResponse || null;
       transactionRef = result.transactionRef || null;

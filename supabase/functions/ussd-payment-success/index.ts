@@ -586,6 +586,8 @@ async function processServicePayment(
           phone: normalizedPhone,
           amount,
           narrative: `Refund USSD advance request fee - Ref ${externalRef}`,
+          // One refund per inbound payment: a repeated notice reuses the same reference and is not paid twice.
+          privateRef: ((r) => r.length >= 6 ? `USSDRF-${r}` : `USSDRF-${Date.now()}`)(String(externalRef || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 50)),
         });
         console.log(`[USSD Payment Success] Refund attempted: success=${refund.success} ref=${refund.transactionRef || ""} err=${refund.errorMessage || ""}`);
       } catch (refundErr) {

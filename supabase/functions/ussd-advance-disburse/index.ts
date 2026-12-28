@@ -85,7 +85,11 @@ serve(async (req) => {
           phone: row.phone,
           amount: disburseAmount,
           narrative: `Approved USSD advance for ${row.requester_name || row.phone}`,
+          privateRef: `USSDADV-${String(row.id).slice(0, 8)}-${Date.now()}`,
         });
+        // -22 = Yo holds the request (awaiting authorisation or confirmation): keep the money reserved and
+        // leave the row in progress so it is never picked up and sent again.
+        const awaiting = !result.success && /StatusCode:\s*-22/.test(String(result.statusMessage || ""));
 
         if (result.success) {
           await supabase.from("ussd_advance_requests").update({
@@ -96,6 +100,12 @@ serve(async (req) => {
           }).eq("id", row.id);
           processed++;
           console.log(`[USSD Advance Disburse] ✅ Sent UGX ${disburseAmount} to ${row.phone}`);
+        } else if (awaiting) {
+          await supabase.from("ussd_advance_requests").update({
+            disbursement_reference: result.transactionRef || null,
+            disbursement_error: "Awaiting confirmation from the payment provider; do not send again",
+          }).eq("id", row.id);
+          console.warn(`[USSD Advance Disburse] Awaiting confirmation for ${row.id}`);
         } else {
           await treasuryRelease({ account: "loans_overdrafts", amount: disburseAmount, reference: treasuryRef, description: `USSD advance failed — funds returned (${row.phone})` });
           await supabase.from("ussd_advance_requests").update({

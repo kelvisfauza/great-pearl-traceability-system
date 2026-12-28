@@ -219,7 +219,7 @@ serve(async (req) => {
           amount,
           narrative: `${reqRow.type}: ${reqRow.title}`.slice(0, 120),
           privateRef: payoutRef,
-          viaGateway: true,
+          unclear: "throw",
         });
         const pendingAuth = /StatusCode:\s*-22/.test(String(res.statusMessage || res.errorMessage || ""));
         if (res.success || pendingAuth) {
