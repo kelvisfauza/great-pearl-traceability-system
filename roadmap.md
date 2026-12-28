@@ -401,7 +401,7 @@
 - [x] Finance's Yo releases (approval requests and withdrawals) can go through the server; built and tested with practice answers, switched off.
 - [x] Switched on 28 Dec 2026: server CONNECTED and YO_GATEWAY_ENABLED=true.
 - [x] First release through the server reached Yo (28 Dec 2026); Yo refused it for low Airtel balance, nothing deducted.
-- [ ] Confirm one successful Yo payout through the server (waits on Yo having money in the right wallet and Fauza releasing one).
+- [x] First successful Yo payout through the server: UGX 20,000 to the number ending 681 at 19:10 UTC 28 Dec 2026 (operation completed; Yo balance fell by 21,790).
 - [x] All Yo payout paths (web, phone, USSD advance and refund) go through the server; unclear answers are kept and alerted, never refunded or resent (28 Dec 2026).
 - [x] Airtime and collection prompts added to the server and the live side, tested with practice answers only (28 Dec 2026); live side keeps the direct call until the server is updated.
 - [ ] Server update for airtime and collections: Fauza pastes yo-airtime-update-commands.txt in the DigitalOcean console and types youpdate, then sends the RESULT line — waits on her.
