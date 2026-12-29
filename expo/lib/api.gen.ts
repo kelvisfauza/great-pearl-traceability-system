@@ -645,9 +645,13 @@ export function deleteChatMessage(input: DeleteChatMessageInput): Promise<Delete
 }
 
 export interface EvaluateMyLoanInput {
-  kind: "quick" | "long_term" | "pure_salary";
+  kind: "quick" | "long_term" | "pure_salary" | "business";
   amount: number;
   months: number;
+  /**
+   * @maxItems 2
+   */
+  guarantorIds?: string[];
 }
 export interface EvaluateMyLoanOutput {
   ok: boolean;
@@ -1471,17 +1475,30 @@ export interface GetLoanRequestDeskOutput {
     id: string;
     name: string;
   }[];
+  business?: {
+    label: string;
+    monthlyRate: number;
+    maxRate: number;
+    maxMonths: number;
+    minAmount: number;
+    frequencies: {
+      value: "weekly" | "monthly" | "bullet" | "__unknown__";
+      label: string;
+    }[];
+    guarantorsNeeded: number;
+  };
 }
 export function getLoanRequestDesk(): Promise<GetLoanRequestDeskOutput> {
-  return api.get<GetLoanRequestDeskOutput>(`/api/public/loan-request`).then((data) => _knownEnums(data, {"props":{"products":{"items":{"props":{"kind":{"enum":["quick","long_term","pure_salary"]},"frequencies":{"items":{"props":{"value":{"enum":["weekly","monthly","bullet"]}}}}}}}}}) as GetLoanRequestDeskOutput);
+  return api.get<GetLoanRequestDeskOutput>(`/api/public/loan-request`).then((data) => _knownEnums(data, {"props":{"products":{"items":{"props":{"kind":{"enum":["quick","long_term","pure_salary"]},"frequencies":{"items":{"props":{"value":{"enum":["weekly","monthly","bullet"]}}}}}}},"business":{"props":{"frequencies":{"items":{"props":{"value":{"enum":["weekly","monthly","bullet"]}}}}}}}}) as GetLoanRequestDeskOutput);
 }
 
 export interface GetLoanTermsInput {
-  kind: "quick" | "long_term" | "pure_salary";
+  kind: "quick" | "long_term" | "pure_salary" | "business";
   amount: number;
   months: number;
   frequency: "weekly" | "monthly" | "bullet";
   guarantorId?: string;
+  guarantor2Id?: string;
   evaluationId: string;
 }
 export interface GetLoanTermsOutput {
@@ -1502,6 +1519,7 @@ export interface GetLoanTermsOutput {
     repayment: string;
     firstDue: string;
     guarantor: string | null;
+    guarantor2?: string | null;
     borrowerName: string;
     version: string;
     sections: {
@@ -4080,11 +4098,12 @@ export function startScan(input: StartScanInput): Promise<StartScanOutput> {
 }
 
 export interface SubmitLoanRequestInput {
-  kind: "quick" | "long_term" | "pure_salary";
+  kind: "quick" | "long_term" | "pure_salary" | "business";
   amount: number;
   months: number;
   frequency: "weekly" | "monthly" | "bullet";
   guarantorId?: string;
+  guarantor2Id?: string;
   evaluationId: string;
   signature: string;
   seenTotal: number;

@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { requireStaff } from "../_shared/internal-auth.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { guaranteedDefaultLimitFactor, guarantorForBorrower, recoveryLimitFactor } from "../_shared/loan-easing.ts";
 import { accountEvidence, employmentEvidence, enforceBusinessVerdict } from "../_shared/business-account-evidence.ts";
 
 const corsHeaders = {
@@ -18,7 +19,10 @@ serve(async (req) => {
 
   try {
     const { employee_email: requestedEmail, requested_amount, requested_loan_type, requested_duration, guarantor_emails } = await req.json();
-    if (!__caller.isAdmin && Array.isArray(guarantor_emails) && guarantor_emails.length) {
+    // A borrower names guarantors only for the business loan, which is assessed against both of them; the
+    // report then keeps who they are and whether they can stand, never their finances.
+    const reviewer = __caller.isAdmin;
+    if (!reviewer && requested_loan_type !== "business" && Array.isArray(guarantor_emails) && guarantor_emails.length) {
       return new Response(JSON.stringify({ ok:false,error:'Guarantor financial evaluation requires an authorized Finance review; your own eligibility remains available without guarantor details' }), { status:200,headers:{...corsHeaders,'Content-Type':'application/json'} });
     }
     // Staff may only evaluate their own loan; Admin/HR/Finance may evaluate anyone.
@@ -233,7 +237,10 @@ serve(async (req) => {
     const guarantorAssessments: any[] = [];
     let guarantorCapacityTotal = 0;
     let guarantorBlocked = false;
-    for (const gEmail of (Array.isArray(guarantor_emails) ? guarantor_emails : []).filter(Boolean)) {
+    const namedGuarantors = [...new Map((Array.isArray(guarantor_emails) ? guarantor_emails : [])
+      .filter((e: unknown) => typeof e === "string" && e && e.toLowerCase() !== String(employee_email).toLowerCase())
+      .map((e: string) => [e.toLowerCase(), e])).values()].slice(0, 2);
+    for (const gEmail of namedGuarantors) {
       const { data: gEmp } = await supabase
         .from("employees")
         .select("name, email, salary, join_date, auth_user_id")
@@ -400,11 +407,6 @@ serve(async (req) => {
       fallbackDecision = "deny";
       fallbackAmount = 0;
       fallbackFactors.push(`${activeLoanCount} loans already active/pending – finish one first`);
-    } else if (guaranteedDefaulted >= 2) {
-      // Two guarantees that went bad = serial poor judgement of who to back.
-      fallbackDecision = "deny";
-      fallbackAmount = 0;
-      fallbackFactors.push(`${guaranteedDefaulted} guaranteed loans defaulted – guarantor track record too weak`);
     } else if (debtToSalaryRatio >= 3 && !isBusinessLoan) {
       fallbackDecision = "deny";
       fallbackAmount = 0;
@@ -436,9 +438,13 @@ serve(async (req) => {
     }
 
     // Guarantor-behaviour reductions (borrower's own conduct as guarantor for others).
-    if (guaranteedDefaulted === 1) {
-      fallbackAmount = Math.round(fallbackAmount * 0.6);
-      fallbackFactors.push(`1 guaranteed loan defaulted – limit reduced 40%`);
+    // With risk cover charged, a weak guarantor record cuts the offer instead of refusing it.
+    let eased = false;
+    if (guaranteedDefaulted >= 1) {
+      const keep = guaranteedDefaultLimitFactor(guaranteedDefaulted);
+      fallbackAmount = Math.round(fallbackAmount * keep);
+      fallbackFactors.push(`${guaranteedDefaulted} guaranteed loan(s) defaulted – limit reduced ${Math.round((1 - keep) * 100)}%`);
+      if (guaranteedDefaulted >= 2) eased = true;
     }
     if (guaranteedOverdue > 0) {
       fallbackAmount = Math.round(fallbackAmount * 0.75);
@@ -493,16 +499,14 @@ serve(async (req) => {
       fallbackFactors.push(`${overdue} overdue loan(s) – limit reduced by 40%`);
     }
     if (guarantorDefaultCount > 0) {
-      // Reduce limit heavily but do not auto-deny unless severe (2+ recoveries)
-      if (guarantorDefaultCount >= 2) {
-        fallbackDecision = "deny";
-        fallbackAmount = 0;
-        fallbackFactors.push(`${guarantorDefaultCount} loans recovered from guarantor – UGX ${guarantorDefaultAmount.toLocaleString()} debited`);
-      } else {
-        fallbackAmount = Math.round(fallbackAmount * 0.5);
-        fallbackFactors.push(`1 prior guarantor recovery – limit reduced by 50%`);
-      }
+      // Never a refusal by itself: the loan carries risk cover, so the offer is cut instead.
+      const keep = recoveryLimitFactor(guarantorDefaultCount);
+      fallbackAmount = Math.round(fallbackAmount * keep);
+      fallbackFactors.push(`${guarantorDefaultCount} loan(s) recovered from a guarantor (UGX ${guarantorDefaultAmount.toLocaleString()}) – limit reduced by ${Math.round((1 - keep) * 100)}%`);
+      if (guarantorDefaultCount >= 2) eased = true;
     }
+    // What an eased borrower may be offered at most, whatever the later steps add back.
+    const easedCap = eased ? fallbackAmount : null;
     if (hasActive && fallbackDecision !== "deny") {
       fallbackDecision = "top_up";
       fallbackAmount = Math.max(0, (isBusinessLoan ? fallbackAmount : maxLimit) - outstanding);
@@ -517,15 +521,24 @@ serve(async (req) => {
           : `Clean history – full 3× salary entitlement (UGX ${maxLimit.toLocaleString()})`,
       );
     }
+    if (easedCap !== null && fallbackDecision !== "deny") {
+      fallbackAmount = Math.max(0, Math.min(fallbackAmount, easedCap));
+      // The reduced offer is also the most that can be asked for, not the full salary multiple.
+      if (!isBusinessLoan) maxLimit = Math.min(maxLimit, fallbackAmount);
+      if (fallbackAmount <= 0) {
+        fallbackDecision = "deny";
+        fallbackFactors.push("What is already owed uses up the reduced limit");
+      }
+    }
     if (completed >= 2) fallbackFactors.push(`Strong repayment history: ${completed} loans completed`);
     if (repayCount >= 4) fallbackFactors.push(`Consistent repayments: ${repayCount} payments in last 6 months`);
 
     // Guarantor-capacity effects
     if (guarantorAssessments.length > 0) {
       for (const g of guarantorAssessments) {
-        fallbackFactors.push(
-          `Guarantor ${g.name}: capacity UGX ${g.capacity.toLocaleString()}${g.notes.length ? ` (${g.notes.join('; ')})` : ''}`
-        );
+        fallbackFactors.push(reviewer
+          ? `Guarantor ${g.name}: capacity UGX ${g.capacity.toLocaleString()}${g.notes.length ? ` (${g.notes.join('; ')})` : ''}`
+          : `Guarantor ${g.name}: ${g.capacity > 0 ? "can stand for this loan" : "cannot stand for this loan now"}`);
       }
       fallbackAmount = Math.min(fallbackAmount, guarantorCapacityTotal);
     }
@@ -616,7 +629,9 @@ REQUEST
 - Requested duration (months): ${requested_duration || "unspecified"}
 
 PROPOSED GUARANTORS (their own capacity to carry this loan)
-${guarantorAssessments.length
+${!reviewer && guarantorAssessments.length
+  ? `- ${guarantorAssessments.length} proposed; ${guarantorBlocked ? "at least one cannot stand for this loan" : "each can stand for this loan"}. Their individual finances are withheld from this report: do not state or guess them.`
+  : guarantorAssessments.length
   ? guarantorAssessments.map((g: any) => `- ${g.name} (${g.email}): salary UGX ${g.salary}, wallet UGX ${g.wallet_balance}, already guaranteeing UGX ${g.active_guarantee_exposure}, own outstanding UGX ${g.own_outstanding}, own defaults ${g.own_defaults}, own overdue loans ${g.own_overdue}, guaranteed defaults ${g.guaranteed_defaults}, times debited as guarantor ${g.guarantor_recovery_hits} → assessed capacity UGX ${g.capacity}${g.notes?.length ? ` [${g.notes.join('; ')}]` : ''}`).join("\n")
   : "- none supplied"}
 - Combined guarantor capacity (UGX): ${guarantorCapacityTotal}
@@ -628,10 +643,11 @@ RULES (be fair — approve when reasonable; only deny on clear red flags)
 - Hard cap: recommended_amount must NEVER exceed UGX ${maxLimit} (${isBusinessLoan ? "guarantor-backed business ceiling" : "3× salary"}).
 - Default for clean borrowers = the full ${maxLimit}. Do not award less unless a rule below reduces it.
 - Subtract outstanding from any new approval.
-- "deny" if ANY of: 1+ true defaults; 2+ guarantor recoveries; overdraft frozen; overdraft negative >45 days; 2+ currently-overdue installments; on-time repayment ratio < 30% with ≥3 paid installments${isBusinessLoan ? "" : "; salary is 0; debt-to-salary ratio ≥ 3×"}.
+- "deny" if ANY of: 1+ true defaults; overdraft frozen; overdraft negative >45 days; 2+ currently-overdue installments; on-time repayment ratio < 30% with ≥3 paid installments${isBusinessLoan ? "" : "; salary is 0; debt-to-salary ratio ≥ 3×"}.
 - "deny" if 2+ active/pending loans already open (must finish one first).
-- "deny" if 2+ loans they GUARANTEED for others defaulted (poor judgement of who to back).
-- 1 guarantor recovery = reduce limit ~50% but still approve/top_up.
+- Every loan carries risk cover insurance (5-10% of the amount for riskier scores), so prefer a SMALLER OFFER over a refusal. Deny ONLY for the reasons listed above.
+- 2+ loans they GUARANTEED for others defaulted → reduce ~60%, do NOT deny.
+- 1 guarantor recovery = reduce limit ~50% but still approve/top_up. 2+ guarantor recoveries = reduce ~70%, do NOT deny.
 - 1 guaranteed loan defaulted → reduce ~40%. Any guaranteed loan currently overdue → reduce ~25%.
 - Guaranteeing 2 active loans → reduce 20%; 3+ active guarantees → reduce 40%.
 - Reserve 50% of the borrower's active guarantor exposure from their headroom (it's already at risk on their neck).
@@ -699,6 +715,11 @@ Return only JSON via the tool call.`;
             // The score stays the system's own (higher = safer): it sets the risk cover fee, so the
             // written analysis may explain the decision but never replace the score.
             factors = [args.summary, ...(args.factors || [])].filter(Boolean).slice(0, 6);
+            // The system's own rules decide a refusal; the written analysis cannot refuse an offer they allow.
+            if (fallbackDecision !== "deny" && (decision === "deny" || !(recommendedAmount > 0))) {
+              if (decision === "deny") { decision = fallbackDecision; factors = fallbackFactors.length ? fallbackFactors : ["Standard evaluation applied"]; }
+              recommendedAmount = fallbackAmount;
+            }
           }
         } else {
           console.error("AI gateway error", aiResp.status, await aiResp.text());
@@ -780,7 +801,8 @@ Return only JSON via the tool call.`;
           guaranteed_overdue: guaranteedOverdue,
           total_loans_taken: totalLoansTaken,
           debt_to_salary_ratio: Number(debtToSalaryRatio.toFixed(2)),
-          guarantor_assessments: guarantorAssessments,
+          guarantor_assessments: reviewer ? guarantorAssessments : guarantorAssessments.map(guarantorForBorrower),
+          ...(reviewer || !guarantorAssessments.length ? {} : { guarantor_details_withheld: true }),
           guarantor_capacity_total: guarantorCapacityTotal,
         },
         fee_amount: FEE,

@@ -1,8 +1,8 @@
 // Asking for a staff loan from the phone, inside the open vault. The request is the same loans row the
 // website's form saves, written as the signed-in caller so the database's own checks apply; the evaluation is
 // the website's evaluation service; the figures and terms come from the shared rules, never from the phone.
-// The business loan (two guarantors reviewed by Finance), top-ups, repayments and guarantor replies stay on
-// the website.
+// The business loan is asked for with its two guarantors, whose finances never reach the borrower. Top-ups,
+// other repayments and guarantor replies stay on the website.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { z } from "zod/v4";
 
@@ -24,7 +24,7 @@ import {
   loanShapeProblem,
   signatureMatches,
 } from "./loanRequest";
-import type { LoanFigures, PhoneLoanType } from "./loanRequest";
+import type { LoanFigures, PhoneAskType } from "./loanRequest";
 import { riskCoverRate } from "./loanRiskCover";
 import { LOAN_TERMS_VERSION, buildLoanTerms } from "./loanTerms";
 
@@ -74,11 +74,12 @@ interface Candidate {
 }
 
 export interface LoanAskInput {
-  kind: PhoneLoanType;
+  kind: PhoneAskType;
   amount: number;
   months: number;
   frequency: RepaymentFrequency;
   guarantorId?: string | undefined;
+  guarantor2Id?: string | undefined;
   evaluationId: string;
 }
 
@@ -114,6 +115,16 @@ async function candidates(supabase: Client, me: Me): Promise<Candidate[]> {
   return ((data ?? []) as Candidate[]).filter((person) => String(person.email ?? "").toLowerCase() !== me.email.toLowerCase());
 }
 
+/** The chosen guarantors as saved colleagues, or why they cannot stand. */
+async function pickGuarantors(supabase: Client, me: Me, ids: (string | undefined)[], needed: number): Promise<Candidate[] | string> {
+  const wanted = [...new Set(ids.filter((id): id is string => Boolean(id)))];
+  if (wanted.length < needed) return needed > 1 ? "Choose two different colleagues to guarantee the loan." : "Choose a colleague to guarantee the loan.";
+  const people = await candidates(supabase, me);
+  const picked = wanted.slice(0, needed).map((id) => people.find((person) => String(person.id) === id));
+  if (picked.some((person) => !person)) return "That colleague cannot be chosen as a guarantor. Please pick another.";
+  return picked as Candidate[];
+}
+
 export async function loanRequestDesk(supabase: Client, userId: string): Promise<z.infer<typeof LoanRequestDeskOutput>> {
   const me = await ownRecord(supabase, userId);
   const [loans, people] = await Promise.all([ownLoans(supabase, me), candidates(supabase, me)]);
@@ -135,21 +146,36 @@ export async function loanRequestDesk(supabase: Client, userId: string): Promise
       };
     }),
     guarantors: people.map((person) => ({ id: String(person.id), name: String(person.name) })),
+    business: {
+      label: LOAN_TYPE_CONFIG.business.label,
+      monthlyRate: LOAN_TYPE_CONFIG.business.monthlyRate,
+      maxRate: LOAN_TYPE_CONFIG.business.maxRate,
+      maxMonths: LOAN_TYPE_CONFIG.business.maxMonths ?? 8,
+      minAmount: LOAN_TYPE_CONFIG.business.minAmount ?? 0,
+      frequencies: LOAN_TYPE_CONFIG.business.frequencies.map((value) => ({ value, label: frequencyLabel(value) })),
+      guarantorsNeeded: guarantorsNeeded("business"),
+    },
   };
 }
 
 const VERDICT: Record<string, string> = { approve: "Approved", top_up: "Top-up recommended", deny: "Not approved" };
 
-/** Runs the website's evaluation for the caller's own request. Guarantors are not part of it. */
-export async function evaluateLoan(supabase: Client, userId: string, entry: { kind: PhoneLoanType; amount: number; months: number }): Promise<z.infer<typeof LoanEvaluationOutput>> {
+/** Runs the website's evaluation for the caller's own request. Only the business loan is assessed against its guarantors. */
+export async function evaluateLoan(supabase: Client, userId: string, entry: { kind: PhoneAskType; amount: number; months: number; guarantorIds?: string[] | undefined }): Promise<z.infer<typeof LoanEvaluationOutput>> {
   const me = await ownRecord(supabase, userId);
   const blocked = loanBlocker(await ownLoans(supabase, me));
   if (blocked) return { ok: false, message: blocked, evaluation: null };
   const frequency = LOAN_TYPE_CONFIG[entry.kind].frequencies[0] ?? "monthly";
   const shape = loanShapeProblem({ type: entry.kind, requested: entry.amount, months: entry.months, frequency, salary: me.salary });
   if (shape) return { ok: false, message: shape, evaluation: null };
+  let guarantorEmails: string[] = [];
+  if (entry.kind === "business") {
+    const picked = await pickGuarantors(supabase, me, entry.guarantorIds ?? [], guarantorsNeeded(entry.kind));
+    if (typeof picked === "string") return { ok: false, message: picked, evaluation: null };
+    guarantorEmails = picked.map((person) => person.email);
+  }
   const { data, error } = await supabase.functions.invoke("loan-evaluation", {
-    body: { employee_email: me.email, requested_amount: entry.amount, requested_loan_type: entry.kind, requested_duration: entry.months },
+    body: { employee_email: me.email, requested_amount: entry.amount, requested_loan_type: entry.kind, requested_duration: entry.months, ...(guarantorEmails.length ? { guarantor_emails: guarantorEmails } : {}) },
   });
   const report = (data as { ok?: unknown; error?: unknown; report?: Record<string, unknown> } | null) ?? null;
   if (error || report?.ok !== true || !report.report) {
@@ -180,7 +206,7 @@ interface Prepared {
   me: Me;
   loans: SavedLoan[];
   figures: LoanFigures;
-  guarantor: Candidate | null;
+  guarantors: Candidate[];
   riskScore: number | null;
 }
 
@@ -193,7 +219,7 @@ async function prepare(supabase: Client, userId: string, ask: LoanAskInput, now:
   const shape = loanShapeProblem({ type: ask.kind, requested: ask.amount, months: ask.months, frequency: ask.frequency, salary: me.salary });
   if (shape) return shape;
 
-  const saved = await loose(supabase).from("loan_evaluations").select("id, employee_email, decision, max_limit, recommended_amount, risk_score, valid_until, created_at").eq("id", ask.evaluationId).maybeSingle();
+  const saved = await loose(supabase).from("loan_evaluations").select("id, employee_email, decision, max_limit, recommended_amount, recommended_loan_type, history_summary, risk_score, valid_until, created_at").eq("id", ask.evaluationId).maybeSingle();
   if (saved.error) throw saved.error;
   const row = saved.data;
   // Someone else's evaluation, or one from before the caller's latest loan, counts as none.
@@ -204,20 +230,30 @@ async function prepare(supabase: Client, userId: string, ask: LoanAskInput, now:
   if (unfit) return unfit;
   const riskScore = row?.risk_score === null || row?.risk_score === undefined ? null : num(row.risk_score);
 
-  let guarantor: Candidate | null = null;
-  if (guarantorsNeeded(ask.kind) > 0) {
-    if (!ask.guarantorId) return "Choose a colleague to guarantee the loan.";
-    guarantor = (await candidates(supabase, me)).find((person) => String(person.id) === ask.guarantorId) ?? null;
-    if (!guarantor) return "That colleague cannot be chosen as a guarantor. Please pick another.";
+  // A business evaluation sets a different ceiling from the salary-based one, so each counts only for its own product.
+  const businessEvaluation = String(row?.recommended_loan_type ?? "") === "business";
+  if (businessEvaluation !== (ask.kind === "business")) return "Run the evaluation for this loan type first.";
+
+  let guarantors: Candidate[] = [];
+  const needed = guarantorsNeeded(ask.kind);
+  if (needed > 0) {
+    const picked = await pickGuarantors(supabase, me, [ask.guarantorId, ask.guarantor2Id], needed);
+    if (typeof picked === "string") return picked;
+    guarantors = picked;
   }
-  return { me, loans, guarantor, riskScore, figures: loanFigures({ type: ask.kind, requested: ask.amount, months: ask.months, frequency: ask.frequency, salary: me.salary, riskScore }) };
+  if (ask.kind === "business") {
+    const assessed = ((row?.history_summary as { guarantor_assessments?: { email?: unknown }[] } | null)?.guarantor_assessments ?? []).map((entry) => String(entry.email ?? "").toLowerCase()).sort();
+    const chosen = guarantors.map((person) => person.email.toLowerCase()).sort();
+    if (assessed.length !== chosen.length || assessed.some((email, index) => email !== chosen[index])) return "The evaluation was run with different guarantors. Run it again with the two you have chosen.";
+  }
+  return { me, loans, guarantors, riskScore, figures: loanFigures({ type: ask.kind, requested: ask.amount, months: ask.months, frequency: ask.frequency, salary: me.salary, riskScore }) };
 }
 
 /** The figures and the full terms the borrower must read before signing. Saves nothing. */
 export async function loanTerms(supabase: Client, userId: string, ask: LoanAskInput, now: Date = new Date()): Promise<z.infer<typeof LoanTermsOutput>> {
   const ready = await prepare(supabase, userId, ask, now);
   if (typeof ready === "string") return { ok: false, message: ready, terms: null };
-  const { me, figures, guarantor } = ready;
+  const { me, figures, guarantors } = ready;
   const product = LOAN_TYPE_CONFIG[ask.kind].label;
   const firstDue = day.format(firstRepaymentDate(now, figures.frequency));
   const sections = buildLoanTerms({
@@ -240,7 +276,7 @@ export async function loanTerms(supabase: Client, userId: string, ask: LoanAskIn
     borrowerName: me.name,
     borrowerEmail: me.email,
     // A colleague's phone number is not sent to the phone.
-    guarantors: guarantor ? [{ name: guarantor.name }] : [],
+    guarantors: guarantors.map((person) => ({ name: person.name })),
   });
   return {
     ok: true,
@@ -259,7 +295,8 @@ export async function loanTerms(supabase: Client, userId: string, ask: LoanAskIn
       installment: Math.ceil(figures.installment),
       repayment: frequencyLabel(figures.frequency),
       firstDue,
-      guarantor: guarantor?.name ?? null,
+      guarantor: guarantors[0]?.name ?? null,
+      guarantor2: guarantors[1]?.name ?? null,
       borrowerName: me.name,
       version: LOAN_TERMS_VERSION,
       sections,
@@ -297,12 +334,15 @@ export async function submitLoan(
 
   const ready = await prepare(supabase, userId, entry, now, { me, loans });
   if (typeof ready === "string") return { ok: false, message: ready };
-  const { figures, guarantor } = ready;
+  const { figures, guarantors } = ready;
+  const guarantor = guarantors[0] ?? null;
+  const second = guarantors[1] ?? null;
   if (figures.totalRepayable !== entry.seenTotal) return { ok: false, message: "The figures for this loan have changed. Please read the terms again before signing." };
   if (!signatureMatches(entry.signature, me.name)) return { ok: false, message: `Type your full name exactly as saved to sign: ${me.name}` };
 
   const weekly = figures.frequency === "weekly";
   const code = guarantor ? approvalCode() : null;
+  const code2 = second ? approvalCode() : null;
   const saved = await loose(supabase)
     .from("loans")
     .insert({
@@ -329,6 +369,11 @@ export async function submitLoan(
       guarantor_phone: guarantor ? guarantor.phone || "" : null,
       guarantor_approval_code: code,
       guarantor_approved: false,
+      guarantor2_id: second?.id ?? null,
+      guarantor2_email: second?.email ?? null,
+      guarantor2_name: second?.name ?? null,
+      guarantor2_phone: second ? second.phone || "" : null,
+      guarantor2_approval_code: code2,
       guarantor2_approved: false,
       loan_type: entry.kind,
       terms_accepted: true,
@@ -346,24 +391,28 @@ export async function submitLoan(
   const fees = `The ${money(figures.evaluationFee)} evaluation fee is part of the loan${figures.riskCoverFee > 0 ? ` and ${money(figures.riskCoverFee)} risk cover is taken from the payout` : ""}.`;
   if (!guarantor) return { ok: true, message: `Your ${LOAN_TYPE_CONFIG[entry.kind].label} request for ${money(entry.amount)} was sent for Admin approval. ${fees}` };
 
-  // The saved request stands whatever happens to the notice; the guarantor also sees it when they sign in.
-  let told = false;
-  try {
-    const notice = await supabase.functions.invoke("send-transactional-email", {
-      body: {
-        templateName: "loan-guarantor-code",
-        recipientEmail: guarantor.email,
-        idempotencyKey: `loan-guarantor-${String(saved.data.id)}`,
-        templateData: { guarantorName: guarantor.name, borrowerName: me.name, loanAmount: figures.principal.toLocaleString("en-US"), duration: String(entry.months), approvalCode: code },
-      },
-    });
-    told = !notice.error;
-    if (notice.error) console.error("[loan-request] guarantor notice failed", notice.error);
-  } catch (error) {
-    console.error("[loan-request] guarantor notice failed", error);
-  }
-  return {
-    ok: true,
-    message: `Your request for ${money(entry.amount)} was saved. ${told ? `${guarantor.name} has been sent an approval code` : `We could not send ${guarantor.name} the approval code, so please ask them to open Loans on the website`}; once they approve, it goes to Admin. ${fees}`,
+  // The saved request stands whatever happens to the notices; each guarantor also sees it when they sign in.
+  const notify = async (person: Candidate, approval: string | null, key: string) => {
+    try {
+      const notice = await supabase.functions.invoke("send-transactional-email", {
+        body: {
+          templateName: "loan-guarantor-code",
+          recipientEmail: person.email,
+          idempotencyKey: `${key}-${String(saved.data.id)}`,
+          templateData: { guarantorName: person.name, borrowerName: me.name, loanAmount: figures.principal.toLocaleString("en-US"), duration: String(entry.months), approvalCode: approval },
+        },
+      });
+      if (notice.error) console.error("[loan-request] guarantor notice failed", notice.error);
+      return !notice.error;
+    } catch (error) {
+      console.error("[loan-request] guarantor notice failed", error);
+      return false;
+    }
   };
+  const told = [await notify(guarantor, code, "loan-guarantor"), ...(second ? [await notify(second, code2, "loan-guarantor2")] : [])];
+  const names = second ? `${guarantor.name} and ${second.name}` : guarantor.name;
+  const sent = told.every(Boolean)
+    ? `${names} ${second ? "have each" : "has"} been sent an approval code`
+    : `We could not send ${second ? "both guarantors their" : `${guarantor.name} the`} approval code, so please ask them to open Loans on the website`;
+  return { ok: true, message: `Your request for ${money(entry.amount)} was saved. ${sent}; it goes to Admin once ${second ? "both agree" : "they agree"}. ${fees}` };
 }

@@ -1,7 +1,10 @@
 import { z } from "zod/v4";
 
 const Uuid = z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
-const LoanKind = z.enum(["quick", "long_term", "pure_salary"]);
+// The products list every installed version of the app reads: it never gains a value.
+const ProductKind = z.enum(["quick", "long_term", "pure_salary"]);
+// What a request may be for. The business loan is offered through its own field of the desk.
+const LoanKind = z.enum(["quick", "long_term", "pure_salary", "business"]);
 const Frequency = z.enum(["weekly", "monthly", "bullet"]);
 const Amount = z.number().int().positive().max(100_000_000);
 const Months = z.number().int().min(1).max(12);
@@ -18,7 +21,7 @@ export const LoanRequestDeskOutput = z.object({
   salaryLoanMonthly: z.number(),
   products: z.array(
     z.object({
-      kind: LoanKind,
+      kind: ProductKind,
       label: z.string(),
       monthlyRate: z.number(),
       // The most interest ever charged, as a percentage of the loan.
@@ -30,9 +33,22 @@ export const LoanRequestDeskOutput = z.object({
   ),
   // Colleagues who can be asked to guarantee; the caller is left out.
   guarantors: z.array(z.object({ id: z.string(), name: z.string() })),
+  // The Employee Business Loan: asked for with kind "business" and two different guarantors.
+  business: z
+    .object({
+      label: z.string(),
+      monthlyRate: z.number(),
+      maxRate: z.number(),
+      maxMonths: z.number(),
+      minAmount: z.number(),
+      frequencies: z.array(z.object({ value: Frequency, label: z.string() })),
+      guarantorsNeeded: z.number(),
+    })
+    .optional(),
 });
 
-export const LoanEvaluationInput = z.object({ kind: LoanKind, amount: Amount, months: Months });
+// guarantorIds: both guarantors of a business loan, which is evaluated against them.
+export const LoanEvaluationInput = z.object({ kind: LoanKind, amount: Amount, months: Months, guarantorIds: z.array(Uuid).max(2).optional() });
 
 const Evaluation = z.object({
   id: z.string(),
@@ -50,7 +66,7 @@ const Evaluation = z.object({
 
 export const LoanEvaluationOutput = z.object({ ok: z.boolean(), message: z.string(), evaluation: Evaluation.nullable() });
 
-const Ask = { kind: LoanKind, amount: Amount, months: Months, frequency: Frequency, guarantorId: Uuid.optional(), evaluationId: Uuid };
+const Ask = { kind: LoanKind, amount: Amount, months: Months, frequency: Frequency, guarantorId: Uuid.optional(), guarantor2Id: Uuid.optional(), evaluationId: Uuid };
 
 export const LoanTermsInput = z.object(Ask);
 
@@ -75,6 +91,8 @@ export const LoanTermsOutput = z.object({
       repayment: z.string(),
       firstDue: z.string(),
       guarantor: z.string().nullable(),
+      // The second guarantor of a business loan.
+      guarantor2: z.string().nullable().optional(),
       borrowerName: z.string(),
       version: z.string(),
       sections: z.array(z.object({ title: z.string(), body: z.string() })),

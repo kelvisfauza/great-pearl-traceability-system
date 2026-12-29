@@ -32,7 +32,9 @@ export const saleTotal = (kg: number, unitPrice: number) => Math.round(kg * unit
 
 /** Why the sale cannot be saved, or null. */
 export function saleProblem(entry: SaleEntry, context: SaleContext): string | null {
-  if (entry.date !== context.today && entry.date !== context.yesterday) return "A sale from the phone is for today or yesterday. Record an older sale on the website.";
+  const real = /^\d{4}-\d{2}-\d{2}$/.test(entry.date) && !Number.isNaN(Date.parse(`${entry.date}T00:00:00Z`)) && new Date(`${entry.date}T00:00:00Z`).toISOString().slice(0, 10) === entry.date;
+  if (!real) return "Choose a valid sale day.";
+  if (entry.date > context.today) return "The sale day cannot be after today.";
   if (!context.customerActive) return "Choose a customer from the list.";
   if (context.availableKg === null) return `There is no ${entry.coffeeType} in stock to sell.`;
   if (!Number.isFinite(entry.kg) || entry.kg <= 0) return "Enter the kilograms sold.";

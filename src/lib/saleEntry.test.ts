@@ -7,7 +7,7 @@ const context: SaleContext = { today: "2026-12-21", yesterday: "2026-12-20", cus
 const problem = (e: Partial<SaleEntry>, c: Partial<SaleContext> = {}) => saleProblem({ ...entry, ...e }, { ...context, ...c });
 
 describe("recording a sale", () => {
-  it("accepts a complete sale within stock, for today or yesterday", () => {
+  it("accepts a complete sale within stock, for today or any earlier day", () => {
     expect(problem({})).toBeNull();
     expect(problem({ date: "2026-12-20", moisture: 12.5, kg: 5000 })).toBeNull();
   });
@@ -15,9 +15,11 @@ describe("recording a sale", () => {
     expect(saleTotal(2630, 14_700)).toBe(38_661_000);
     expect(saleTotal(10.5, 14_701)).toBe(154_361);
   });
-  it("refuses an older or a future day", () => {
-    expect(problem({ date: "2026-12-19" })).toMatch(/today or yesterday/);
-    expect(problem({ date: "2026-12-22" })).toMatch(/today or yesterday/);
+  it("accepts an older day and refuses a future or impossible one", () => {
+    expect(problem({ date: "2026-12-19" })).toBeNull();
+    expect(problem({ date: "2026-11-03" })).toBeNull();
+    expect(problem({ date: "2026-12-22" })).toBe("The sale day cannot be after today.");
+    expect(problem({ date: "2026-02-30" })).toBe("Choose a valid sale day.");
   });
   it("refuses a customer who is not on the list", () => {
     expect(problem({}, { customerActive: false })).toBe("Choose a customer from the list.");

@@ -2560,7 +2560,8 @@
             "enum": [
               "quick",
               "long_term",
-              "pure_salary"
+              "pure_salary",
+              "business"
             ]
           },
           "amount": {
@@ -2572,6 +2573,14 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 12
+          },
+          "guarantorIds": {
+            "maxItems": 2,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            }
           }
         },
         "required": [
@@ -6443,6 +6452,63 @@
               ],
               "additionalProperties": false
             }
+          },
+          "business": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "monthlyRate": {
+                "type": "number"
+              },
+              "maxRate": {
+                "type": "number"
+              },
+              "maxMonths": {
+                "type": "number"
+              },
+              "minAmount": {
+                "type": "number"
+              },
+              "frequencies": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "string",
+                      "enum": [
+                        "weekly",
+                        "monthly",
+                        "bullet"
+                      ]
+                    },
+                    "label": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "label"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "guarantorsNeeded": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "label",
+              "monthlyRate",
+              "maxRate",
+              "maxMonths",
+              "minAmount",
+              "frequencies",
+              "guarantorsNeeded"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -6471,7 +6537,8 @@
             "enum": [
               "quick",
               "long_term",
-              "pure_salary"
+              "pure_salary",
+              "business"
             ]
           },
           "amount": {
@@ -6493,6 +6560,10 @@
             ]
           },
           "guarantorId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "guarantor2Id": {
             "type": "string",
             "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
           },
@@ -6564,6 +6635,16 @@
                     "type": "string"
                   },
                   "guarantor": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "guarantor2": {
                     "anyOf": [
                       {
                         "type": "string"
@@ -19087,7 +19168,8 @@
             "enum": [
               "quick",
               "long_term",
-              "pure_salary"
+              "pure_salary",
+              "business"
             ]
           },
           "amount": {
@@ -19109,6 +19191,10 @@
             ]
           },
           "guarantorId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "guarantor2Id": {
             "type": "string",
             "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
           },
@@ -19787,7 +19873,7 @@
     "src/lib/api-schemas/invest.ts": "sha256:b46b9ad553a7fc9448bed1a510766dfd74ed3b9fbb3a577028d57377eba80a17",
     "src/lib/api-schemas/it.ts": "sha256:c0dd6abd12250ddeba2d89a54285a1447ae2f6d87d4bdcaf38bc05a4b745ec2d",
     "src/lib/api-schemas/leave.ts": "sha256:536b5041838e4509061496c0f6318f837a0431ad6cd8c41c9ea0076ed1339947",
-    "src/lib/api-schemas/loan-request.ts": "sha256:585cc1cdbe9a94ec45b11ca6d6c795c8ebc88f339762220ab593455b618d960d",
+    "src/lib/api-schemas/loan-request.ts": "sha256:8c5cdf864ad79c2d591216a90bcb0bbebdc7144c412a4fa7fce14f017ed9f92c",
     "src/lib/api-schemas/loan-tracker.ts": "sha256:0037562a89079d4c8ac2252dda03db4b54d45d29226ef38d2b193a75ab022bf7",
     "src/lib/api-schemas/lunch.ts": "sha256:ae24df679659276aa0302a181254ca5c17cd50afd1390dc314330581074fbeed",
     "src/lib/api-schemas/milling.ts": "sha256:ef1fd8224c3cc25b3be0de52333a39736b67bfcaeffb90c65684a8395807e546",
@@ -19846,12 +19932,12 @@
     "src/lib/leave.server.ts": "sha256:90bbf08567cf8558ab0a9984df30e035a3efd53da0342a9e11ddc67566e6be32",
     "src/lib/leaveRequest.ts": "sha256:22f3a3b8981ead2d1ff25056688bf4fba74fc6138881491f6dde0b426dd2a719",
     "src/lib/loan-repay.server.ts": "sha256:447748d92ba9f1d36e9d58d7a6be3a664a8a27c0c2904c36defd627cb76bd7ce",
-    "src/lib/loan-request.server.ts": "sha256:1939095356ec29b49e3d8203e4d537d22c5e78698c774b22b94344aaf90a156b",
+    "src/lib/loan-request.server.ts": "sha256:edbb65aef39875eef54f283f55e080f6af74814a0ed3e39f61ecaff66111f3a8",
     "src/lib/loan-tracker.server.ts": "sha256:fb4a33a7d36bb508bf1cddce6d970105b0c4e16f3e31812afdb00d3e676417b7",
     "src/lib/loanApproval.ts": "sha256:001008d65ea035f13f454f34ed60bc2849f9088f85dab251462ef79eb3634a76",
     "src/lib/loanApprovalRules.ts": "sha256:4c87218f26cdcd2a72155f1fc7efae23367af4188ae90062a4c7cfff84fdefd1",
     "src/lib/loanMath.ts": "sha256:c2beec1fe7296612f170928e99b0e246e8cdba7d60a907bf47034e6dfdedfa96",
-    "src/lib/loanRequest.ts": "sha256:cf23ce516662caf3282f12e9eb8bb0a2caef9835fe7581c1c3992c12325aad47",
+    "src/lib/loanRequest.ts": "sha256:160061d64ac436ed8575fdcc36b9fb6a9b273958ef559e296230681108397d0f",
     "src/lib/loanRiskCover.ts": "sha256:e311e0c129687cc298ec54a50f2e04abf9dbb28c8dbe5c39b2b793ce89c39750",
     "src/lib/loanTerms.ts": "sha256:bde7c65e74dcb08e7dcd935f93a821a888b351b10da402df54476d4eb3a9c2d4",
     "src/lib/loanTracker.ts": "sha256:4b4b151c18b84398a22e3cab60fd2031ad300635aee4423d556de3f04961fe77",
@@ -19899,7 +19985,7 @@
     "src/lib/qualityAssessmentRules.ts": "sha256:ff528ed9a37ad8d131a57b621b8ab8eb19d34773fd316d054c410e94281298ff",
     "src/lib/qualityDesk.ts": "sha256:89f061111730b8d46c68a1d56a88339b8f73df2dd1fa5c403ba68377104dd606",
     "src/lib/salaryAdvance.ts": "sha256:823a74a093694a66f63244c8a681963134dace13ff43091bbe1d788abf315360",
-    "src/lib/saleEntry.ts": "sha256:33f67056cce5f801f0d51ac1b9117f73abb4ac638562c31176205141dfc2460a",
+    "src/lib/saleEntry.ts": "sha256:b729aefedebd41a8739438730ccaf1cba09f8bc11431cf93ee00af38d2b781d1",
     "src/lib/sales.server.ts": "sha256:c58abc8b5e252e0bb3d473a6c3ff616b6f881eac1c1488ee42061e806c21f986",
     "src/lib/salesSummary.ts": "sha256:ae2bfdb0e2e9eec3f3a34c166056dd780a238433558b8b549ac520ebd7a5688f",
     "src/lib/sampling-orders.server.ts": "sha256:17c5f3d146cf773710c60cfaa7d0debe216876c07181d83d5588dbca22ea4dfe",

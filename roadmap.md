@@ -409,3 +409,4 @@
 - [ ] Instant withdrawals at or above the GosentePay routing amount still call Yo directly and will be refused for the address — waits on Fauza's go-ahead to move them.
 - [ ] USSD menu callback address with the new code — waits on Yo support.
 - [ ] Status lookup, then one small payout she chooses, then connecting the live system — each waits on her say-so.
+- [x] 29 Dec 2026: phone deliveries and sales take any past day; business loan asked for on the phone with two guarantors; loan evaluation eased (smaller offer instead of refusal for a weak guarantor record). Checked in the phone preview with practice answers and by rule tests; no real evaluation was run after the change, and the phone needs a new app build.

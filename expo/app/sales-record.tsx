@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { DayField } from "@/components/DayField";
 import { Button } from "@/components/ui/Button";
 import { Choice } from "@/components/ui/Choice";
 import { Input } from "@/components/ui/Input";
@@ -28,7 +29,8 @@ export default function SalesRecordScreen() {
   const insets = useSafeAreaInsets();
   const toast = useToast();
   const [state, setState] = useState<State>({ kind: "loading" });
-  const [day, setDay] = useState<"today" | "yesterday">("today");
+  // The sale day, once one other than today is picked.
+  const [picked, setPicked] = useState<string | null>(null);
   const [customerId, setCustomerId] = useState<string | null>(null);
   const [coffeeType, setCoffeeType] = useState<string | null>(null);
   const [weight, setWeight] = useState("");
@@ -62,7 +64,7 @@ export default function SalesRecordScreen() {
   const total = kilograms !== null && unitPrice !== null ? Math.round(kilograms * unitPrice) : null;
   const stock = form?.coffee.find((row) => row.type === coffeeType) ?? null;
   const customer = form?.customers.find((row) => row.id === customerId) ?? null;
-  const date = form ? (day === "today" ? form.today : form.yesterday) : "";
+  const date = form ? (picked ?? form.today) : "";
 
   // What the form itself can tell is missing; the server checks everything again before it saves.
   const missing = (): string | null => {
@@ -187,14 +189,14 @@ export default function SalesRecordScreen() {
           <View className="gap-item">
             {field(
               "Sale day",
-              <Choice
+              <DayField
                 label="Sale day"
-                value={day}
-                onChange={setDay}
-                options={[
-                  { value: "today", label: `Today, ${dayLabel(form.today)}` },
-                  { value: "yesterday", label: "Yesterday" },
-                ]}
+                value={date}
+                today={form.today}
+                onChange={(value) => {
+                  setPicked(value);
+                  setProblem(null);
+                }}
               />,
             )}
             {field(

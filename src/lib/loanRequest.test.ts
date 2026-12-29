@@ -67,6 +67,10 @@ describe("evaluationGuarantorEmails", () => {
   it("sends no guarantor details with a borrower's own check", () => {
     expect(evaluationGuarantorEmails(false, ["a@example.com", "b@example.com"])).toEqual([]);
   });
+  it("sends both guarantors with a borrower's own business loan check", () => {
+    expect(evaluationGuarantorEmails(false, ["a@example.com", "b@example.com"], "business")).toEqual(["a@example.com", "b@example.com"]);
+    expect(evaluationGuarantorEmails(false, ["a@example.com"], "quick")).toEqual([]);
+  });
   it("keeps the chosen guarantors for an Admin, HR or Finance review", () => {
     expect(evaluationGuarantorEmails(true, ["a@example.com", undefined, "b@example.com"])).toEqual(["a@example.com", "b@example.com"]);
   });

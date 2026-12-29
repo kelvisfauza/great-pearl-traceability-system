@@ -8,9 +8,11 @@ import { riskCoverFee, riskCoverRate } from "./loanRiskCover";
 /** The evaluation fee, added to the loan itself. */
 export const LOAN_EVALUATION_FEE = 10_000;
 
-/** Products that can be asked for on the phone. The business loan needs two guarantors reviewed by Finance. */
+/** Products the phone has always offered; installed versions of the app list exactly these. */
 export const PHONE_LOAN_TYPES = ["quick", "long_term", "pure_salary"] as const;
 export type PhoneLoanType = (typeof PHONE_LOAN_TYPES)[number];
+/** Everything that can be asked for on the phone: the above and the business loan with its two guarantors. */
+export type PhoneAskType = PhoneLoanType | "business";
 
 const money = (amount: number) => `UGX ${Math.round(amount).toLocaleString("en-US")}`;
 
@@ -144,6 +146,9 @@ export const frequencyLabel = (frequency: RepaymentFrequency) => (frequency === 
 /** The electronic signature is the borrower's saved name, typed in full. */
 export const signatureMatches = (signature: string, name: string) => signature.trim().toLowerCase() === name.trim().toLowerCase() && name.trim() !== "";
 
-/** Guarantor details go into an evaluation only for an Admin, HR or Finance review; a borrower's own check never carries them. */
-export const evaluationGuarantorEmails = (reviewer: boolean, emails: (string | null | undefined)[]): string[] =>
-  reviewer ? emails.filter((email): email is string => Boolean(email)) : [];
+/**
+ * Guarantors go into an evaluation for an Admin, HR or Finance review, and for a borrower's own business loan,
+ * which is assessed against both guarantors; the service then withholds their finances from the borrower's report.
+ */
+export const evaluationGuarantorEmails = (reviewer: boolean, emails: (string | null | undefined)[], type?: LoanType): string[] =>
+  reviewer || type === "business" ? emails.filter((email): email is string => Boolean(email)) : [];

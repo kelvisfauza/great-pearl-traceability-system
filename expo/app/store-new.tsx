@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { DayField } from "@/components/DayField";
 import { SupplierPicker, type Supplier } from "@/components/store/SupplierPicker";
 import { Button } from "@/components/ui/Button";
 import { Choice } from "@/components/ui/Choice";
@@ -60,7 +61,7 @@ export default function NewDeliveryScreen() {
   const [problem, setProblem] = useState<string | null>(null);
   // One id per filled form, so a save sent twice is recorded once.
   const opId = useRef(Crypto.randomUUID());
-  const [days] = useState(() => [ugandaDay(0), ugandaDay(1)] as const);
+  const [today] = useState(() => ugandaDay(0));
 
   const signedOut = useCallback(
     (error: unknown) => {
@@ -216,13 +217,10 @@ export default function NewDeliveryScreen() {
         />
 
         <Label>Delivery day</Label>
-        <Choice
+        <DayField
           label="Delivery day"
           value={day}
-          options={[
-            { value: days[0], label: `Today, ${shortDay(days[0])}` },
-            { value: days[1], label: `Yesterday, ${shortDay(days[1])}` },
-          ]}
+          today={today}
           onChange={(value) => {
             setDay(value);
             clear();

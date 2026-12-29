@@ -698,11 +698,11 @@ const QuickLoans = ({ approvalDesk = false }: { approvalDesk?: boolean }) => {
     }
     setEvaluating(true);
     try {
-      // A borrower's own check never carries guarantor details; only Admin, HR or Finance reviews do.
+      // A borrower's own check carries guarantors only for the business loan; their finances stay out of the report.
       const gEmails = evaluationGuarantorEmails(isAdmin(), [
         employees.find(e => e.id === guarantorId)?.email,
         employees.find(e => e.id === guarantor2Id)?.email,
-      ]);
+      ], loanType);
       const { data, error } = await supabase.functions.invoke('loan-evaluation', {
         body: {
           employee_email: employee.email,

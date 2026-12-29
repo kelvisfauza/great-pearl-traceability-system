@@ -31,10 +31,11 @@ import { useVaultScreen } from "@/lib/vault-screen";
 type Desk = GetLoanRequestDeskOutput;
 type Kind = EvaluateMyLoanInput["kind"];
 type Frequency = GetLoanTermsInput["frequency"];
-type Product = Omit<Desk["products"][number], "kind" | "frequencies"> & { kind: Kind; frequencies: { value: Frequency; label: string }[] };
+type Product = Omit<Desk["products"][number], "kind" | "frequencies"> & { kind: Kind; frequencies: { value: Frequency; label: string }[]; guarantorsNeeded: number; minAmount: number };
+type Person = { id: string; name: string };
 
 // A product or repayment choice this version of the app does not know is left out rather than guessed.
-const isKind = (value: string): value is Kind => value === "quick" || value === "long_term" || value === "pure_salary";
+const isKind = (value: string): value is Kind => value === "quick" || value === "long_term" || value === "pure_salary" || value === "business";
 const isFrequency = (value: string): value is Frequency => value === "weekly" || value === "monthly" || value === "bullet";
 type Evaluation = NonNullable<EvaluateMyLoanOutput["evaluation"]>;
 type Terms = NonNullable<GetLoanTermsOutput["terms"]>;
@@ -62,7 +63,10 @@ export default function VaultLoanRequestScreen() {
   const [amountText, setAmountText] = useState("");
   const [months, setMonths] = useState(1);
   const [frequency, setFrequency] = useState<Frequency>("weekly");
-  const [guarantor, setGuarantor] = useState<{ id: string; name: string } | null>(null);
+  const [guarantor, setGuarantor] = useState<Person | null>(null);
+  const [guarantor2, setGuarantor2] = useState<Person | null>(null);
+  // Which guarantor the list is choosing.
+  const [slot, setSlot] = useState<1 | 2>(1);
   const [search, setSearch] = useState("");
   const [evaluation, setEvaluation] = useState<Evaluation | null>(null);
   const [terms, setTerms] = useState<Terms | null>(null);
@@ -87,18 +91,24 @@ export default function VaultLoanRequestScreen() {
   }, [load, ready]);
 
   const desk = state.kind === "ready" ? state.desk : null;
-  const products = useMemo<Product[]>(
-    () =>
-      (desk?.products ?? []).flatMap((entry) =>
-        isKind(entry.kind) ? [{ ...entry, kind: entry.kind, frequencies: entry.frequencies.flatMap((choice) => (isFrequency(choice.value) ? [{ value: choice.value, label: choice.label }] : [])) }] : [],
-      ),
-    [desk],
-  );
+  const products = useMemo<Product[]>(() => {
+    const known = (choices: { value: string; label: string }[]) => choices.flatMap((choice) => (isFrequency(choice.value) ? [{ value: choice.value, label: choice.label }] : []));
+    const listed = (desk?.products ?? []).flatMap((entry) =>
+      isKind(entry.kind) ? [{ ...entry, kind: entry.kind, frequencies: known(entry.frequencies), guarantorsNeeded: entry.needsGuarantor ? 1 : 0, minAmount: 0 }] : [],
+    );
+    const business = desk?.business;
+    return business
+      ? [...listed, { kind: "business" as const, label: business.label, monthlyRate: business.monthlyRate, maxRate: business.maxRate, maxMonths: business.maxMonths, frequencies: known(business.frequencies), needsGuarantor: true, guarantorsNeeded: business.guarantorsNeeded, minAmount: business.minAmount }]
+      : listed;
+  }, [desk]);
   const product = products.find((entry) => entry.kind === kind) ?? null;
   const people = useMemo(() => {
     const wanted = search.trim().toLowerCase();
-    return (desk?.guarantors ?? []).filter((person) => !wanted || person.name.toLowerCase().includes(wanted));
-  }, [desk, search]);
+    // The other guarantor already chosen cannot stand twice.
+    const taken = slot === 1 ? guarantor2?.id : guarantor?.id;
+    return (desk?.guarantors ?? []).filter((person) => person.id !== taken && (!wanted || person.name.toLowerCase().includes(wanted)));
+  }, [desk, search, slot, guarantor, guarantor2]);
+  const two = (product?.guarantorsNeeded ?? 0) >= 2;
 
   if (!ready) return <Redirect href="/" />;
   if (!open) return <Redirect href="/vault" />;
@@ -114,10 +124,12 @@ export default function VaultLoanRequestScreen() {
 
   const evaluate = async () => {
     if (busy || amount === null) return;
+    // The business loan is evaluated against both guarantors.
+    if (two && (!guarantor || !guarantor2)) return setProblem("Choose both guarantors before the evaluation.");
     setBusy(true);
     setProblem(null);
     try {
-      const answer = await evaluateMyLoan({ kind, amount, months });
+      const answer = await evaluateMyLoan({ kind, amount, months, ...(two && guarantor && guarantor2 ? { guarantorIds: [guarantor.id, guarantor2.id] } : {}) });
       if (!answer.ok || !answer.evaluation) return setProblem(answer.message);
       setEvaluation(answer.evaluation);
     } catch (error) {
@@ -127,12 +139,13 @@ export default function VaultLoanRequestScreen() {
     }
   };
 
-  const ask = () => (amount === null || !evaluation ? null : { kind, amount, months, frequency, evaluationId: evaluation.id, ...(product?.needsGuarantor && guarantor ? { guarantorId: guarantor.id } : {}) });
+  const ask = () => (amount === null || !evaluation ? null : { kind, amount, months, frequency, evaluationId: evaluation.id, ...(product?.needsGuarantor && guarantor ? { guarantorId: guarantor.id } : {}), ...(two && guarantor2 ? { guarantor2Id: guarantor2.id } : {}) });
 
   const readTerms = async () => {
     const request = ask();
     if (busy || !request) return;
     if (product?.needsGuarantor && !guarantor) return setProblem("Choose a colleague to guarantee the loan.");
+    if (two && !guarantor2) return setProblem("Choose the second guarantor.");
     setBusy(true);
     setProblem(null);
     try {
@@ -183,7 +196,7 @@ export default function VaultLoanRequestScreen() {
     return (
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"} className="bg-background">
         <View className="flex-1 bg-background" onTouchStart={touch}>
-          <Stack.Screen options={{ headerShown: true, title: "Choose a guarantor", headerBackTitle: "Loans" }} />
+          <Stack.Screen options={{ headerShown: true, title: two ? (slot === 1 ? "First guarantor" : "Second guarantor") : "Choose a guarantor", headerBackTitle: "Loans" }} />
           <FlatList
             data={people}
             keyExtractor={(person) => person.id}
@@ -192,7 +205,7 @@ export default function VaultLoanRequestScreen() {
             contentContainerStyle={[readable, padding(false)]}
             ListHeaderComponent={
               <View className="mb-item gap-stack">
-                <Text variant="caption">Your guarantor gets an approval code and must agree before the loan goes to Admin. If you miss a repayment it can be recovered from their wallet.</Text>
+                <Text variant="caption">{two ? "Each guarantor gets" : "Your guarantor gets"} an approval code and must agree before the loan goes to Admin. If you miss a repayment it can be recovered from their wallet.</Text>
                 <Input accessibilityLabel="Search colleagues" placeholder="Search by name" value={search} onChangeText={setSearch} autoCorrect={false} />
                 <Button variant="ghost" className="min-h-[44px]" onPress={() => setStep("form")}>
                   Back to the request
@@ -205,7 +218,10 @@ export default function VaultLoanRequestScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={`Choose ${item.name}`}
                 onPress={() => {
-                  setGuarantor(item);
+                  if (slot === 1) setGuarantor(item);
+                  else setGuarantor2(item);
+                  // A business evaluation belongs to the two guarantors it was run with.
+                  if (two) setEvaluation(null);
                   setSearch("");
                   setProblem(null);
                   setStep("form");
@@ -215,7 +231,7 @@ export default function VaultLoanRequestScreen() {
                 <Text className="flex-1" numberOfLines={1}>
                   {item.name}
                 </Text>
-                {guarantor?.id === item.id ? <SymbolView {...symbolProps("checkmark")} size={18} tintColor={colors.primary} /> : null}
+                {(slot === 1 ? guarantor : guarantor2)?.id === item.id ? <SymbolView {...symbolProps("checkmark")} size={18} tintColor={colors.primary} /> : null}
               </Pressable>
             )}
           />
@@ -284,7 +300,9 @@ export default function VaultLoanRequestScreen() {
                 />
                 <Text variant="caption" className="mt-stack">
                   {product.monthlyRate}% a month, never more than {product.maxRate}% interest in total, up to {product.maxMonths} months.{" "}
-                  {product.needsGuarantor
+                  {two
+                    ? `Needs two guarantors.${product.minAmount > 0 ? ` The least you can ask for is ${ugx(product.minAmount)}.` : ""}`
+                    : product.needsGuarantor
                     ? "Needs one guarantor."
                     : `No guarantor. Repaid from half your salary${desk.salaryLoanMonthly > 0 ? `, ${ugx(desk.salaryLoanMonthly)} a month` : ""}.`}
                 </Text>
@@ -309,6 +327,7 @@ export default function VaultLoanRequestScreen() {
                 <Text className="mb-stack font-body-medium">For how many months</Text>
                 <Choice
                   label="For how many months"
+                  wrap={product.maxMonths > 6}
                   options={Array.from({ length: product.maxMonths }, (_, index) => ({ value: String(index + 1), label: String(index + 1) }))}
                   value={String(months)}
                   onChange={(value) => {
@@ -327,14 +346,30 @@ export default function VaultLoanRequestScreen() {
 
               {product.needsGuarantor ? (
                 <View>
-                  <Text className="mb-stack font-body-medium">Guarantor</Text>
-                  <View className="flex-row items-center gap-item rounded-card bg-card p-inset">
-                    <Text className="flex-1" numberOfLines={1}>
-                      {guarantor ? guarantor.name : "No one chosen yet"}
-                    </Text>
-                    <Button variant="tinted" className="min-h-[44px]" accessibilityLabel={guarantor ? "Change guarantor" : "Choose a guarantor"} onPress={() => setStep("guarantor")}>
-                      {guarantor ? "Change" : "Choose"}
-                    </Button>
+                  <Text className="mb-stack font-body-medium">{two ? "Guarantors" : "Guarantor"}</Text>
+                  <View className="gap-stack">
+                    {(two ? ([1, 2] as const) : ([1] as const)).map((which) => {
+                      const person = which === 1 ? guarantor : guarantor2;
+                      const name = two ? (which === 1 ? "first guarantor" : "second guarantor") : "guarantor";
+                      return (
+                        <View key={which} className="flex-row items-center gap-item rounded-card bg-card p-inset">
+                          <Text className="flex-1" numberOfLines={1}>
+                            {person ? person.name : two ? `No ${name} yet` : "No one chosen yet"}
+                          </Text>
+                          <Button
+                            variant="tinted"
+                            className="min-h-[44px]"
+                            accessibilityLabel={person ? `Change ${name}` : two ? `Choose the ${name}` : "Choose a guarantor"}
+                            onPress={() => {
+                              setSlot(which);
+                              setStep("guarantor");
+                            }}
+                          >
+                            {person ? "Change" : "Choose"}
+                          </Button>
+                        </View>
+                      );
+                    })}
                   </View>
                 </View>
               ) : null}
@@ -388,7 +423,8 @@ export default function VaultLoanRequestScreen() {
                 <Line label="Total to repay" value={ugx(terms.totalRepayable)} strong />
                 <Line label={`${terms.repayment}, ${terms.installments} installment${terms.installments === 1 ? "" : "s"} of`} value={ugx(terms.installment)} />
                 <Line label="First repayment due" value={terms.firstDue} />
-                {terms.guarantor ? <Line label="Guarantor" value={terms.guarantor} /> : null}
+                {terms.guarantor ? <Line label={terms.guarantor2 ? "First guarantor" : "Guarantor"} value={terms.guarantor} /> : null}
+                {terms.guarantor2 ? <Line label="Second guarantor" value={terms.guarantor2} /> : null}
               </View>
 
               <View>

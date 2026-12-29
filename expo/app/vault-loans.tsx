@@ -83,7 +83,7 @@ export default function VaultLoansScreen() {
             More on the website
           </Button>
           <Text variant="caption" className="mt-inline">
-            Repaying by mobile money or with overdraft, top-ups, the Employee Business Loan and guarantor replies are done on the website, which asks for your vault PIN again.
+            Repaying by mobile money or with overdraft, top-ups and guarantor replies are done on the website, which asks for your vault PIN again.
           </Text>
           {desk.guaranteeing.length > 0 ? (
             <View className="mt-group">
