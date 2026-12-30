@@ -1,7 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { requireStaff } from "../_shared/internal-auth.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { guaranteedDefaultLimitFactor, guarantorForBorrower, recoveryLimitFactor } from "../_shared/loan-easing.ts";
+import { guaranteedDefaultLimitFactor, guarantorForBorrower, overdraftPosture, recoveryLimitFactor } from "../_shared/loan-easing.ts";
 import { accountEvidence, employmentEvidence, enforceBusinessVerdict } from "../_shared/business-account-evidence.ts";
 
 const corsHeaders = {
@@ -130,18 +130,17 @@ serve(async (req) => {
     const onTimeRatio = totalPaidInstallments > 0 ? repayOnTime / totalPaidInstallments : 1;
 
     // Overdraft posture
-    const { data: overdraft, error: overdraftError } = await supabase
+    // Every overdraft account on record: a person can hold a closed one beside the active one.
+    const { data: overdraftRows, error: overdraftError } = await supabase
       .from("overdraft_accounts")
-      .select("status, outstanding_balance, approved_limit, frozen, first_negative_at, total_recovered, total_drawn")
-      .eq("employee_email", employee_email)
-      .maybeSingle();
-    if (overdraftError) throw new Error("Overdraft history could not be verified. Please retry.");
-    const overdraftActive = !!overdraft && overdraft.status === 'active';
-    const overdraftOutstanding = Number(overdraft?.outstanding_balance || 0);
-    const overdraftFrozen = !!overdraft?.frozen;
-    const overdraftStaleDays = overdraft?.first_negative_at
-      ? Math.floor((Date.now() - new Date(overdraft.first_negative_at).getTime()) / 86400000)
-      : 0;
+      .select("status, outstanding_balance, frozen, first_negative_at")
+      .eq("employee_email", employee_email);
+    if (overdraftError) {
+      console.error("overdraft read failed:", overdraftError.message);
+      throw new Error("Overdraft history could not be verified. Please retry.");
+    }
+    const { active: overdraftActive, outstanding: overdraftOutstanding, frozen: overdraftFrozen, staleDays: overdraftStaleDays } =
+      overdraftPosture(overdraftRows || []);
 
     // Salary advances (active / outstanding)
     const salAdv = await readAll(() => supabase
