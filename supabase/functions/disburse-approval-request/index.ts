@@ -252,11 +252,12 @@ serve(async (req) => {
       });
     }
 
+    const restorationPending = isWalletWithdrawal && !success && !uncertain && walletDebited;
     const finalStatus = success ? (provider === "cash" ? "cash_disbursed" : "sent") : uncertain ? "uncertain" : "failed";
     const { data: finalRows, error: finalWriteError } = await svc.from("approval_requests").update({
-      ...(isWalletWithdrawal ? { details: { ...details, payout_verification: null, active_payout_reference: payoutRef, wallet_ledger_reference: walletRef, service_fee: serviceFee, total_deducted: success || uncertain ? amount + serviceFee : 0 } } : {}),
+      ...(isWalletWithdrawal ? { details: { ...details, payout_verification: null, active_payout_reference: payoutRef, wallet_ledger_reference: walletRef, service_fee: serviceFee, wallet_restoration_pending: restorationPending, total_deducted: success || uncertain || restorationPending ? amount + serviceFee : 0 } } : {}),
       payout_status: finalStatus,
-      payout_ref: success ? finalRef : uncertain ? payoutRef : null,
+      payout_ref: success ? finalRef : uncertain || restorationPending ? payoutRef : null,
       payout_error: success ? null : errorMessage,
       payout_completed_at: success ? new Date().toISOString() : null,
     }).eq("id", requestId).eq("payout_ref", payoutRef).eq("payout_status", "processing").select("id");
@@ -293,7 +294,7 @@ serve(async (req) => {
       }
     }
 
-    if (!success) return respond(false, { error: errorMessage, payout_status: finalStatus, payout_ref: uncertain ? payoutRef : null });
+    if (!success) return respond(false, { error: errorMessage, payout_status: finalStatus, payout_ref: uncertain || restorationPending ? payoutRef : null, wallet_restoration_pending: restorationPending });
     return respond(true, { payout_status: finalStatus, payout_ref: finalRef, phone, service_fee: serviceFee, total_deducted: isWalletWithdrawal ? amount + serviceFee : 0 });
   } catch (e: any) {
     console.error("[disburse-approval-request] error:", e);
