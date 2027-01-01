@@ -6,6 +6,7 @@ import { test } from 'node:test';
 const { PGlite } = await import(process.env.PGLITE_MODULE || '@electric-sql/pglite');
 const migration = (name) => readFileSync(new URL('../migrations/' + name, import.meta.url), 'utf8');
 const oldPost = migration('20261123112956_ea12dfb7-887e-4a12-a8a2-8ad1a1b60b5e.sql');
+const effectiveWallet = migration('20260901164601_ed57be09-537f-4af3-901b-becac70a92c3.sql');
 const oldWallet = migration('20261215070044_df5daf24-37fc-457c-9e51-e21d0cf54c12.sql');
 const oldRelease = oldWallet.slice(oldWallet.indexOf('CREATE OR REPLACE FUNCTION public.release_secured_wallet_withdrawal('),oldWallet.indexOf('CREATE OR REPLACE FUNCTION public.prepare_approval_withdrawal('));
 const oldTrigger = migration('20261107111906_6c84306b-abde-4a5c-8c0c-06aab14d053c.sql').split('CREATE OR REPLACE FUNCTION public.approval_withdrawal_restore_delete()')[1];
@@ -25,7 +26,6 @@ const seed = async (db) => {
     CREATE TABLE public.loans(status text,remaining_balance numeric);
     CREATE TABLE public.overdraft_accounts(outstanding_balance numeric);
     CREATE TABLE public.audit_logs(action text,table_name text,record_id text,record_data jsonb,reason text,performed_by text,department text);
-    CREATE FUNCTION public.get_effective_wallet_balance(p text) RETURNS numeric LANGUAGE sql AS $$ SELECT coalesce(sum(amount),0) FROM public.ledger_entries WHERE user_id=p $$;
     -- The guard must stop before the secure routine on an unresolved prior attempt.
     CREATE FUNCTION public.secure_wallet_withdrawal(text,numeric,text,text,text,text,text,jsonb) RETURNS jsonb LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'secure routine reached'; END $$;
     INSERT INTO public.treasury_accounts VALUES
@@ -33,6 +33,7 @@ const seed = async (db) => {
       ('loans_overdrafts','Loans and Overdrafts',10000,true),('fees_income','Fees',1000,false),
       ('operations','Operations',50000,false),('profits','Profits',50000,false);
   `);
+  await db.exec(effectiveWallet);
   await db.exec(oldPost);
   await db.exec(oldRelease);
   await db.exec(triggerDefinition);
@@ -94,5 +95,42 @@ test('restoration remains atomic when fee income cannot cover its original rever
     assert.deepEqual(await balances(db),secured);
     assert.equal(await getWallet(db),'-41200');
     assert.equal((await db.query("select count(*)::int as n from public.treasury_account_entries where metadata ? 'reversed_entry_id'")).rows[0].n,0);
+  } finally { await db.close(); }
+});
+
+test('production wallet filter excludes noncash history and leaves separately posted interest for review', async () => {
+  const db = new PGlite();
+  try {
+    await seed(db);
+    const before = await balances(db);
+    await secureFixture(db);
+    // Arbitrary synthetic noncash values, not a real employee or transaction.
+    // These are excluded by the exact repository effective-wallet function.
+    await db.exec(`INSERT INTO public.ledger_entries(user_id,entry_type,amount,reference,source_category,metadata) VALUES
+      ('synthetic','PAYOUT',9000,'TEST-AIRTIME','ALLOWANCE','{"allowance_type":"airtime_allowance"}'),
+      ('synthetic','DEPOSIT',5000,'TEST-DATA','ALLOWANCE','{"allowance_type":"data_allowance"}'),
+      ('synthetic','MEETING_ATTENDANCE_BONUS_REVERSAL',-3000,'TEST-MEETING','OTHER','{}')`);
+    const raw = async () => (await db.query("select sum(amount)::text as balance from public.ledger_entries where user_id='synthetic'")).rows[0].balance;
+    assert.equal(await getWallet(db),'-41200');
+    assert.equal(await raw(),'-30200');
+    await db.exec(`INSERT INTO public.ledger_entries(user_id,entry_type,amount,reference,source_category,metadata)
+      VALUES('synthetic','WITHDRAWAL',-432,'TEST-INTEREST','OVERDRAFT_INTEREST','{}');
+      INSERT INTO public.overdraft_accounts(outstanding_balance) VALUES (41632)`);
+    const interestId=(await db.query("select id from public.ledger_entries where reference='TEST-INTEREST'")).rows[0].id;
+    await db.query("select public.treasury_account_post('loans_overdrafts','debit',432,'profits','TEST-INTEREST',$1)",[interestId]);
+    await db.query("select public.treasury_account_post('profits','credit',432,'user_wallets','TEST-INTEREST',$1)",[interestId]);
+    assert.equal(await getWallet(db),'-41632');
+    await db.exec(fix);
+    await db.query('select public.release_secured_wallet_withdrawal($1,$2)',[ref,'synthetic provider refusal']);
+    assert.equal(await getWallet(db),'11568');
+    assert.equal(await raw(),'22568');
+    const after = await balances(db);
+    const expected = before.map(x=>({...x,balance:String(Number(x.balance)+(x.code==='loans_overdrafts'?-432:x.code==='profits'?432:0))}));
+    assert.deepEqual(after,expected);
+    assert.equal((await db.query("select count(*)::int as n from public.ledger_entries where reference in ('TEST-AIRTIME','TEST-DATA','TEST-MEETING','TEST-INTEREST')")).rows[0].n,4);
+    assert.equal((await db.query('select outstanding_balance::text from public.overdraft_accounts')).rows[0].outstanding_balance,'41632');
+    // Do not conflate principal/fee restore with a full historic overdraft repair.
+    // Actual maintenance, interest attribution, outstanding and aging need a separately
+    // validated recovery on a representative schema; the draft does not change them.
   } finally { await db.close(); }
 });
