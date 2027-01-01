@@ -22386,6 +22386,14 @@ export type Database = {
         }
         Returns: Json
       }
+      set_withdrawal_approved_amount: {
+        Args: {
+          p_amount: number
+          p_expected_updated_at?: string
+          p_request_id: string
+        }
+        Returns: Json
+      }
       settings_alert_auth: { Args: { p_token: string }; Returns: boolean }
       settle_gosentepay_payout: {
         Args: { p_reference: string }

@@ -410,3 +410,10 @@
 - [ ] USSD menu callback address with the new code — waits on Yo support.
 - [ ] Status lookup, then one small payout she chooses, then connecting the live system — each waits on her say-so.
 - [x] 29 Dec 2026: phone deliveries and sales take any past day; business loan asked for on the phone with two guarantors; loan evaluation eased (smaller offer instead of refusal for a weak guarantor record). Checked in the phone preview with practice answers and by rule tests; no real evaluation was run after the change, and the phone needs a new app build.
+
+# Phone app requests of 31 Dec 2026 (Fauza)
+- [ ] Withdrawal approved/paid at a lower amount: Admin or Finance picks full or part; the rest stays in the wallet.
+- [ ] Approval tracker on the phone Approvals page; requests I approved leave Awaiting.
+- [ ] "Borrowed money invested?" alert only when something is still owed.
+- [ ] Confirm own withdrawal with fingerprint/face; code only when the phone cannot.
+- [ ] Clear one or all notifications on the phone.
