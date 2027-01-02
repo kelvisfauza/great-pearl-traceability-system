@@ -1,10 +1,11 @@
 import { describe, it } from "node:test";
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
+import { stripTypeScriptTypes } from "node:module";
 
 // Execute the real handler with isolated storage/provider doubles. No money is sent.
 const source = readFileSync(new URL("./index.ts", import.meta.url), "utf8").replace(/^import .*;\n/gm, "");
-const compiled = new Bun.Transpiler({ loader: "ts" }).transformSync(source);
+const compiled = typeof Bun !== "undefined" ? new Bun.Transpiler({ loader: "ts" }).transformSync(source) : stripTypeScriptTypes(source, { mode: "transform" });
 
 async function release(options: {
   prepareError?: boolean;
@@ -94,6 +95,9 @@ describe("Secured Finance wallet payout attempts", () => {
     assert.equal(result.body.ok, false);
     assert.equal(result.body.payout_status, "failed");
     assert.equal(result.debit, 0);
+    assert.equal(result.body.wallet_restoration_pending, false);
+    assert.equal(result.updates.at(-1).details.total_deducted, 0);
+    assert.equal(result.updates.at(-1).payout_ref, null);
     assert.equal(result.providerCalls, 1);
     assert.equal(result.releases.length, 1);
     assert.match(result.releases[0].p_ledger_reference, /WD-APPROVAL-request-1-AR-/);
@@ -143,5 +147,10 @@ describe("Secured Finance wallet payout attempts", () => {
     assert.equal(result.debit, -72000);
     assert.match(result.body.error, /Wallet restoration failed: delete refused/);
     assert.match(result.updates.at(-1).payout_error, /Wallet restoration failed/);
+    assert.equal(result.body.wallet_restoration_pending, true);
+    assert.equal(result.updates.at(-1).details.wallet_restoration_pending, true);
+    assert.equal(result.updates.at(-1).details.total_deducted, 74200);
+    assert.equal(result.updates.at(-1).payout_ref, result.body.payout_ref);
+    assert.match(result.body.payout_ref, /^AR-/);
   });
 });
