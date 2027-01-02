@@ -8,6 +8,7 @@ import TreasuryAccountsPanel from "@/components/admin/TreasuryAccountsPanel";
 import TreasuryTransactions from "@/components/admin/TreasuryTransactions";
 import TreasuryStaffAccounts from "@/components/admin/TreasuryStaffAccounts";
 import TreasuryWorkflows from "@/components/admin/TreasuryWorkflows";
+import FailedWithdrawalsPanel from "@/components/admin/FailedWithdrawalsPanel";
 import PoolMomoDepositsPanel from "@/components/admin/PoolMomoDepositsPanel";
 import UserStatement from "@/pages/admin/UserStatement";
 
@@ -44,7 +45,7 @@ export default function Treasury() {
       }} /></TabsContent>
       <TabsContent value="statements" className="mt-6"><UserStatement embedded initialUserId={statementUserId} /></TabsContent>
       <TabsContent value="investments" className="mt-6"><TreasuryInvestments /></TabsContent>
-      <TabsContent value="reconciliation" className="mt-6"><TreasuryAccountsPanel view="reconciliation" /></TabsContent>
+      <TabsContent value="reconciliation" className="mt-6 space-y-6"><FailedWithdrawalsPanel /><TreasuryAccountsPanel view="reconciliation" /></TabsContent>
     </Tabs>
   </div>;
 }

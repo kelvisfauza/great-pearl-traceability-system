@@ -114,3 +114,24 @@ export function buildEmail(s: Summary, name: string) {
     l === "" ? "<br>" : /^[A-Z ]+$/.test(l) ? `<p style="margin:12px 0 4px"><strong>${esc(l)}</strong></p>` : `<div>${esc(l)}</div>`).join("")}</div>`;
   return { subject, text, html };
 }
+
+export type ManualState = "returned" | "part_paid" | "no_reference" | "not_checkable" | "unreachable" | "confirmed_failed" | "paid" | "processing" | "no_record";
+export type ManualDecision = { state: ManualState; canReturn: boolean; note: string };
+
+/**
+ * What an administrator may do in Treasury with a failed withdrawal that still holds the person's money.
+ * Owner's rule (2 Jan 2027): returnable only on the payment company's own matching "failed" answer,
+ * the same rule the midnight run uses. Everything else is shown with its reason and cannot be returned here.
+ */
+export function decideManualReturn(w: FailedWithdrawal, check: ProviderCheck | null): ManualDecision {
+  const no = (state: ManualState, note: string): ManualDecision => ({ state, canReturn: false, note });
+  if (!w.debitHeld) return no("returned", "Already returned to the wallet");
+  if (w.partPaid) return no("part_paid", "Part of this withdrawal was already paid. Finish it from the balance-payment page instead");
+  if (!w.walletReference) return no("no_reference", "The saved wallet reference is missing, so it cannot be returned here");
+  if (!w.reference || !["gosente", "yo"].includes(String(w.provider))) return no("not_checkable", "Cash or bank payment: no payment company can confirm it, so it cannot be returned here");
+  if (!check) return no("unreachable", "The payment company could not be reached just now. Try again in a few minutes");
+  if (!check.matches) return no("no_record", "The payment company has no record of this payment, so it has not confirmed the failure");
+  if (check.outcome === "failed") return { state: "confirmed_failed", canReturn: true, note: "The payment company confirmed it was not paid" };
+  if (check.outcome === "successful") return no("paid", "The payment company says it WAS paid. Nothing can be returned");
+  return no("processing", "The payment company is still processing it. Wait for its final answer");
+}

@@ -5,6 +5,7 @@ import { gosenteStatus, interpretGosenteTxStatus, payoutAccountingRpc } from "..
 import { dispatchTreasuryAlertNotifications } from "../_shared/treasury-alert-notifications.ts";
 import { nightlyDue } from "./nightly-rules.ts";
 import { runNightlyReconciliation } from "./nightly.ts";
+import { administratorCaller, listFailedWithdrawals, returnFailedWithdrawal } from "./failed-withdrawals.ts";
 
 /** After midnight Uganda time, run the once-a-night reconciliation (it refuses a second run). */
 async function wakeNightly(supabase: any, yoFresh: boolean) {
@@ -35,6 +36,20 @@ serve(async (req) => {
   const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const results: Record<string, unknown> = {};
   const requestBody = await req.json().catch(() => ({}));
+
+  // Treasury's "Failed withdrawals" list and an administrator's return of one. No payout is ever sent here.
+  if (requestBody?.failed_withdrawals === "list" || requestBody?.failed_withdrawals === "return") {
+    const reply = (value: unknown) => new Response(JSON.stringify(value), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    try {
+      if (requestBody.failed_withdrawals === "list") return reply(await listFailedWithdrawals(supabase));
+      const caller = await administratorCaller(req);
+      if (!caller) return reply({ ok: false, error: "Only an administrator can return a failed withdrawal" });
+      return reply(await returnFailedWithdrawal(supabase, caller, String(requestBody.request_id || "")));
+    } catch (error) {
+      console.error("failed withdrawals", error);
+      return reply({ ok: false, error: (error as Error)?.message || "Failed withdrawals could not be checked" });
+    }
+  }
 
   try {
     // Failure triggers wake a notification-only pass, before any provider or accounting work.

@@ -1,33 +1,8 @@
 import { sendLovableEmail } from "npm:@lovable.dev/email-js@0.0.4";
-import { gosenteStatus, interpretGosenteTxStatus } from "../_shared/gosentepay.ts";
-import { resolveYoTransactionStatus } from "../_shared/yo-status.ts";
-import { buildEmail, decideFailedWithdrawal, kampalaParts, type ProviderCheck, type Summary } from "./nightly-rules.ts";
+import { checkHeld, FAILED_COLUMNS, readHeld, returnToWallet, WITHDRAWAL } from "./failed-withdrawals.ts";
+import { buildEmail, decideFailedWithdrawal, kampalaParts, type Summary } from "./nightly-rules.ts";
 
 const RECIPIENT = "Fauzakusa@greatpearlcoffee.com";
-const WITHDRAWAL = "type.eq.Withdrawal Request,details->>request_type.eq.withdrawal";
-
-/** Read-only question to the payment company about one exact attempt. Never sends money. */
-async function askProvider(provider: string | null, reference: string, amount: number): Promise<ProviderCheck | null> {
-  try {
-    if (provider === "gosente") {
-      const res = await gosenteStatus(reference);
-      if (res.status < 200 || res.status >= 300) return null;
-      const tx = res.body?.data ?? res.body;
-      const matches = tx?.ref === reference && Number(tx?.amount) === Number(amount);
-      const outcome = interpretGosenteTxStatus(res.body);
-      return { outcome: outcome === "pending" ? "unknown" : outcome, matches, note: matches ? undefined : "The payment company has no record matching this payment" };
-    }
-    if (provider === "yo") {
-      const user = Deno.env.get("YO_API_USERNAME"), pass = Deno.env.get("YO_API_PASSWORD");
-      if (!user || !pass) return null;
-      const res = await resolveYoTransactionStatus(user, pass, [reference]);
-      return { outcome: res.resolvedStatus === "completed" ? "successful" : res.resolvedStatus === "failed" ? "failed" : "unknown", matches: res.checkedReference === reference };
-    }
-  } catch (error) {
-    console.error("[nightly] provider lookup failed", reference, (error as Error)?.message);
-  }
-  return null;
-}
 
 /**
  * Once-a-night treasury reconciliation (woken by the hourly monitor after midnight Uganda time).
@@ -60,7 +35,7 @@ export async function runNightlyReconciliation(db: any, body: { dry_run?: boolea
 
     // 1. Withdrawals marked failed that still hold the person's money.
     const failed = await db.from("approval_requests")
-      .select("id, amount, requestedby, requestedby_name, payout_provider, payout_ref, payout_attempted_at, details")
+      .select(FAILED_COLUMNS)
       .eq("payout_status", "failed").or(WITHDRAWAL)
       .gte("payout_attempted_at", new Date(Date.now() - 90 * 86400000).toISOString())
       .order("payout_attempted_at", { ascending: true }).limit(500);
@@ -69,43 +44,21 @@ export async function runNightlyReconciliation(db: any, body: { dry_run?: boolea
     for (const w of failed.data || []) {
       const details = (w.details || {}) as Record<string, any>;
       if (Date.parse(w.payout_attempted_at) >= dayAgo) summary.failed_last_day++;
-      const walletReference = details.wallet_ledger_reference ? String(details.wallet_ledger_reference) : null;
       const reference = String(details.active_payout_reference || w.payout_ref || "") || null;
       const name = w.requestedby_name || w.requestedby || "Staff member";
       try {
-        if (!walletReference) continue; // never secured a wallet debit under the current rules
-        const debit = await db.from("ledger_entries").select("id").eq("reference", walletReference).eq("source_category", "WITHDRAWAL").limit(1);
-        if (debit.error) throw new Error("wallet record could not be read");
-        const debitHeld = (debit.data || []).length > 0;
-        if (!debitHeld) continue;
-        const part = await db.from("partial_payments").select("id").eq("source_type", "expense").eq("source_id", w.id).gt("paid_amount", 0).limit(1);
-        if (part.error) throw new Error("part-payment record could not be read");
-        const candidate = { provider: w.payout_provider, reference, walletReference, debitHeld, partPaid: (part.data || []).length > 0 };
-        const check = reference && ["gosente", "yo"].includes(String(w.payout_provider)) && !candidate.partPaid
-          ? await askProvider(w.payout_provider, reference, Number(w.amount)) : null;
-        const decision = decideFailedWithdrawal(candidate, check);
+        const held = await readHeld(db, w);
+        if (!held) continue;
+        const decision = decideFailedWithdrawal(held, await checkHeld(held));
         if (decision.action === "review") { summary.review.push({ name, amount: Number(w.amount), reference: reference || w.id, reason: decision.reason }); continue; }
         if (decision.action !== "return") continue;
         if (dryRun) { summary.returned.push({ name, amount: Number(w.amount), restored: 0, reference: reference! }); continue; }
-
-        // Re-read: only the same failed attempt may be returned.
-        const fresh = await db.from("approval_requests").select("payout_status, details").eq("id", w.id).maybeSingle();
-        if (fresh.error || fresh.data?.payout_status !== "failed" || fresh.data?.details?.wallet_ledger_reference !== walletReference) {
-          summary.review.push({ name, amount: Number(w.amount), reference: reference!, reason: "It changed while being checked; left for the next night" });
+        const out = await returnToWallet(db, held, `Nightly reconciliation ${date}: payment company confirmed ${reference} was not paid; no payout resent`, { status: "failed", source: "nightly_reconciliation" });
+        if (!out.ok) {
+          summary.review.push({ name, amount: Number(w.amount), reference: reference!, reason: out.code === "changed" ? "It changed while being checked; left for the next night" : "Confirmed not paid, but the wallet could not be restored automatically" });
           continue;
         }
-        const released = await db.rpc("release_secured_wallet_withdrawal", {
-          p_ledger_reference: walletReference,
-          p_reason: `Nightly reconciliation ${date}: payment company confirmed ${reference} was not paid; no payout resent`,
-        });
-        if (released.error || (released.data as any)?.ok !== true) {
-          summary.review.push({ name, amount: Number(w.amount), reference: reference!, reason: "Confirmed not paid, but the wallet could not be restored automatically" });
-          continue;
-        }
-        await db.from("approval_requests").update({
-          details: { ...fresh.data.details, payout_verification: { status: "failed", source: "nightly_reconciliation", reference, checked_at: new Date().toISOString() }, wallet_restoration_pending: false },
-        }).eq("id", w.id).eq("payout_status", "failed");
-        summary.returned.push({ name, amount: Number(w.amount), restored: Number((released.data as any).restored || 0), reference: reference! });
+        summary.returned.push({ name, amount: Number(w.amount), restored: out.restored, reference: reference! });
       } catch (error) {
         summary.review.push({ name, amount: Number(w.amount), reference: reference || w.id, reason: `Could not be checked: ${(error as Error)?.message || "unknown problem"}` });
       }

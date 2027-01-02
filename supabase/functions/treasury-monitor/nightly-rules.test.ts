@@ -37,3 +37,24 @@ Deno.test("email says balanced only when nothing needs attention", () => {
   assert(summaryNeedsAttention({ ...base, balance: null }));
   assert(!/gosente|yo payments/i.test(buildEmail(base, "Fauza").text));
 });
+
+import { decideManualReturn } from "./nightly-rules.ts";
+
+Deno.test("an administrator can return a failure the payment company confirmed", () => {
+  const d = decideManualReturn(held, { outcome: "failed", matches: true });
+  assertEquals([d.state, d.canReturn], ["confirmed_failed", true]);
+});
+Deno.test("an administrator can never return a paid, processing, part-paid or unreachable withdrawal", () => {
+  assertEquals(decideManualReturn(held, { outcome: "successful", matches: true }).canReturn, false);
+  assertEquals(decideManualReturn(held, { outcome: "unknown", matches: true }).canReturn, false);
+  assertEquals(decideManualReturn(held, null).canReturn, false);
+  assertEquals(decideManualReturn({ ...held, partPaid: true }, { outcome: "failed", matches: true }).canReturn, false);
+  assertEquals(decideManualReturn({ ...held, debitHeld: false }, { outcome: "failed", matches: true }).canReturn, false);
+});
+Deno.test("without the payment company's confirmation nothing is returned: no record, cash and bank", () => {
+  const none = decideManualReturn(held, { outcome: "unknown", matches: false });
+  assertEquals([none.state, none.canReturn], ["no_record", false]);
+  assertEquals(decideManualReturn(held, { outcome: "failed", matches: false }).canReturn, false);
+  assertEquals(decideManualReturn({ ...held, provider: "cash" }, null).canReturn, false);
+  assertEquals(decideManualReturn({ ...held, provider: "bank" }, { outcome: "failed", matches: true }).canReturn, false);
+});
