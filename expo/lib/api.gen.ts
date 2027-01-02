@@ -276,6 +276,18 @@ export function clearChat(input: ClearChatInput): Promise<ClearChatOutput> {
   return api.delete<ClearChatOutput>(`/api/public/chat-info` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface ClearMyNotificationsInput {
+  id?: string;
+}
+export interface ClearMyNotificationsOutput {
+  ok: boolean;
+  removed: number;
+  unread: number;
+}
+export function clearMyNotifications(input: ClearMyNotificationsInput = {}): Promise<ClearMyNotificationsOutput> {
+  return api.delete<ClearMyNotificationsOutput>(`/api/public/notifications` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface CloseContactChatInput {
   chatId: string;
   reason: "inactivity" | "resolved";
@@ -606,6 +618,7 @@ export interface DecidePendingApprovalInput {
   cashSource?: "bank" | "office";
   phone?: string;
   shownAmount?: number;
+  payAmount?: number;
 }
 export interface DecidePendingApprovalOutput {
   ok: boolean;
@@ -2877,6 +2890,29 @@ export function listMillingCustomers(input: ListMillingCustomersInput = {}): Pro
   return api.get<ListMillingCustomersOutput>(`/api/public/milling-customers` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface ListMyApprovalTrackerOutput {
+  items: {
+    id: string;
+    title: string;
+    requestedBy: string;
+    amount: number | null;
+    myPart: string;
+    updatedAt: string | null;
+    state: "waiting" | "checking" | "paid" | "stopped" | "__unknown__";
+    headline: string;
+    detail: string | null;
+    steps: {
+      label: string;
+      state: "done" | "now" | "later" | "stopped" | "__unknown__";
+      note: string | null;
+      at: string | null;
+    }[];
+  }[];
+}
+export function listMyApprovalTracker(): Promise<ListMyApprovalTrackerOutput> {
+  return api.get<ListMyApprovalTrackerOutput>(`/api/public/approval-tracker`).then((data) => _knownEnums(data, {"props":{"items":{"items":{"props":{"state":{"enum":["waiting","checking","paid","stopped"]},"steps":{"items":{"props":{"state":{"enum":["done","now","later","stopped"]}}}}}}}}}) as ListMyApprovalTrackerOutput);
+}
+
 export interface ListMyNotificationsOutput {
   unread: number;
   notices: {
@@ -3055,6 +3091,10 @@ export interface ListPendingApprovalsOutput {
       borrower: string;
     } | null;
     confirm: string | null;
+    reduce: {
+      min: number;
+      full: number;
+    } | null;
     facts: {
       label: string;
       value: string;
@@ -3604,7 +3644,8 @@ export function requestMySalaryAdvance(input: RequestMySalaryAdvanceInput): Prom
 export interface RequestMyWithdrawalInput {
   amount: number;
   phone: string;
-  code: string;
+  code?: string;
+  confirmedOnPhone?: boolean;
 }
 export interface RequestMyWithdrawalOutput {
   ok: boolean;

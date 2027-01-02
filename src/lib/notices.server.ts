@@ -4,7 +4,7 @@ import type { z } from "zod/v4";
 
 import type { Database } from "@/integrations/supabase/types";
 
-import type { MarkNoticesReadOutput, NoticesOutput } from "./api-schemas/notices";
+import type { ClearNoticesOutput, MarkNoticesReadOutput, NoticesOutput } from "./api-schemas/notices";
 import { NOTICE_LIST_SIZE, noticeOwners, toNotice } from "./notices";
 import { pushToPeople } from "./push.server";
 import { requireActiveStaff } from "./staff-home.server";
@@ -44,6 +44,16 @@ export async function markMyNoticesRead(supabase: Client, userId: string, id: st
   const { error } = await change;
   if (error) throw error;
   return { ok: true, unread: await unreadCount(supabase, mine) };
+}
+
+/** Removes the caller's own notifications for good: one, or all of them. Nobody else's are touched. */
+export async function clearMyNotices(supabase: Client, userId: string, id: string | undefined): Promise<z.infer<typeof ClearNoticesOutput>> {
+  const mine = await owners(supabase, userId);
+  let removal = supabase.from("notifications").delete().in("target_user_id", mine);
+  if (id) removal = removal.eq("id", id);
+  const { data, error } = await removal.select("id");
+  if (error) throw error;
+  return { ok: true, removed: data?.length ?? 0, unread: await unreadCount(supabase, mine) };
 }
 
 /**

@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
-import { getAnnouncementDesk, listMyNotifications, markNotificationsRead, type ListMyNotificationsOutput } from "@/lib/api.gen";
+import { clearMyNotifications, getAnnouncementDesk, listMyNotifications, markNotificationsRead, type ListMyNotificationsOutput } from "@/lib/api.gen";
 import { useDoorbell } from "@/lib/doorbell";
 import { failureWords, signedOut } from "@/lib/failure";
 import { ugandaTime } from "@/lib/format";
@@ -26,6 +26,8 @@ export default function NotificationsScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
+  // Clearing everything removes it for good, so it is asked once more first.
+  const [confirmClear, setConfirmClear] = useState(false);
   const ready = phase.kind === "ready";
   const router = useRouter();
   // Administrators and HR may write an announcement; a read that fails simply leaves the button out.
@@ -88,6 +90,30 @@ export default function NotificationsScreen() {
     }
   };
 
+  // Removed from the screen at once; a removal that fails says so and puts them back.
+  const clear = async (id: string | undefined) => {
+    if (state.kind !== "ready") return;
+    const before = state;
+    const kept = id ? state.notices.filter((notice) => notice.id !== id) : [];
+    const unreadLeft = kept.filter((notice) => !notice.read).length;
+    setState({ kind: "ready", notices: kept, unread: id ? Math.min(state.unread, Math.max(unreadLeft, state.unread - (state.notices.find((notice) => notice.id === id)?.read === false ? 1 : 0))) : 0 });
+    setConfirmClear(false);
+    setOpen(null);
+    setFailed(null);
+    try {
+      const answer = await clearMyNotifications(id ? { id } : {});
+      setNoticeCount(answer.unread);
+      // Clearing all may uncover older ones that were not on the screen: read the list again.
+      if (!id) void load(true);
+      else setState((now) => (now.kind === "ready" ? { ...now, unread: answer.unread } : now));
+    } catch (error) {
+      if (signedOut(error)) return void recheckSession();
+      setState(before);
+      setNoticeCount(before.unread);
+      setFailed("We could not remove that. Check your connection and try again.");
+    }
+  };
+
   const notices = state.kind === "ready" ? state.notices : [];
   const unread = state.kind === "ready" ? state.unread : 0;
   const announce = canAnnounce ? (
@@ -109,7 +135,7 @@ export default function NotificationsScreen() {
           Try again
         </Button>
       </View>
-    ) : unread > 0 || failed || announce ? (
+    ) : unread > 0 || failed || announce || notices.length > 0 ? (
       <View className="mb-item gap-stack">
         {announce}
         {failed ? (
@@ -123,6 +149,32 @@ export default function NotificationsScreen() {
             <Button variant="tinted" className="min-h-[44px]" onPress={() => void markRead(undefined)}>
               Mark all as read
             </Button>
+          </View>
+        ) : null}
+        {notices.length > 0 && !confirmClear ? (
+          <Button variant="ghost" className="min-h-[44px] self-end" onPress={() => setConfirmClear(true)}>
+            Clear all notifications
+          </Button>
+        ) : null}
+        {confirmClear ? (
+          <View className="rounded-card bg-card p-inset">
+            <Text className="font-body-medium">Remove all your notifications?</Text>
+            <Text variant="caption" className="mt-inline">
+              They are removed for good and cannot be brought back.
+            </Text>
+            <View className="mt-item flex-row gap-item">
+              <Button variant="ghost" className="min-h-[48px] flex-1" onPress={() => setConfirmClear(false)}>
+                Cancel
+              </Button>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Remove all notifications"
+                onPress={() => void clear(undefined)}
+                className="min-h-[48px] flex-1 items-center justify-center rounded-control bg-destructive px-4 active:opacity-80"
+              >
+                <Text className="font-body-semibold text-destructive-foreground">Remove all</Text>
+              </Pressable>
+            </View>
           </View>
         ) : null}
       </View>
@@ -193,6 +245,16 @@ export default function NotificationsScreen() {
                 <Text variant="caption" className="mt-inline font-body-semibold text-foreground">
                   Marked urgent
                 </Text>
+              ) : null}
+              {shown ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Remove this notification: ${item.title}`}
+                  onPress={() => void clear(item.id)}
+                  className="mt-stack min-h-[44px] justify-center self-start active:opacity-70"
+                >
+                  <Text className="font-body-medium text-destructive">Remove</Text>
+                </Pressable>
               ) : null}
             </Pressable>
           );

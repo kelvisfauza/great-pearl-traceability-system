@@ -38,8 +38,10 @@ export const WithdrawalCodeOutput = z.object({
 export const WithdrawalRequestInput = z.object({
   amount: Amount,
   phone: Phone,
-  // The 5-digit code sent to the person.
-  code: z.string().regex(/^[0-9]{5}$/),
+  // The 5-digit code sent to the person. Left out when the phone confirmed with its fingerprint or face.
+  code: z.string().regex(/^[0-9]{5}$/).optional(),
+  // True when the person confirmed with the fingerprint or face registered on their phone, in place of a code.
+  confirmedOnPhone: z.boolean().optional(),
 });
 
 export const WithdrawalRequestOutput = z.object({

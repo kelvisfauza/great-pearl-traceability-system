@@ -212,25 +212,31 @@ export async function sendWithdrawalCode(
 export async function requestWithdrawal(
   supabase: Client,
   userId: string,
-  entry: { amount: number; phone: string; code: string },
+  entry: { amount: number; phone: string; code?: string | undefined; confirmedOnPhone?: boolean | undefined },
   now: Date = new Date(),
 ): Promise<Requested> {
   const me = await ownRecord(supabase, userId);
   const check = await refusal(supabase, userId, me, entry, now);
   if (check.problem) return { ok: false, message: check.problem, reference: null, codeUsed: false };
 
-  const verified = await supabase.functions.invoke("withdrawal-request-verification", {
-    body: { action: "verify_code", code: entry.code },
-  });
-  const answer = (verified.error ? null : verified.data) as { success?: boolean; error?: string } | null;
-  if (verified.error) console.error("Withdrawal code not checked:", verified.error.message);
-  if (answer?.success !== true)
-    return {
-      ok: false,
-      message: answer?.error || "The withdrawal code could not be checked. Please try again.",
-      reference: null,
-      codeUsed: false,
-    };
+  // Confirmed with the fingerprint or face on the person's own phone, inside the vault their PIN opened:
+  // no code is sent or spent. Without that, the 5-digit code is checked as before.
+  const byPhone = entry.confirmedOnPhone === true && !entry.code;
+  if (!byPhone) {
+    if (!entry.code) return { ok: false, message: "Enter the 5-digit code we sent you.", reference: null, codeUsed: false };
+    const verified = await supabase.functions.invoke("withdrawal-request-verification", {
+      body: { action: "verify_code", code: entry.code },
+    });
+    const answer = (verified.error ? null : verified.data) as { success?: boolean; error?: string } | null;
+    if (verified.error) console.error("Withdrawal code not checked:", verified.error.message);
+    if (answer?.success !== true)
+      return {
+        ok: false,
+        message: answer?.error || "The withdrawal code could not be checked. Please try again.",
+        reference: null,
+        codeUsed: false,
+      };
+  }
 
   const name = me.name || me.email;
   const day = now.toISOString().slice(0, 10);
@@ -264,17 +270,18 @@ export async function requestWithdrawal(
       employee_email: me.email,
       ref: reference,
       source: "phone_app",
+      confirmed_with: byPhone ? "phone_fingerprint_or_face" : "code",
     },
   });
   if (error) {
     // The database's own refusals (frozen wallet, paused, balance, waiting for funding) arrive in its words.
     if (error.code !== "P0001") throw error;
-    return { ok: false, message: `${error.message} Your code has been used, so ask for a new one to try again.`, reference: null, codeUsed: true };
+    return { ok: false, message: byPhone ? error.message : `${error.message} Your code has been used, so ask for a new one to try again.`, reference: null, codeUsed: !byPhone };
   }
   return {
     ok: true,
     reference,
-    codeUsed: true,
+    codeUsed: !byPhone,
     message:
       entry.amount <= 500_000
         ? `Reference ${reference}. Your request for ${money(entry.amount)} will be processed as soon as possible.`

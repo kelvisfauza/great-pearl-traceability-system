@@ -412,11 +412,12 @@
 - [x] 29 Dec 2026: phone deliveries and sales take any past day; business loan asked for on the phone with two guarantors; loan evaluation eased (smaller offer instead of refusal for a weak guarantor record). Checked in the phone preview with practice answers and by rule tests; no real evaluation was run after the change, and the phone needs a new app build.
 
 # Phone app requests of 31 Dec 2026 (Fauza)
-- [ ] Withdrawal approved/paid at a lower amount: Admin or Finance picks full or part; the rest stays in the wallet.
-- [ ] Approval tracker on the phone Approvals page; requests I approved leave Awaiting.
-- [ ] "Borrowed money invested?" alert only when something is still owed.
-- [ ] Confirm own withdrawal with fingerprint/face; code only when the phone cannot.
-- [ ] Clear one or all notifications on the phone.
+- [x] (built 2 Jan 2027; phone screens typechecked only, never used with a real request; needs a new app build) Withdrawal approved/paid at a lower amount: Admin or Finance picks Full, Half or Other on the phone request screen; the rest stays in the wallet.
+- [x] (built 2 Jan 2027; rules tested, screen unseen with a real sign-in; needs a new app build) Approval tracker tab on the phone Approvals page; a request waiting for a second Admin no longer shows for the Admin who gave the first approval.
+- [x] (database, live since 31 Dec 2026) "Borrowed money invested?" alert only when something is still owed.
+- [x] (built 2 Jan 2027; cannot be tried in Quick view, needs a real phone and a new app build) Confirm own withdrawal with fingerprint/face inside the PIN-opened vault; code when the phone cannot, or by "Use a code instead".
+- [x] (built 2 Jan 2027; needs a new app build) Clear one or all notifications on the phone.
+- [ ] Publish, then a new app build, then first real use of each of the five by Fauza — waits on her.
 - [x] Published the wallet statement history (PR #3) on 2 Jan 2027 after refreshing the phone contract (only helper-file fingerprints had changed) and fixing two statement type errors; the compatibility check then stopped nothing. Live check of the statement with a real sign-in still to do.
 - [x] Nightly treasury reconciliation at 12 am (2 Jan 2027): built into the hourly treasury service; first real run is the coming midnight.
 - [x] Treasury Reconciliation tab: "Failed withdrawals to fix" list where an administrator returns a provider-confirmed failed withdrawal before midnight (2 Jan 2027). Not yet seen with a real stuck withdrawal.

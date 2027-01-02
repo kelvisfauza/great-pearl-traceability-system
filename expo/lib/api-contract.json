@@ -991,6 +991,49 @@
       }
     },
     {
+      "name": "clearMyNotifications",
+      "method": "DELETE",
+      "path": "/api/public/notifications",
+      "file": "src/routes/api/public/notifications.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        }
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "removed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "unread": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "ok",
+          "removed",
+          "unread"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "closeContactChat",
       "method": "POST",
       "path": "/api/public/contact-chat-close",
@@ -2401,6 +2444,11 @@
           "shownAmount": {
             "type": "integer",
             "minimum": 0,
+            "maximum": 1000000000
+          },
+          "payAmount": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
             "maximum": 1000000000
           }
         },
@@ -13566,6 +13614,150 @@
       }
     },
     {
+      "name": "listMyApprovalTracker",
+      "method": "GET",
+      "path": "/api/public/approval-tracker",
+      "file": "src/routes/api/public/approval-tracker.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "requestedBy": {
+                  "type": "string"
+                },
+                "amount": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "myPart": {
+                  "type": "string"
+                },
+                "updatedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "waiting",
+                    "checking",
+                    "paid",
+                    "stopped"
+                  ]
+                },
+                "headline": {
+                  "type": "string"
+                },
+                "detail": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "steps": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "done",
+                          "now",
+                          "later",
+                          "stopped"
+                        ]
+                      },
+                      "note": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "at": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "state",
+                      "note",
+                      "at"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "requestedBy",
+                "amount",
+                "myPart",
+                "updatedAt",
+                "state",
+                "headline",
+                "detail",
+                "steps"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "listMyNotifications",
       "method": "GET",
       "path": "/api/public/notifications",
@@ -14625,6 +14817,30 @@
                     }
                   ]
                 },
+                "reduce": {
+                  "default": null,
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "min": {
+                          "type": "number"
+                        },
+                        "full": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "min",
+                        "full"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
                 "facts": {
                   "type": "array",
                   "items": {
@@ -14665,6 +14881,7 @@
                 "part",
                 "loan",
                 "confirm",
+                "reduce",
                 "facts"
               ],
               "additionalProperties": false
@@ -17026,12 +17243,14 @@
           "code": {
             "type": "string",
             "pattern": "^[0-9]{5}$"
+          },
+          "confirmedOnPhone": {
+            "type": "boolean"
           }
         },
         "required": [
           "amount",
-          "phone",
-          "code"
+          "phone"
         ]
       },
       "output": {
@@ -20470,7 +20689,8 @@
     "src/lib/api-route.ts": "sha256:fabfcda897ac0e5479e85ec6c8ea0939a3d89058eb8966cede6b41ce746247c0",
     "src/lib/api-schemas/announcements.ts": "sha256:fdc6fa67cbd354e452ae7a215525b8d30a9e4db7f14944ffd6ef327cf92cf418",
     "src/lib/api-schemas/approval-prompt.ts": "sha256:41122dcd828cf90d90891c4be1049845ede090a6bf8d320d1987701564ef794a",
-    "src/lib/api-schemas/approvals.ts": "sha256:ad0446e8ece2833019244ddf7001788c2b0a3a25eebd7e552324dac418759b6e",
+    "src/lib/api-schemas/approval-tracker.ts": "sha256:58562287691eaf21e08029ca3351cfa404f01c8c94814dfac256faedc875af2e",
+    "src/lib/api-schemas/approvals.ts": "sha256:8ea80dc8a3f95796d924f976a51a45135ad7e61ea22b1c2c7e900d0e3a92c75b",
     "src/lib/api-schemas/assistant.ts": "sha256:0631645326767eb1f3be521d099d266d883c84a609476cf931db289710f66d13",
     "src/lib/api-schemas/chat.ts": "sha256:4b9721fb3443a1077416f0ce0fedba573f423ea430c89a5803078cc95cdb291c",
     "src/lib/api-schemas/christmas-gifts.ts": "sha256:ea5a2b57676523153ec7e49417554ea55f7d1cc4aefaac66af1b857b84a3d950",
@@ -20487,7 +20707,7 @@
     "src/lib/api-schemas/lunch.ts": "sha256:ae24df679659276aa0302a181254ca5c17cd50afd1390dc314330581074fbeed",
     "src/lib/api-schemas/milling.ts": "sha256:ef1fd8224c3cc25b3be0de52333a39736b67bfcaeffb90c65684a8395807e546",
     "src/lib/api-schemas/my-statement.ts": "sha256:54fcc966a11025a36ad11d66dbbe119c0cc459f201f432438c152e943a509f1c",
-    "src/lib/api-schemas/notices.ts": "sha256:d6e4b9af4e7f3e323e9035d62fda84b17f38682f858193589793f4e3e281cd22",
+    "src/lib/api-schemas/notices.ts": "sha256:38144f230f7f53667d0128de79e37a4b5910bb95c4f8703df27b9c3baf1a14d6",
     "src/lib/api-schemas/onboarding.ts": "sha256:8fecdb8d9180411d5fca95380a54a5b186b2008458810611682eb64a9855f8c1",
     "src/lib/api-schemas/password-reset.ts": "sha256:d3d42d8dbcc7947b5a66dda97a833bad19cf9bebfab8dcd9c11731f7a1fc0372",
     "src/lib/api-schemas/procurement.ts": "sha256:10ce854569a052cb46bfea60eee0298cde4fddb52c18bcd383a406c81d7bbcfd",
@@ -20506,7 +20726,7 @@
     "src/lib/api-schemas/tracker.ts": "sha256:ae4c3f644d0085834c20d2c4d2ab72d0a73ba5155a670c00d2e242250da71a17",
     "src/lib/api-schemas/trade.ts": "sha256:1afe2b39f4701f4ae1619802c15c3342a4b9e27a668967362dc5ba9a06ac3540",
     "src/lib/api-schemas/treasury.ts": "sha256:e4679f4a507dfa48c473cf0c3afde45439d938df85f4ad5fbe2551c4b6454224",
-    "src/lib/api-schemas/vault-money.ts": "sha256:0dda883d9b24c2a91aa5f616ff466f4424265127351802999c3d919874f42f99",
+    "src/lib/api-schemas/vault-money.ts": "sha256:85927cc18802ce8740f78456e0f3150f721697a21fbbf90a20d867a3979108c1",
     "src/lib/api-schemas/vault-services.ts": "sha256:a489c2dd4635867db9dcc23c80c2448d862939c2a62e369817d782d7fbce419c",
     "src/lib/api-schemas/vault.ts": "sha256:1bc742c3f35c7c3aa8021eed9c461ac252bfc798749f6e3ce7d4121fe276d753",
     "src/lib/api-schemas/vendors.ts": "sha256:673b27d19ae7d2a6fc4f39829fd662806976a8b8aed2b4e5c8553dd1198c6516",
@@ -20516,6 +20736,7 @@
     "src/lib/approval-prompt.server.ts": "sha256:2461ad6ed6bff0a69480aa89ffc887e895873b38e5597b9e0d370e6cd0d97f48",
     "src/lib/approvalActionEmails.core.ts": "sha256:5957dcd5890deebcd85e0d23edec55e440ba48a3c12b4bce652ac54c022a4ab8",
     "src/lib/approvalPrompt.ts": "sha256:20ac406da519ab2a745d83368d4aa2b5ffad193f31c69b54e7ab2fa593167cec",
+    "src/lib/approvalTracker.ts": "sha256:900c2e3b5bcd301099f0b010b48922619b4d184049b9df325b65af899c4e8650",
     "src/lib/assessmentPayload.ts": "sha256:ca98c05a6f9ba311b2bdaf940628b1b43a6bfd12ce45a59fb82a59fb90f56178",
     "src/lib/assessmentPricing.ts": "sha256:7cc35f5784da77a4ab80dd44c05d03c37f151a22585fce69f6143397199c226f",
     "src/lib/assistant.ts": "sha256:f29ee166e8afe98471e38a1adb74a276e76720239e82412dfb43ca0899f920c3",
@@ -20563,7 +20784,7 @@
     "src/lib/my-statement.server.ts": "sha256:27c10c43750a57a276418a8414edb5788759df02d425491457f33a95c4533bb2",
     "src/lib/myProfile.ts": "sha256:1998497a752505ac4ba8ebc62abbbf52c70b70666a0c0d3f0d1911bca0872231",
     "src/lib/navigationActionCounts.ts": "sha256:d8dc8238339b61d9afc651822f7224f9bb2d5bf982b969d25bce7deb002e6147",
-    "src/lib/notices.server.ts": "sha256:19deea039ccafca4e3232e6a20048f54a14537797a5ed19634cb07fa6e4174a5",
+    "src/lib/notices.server.ts": "sha256:cb22b7537008f0aec667538669db065425391fcdb53d0a3f917b5a2448d313e8",
     "src/lib/notices.ts": "sha256:bf190e08fd60a26c65e321cccdc51f6bc3d52e1db8d0e9ad965b8600f09e41bf",
     "src/lib/onboarding.server.ts": "sha256:e11dd78ec6c894bdc6644bb2c74eb60b401d9915cbcd5aff98f8ac7c6f2db889",
     "src/lib/onboarding.ts": "sha256:0f6601d786d82645189dc3345d41d2163fef244d6c7dccc188ec3eda94691456",
@@ -20572,7 +20793,7 @@
     "src/lib/payment-tracker.server.ts": "sha256:0c0cd2c6706afd2bf489dccadaff4f157c2aa2268f0f0d4371a4db02770a6716",
     "src/lib/paymentTracker.ts": "sha256:c1d2f4c03a3ffb5b05d0a032fb562c6f757f03aa8682338b1647e451dc8522a3",
     "src/lib/payoutStage.ts": "sha256:bf89a036952071ae9018b08ac0a12a2f0dbb55521a5a9ef52b1fded8cdf8cdd1",
-    "src/lib/phone-approvals.server.ts": "sha256:0a2a2b97df435d6735676bf0dc787d7d390266adf2c630fc9024d339d8fbea33",
+    "src/lib/phone-approvals.server.ts": "sha256:1d219cf05ac37960f1949b327ac37bf355543e0488899b8bb9b6ae51392e3d81",
     "src/lib/phone-loan-approvals.server.ts": "sha256:9892b4778dc30ec4509a442eaacf504c745d1cd6babdba62e12beb7324433148",
     "src/lib/phone-price-approvals.server.ts": "sha256:e0d0205a977968e77ac6306c8d28faa2f5d11b91befea0996021a7136a8e34ab",
     "src/lib/phone-provider-approvals.server.ts": "sha256:e01b83a57d945aed627b95b734fbb8e7c85ac50c11b4523c0cd54ac5456df78b",
@@ -20634,7 +20855,7 @@
     "src/lib/transactionLabel.ts": "sha256:8fe2d46f2919eb91f367a3f31e21243d17edc699797080c67a81fcaf84fc414c",
     "src/lib/treasury.server.ts": "sha256:cabc297cccd6b07cb64183d4b882f28c4cfa8d4c118d16e47f5f54a63da331fd",
     "src/lib/treasuryMove.ts": "sha256:82646e0bce31eaf6edb093a7e0dafc623bb5826f846bfbe25a131657d3881efa",
-    "src/lib/vault-money.server.ts": "sha256:8d6e0f5bb3f6aa2b108c330a00c11809afe0e0fb08fa0263cccf767983f1ff2e",
+    "src/lib/vault-money.server.ts": "sha256:901ccf21db73b772df6ede99a8459ba95ea8407779f57ca766d57e651e88de86",
     "src/lib/vault-services.server.ts": "sha256:04c4e0f2c0b48298b5b07c8489b26b4033d7a641a0f5528d45575f676353813f",
     "src/lib/vault.server.ts": "sha256:dbeaf942a79a16cf991d8487a105018faaa64a3a2667986d22f6bbb2a8764882",
     "src/lib/vaultPin.ts": "sha256:a07a3ace77d9d445f004ce0ff1a842f0524b4c9916bbe96916392c03f5e98124",
@@ -20653,6 +20874,7 @@
     "src/routes/api/public/approval-part-payment.ts": "sha256:bc97c6d294b9b5cf1bc40efcc5ab1abc4ec8b21f80f3411802d9d654435a37e3",
     "src/routes/api/public/approval-prompt.take.ts": "sha256:d77345d0be9fb6db2e71d063120c475e128893864a1a47f937f075b87187d445",
     "src/routes/api/public/approval-prompt.ts": "sha256:f297afdf09971b7d99e2925cd82ca886ffac346566372b189706a93eedeed7c5",
+    "src/routes/api/public/approval-tracker.ts": "sha256:37388d9baf569373fecf120e550846a5d178c1c88d24c27b1d51203dea9dade1",
     "src/routes/api/public/approvals.ts": "sha256:b12872ae9fe93c36591a85243fb0cc8742693cdb51cd7bb5b4a268c817117112",
     "src/routes/api/public/assistant.ts": "sha256:10499dc51eda437738bae6b8c42e806db253de13d92e0841b5a6f39a1e72dc0e",
     "src/routes/api/public/call-incoming.ts": "sha256:1dd50d8c0e2556c1c750cb309788ce7664fb9373e8dff42bcd65277aa2244642",
@@ -20719,7 +20941,7 @@
     "src/routes/api/public/my-settings.ts": "sha256:189b5376a18635670ba26c4d983d501f5f0ee3440a445bb94f0e943479cda41a",
     "src/routes/api/public/my-statement.ts": "sha256:ff10f0995e773ef9578f21c1cb3b4202f2dff48441b119db0df9da4a87fbe790",
     "src/routes/api/public/notice-push.ts": "sha256:e10dfbc2267f5812b25d98f4484d8a0f5076e04e4ca0966958e9a8e0af59071f",
-    "src/routes/api/public/notifications.ts": "sha256:f7db9ad0b87970e094599108c80a2ab47ffb3246ae04bb8ca0d4caf2ec0eff53",
+    "src/routes/api/public/notifications.ts": "sha256:5f1c37a9f2d5013bdadc03b0f1e1655582eb778204675100c08687e51b1f20c7",
     "src/routes/api/public/onboarding-reviews.ts": "sha256:69854289ef7bda64e650caf470ce9aad925ce3473d4e05a241e127d5a3d057a3",
     "src/routes/api/public/onboarding.ts": "sha256:3e330ec9f3a92859ddea9bc04b2cf66ba618ca494c57569997d918bf4f4e6eae",
     "src/routes/api/public/overdraft.ts": "sha256:d42c609963aefa279aff5ce129af7a79f817f8977c2ea0c42785a12879385fd4",

@@ -47,6 +47,9 @@ export const ApprovalItem = z.object({
   // Words the phone shows before the approval is sent, with a second tap to confirm: set when approving sets
   // something off at once that cannot be taken back, such as texting new prices to every supplier.
   confirm: z.string().nullable().default(null),
+  // Set for a withdrawal that may be approved or paid at a lower amount: the least it may be lowered to and
+  // the amount asked for. The rest stays in the person's wallet.
+  reduce: z.object({ min: z.number(), full: z.number() }).nullable().default(null),
   facts: z.array(z.object({ label: z.string(), value: z.string() })),
 });
 
@@ -66,6 +69,8 @@ export const DecideApprovalInput = z.object({
   phone: z.string().trim().max(20).optional(),
   // For a loan approval: the amount the approver was shown going to the wallet.
   shownAmount: z.number().int().nonnegative().max(1_000_000_000).optional(),
+  // For a withdrawal approved or paid at less than was asked for; the rest stays in the wallet.
+  payAmount: z.number().int().positive().max(1_000_000_000).optional(),
 });
 
 export const DecideApprovalOutput = z.object({

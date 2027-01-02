@@ -21,6 +21,7 @@ import { space, useThemeColors } from "@/lib/theme";
 type Step = "view" | "reject" | "confirmApprove" | "confirmLoan" | "confirmNotice" | "pay";
 type Provider = "gosente" | "yo" | "cash";
 type CashSource = "bank" | "office";
+type AmountChoice = "full" | "half" | "other";
 const CASH_SOURCES: readonly { value: CashSource; label: string }[] = [
   { value: "bank", label: "Bank money" },
   { value: "office", label: "Office cash" },
@@ -47,6 +48,9 @@ export default function ApprovalScreen() {
   const [paperRef, setPaperRef] = useState("");
   // A number Finance types in place of the saved one; empty keeps the saved number.
   const [payTo, setPayTo] = useState("");
+  // A withdrawal may be approved or paid at less than was asked for; the rest stays in the wallet.
+  const [amountChoice, setAmountChoice] = useState<AmountChoice>("full");
+  const [otherAmount, setOtherAmount] = useState("");
   const [busy, setBusy] = useState<"approve" | "reject" | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   // The decision bar claims its height, so a confirmation rises above the buttons of the next request.
@@ -81,8 +85,24 @@ export default function ApprovalScreen() {
   // Only requests paid through the main payment service record a cash source; provider and wallet-operation releases do not.
   const asksCashSource = !!item && (item.ref.startsWith("request:") || item.ref.startsWith("payout:"));
 
+  const reduce = item?.reduce ?? null;
+  const half = reduce ? Math.floor(reduce.full / 2) : 0;
+  const typedAmount = Number(otherAmount.replace(/\D/g, "")) || 0;
+  // The amount that will be approved or paid, or null while the typed one is not usable.
+  const lowered = !reduce || amountChoice === "full" ? null : amountChoice === "half" ? half : typedAmount;
+  const loweredProblem =
+    reduce && lowered !== null && (lowered < reduce.min || lowered >= reduce.full)
+      ? `Enter an amount from ${ugx(reduce.min)} up to less than ${ugx(reduce.full)}.`
+      : null;
+  const payAmount = lowered !== null && !loweredProblem ? lowered : null;
+  const shownAmount = payAmount ?? item?.amount ?? null;
+
   const decide = async (decision: "approve" | "reject") => {
     if (!item || busy) return;
+    if (decision === "approve" && loweredProblem) {
+      setProblem(loweredProblem);
+      return;
+    }
     const why = reason.trim();
     if (decision === "reject" && !why) {
       setProblem("Give a reason for rejecting this request.");
@@ -126,6 +146,7 @@ export default function ApprovalScreen() {
         version: item.version,
         ...(decision === "reject" ? { reason: why } : {}),
         ...(paying ? { provider, ...(paperRef.trim() ? { documentRef: paperRef.trim() } : {}), ...(provider !== "cash" && typedNumber ? { phone: typedNumber } : {}), ...(provider === "cash" && asksCashSource && cashSource ? { cashSource } : {}) } : {}),
+        ...(decision === "approve" && payAmount !== null ? { payAmount } : {}),
         ...(decision === "approve" && item.loan ? { shownAmount: item.loan.receives } : {}),
         ...(decision === "approve" && !item.loan && item.ref.startsWith("provider:") && item.amount !== null ? { shownAmount: item.amount } : {}),
       });
@@ -247,6 +268,46 @@ export default function ApprovalScreen() {
             </View>
           ))}
         </View>
+
+        {reduce ? (
+          <View className="mt-group">
+            <Text className="mb-stack font-body-medium">Amount to {item.pay ? "pay" : "approve"}</Text>
+            <Choice
+              label="Amount to approve"
+              value={amountChoice}
+              onChange={(value) => {
+                setAmountChoice(value);
+                setProblem(null);
+              }}
+              options={[
+                { value: "full" as const, label: "Full amount" },
+                ...(half >= reduce.min ? [{ value: "half" as const, label: "Half amount" }] : []),
+                { value: "other" as const, label: "Other" },
+              ]}
+            />
+            {amountChoice === "other" ? (
+              <Input
+                accessibilityLabel="Amount to approve"
+                keyboardType="number-pad"
+                inputMode="numeric"
+                placeholder={`Less than ${ugx(reduce.full)}`}
+                value={otherAmount}
+                onChangeText={(value) => {
+                  setOtherAmount(value);
+                  setProblem(null);
+                }}
+                className="mt-item"
+              />
+            ) : null}
+            <Text variant="caption" className="mt-inline">
+              {payAmount !== null
+                ? `${ugx(payAmount)} goes ahead. The other ${ugx(reduce.full - payAmount)} stays in ${item.requestedBy}'s wallet.`
+                : loweredProblem && amountChoice === "other" && otherAmount
+                  ? loweredProblem
+                  : "A lower amount leaves the rest in the person's wallet."}
+            </Text>
+          </View>
+        ) : null}
 
         {item.note ? (
           <Text variant="caption" className="mt-item">
@@ -386,7 +447,7 @@ export default function ApprovalScreen() {
                   </Button>
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel={item.amount !== null ? `Pay ${ugx(item.amount)}` : "Pay"}
+                    accessibilityLabel={shownAmount !== null ? `Pay ${ugx(shownAmount)}` : "Pay"}
                     disabled={busy !== null}
                     onPress={() => void decide("approve")}
                     className="min-h-[48px] flex-1 items-center justify-center rounded-control bg-primary px-4 active:bg-primary/90"
@@ -394,7 +455,7 @@ export default function ApprovalScreen() {
                     {busy === "approve" ? (
                       <ActivityIndicator color={colors.primaryForeground} />
                     ) : (
-                      <Text className="font-body-semibold text-primary-foreground">{item.amount !== null ? `Pay ${ugx(item.amount)}` : "Pay"}</Text>
+                      <Text className="font-body-semibold text-primary-foreground">{shownAmount !== null ? `Pay ${ugx(shownAmount)}` : "Pay"}</Text>
                     )}
                   </Pressable>
                 </View>
@@ -512,7 +573,7 @@ export default function ApprovalScreen() {
                     {busy === "approve" ? (
                       <ActivityIndicator color={colors.primaryForeground} />
                     ) : (
-                      <Text className="font-body-semibold text-primary-foreground">{item.approveLabel}</Text>
+                      <Text className="font-body-semibold text-primary-foreground">{payAmount !== null && !item.pay ? `Approve ${ugx(payAmount)}` : item.approveLabel}</Text>
                     )}
                   </Pressable>
                 ) : null}

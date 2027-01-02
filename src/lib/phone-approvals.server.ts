@@ -31,7 +31,9 @@ import { decideLoan, listLoanApprovals } from "./phone-loan-approvals.server";
 import { decidePrice, listPriceApprovals } from "./phone-price-approvals.server";
 import { decideProvider, decideWalletOpRelease, listProviderApprovals, listWalletOpApprovals, partsPaid } from "./phone-provider-approvals.server";
 import { partMethods } from "./phoneApprovals";
+import { approvalTrack, myPart } from "./approvalTracker";
 import { ugandaDay } from "./priceRequest";
+import { isWithdrawalRequest } from "./withdrawalApprovalRules";
 
 type Client = SupabaseClient<Database>;
 
@@ -137,6 +139,8 @@ export async function listPendingApprovals(supabase: Client, who: Approver) {
   const items: z.input<typeof ApprovalItem>[] = (requests.data ?? []).flatMap((row) => {
     const actions = phoneActions(row, who);
     if (!actions) return [];
+    // A request this administrator already approved is followed in the tracker, not listed as waiting for them.
+    if (actions.note?.startsWith("You gave the first approval")) return [];
     const details = detailsOf(row.details);
     const leave = isLeaveRequest(row.type);
     // Leave whose days have passed is closed as expired by the website, so it is not offered here.
@@ -187,6 +191,8 @@ export async function listPendingApprovals(supabase: Client, who: Approver) {
         approveLabel: leave ? "Approve leave" : pays ? "Approve and pay" : "Approve",
         pay: pays ? payOf(row, details) : null,
         part: inParts ? { total, paid: already, balance: Math.max(0, total - already), methods: partMethods("expense") } : null,
+        // A withdrawal may be approved or paid at a lower amount; the rest stays in the person's wallet.
+        reduce: !leave && actions.canApprove && already === 0 && !text(row.payout_status) && total > LOWEST_REDUCED && isWithdrawalRequest(row.type, details) ? { min: LOWEST_REDUCED, full: total } : null,
         facts,
       },
     ];
@@ -274,6 +280,30 @@ export async function listPendingApprovals(supabase: Client, who: Approver) {
   return { items };
 }
 
+/** The least a withdrawal may be lowered to, as the database checks it. */
+const LOWEST_REDUCED = 2000;
+
+const TRACKER_COLUMNS =
+  "id, type, title, status, amount, created_at, updated_at, details, requestedby, requestedby_name, admin_approved_at, admin_approved_by, admin_approved_1_by, admin_approved_2_at, admin_approved_2_by, requires_three_approvals, finance_approved_at, finance_approved_by, finance_review_by, payout_status, payout_provider, payout_completed_at, rejection_reason, rejection_comments, disbursement_method";
+const TRACKER_DAYS = 30;
+
+/** Requests the caller approved in the last month, those still moving first. */
+export async function listApprovalTracker(supabase: Client, who: Approver) {
+  if (!who.isAdmin && !who.canApproveFinance) return { items: [] };
+  const since = new Date(Date.now() - TRACKER_DAYS * 24 * 60 * 60 * 1000).toISOString();
+  const { data, error } = await supabase.from("approval_requests").select(TRACKER_COLUMNS).gte("updated_at", since).order("updated_at", { ascending: false }).limit(500);
+  if (error) throw error;
+  const items = (data ?? []).flatMap((row) => {
+    const part = myPart(row, who);
+    if (!part) return [];
+    const track = approvalTrack(row);
+    return [{ id: row.id, title: row.title || row.type || "Request", requestedBy: row.requestedby_name || row.requestedby || "Unknown", amount: amountOf(row.amount), myPart: part, updatedAt: iso(row.updated_at), ...track }];
+  });
+  const moving = (item: { state: string }) => (item.state === "waiting" || item.state === "checking" ? 1 : 0);
+  items.sort((a, b) => moving(b) - moving(a));
+  return { items: items.slice(0, 80) };
+}
+
 interface Decision {
   ref: string;
   decision: "approve" | "reject";
@@ -284,6 +314,7 @@ interface Decision {
   cashSource?: "bank" | "office" | undefined;
   phone?: string | undefined;
   shownAmount?: number | undefined;
+  payAmount?: number | undefined;
 }
 
 const refused = (message: string) => ({ ok: false, message });
@@ -301,7 +332,7 @@ export async function decidePendingApproval(supabase: Client, who: Approver, inp
   }
   const reason = input.reason?.trim() ?? "";
   if (input.decision === "reject" && !reason) return refused("Give a reason for rejecting this request.");
-  const version = input.version ? { p_expected_updated_at: input.version } : {};
+  let version: { p_expected_updated_at?: string } = input.version ? { p_expected_updated_at: input.version } : {};
 
   if (kind === "provider") return decideProvider(supabase, who, id, { decision: input.decision, reason, version: input.version, provider: input.provider, shownAmount: input.shownAmount, phone: input.phone });
   if (kind === "walletop") return decideWalletOpRelease(supabase, who, id, { decision: input.decision, reason, provider: input.provider, phone: input.phone });
@@ -361,6 +392,17 @@ export async function decidePendingApproval(supabase: Client, who: Approver, inp
       if (known.error) throw known.error;
       if (!known.data) return refused(`Reference "${documentRef}" was never issued by the system, so this request cannot be paid.`);
     }
+  }
+
+  // Approved or paid at a lower amount: the database lowers the request first, under its own checks, and
+  // the rest stays in the person's wallet. The decision below then runs on the lowered request.
+  if (input.decision === "approve" && input.payAmount !== undefined && input.payAmount < (Number(row.amount) || 0)) {
+    const lowered = await supabase.rpc("set_withdrawal_approved_amount", { p_request_id: id, p_amount: input.payAmount, ...version });
+    if (lowered.error) throw lowered.error;
+    const answer = lowered.data as { ok?: boolean; error?: string; updated_at?: string } | null;
+    if (!answer?.ok) return refused(answer?.error || "The amount could not be lowered. Refresh and try again.");
+    version = answer.updated_at ? { p_expected_updated_at: answer.updated_at } : {};
+    row.amount = input.payAmount;
   }
 
   // The shared checks: role, own-request and repeat-approver blocks, second-Admin threshold, row lock, audit.

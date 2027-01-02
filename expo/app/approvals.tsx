@@ -3,7 +3,9 @@ import { useCallback, useState } from "react";
 import { FlatList, Pressable, RefreshControl, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { ApprovalTracker } from "@/components/approvals/ApprovalTracker";
 import { Button } from "@/components/ui/Button";
+import { Choice } from "@/components/ui/Choice";
 import { Text } from "@/components/ui/Text";
 import { ApiError } from "@/lib/api.gen";
 import { loadApprovals, useApprovals } from "@/lib/approvals-store";
@@ -19,6 +21,8 @@ export default function ApprovalsScreen() {
   const colors = useThemeColors();
   const approvals = useApprovals();
   const [refreshing, setRefreshing] = useState(false);
+  // Waiting for this person, or already approved by them and followed until the money is released.
+  const [tab, setTab] = useState<"awaiting" | "tracker">("awaiting");
   const ready = phase.kind === "ready";
 
   const load = useCallback(
@@ -43,7 +47,18 @@ export default function ApprovalsScreen() {
   if (!ready) return <Redirect href="/" />;
 
   const items = approvals.kind === "ready" ? approvals.items : [];
-  const header =
+  const tabs = (
+    <Choice
+      label="Which requests to show"
+      value={tab}
+      onChange={setTab}
+      options={[
+        { value: "awaiting", label: items.length > 0 ? `Awaiting approval (${items.length})` : "Awaiting approval" },
+        { value: "tracker", label: "Approval tracker" },
+      ]}
+    />
+  );
+  const status =
     approvals.kind === "loading" || approvals.kind === "idle" ? (
       <View accessibilityLabel="Loading requests" className="gap-stack">
         {[0, 1, 2, 3].map((i) => (
@@ -57,7 +72,22 @@ export default function ApprovalsScreen() {
           Try again
         </Button>
       </View>
-    ) : undefined;
+    ) : null;
+  const header = (
+    <View className="mb-item gap-item">
+      {tabs}
+      {status}
+    </View>
+  );
+
+  if (tab === "tracker") {
+    return (
+      <View className="flex-1 bg-background">
+        <Stack.Screen options={{ headerShown: true, title: "Approvals", headerBackTitle: "Home" }} />
+        <ApprovalTracker tabs={tabs} />
+      </View>
+    );
+  }
 
   return (
     <View className="flex-1 bg-background">
@@ -82,7 +112,7 @@ export default function ApprovalsScreen() {
             <View className="rounded-card bg-card p-inset">
               <Text className="font-body-semibold">Nothing is waiting for your decision</Text>
               <Text variant="caption" className="mt-inline">
-                New requests appear here as soon as they reach you.
+                New requests appear here as soon as they reach you. The ones you approved are in the Approval tracker.
               </Text>
             </View>
           ) : undefined

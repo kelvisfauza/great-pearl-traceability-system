@@ -19,6 +19,8 @@ import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
 import { parseShillings } from "@/lib/money-form";
+import { confirmOnPhone, phoneCanConfirm, quickSignInOwner } from "@/lib/quick-signin";
+import { approvalAsksFingerprint, QUICK_NAME } from "@/lib/quick-signin-rules";
 import { useStaffSession } from "@/lib/staff-session";
 import { space } from "@/lib/theme";
 import { closeVault, touchVault, vaultIsOpen } from "@/lib/vault-lock";
@@ -46,6 +48,16 @@ export default function VaultWithdrawScreen() {
   const ready = phase.kind === "ready";
   const me = phase.kind === "ready" ? phase.staff.email : "";
   const amount = parseShillings(amountText);
+  // With fingerprint or face sign-in on for this person on this phone, it confirms the withdrawal and no code is sent.
+  const [byPhone, setByPhone] = useState(false);
+  useEffect(() => {
+    if (!me) return;
+    let live = true;
+    void quickSignInOwner().then((owner) => live && setByPhone(approvalAsksFingerprint(owner, me, phoneCanConfirm())));
+    return () => {
+      live = false;
+    };
+  }, [me]);
 
   // A vault that is no longer open, or an account that may no longer use the app, goes back to the PIN step.
   const refusedOrMessage = useCallback(
@@ -125,6 +137,34 @@ export default function VaultWithdrawScreen() {
       setStep("code");
     } catch (error) {
       setProblem(refusedOrMessage(error, "send your withdrawal code"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // Confirmed with the phone's own fingerprint or face: the request is saved without a code.
+  const confirmByPhone = async () => {
+    if (busy || !desk) return;
+    if (amount === null) return setProblem("Enter the amount in whole shillings.");
+    if (!phone.trim()) return setProblem("Enter the mobile money number to pay.");
+    setBusy(true);
+    setProblem(null);
+    try {
+      const confirmed = await confirmOnPhone(me, `Confirm your withdrawal of ${ugx(amount)}`);
+      if (confirmed === "cancelled") return setProblem(`Confirm with your ${QUICK_NAME}, or use a code instead.`);
+      if (confirmed === "off") {
+        // The phone's fingerprints changed or it was turned off: fall back to the code.
+        setByPhone(false);
+        return setProblem(`This phone can no longer confirm with your ${QUICK_NAME}. Use a code instead.`);
+      }
+      const answer = await requestMyWithdrawal({ amount, phone: phone.trim(), confirmedOnPhone: true });
+      if (!answer.ok) return setProblem(answer.message);
+      success();
+      setDone(answer.message);
+      setStep("done");
+    } catch (error) {
+      const message = refusedOrMessage(error, "tell whether your request was saved");
+      setProblem(message && `${message} Look at your requests on the home screen before trying again, so it is not sent twice.`);
     } finally {
       setBusy(false);
     }
@@ -274,8 +314,16 @@ export default function VaultWithdrawScreen() {
                   {shown.problem}
                 </Text>
               ) : null}
+              {byPhone ? (
+                <Button variant="ghost" className="min-h-[44px] self-start" disabled={busy || amount === null || Boolean(shown?.problem)} onPress={() => void sendCode()}>
+                  Use a code instead
+                </Button>
+              ) : null}
               <Text variant="caption">
-                We send a 5-digit code to your WhatsApp to confirm it is you. If it does not arrive, you can ask for a new one by text and email. Every withdrawal is approved by Admin, then Finance releases the
+                {byPhone
+                  ? `You confirm with the ${QUICK_NAME} registered on this phone, so no code is needed.`
+                  : "We send a 5-digit code to your WhatsApp to confirm it is you. If it does not arrive, you can ask for a new one by text and email."}{" "}
+                Every withdrawal is approved by Admin, then Finance releases the
                 payment. Cash and bank withdrawals are requested on the website.
               </Text>
             </View>
@@ -350,11 +398,11 @@ export default function VaultWithdrawScreen() {
         </ScrollView>
         {desk && !desk.closed && step === "amount" ? (
           <PinnedBar
-            label="Send my code"
+            label={byPhone ? (amount === null ? `Confirm with ${QUICK_NAME}` : `Confirm ${ugx(amount)} with ${QUICK_NAME}`) : "Send my code"}
             busy={busy}
             disabled={amount === null || Boolean(shown?.problem)}
             problem={problem}
-            onPress={() => void sendCode()}
+            onPress={() => void (byPhone ? confirmByPhone() : sendCode())}
           />
         ) : null}
         {desk && step === "code" ? (

@@ -142,6 +142,7 @@ import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable/
 import { Route as ApiPublicAnnouncementsRouteImport } from './routes/api/public/announcements'
 import { Route as ApiPublicApprovalPartPaymentRouteImport } from './routes/api/public/approval-part-payment'
 import { Route as ApiPublicApprovalPromptRouteImport } from './routes/api/public/approval-prompt'
+import { Route as ApiPublicApprovalTrackerRouteImport } from './routes/api/public/approval-tracker'
 import { Route as ApiPublicApprovalsRouteImport } from './routes/api/public/approvals'
 import { Route as ApiPublicAssistantRouteImport } from './routes/api/public/assistant'
 import { Route as ApiPublicCallIncomingRouteImport } from './routes/api/public/call-incoming'
@@ -955,6 +956,12 @@ const ApiPublicApprovalPromptRoute = ApiPublicApprovalPromptRouteImport.update({
   path: '/api/public/approval-prompt',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicApprovalTrackerRoute =
+  ApiPublicApprovalTrackerRouteImport.update({
+    id: '/api/public/approval-tracker',
+    path: '/api/public/approval-tracker',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicApprovalsRoute = ApiPublicApprovalsRouteImport.update({
   id: '/api/public/approvals',
   path: '/api/public/approvals',
@@ -1852,6 +1859,7 @@ export interface FileRoutesByFullPath {
   '/api/public/announcements': typeof ApiPublicAnnouncementsRoute
   '/api/public/approval-part-payment': typeof ApiPublicApprovalPartPaymentRoute
   '/api/public/approval-prompt': typeof ApiPublicApprovalPromptRouteWithChildren
+  '/api/public/approval-tracker': typeof ApiPublicApprovalTrackerRoute
   '/api/public/approvals': typeof ApiPublicApprovalsRoute
   '/api/public/assistant': typeof ApiPublicAssistantRoute
   '/api/public/call-incoming': typeof ApiPublicCallIncomingRoute
@@ -2132,6 +2140,7 @@ export interface FileRoutesByTo {
   '/api/public/announcements': typeof ApiPublicAnnouncementsRoute
   '/api/public/approval-part-payment': typeof ApiPublicApprovalPartPaymentRoute
   '/api/public/approval-prompt': typeof ApiPublicApprovalPromptRouteWithChildren
+  '/api/public/approval-tracker': typeof ApiPublicApprovalTrackerRoute
   '/api/public/approvals': typeof ApiPublicApprovalsRoute
   '/api/public/assistant': typeof ApiPublicAssistantRoute
   '/api/public/call-incoming': typeof ApiPublicCallIncomingRoute
@@ -2413,6 +2422,7 @@ export interface FileRoutesById {
   '/api/public/announcements': typeof ApiPublicAnnouncementsRoute
   '/api/public/approval-part-payment': typeof ApiPublicApprovalPartPaymentRoute
   '/api/public/approval-prompt': typeof ApiPublicApprovalPromptRouteWithChildren
+  '/api/public/approval-tracker': typeof ApiPublicApprovalTrackerRoute
   '/api/public/approvals': typeof ApiPublicApprovalsRoute
   '/api/public/assistant': typeof ApiPublicAssistantRoute
   '/api/public/call-incoming': typeof ApiPublicCallIncomingRoute
@@ -2695,6 +2705,7 @@ export interface FileRouteTypes {
     | '/api/public/announcements'
     | '/api/public/approval-part-payment'
     | '/api/public/approval-prompt'
+    | '/api/public/approval-tracker'
     | '/api/public/approvals'
     | '/api/public/assistant'
     | '/api/public/call-incoming'
@@ -2975,6 +2986,7 @@ export interface FileRouteTypes {
     | '/api/public/announcements'
     | '/api/public/approval-part-payment'
     | '/api/public/approval-prompt'
+    | '/api/public/approval-tracker'
     | '/api/public/approvals'
     | '/api/public/assistant'
     | '/api/public/call-incoming'
@@ -3255,6 +3267,7 @@ export interface FileRouteTypes {
     | '/api/public/announcements'
     | '/api/public/approval-part-payment'
     | '/api/public/approval-prompt'
+    | '/api/public/approval-tracker'
     | '/api/public/approvals'
     | '/api/public/assistant'
     | '/api/public/call-incoming'
@@ -3536,6 +3549,7 @@ export interface RootRouteChildren {
   ApiPublicAnnouncementsRoute: typeof ApiPublicAnnouncementsRoute
   ApiPublicApprovalPartPaymentRoute: typeof ApiPublicApprovalPartPaymentRoute
   ApiPublicApprovalPromptRoute: typeof ApiPublicApprovalPromptRouteWithChildren
+  ApiPublicApprovalTrackerRoute: typeof ApiPublicApprovalTrackerRoute
   ApiPublicApprovalsRoute: typeof ApiPublicApprovalsRoute
   ApiPublicAssistantRoute: typeof ApiPublicAssistantRoute
   ApiPublicCallIncomingRoute: typeof ApiPublicCallIncomingRoute
@@ -4610,6 +4624,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/approval-prompt'
       fullPath: '/api/public/approval-prompt'
       preLoaderRoute: typeof ApiPublicApprovalPromptRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/approval-tracker': {
+      id: '/api/public/approval-tracker'
+      path: '/api/public/approval-tracker'
+      fullPath: '/api/public/approval-tracker'
+      preLoaderRoute: typeof ApiPublicApprovalTrackerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/approvals': {
@@ -5811,6 +5832,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicAnnouncementsRoute: ApiPublicAnnouncementsRoute,
   ApiPublicApprovalPartPaymentRoute: ApiPublicApprovalPartPaymentRoute,
   ApiPublicApprovalPromptRoute: ApiPublicApprovalPromptRouteWithChildren,
+  ApiPublicApprovalTrackerRoute: ApiPublicApprovalTrackerRoute,
   ApiPublicApprovalsRoute: ApiPublicApprovalsRoute,
   ApiPublicAssistantRoute: ApiPublicAssistantRoute,
   ApiPublicCallIncomingRoute: ApiPublicCallIncomingRoute,
