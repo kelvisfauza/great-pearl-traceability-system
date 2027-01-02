@@ -290,7 +290,10 @@ serve(async (req) => {
           svc.from("employees").select("email, name, phone").in("role", ["Admin", "Administrator", "Super Admin", "Managing Director"]).eq("status", "Active").or("disabled.is.null,disabled.eq.false"),
           svc.from("audit_logs").select("record_data").eq("action", "YO_APPROVAL_REQUESTED").order("created_at", { ascending: false }).limit(40),
         ]);
-        yoApprover = pickYoApprover(admins || [], (asked || []).map((a: any) => String(a.record_data?.sent_to_email || "")), reqRow.requestedby);
+        // Settings may name who approves on Yo Payments; a named person must still be an active administrator.
+        const named = (await readAutomationControls(svc)).yoApprovers;
+        const able = named.length ? (admins || []).filter((a: any) => named.includes(String(a.email || "").toLowerCase())) : admins || [];
+        yoApprover = pickYoApprover(able, (asked || []).map((a: any) => String(a.record_data?.sent_to_email || "")), reqRow.requestedby);
       } catch (e) {
         console.error("[disburse-approval-request] approver pick failed:", e);
       }

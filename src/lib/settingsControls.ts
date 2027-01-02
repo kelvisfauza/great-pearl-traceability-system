@@ -187,7 +187,10 @@ export const SETTINGS_CONTROLS: ControlDef[] = [
       {
         title: "Finance switch for stuck payouts",
         intro: "When a withdrawal payout is refused because the payout account has no money or is not allowed, new withdrawal requests are refused until it is paid; it is sent again once an account has the money and cancelled after 12 hours. Automatic withdrawals go to Yo Payments when GosentePay is short.",
-        fields: [sw("finance_switch", "Pause new withdrawals while a payout is stuck", "When off, a refused payout waits for Finance and other staff can still ask.")],
+        fields: [
+          sw("finance_switch", "Pause new withdrawals while a payout is stuck", "When off, a refused payout waits for Finance and other staff can still ask."),
+          { key: "yo_approvers", kind: "lines", label: "Who approves on Yo Payments", help: "One email address per line. Each must be an active administrator; they take turns getting the text. Leave empty for every administrator.", maxItems: 10, maxLength: 120 },
+        ],
       },
       {
         title: "Automatic meal plan Finance approval",

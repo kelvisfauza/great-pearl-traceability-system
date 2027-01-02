@@ -94,6 +94,7 @@ const AutomationControls = () => {
         desc="After Admin approves, the first itemised mobile money meal plan each day is approved and paid by the system. When OFF, Finance approves every meal plan by hand." />
       <Section icon={CalendarOff} toggle="outlook_ooo" fields={[]} title="Outlook out-of-office on leave approval"
         desc="Shows the option to set an Outlook out-of-office reply when approving leave. When OFF, the option is hidden." />
+      {data?.yo_approvers?.length ? <p className="text-xs text-muted-foreground">Approval texts for Yo Payments go in turn to: {data.yo_approvers.join(", ")}.</p> : null}
       {data?.changed_by && <p className="text-xs text-muted-foreground">Last changed by {data.changed_by}{data.changed_at ? ` on ${new Date(data.changed_at).toLocaleString()}` : ""}</p>}
       <Card>
         <CardHeader><CardTitle className="text-base">Other recent features</CardTitle><CardDescription>These have no settings; open them here.</CardDescription></CardHeader>

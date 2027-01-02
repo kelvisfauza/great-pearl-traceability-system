@@ -19995,7 +19995,7 @@
     "src/lib/sendMoney.ts": "sha256:da44f90090237691a47c76746ca7f3177406ad09e546e6d78dea7b1c9fbfcfdb",
     "src/lib/settings-controls.server.ts": "sha256:ce0d912c970c7c6f381a3552e48fb592a87b6fee609944d26364573ee35d2807",
     "src/lib/settings.server.ts": "sha256:78843600227d4e4e91a4bfe4e9ccc4dc3ffeed83c73bb5e0cb76b801e2582390",
-    "src/lib/settingsControls.ts": "sha256:723d410574390f5bce13a2e7050bb252f4a4569457e30214256aa3274929c22d",
+    "src/lib/settingsControls.ts": "sha256:098ab74184427bca488c49e4d226fe0d52b0d325f3b8ad7488e8ffb86867b91b",
     "src/lib/settingsList.ts": "sha256:3f326eb124703a334f92a30ee91b4c11892da1a24a135244b37e03cb5857a756",
     "src/lib/staff-accounts.server.ts": "sha256:10f4afca7192efd71558aafe0e0f2c9f6a8b9c3bd93229405f51c02252b1d2dd",
     "src/lib/staff-chat.server.ts": "sha256:8152a776f1b1067cf2b4d3984b618e24eb800adacaead994dc3ca50cb45440ba",

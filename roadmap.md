@@ -431,4 +431,4 @@
 - [x] (2 Jan 2027; website tracker is new under the wallet buttons, phone needs no new build) Tracker on website and phone shows "sent to <name> for approval on Yo Payments".
 - [ ] Remaining treasury difference of UGX 18,900 from before mid-December 2026: not itemised.
 - [ ] A payment declined on Yo Payments after it was accepted is only marked "being confirmed"; returning the wallet money for it is not automatic - waits on Fauza's decision.
-- [ ] Which administrators really approve on Yo Payments (today the text rotates among all five active administrators with a phone number) - waits on Fauza's answer.
+- [x] Yo approval texts go only to Kelvis Fauza, Musema Wyclif and Bwambale Denis (2 Jan 2027).

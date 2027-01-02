@@ -2,6 +2,8 @@
 // Missing values use the original defaults; a failed read turns money automation OFF so a person decides.
 export interface AutomationControls {
   mealAuto: boolean; withdrawalAuto: boolean; outlookOoo: boolean; salaryAuto: boolean; financeSwitch: boolean;
+  /** Emails of the administrators who approve on Yo Payments; empty = every active administrator. */
+  yoApprovers: string[];
   withdrawalLimit: number; workDays: number; maxPerDay: number; sourceDays: number;
   mealLimit: number; mealUsualMultiplier: number; salaryPercent: number;
 }
@@ -15,6 +17,7 @@ const num = (v: unknown, k: keyof typeof AUTOMATION_BOUNDS) => {
 export function parseAutomationControls(v: Record<string, unknown>): AutomationControls {
   return {
     mealAuto: v.meal_auto !== false, withdrawalAuto: v.withdrawal_auto !== false, outlookOoo: v.outlook_ooo !== false, salaryAuto: v.salary_auto !== false, financeSwitch: v.finance_switch !== false,
+    yoApprovers: Array.isArray(v.yo_approvers) ? v.yo_approvers.map((e) => String(e || '').trim().toLowerCase()).filter(Boolean) : [],
     withdrawalLimit: num(v.withdrawal_limit, 'withdrawalLimit'), workDays: num(v.work_days, 'workDays'),
     maxPerDay: Math.floor(num(v.max_per_day, 'maxPerDay')), sourceDays: Math.floor(num(v.source_days, 'sourceDays')),
     mealLimit: num(v.meal_limit, 'mealLimit'), mealUsualMultiplier: num(v.meal_usual_multiplier, 'mealUsualMultiplier'),

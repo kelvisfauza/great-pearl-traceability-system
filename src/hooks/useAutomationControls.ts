@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 export type AutomationKey = "meal_auto" | "withdrawal_auto" | "outlook_ooo" | "salary_auto" | "finance_switch";
 export type AutomationNumberKey = "withdrawal_limit" | "work_days" | "max_per_day" | "source_days" | "meal_limit" | "meal_usual_multiplier" | "salary_percent";
-export type AutomationControls = Record<AutomationKey, boolean> & Record<AutomationNumberKey, number> & { changed_by?: string; changed_at?: string };
+export type AutomationControls = Record<AutomationKey, boolean> & Record<AutomationNumberKey, number> & { changed_by?: string; changed_at?: string; yo_approvers?: string[] };
 
 /** Defaults and bounds match the server (supabase/functions/_shared/automation-controls.ts). */
 export const AUTOMATION_DEFAULTS: Record<AutomationNumberKey, number> = { withdrawal_limit: 30000, work_days: 3, max_per_day: 1, source_days: 7, meal_limit: 50000, meal_usual_multiplier: 1.5, salary_percent: 50 };
@@ -11,6 +11,8 @@ export const AUTOMATION_BOUNDS: Record<AutomationNumberKey, [number, number]> = 
 
 const parse = (v: Record<string, any>): AutomationControls => {
   const out: any = { meal_auto: v["meal_auto"] !== false, withdrawal_auto: v["withdrawal_auto"] !== false, outlook_ooo: v["outlook_ooo"] !== false, salary_auto: v["salary_auto"] !== false, finance_switch: v["finance_switch"] !== false, changed_by: v["changed_by"], changed_at: v["changed_at"] };
+  // Kept as saved so a website save does not drop the list (it is edited in the phone Settings).
+  if (Array.isArray(v["yo_approvers"])) out.yo_approvers = v["yo_approvers"].map(String);
   (Object.keys(AUTOMATION_DEFAULTS) as AutomationNumberKey[]).forEach(k => {
     const n = Number(v[k]); const [lo, hi] = AUTOMATION_BOUNDS[k];
     out[k] = Number.isFinite(n) && n > 0 ? Math.min(hi, Math.max(lo, n)) : AUTOMATION_DEFAULTS[k];
