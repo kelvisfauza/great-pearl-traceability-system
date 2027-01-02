@@ -6,6 +6,7 @@ import QRCode from "qrcode";
 import { UGANDA_OFFSET_MS } from "./priceRequest";
 import { statementFeeForPages } from "./statementFees";
 import { transactionTitle } from "./staffHome";
+import { isDirectAllowance } from "./walletStatement";
 
 export const STATEMENT_PERIODS = ["this_month", "last_month", "last_3_months"] as const;
 export type StatementPeriod = (typeof STATEMENT_PERIODS)[number];
@@ -41,7 +42,7 @@ export function periodDays(period: StatementPeriod, now: Date): { from: string; 
 export function statementLines(entries: StatementEntry[], from: string, to: string) {
   const seen = new Set<string>();
   const ordered = entries
-    .filter((entry) => !seen.has(entry.id) && Boolean(seen.add(entry.id)))
+    .filter((entry) => !isDirectAllowance(entry) && !seen.has(entry.id) && Boolean(seen.add(entry.id)))
     .sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id));
   let running = 0;
   let opening = 0;

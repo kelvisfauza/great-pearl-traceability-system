@@ -32,6 +32,19 @@ describe("phone wallet statement", () => {
     expect(result.lines.map((line) => line.balanceAfter)).toEqual([15_000, 13_000]);
   });
 
+  it("shows the original December debit and the January restoration with the correct carried balance", () => {
+    const entries = [
+      entry("opening", "2026-12-30T08:00:00Z", 5000),
+      {...entry("failed", "2026-12-31T08:00:00Z", -50000), metadata: {description: "Failed withdrawal (reversed)"}},
+      {...entry("fee", "2026-12-31T08:00:00Z", -1000), entry_type: "FEE"},
+      {...entry("reversal", "2027-01-02T08:00:00Z", 51000), entry_type: "REVERSAL", metadata: {description: "Failed withdrawal reversal"}},
+    ];
+    expect(statementLines(entries, "2026-12-01", "2026-12-31")).toMatchObject({closing: -46000, moneyOut: 51000});
+    const january = statementLines(entries, "2027-01-01", "2027-01-02");
+    expect(january).toMatchObject({opening: -46000, closing: 5000, moneyIn: 51000, moneyOut: 0});
+    expect(january.lines[0]?.title).toBe("Failed withdrawal reversal");
+  });
+
   it("draws exactly the number of pages it charges for", async () => {
     for (const count of [0, 28, 29, 70]) {
       const entries = Array.from({ length: count }, (_, i) => entry(`e${i}`, `2026-12-${String(1 + (i % 28)).padStart(2, "0")}T08:00:${String(i % 60).padStart(2, "0")}Z`, i % 2 ? -500 : 1_000));

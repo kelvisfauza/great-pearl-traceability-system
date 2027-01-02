@@ -34,7 +34,7 @@ async function read(supabase: Client, userId: string, period: StatementPeriod, n
   const entries: StatementEntry[] = [];
   for (let offset = 0; offset <= 100_000; offset += PAGE) {
     const { data, error } = await supabase
-      .from("ledger_entries")
+      .from("wallet_statement_entries")
       .select("id, created_at, entry_type, amount, reference, metadata")
       .eq("user_id", walletUserId)
       .eq("is_hidden", false)

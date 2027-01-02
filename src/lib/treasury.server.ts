@@ -244,7 +244,7 @@ export async function staffStatement(
   const entries: LedgerEntry[] = [];
   for (let offset = 0; offset <= 100_000; offset += LEDGER_PAGE) {
     const { data, error } = await supabase
-      .from("ledger_entries")
+      .from("wallet_statement_entries")
       .select(
         "id, created_at, entry_type, source_category, amount, reference, metadata",
       )

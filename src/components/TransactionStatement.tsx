@@ -279,12 +279,13 @@ export const TransactionStatement: React.FC<TransactionStatementProps> = ({ open
       const unifiedUserId = userIdData || user.id;
 
       const { data, error } = await supabase
-        .from('ledger_entries')
+        .from('wallet_statement_entries')
         .select('*')
         .eq('user_id', unifiedUserId)
         .eq('is_hidden', false)
         .in('entry_type', CANONICAL_WALLET_TYPES)
         .order('created_at', { ascending: false })
+        .order('id', { ascending: false })
         .limit(2000);
 
       if (error) throw error;
@@ -319,7 +320,7 @@ export const TransactionStatement: React.FC<TransactionStatementProps> = ({ open
 
       // 2a. Fetch entries WITHIN the selected period (high limit so we don't hit the default 1000-row cap)
       const { data: periodEntries, error } = await supabase
-        .from('ledger_entries')
+        .from('wallet_statement_entries')
         .select('*')
         .eq('user_id', unifiedUserId)
         .eq('is_hidden', false)
@@ -338,7 +339,7 @@ export const TransactionStatement: React.FC<TransactionStatementProps> = ({ open
       let from = 0;
       while (true) {
         const { data: page, error: openErr } = await supabase
-          .from('ledger_entries')
+          .from('wallet_statement_entries')
           .select('amount, entry_type, metadata')
           .eq('user_id', unifiedUserId)
           .eq('is_hidden', false)
@@ -809,6 +810,7 @@ export const TransactionStatement: React.FC<TransactionStatementProps> = ({ open
       return `from ${meta.from_name || meta.from_email || 'Unknown'}`;
     }
 
+    if (meta?.statement_archive) return ''; // Already included in the statement label.
     if (entry.entry_type === 'REVERSAL') {
       return meta?.description || 'Wallet reversal';
     }
@@ -873,6 +875,7 @@ export const TransactionStatement: React.FC<TransactionStatementProps> = ({ open
   const getEntryLabel = (entry: LedgerEntry) => {
     const meta = parseMetadata(entry.metadata);
     const config = ENTRY_CONFIG[entry.entry_type] || DEFAULT_CONFIG;
+    if (meta?.statement_archive) return meta.description || config.label;
     // Overdraft labels take priority so users instantly recognise borrowed funds
     if (meta?.type === 'overdraft_draw') return '🅾️ Overdraft Used';
     if (meta?.source === 'overdraft_no_headroom') return '🏦 Loan Recovery (Overdraft)';
@@ -974,7 +977,7 @@ export const TransactionStatement: React.FC<TransactionStatementProps> = ({ open
             const isTransferIn = transferMeta && entry.amount > 0;
             const meta = parseMetadata(entry.metadata);
             const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000);
-            const canReverse = isTransferOut && meta?.reversed !== 'true' && new Date(entry.created_at) > twoHoursAgo;
+            const canReverse = !meta?.statement_archive && isTransferOut && meta?.reversed !== 'true' && new Date(entry.created_at) > twoHoursAgo;
             const isReversed = meta?.reversed === 'true';
 
             return (

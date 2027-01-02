@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
+import { WALLET_TYPES, isDirectAllowance } from '@/lib/walletStatement';
 import { Button } from '@/components/ui/button';
 import { 
   Wallet, DollarSign, TrendingUp, Plus, Smartphone, Printer, Send,
@@ -84,7 +85,7 @@ export const AccountButton = ({ showIdentity = true }: { showIdentity?: boolean 
   });
 
   const withdrawalStatus = isWithdrawalDisabled();
-  const BALANCE_ENTRY_TYPES = ['LOYALTY_REWARD', 'BONUS', 'DEPOSIT', 'WITHDRAWAL', 'ADJUSTMENT', 'REVERSAL', 'MONTHLY_SALARY', 'ADVANCE_RECOVERY', 'LOAN_DISBURSEMENT', 'LOAN_REPAYMENT', 'LOAN_RECOVERY', 'HOST_MEETING_BONUS', 'MEETING_ATTENDANCE_BONUS'];
+  const BALANCE_ENTRY_TYPES = WALLET_TYPES;
 
   // Fetch detailed breakdown from ledger
   const fetchLedgerTotals = async () => {
@@ -114,25 +115,24 @@ export const AccountButton = ({ showIdentity = true }: { showIdentity?: boolean 
     monthStart.setDate(1);
     monthStart.setHours(0, 0, 0, 0);
 
-    const { data: allEntries, error } = await supabase
-      .from('ledger_entries')
-      .select('amount, entry_type, created_at, metadata')
-      .eq('user_id', resolvedUserId)
-      .eq('is_hidden', false)
-      .in('entry_type', BALANCE_ENTRY_TYPES);
-
-    if (error) {
-      console.error('Error loading account breakdown ledger entries:', error);
-      return;
+    const allEntries: { amount: number; entry_type: string; created_at: string; metadata: unknown }[] = [];
+    for (let offset = 0; ; offset += 1000) {
+      const { data, error } = await supabase
+        .from('wallet_statement_entries')
+        .select('amount, entry_type, created_at, metadata')
+        .eq('user_id', resolvedUserId)
+        .eq('is_hidden', false)
+        .in('entry_type', BALANCE_ENTRY_TYPES)
+        .order('created_at', { ascending: true })
+        .order('id', { ascending: true })
+        .range(offset, offset + 999);
+      if (error) { console.error('Error loading statement breakdown:', error); return; }
+      allEntries.push(...(data || []));
+      if ((data || []).length < 1000) break;
     }
-
-    const entries = (allEntries || []).map((entry: any) => ({
-      ...entry,
-      parsedMetadata: parseLedgerMetadata(entry.metadata),
-    })).filter((entry: any) => {
-      const allowanceType = entry?.parsedMetadata?.allowance_type;
-      return !['airtime_allowance', 'data_allowance'].includes(allowanceType);
-    });
+    const entries = allEntries.filter(entry => !isDirectAllowance(entry)).map(entry => ({
+      ...entry, parsedMetadata: parseLedgerMetadata(entry.metadata),
+    }));
     const before = entries.filter(e => new Date(e.created_at) < monthStart);
     const current = entries.filter(e => new Date(e.created_at) >= monthStart);
 
@@ -151,7 +151,14 @@ export const AccountButton = ({ showIdentity = true }: { showIdentity?: boolean 
       + sumByType(before, 'REVERSAL')
       + sumByType(before, 'ADVANCE_RECOVERY')
       + sumByType(before, 'LOAN_REPAYMENT')
-      + sumByType(before, 'LOAN_RECOVERY');
+      + sumByType(before, 'LOAN_RECOVERY')
+      + sumByType(before, 'LOAN_RECOVERY_REVERSAL')
+      + sumByType(before, 'ADVANCE_RECOVERY_REVERSAL')
+      + sumByType(before, 'REFUND')
+      + sumByType(before, 'CREDIT')
+      + sumByType(before, 'FEE')
+      + sumByType(before, 'WITHDRAW_FEE')
+      + sumByType(before, 'GOSENTE_FEE');
     const balanceBroughtForward = lastMonthLoyalty + lastMonthBonuses + lastMonthDeposits + lastMonthWithdrawals + lastMonthOverdraftRecovery + lastMonthAdjustments
       + sumByType(before, 'MONTHLY_SALARY')
       + sumByType(before, 'LOAN_DISBURSEMENT')
@@ -167,7 +174,14 @@ export const AccountButton = ({ showIdentity = true }: { showIdentity?: boolean 
       + sumByType(current, 'REVERSAL')
       + sumByType(current, 'ADVANCE_RECOVERY')
       + sumByType(current, 'LOAN_REPAYMENT')
-      + sumByType(current, 'LOAN_RECOVERY');
+      + sumByType(current, 'LOAN_RECOVERY')
+      + sumByType(current, 'LOAN_RECOVERY_REVERSAL')
+      + sumByType(current, 'ADVANCE_RECOVERY_REVERSAL')
+      + sumByType(current, 'REFUND')
+      + sumByType(current, 'CREDIT')
+      + sumByType(current, 'FEE')
+      + sumByType(current, 'WITHDRAW_FEE')
+      + sumByType(current, 'GOSENTE_FEE');
     const thisMonthNet = thisMonthLoyalty + thisMonthBonuses + thisMonthDeposits + thisMonthWithdrawals + thisMonthOverdraftRecovery + thisMonthAdjustments
       + sumByType(current, 'MONTHLY_SALARY')
       + sumByType(current, 'LOAN_DISBURSEMENT')

@@ -11,7 +11,7 @@ function fake(options: { admin?: boolean; procurement?: boolean; vendorRefused?:
   const asked: string[] = [];
   const rows: Record<string, unknown[]> = {
     employees: [{ id: BEN, name: "Ben", email: "ben@x.com", auth_user_id: "auth-ben", department: "Store", wallet_account_number: "GAC-001", disabled: false, status: "Active", role: "User" }],
-    ledger_entries: [
+    wallet_statement_entries: [
       { id: "l1", created_at: "2026-12-01T08:00:00Z", entry_type: "DEPOSIT", source_category: "salary", amount: 50000, reference: "SAL-1", metadata: { description: "December salary", approval_token: "hidden" } },
       { id: "l2", created_at: "2026-12-02T08:00:00Z", entry_type: "WITHDRAWAL", source_category: null, amount: -20000, reference: "WD-1", metadata: { channel: "CASH" } },
     ],
@@ -57,6 +57,7 @@ describe("staff statements in Treasury", () => {
     await expect(staffStatement(client, "u", BEN)).rejects.toMatchObject({ status: 403 });
     await expect(treasuryStaff(client, "u")).rejects.toMatchObject({ status: 403 });
     expect(asked).not.toContain("ledger_entries");
+    expect(asked).not.toContain("wallet_statement_entries");
   });
 
   it("show the saved wallet balance, every movement newest first and its saved details without secrets", async () => {

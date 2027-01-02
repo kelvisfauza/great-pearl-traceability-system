@@ -178,8 +178,8 @@ const UserStatement = ({ embedded = false, initialUserId = null }: { embedded?: 
   });
 
   // Ledger entries for selected user
-  const { data: entries = [], isLoading } = useQuery({
-    queryKey: ["admin-statement-entries", candidateUserIds.join(','), typeFilter, from, to],
+  const { data: statementHistory = [], isLoading } = useQuery({
+    queryKey: ["admin-statement-entries", candidateUserIds.join(','), to],
     enabled: candidateUserIds.length > 0,
     queryFn: async () => {
       // Paginate to bypass PostgREST's 1000-row cap so high-activity wallets
@@ -189,15 +189,14 @@ const UserStatement = ({ embedded = false, initialUserId = null }: { embedded?: 
       const all: Entry[] = [];
       for (let offset = 0; ; offset += PAGE) {
         let q = supabase
-          .from("ledger_entries")
+          .from("wallet_statement_entries")
           .select("id, created_at, entry_type, source_category, amount, reference, metadata")
           .in("user_id", candidateUserIds)
           .in("entry_type", WALLET_TYPES)
           .order("created_at", { ascending: true })
+          .order("id", { ascending: true })
           .range(offset, offset + PAGE - 1);
 
-        if (typeFilter !== "all") q = q.eq("entry_type", typeFilter);
-        if (from) q = q.gte("created_at", from);
         if (to) q = q.lte("created_at", `${to}T23:59:59`);
 
         const { data, error } = await q;
@@ -216,14 +215,17 @@ const UserStatement = ({ embedded = false, initialUserId = null }: { embedded?: 
   const totals = useMemo(() => {
     let credits = 0, debits = 0;
     let runningBal = 0;
-    const enriched = entries.map((e) => {
+    const enriched = statementHistory.flatMap((e) => {
       const amt = Number(e.amount);
+      runningBal += amt; // include the opening balance and entries hidden by a type filter
+      if (from && new Date(e.created_at) < new Date(from+'T00:00:00')) return [];
+      if (typeFilter !== "all" && e.entry_type !== typeFilter) return [];
       if (amt >= 0) credits += amt; else debits += Math.abs(amt);
-      runningBal += amt;
-      return { ...e, running: runningBal };
+      return [{ ...e, running: runningBal }];
     });
     return { credits, debits, net: credits - debits, enriched };
-  }, [entries]);
+  }, [statementHistory, from, typeFilter]);
+  const entries = totals.enriched;
 
   // Negative-balance analysis: surface to admins so they can answer staff
   // queries like "why does my statement go negative?" without confusion.
@@ -279,7 +281,7 @@ const UserStatement = ({ embedded = false, initialUserId = null }: { embedded?: 
         const PAGE = 1000;
         for (let offset = 0; ; offset += PAGE) {
           const { data, error } = await supabase
-            .from("ledger_entries")
+            .from("wallet_statement_entries")
             .select("amount, entry_type, metadata")
             .in("user_id", candidateUserIds)
             .in("entry_type", WALLET_TYPES)
@@ -301,13 +303,13 @@ const UserStatement = ({ embedded = false, initialUserId = null }: { embedded?: 
       const period: Entry[] = [];
       for (let offset = 0; ; offset += PAGE) {
         let q = supabase
-          .from("ledger_entries")
+          .from("wallet_statement_entries")
           .select("id, created_at, entry_type, source_category, amount, reference, metadata")
           .in("user_id", candidateUserIds)
           .in("entry_type", WALLET_TYPES)
           .order("created_at", { ascending: true })
+          .order("id", { ascending: true })
           .range(offset, offset + PAGE - 1);
-        if (printType !== "all") q = q.eq("entry_type", printType);
         if (printFrom) q = q.gte("created_at", printFrom);
         if (printTo) q = q.lte("created_at", `${printTo}T23:59:59`);
         const { data, error } = await q;
@@ -325,20 +327,21 @@ const UserStatement = ({ embedded = false, initialUserId = null }: { embedded?: 
       let running = opening;
       let periodCredits = 0;
       let periodDebits = 0;
-      const rows = clean.map((e) => {
+      const rows = clean.flatMap((e) => {
         const amt = Number(e.amount) || 0;
         const debit = amt < 0 ? Math.abs(amt) : 0;
         const credit = amt > 0 ? amt : 0;
+        running += amt;
+        if (printType !== "all" && e.entry_type !== printType) return [];
         periodDebits += debit;
         periodCredits += credit;
-        running += amt;
         const meta = e.metadata && typeof e.metadata === "string" ? JSON.parse(e.metadata) : e.metadata;
         const fee = Number(meta?.fee) || 0;
         const desc = (meta?.description || e.entry_type).toString().replace(/</g, "&lt;");
         const ref = (e.reference || "").toString().replace(/</g, "&lt;");
         const d = new Date(e.created_at);
         const dateStr = d.toLocaleDateString("en-GB");
-        return { dateStr, desc, ref, fee, debit, credit, running };
+        return [{ dateStr, desc, ref, fee, debit, credit, running }];
       });
       const closing = running;
 

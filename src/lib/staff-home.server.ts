@@ -24,6 +24,7 @@ const ENTRY_TYPES = [
   "LOAN_RECOVERY",
   "HOST_MEETING_BONUS",
   "MEETING_ATTENDANCE_BONUS",
+  "FEE", "WITHDRAW_FEE", "GOSENTE_FEE", "REFUND",
 ];
 
 /** The caller's staff record, refused when the account is disabled, inactive or has no staff record. */
@@ -68,12 +69,13 @@ export async function readWallet(supabase: Client, userId: string, email: string
   const walletUserId = typeof unified === "string" && unified ? unified : userId;
 
   const { data: entries, error: entriesError } = await supabase
-    .from("ledger_entries")
+    .from("wallet_statement_entries")
     .select("id, amount, entry_type, created_at, metadata, reference")
     .eq("user_id", walletUserId)
     .eq("is_hidden", false)
     .in("entry_type", ENTRY_TYPES)
     .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
     // The phone shows the three newest only; the rest is in the paid statement.
     .limit(3);
   if (entriesError) throw entriesError;
