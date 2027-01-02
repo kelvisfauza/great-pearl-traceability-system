@@ -22708,6 +22708,10 @@ export type Database = {
         }
         Returns: Json
       }
+      treasury_difference_breakdown: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       treasury_external_payout: {
         Args: {
           p_account: string
@@ -22789,10 +22793,15 @@ export type Database = {
         }
         Returns: string
       }
+      treasury_set_cash_payout_source: {
+        Args: { p_entry_id: string; p_source: string }
+        Returns: Json
+      }
       treasury_set_threshold: {
         Args: { p_account: string; p_threshold: number }
         Returns: Json
       }
+      treasury_undo_funding: { Args: { p_reference: string }; Returns: Json }
       trigger_daily_salary_processing: {
         Args: Record<PropertyKey, never>
         Returns: Json

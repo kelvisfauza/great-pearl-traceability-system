@@ -420,3 +420,13 @@
 - [x] Published the wallet statement history (PR #3) on 2 Jan 2027 after refreshing the phone contract (only helper-file fingerprints had changed) and fixing two statement type errors; the compatibility check then stopped nothing. Live check of the statement with a real sign-in still to do.
 - [x] Nightly treasury reconciliation at 12 am (2 Jan 2027): built into the hourly treasury service; first real run is the coming midnight.
 - [x] Treasury Reconciliation tab: "Failed withdrawals to fix" list where an administrator returns a provider-confirmed failed withdrawal before midnight (2 Jan 2027). Not yet seen with a real stuck withdrawal.
+
+# Operations tools and finance switch (Fauza, 2 Jan 2027)
+- [x] (built 2 Jan 2027, not yet used by a signed-in Super Admin) Treasury: "What makes up the difference" list with cash-payout source (bank money / office cash) and undo for a funding entry that was not new money; clearer Fund account question.
+- [ ] Cash payouts: ask where the cash came from at the moment Finance pays in cash (today it is recorded afterwards from the difference list).
+- [ ] Settings: seasonal sign-in greeting and after-sign-in celebration with start and end dates.
+- [ ] Settings: send a standard staff notice (for example "airtime sent") to a chosen list.
+- [ ] Finance switch: a payout refused by GosentePay or Yo blocks all new withdrawal requests (staff see "try later") until it is paid; system retries only provider-confirmed refusals, waits for funding, 12-hour cancel stays; unclear answers are never resent.
+- [ ] Instant withdrawals routed by balances: GosentePay short -> Yo; system picks an administrator and texts them to approve on Yo Payments.
+- [ ] Tracker on website and phone shows "sent to <name> for approval on Yo Payments".
+- [ ] Remaining treasury difference of UGX 18,900 from before mid-December 2026: not itemised.

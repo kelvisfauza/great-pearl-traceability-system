@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import TreasuryDifferencePanel from "@/components/admin/TreasuryDifferencePanel";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
   Landmark, Users, HandCoins, PiggyBank, TrendingUp, Gift, Truck, Percent,
@@ -77,6 +78,7 @@ export default function TreasuryAccountsPanel({ view = "accounts" }: { view?: "a
   const [error, setError] = useState<string | null>(null);
 
   const [fundOpen, setFundOpen] = useState(false);
+  const [fundIsNew, setFundIsNew] = useState(false);
   const [moveOpen, setMoveOpen] = useState(false);
   const [thresholdOpen, setThresholdOpen] = useState(false);
   const [historyCode, setHistoryCode] = useState<string | null>(null);
@@ -201,7 +203,7 @@ export default function TreasuryAccountsPanel({ view = "accounts" }: { view?: "a
       if (err) throw err;
       if (res && res.ok === false) throw new Error(res.error);
       toast({ title: success });
-      setFundOpen(false); setMoveOpen(false); setThresholdOpen(false); setBankOpen(false);
+      setFundOpen(false); setFundIsNew(false); setMoveOpen(false); setThresholdOpen(false); setBankOpen(false);
       setAmount(""); setNote(""); setThreshold(""); setBankFee("");
       await load();
     } catch (e: any) {
@@ -269,6 +271,7 @@ export default function TreasuryAccountsPanel({ view = "accounts" }: { view?: "a
           }}><RefreshCw className="mr-2 h-4 w-4" />Check Yo balance</Button>
         </div>
         <p className={driftBad ? "text-sm text-destructive" : "text-sm text-muted-foreground"}>{driftBad ? "Difference requires review" : "Difference within existing alert tolerance"} · {fmt(driftAbs)}</p>
+        <TreasuryDifferencePanel onChanged={load} />
       </div>}
 
       {/* Alerts */}
@@ -313,13 +316,20 @@ export default function TreasuryAccountsPanel({ view = "accounts" }: { view?: "a
       </div>}
 
       {/* Fund dialog */}
-      <Dialog open={fundOpen} onOpenChange={(o) => !busy && setFundOpen(o)}>
+      <Dialog open={fundOpen} onOpenChange={(o) => { if (!busy) { setFundOpen(o); setFundIsNew(false); } }}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Fund an account</DialogTitle>
-            <DialogDescription>Real money brought in (from Yo Payments, GosentePay, cash or bank) and placed in an account.</DialogDescription>
+            <DialogDescription>Only for new money that came in from outside (Yo Payments, GosentePay, cash or bank). It raises the total the system expects to hold.</DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
+            <div className="rounded-md border p-3 space-y-2">
+              <p className="text-sm font-medium">Did new money really come in from outside?</p>
+              <div className="flex gap-2 flex-wrap">
+                <Button size="sm" variant={fundIsNew ? "default" : "outline"} onClick={() => setFundIsNew(true)}>Yes, new money</Button>
+                <Button size="sm" variant="outline" onClick={() => { setFundOpen(false); setFundIsNew(false); setFromAcc(target === "profits" ? "general" : "profits"); setToAcc(target); setMoveOpen(true); }}>No, move between accounts</Button>
+              </div>
+            </div>
             <div><Label>Account</Label>
               <Select value={target} onValueChange={setTarget}><SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>{fundable.map((a) => <SelectItem key={a.code} value={a.code}>{a.name} — {fmt(a.balance)}</SelectItem>)}</SelectContent></Select></div>
@@ -336,7 +346,7 @@ export default function TreasuryAccountsPanel({ view = "accounts" }: { view?: "a
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setFundOpen(false)} disabled={busy}>Cancel</Button>
-            <Button disabled={busy || !amt || amt <= 0} onClick={() => runRpc("treasury_fund_account", { p_account: target, p_amount: amt, p_channel: channel, p_description: note.trim() || null }, `Funded ${byCode[target]?.name || target}`)}>
+            <Button disabled={busy || !fundIsNew || !amt || amt <= 0} onClick={() => runRpc("treasury_fund_account", { p_account: target, p_amount: amt, p_channel: channel, p_description: note.trim() || null }, `Funded ${byCode[target]?.name || target}`)}>
               {busy ? "Posting…" : "Fund account"}
             </Button>
           </DialogFooter>
