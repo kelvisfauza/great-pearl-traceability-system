@@ -16,6 +16,8 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { OutboxCard } from "@/components/offline/OutboxCard";
+import { SavedNote } from "@/components/offline/SavedNote";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
@@ -23,6 +25,7 @@ import { getSalesDesk, type GetSalesDeskOutput } from "@/lib/api.gen";
 import { failureWords, signedOut } from "@/lib/failure";
 import { dayLabel, kg, monthLabel, ugx } from "@/lib/format";
 import { readable } from "@/lib/layout";
+import { loadSaved } from "@/lib/offline/saved";
 import { useStaffSession } from "@/lib/staff-session";
 import { brand, space, useThemeColors } from "@/lib/theme";
 
@@ -30,7 +33,7 @@ type Sale = GetSalesDeskOutput["sales"][number];
 type State =
   | { kind: "loading" }
   | { kind: "error"; message: string }
-  | { kind: "ready"; desk: GetSalesDeskOutput };
+  | { kind: "ready"; desk: GetSalesDeskOutput; savedAt: string | null };
 const tabular = { fontVariant: ["tabular-nums" as const] };
 const count = (n: number, one: string, many: string) =>
   `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
@@ -52,11 +55,12 @@ export default function SalesScreen() {
       const mine = ++request.current;
       if (!quiet) setState({ kind: "loading" });
       try {
-        const desk = await getSalesDesk(
-          text.trim() ? { search: text.trim() } : {},
-        );
+        // The unsearched desk is kept on the phone, and shown with its time when there is no connection.
+        const answer = text.trim()
+          ? { data: await getSalesDesk({ search: text.trim() }), savedAt: null }
+          : await loadSaved("sales-desk", () => getSalesDesk({}));
         // A slower answer to an earlier search never replaces a newer one.
-        if (mine === request.current) setState({ kind: "ready", desk });
+        if (mine === request.current) setState({ kind: "ready", desk: answer.data, savedAt: answer.savedAt });
       } catch (error) {
         if (mine !== request.current) return;
         if (signedOut(error)) return void recheckSession();
@@ -97,6 +101,8 @@ export default function SalesScreen() {
 
   const header = (
     <View>
+      {state.kind === "ready" ? <SavedNote at={state.savedAt} /> : null}
+      <OutboxCard />
       {state.kind === "loading" ? (
         <View accessibilityLabel="Loading sales" className="gap-item">
           <View className="min-h-[150px] rounded-card bg-muted" />

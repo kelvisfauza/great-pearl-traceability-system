@@ -16751,6 +16751,11 @@
           "driver": {
             "type": "string",
             "maxLength": 120
+          },
+          "opId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
           }
         },
         "required": [
@@ -20714,7 +20719,7 @@
     "src/lib/api-schemas/push.ts": "sha256:cec5bd05b7be64ddfdd9159f18a4678d517aa2436e1dfa8f0dcbad484bb19845",
     "src/lib/api-schemas/quality.ts": "sha256:dbdf2ebae4ba210e328e08a23b4e8eeb7e2bfc2fa37c837c193b709ff920e177",
     "src/lib/api-schemas/review.ts": "sha256:45e78217b43b9cb0c10a3394484aab60261ddd461364c02e76c4f2764c6107e5",
-    "src/lib/api-schemas/sales.ts": "sha256:c2411d96861539c2b6a97a6e20398d25cfd3c5de5d05dbcfbe548851c9842e42",
+    "src/lib/api-schemas/sales.ts": "sha256:96ce4e40cbb65848c310a66af4d7722339c3b94bb861c970f7288e049e592980",
     "src/lib/api-schemas/sampling.ts": "sha256:4236204a92cf99d98b05cea5d91b94544be97b544a323d37cd2db343b231d705",
     "src/lib/api-schemas/settings-controls.ts": "sha256:8ec43cff853b48f698b2fe089443b354f32ec836f6ad75939c09610930050cdf",
     "src/lib/api-schemas/settings.ts": "sha256:32be6164ba9f4e36c74b370f365369b8e2a8d9f835f308d5a2a434c74f345bfc",
@@ -20819,7 +20824,7 @@
     "src/lib/qualityDesk.ts": "sha256:89f061111730b8d46c68a1d56a88339b8f73df2dd1fa5c403ba68377104dd606",
     "src/lib/salaryAdvance.ts": "sha256:823a74a093694a66f63244c8a681963134dace13ff43091bbe1d788abf315360",
     "src/lib/saleEntry.ts": "sha256:b729aefedebd41a8739438730ccaf1cba09f8bc11431cf93ee00af38d2b781d1",
-    "src/lib/sales.server.ts": "sha256:c58abc8b5e252e0bb3d473a6c3ff616b6f881eac1c1488ee42061e806c21f986",
+    "src/lib/sales.server.ts": "sha256:e641c843eb31c8e0f765224b9ab57ecc94d3061c3cd133fd28eb5f63b2fef290",
     "src/lib/salesSummary.ts": "sha256:ae2bfdb0e2e9eec3f3a34c166056dd780a238433558b8b549ac520ebd7a5688f",
     "src/lib/sampling-orders.server.ts": "sha256:17c5f3d146cf773710c60cfaa7d0debe216876c07181d83d5588dbca22ea4dfe",
     "src/lib/samplingDuplicates.ts": "sha256:5f84819758419ff0cb4dfcfab7e9ffefdb7580ccd0b240c688e5b71db36bdda1",

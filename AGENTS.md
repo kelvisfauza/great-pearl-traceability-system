@@ -83,3 +83,4 @@
 - Operational-only staff get "Operational Reports", never general "Reports" (exposes finance data).
 
 - Allocations write only via trade_allocate/trade_reverse_allocation (locked, idempotent); legacy contract_allocations count toward reserved kg, never twice.
+- Phone offline work lives in expo/lib/offline: reads go through loadSaved (a copy only when nothing answered, never over a refusal), writes kept in the outbox carry one client id the server dedupes on; money operations and price confirmation are never queued, so a replay cannot pay or price twice.

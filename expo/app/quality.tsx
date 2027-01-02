@@ -5,6 +5,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, RefreshControl, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { OutboxCard } from "@/components/offline/OutboxCard";
+import { SavedNote } from "@/components/offline/SavedNote";
 import { Button } from "@/components/ui/Button";
 import { Choice } from "@/components/ui/Choice";
 import { Input } from "@/components/ui/Input";
@@ -13,6 +15,7 @@ import { ApiError, getQualityDesk, type GetQualityDeskOutput } from "@/lib/api.g
 import { kg, shortDay, ugx } from "@/lib/format";
 import { readable } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
+import { loadSaved } from "@/lib/offline/saved";
 import { sampleDataOn, sampleQuality, useSampleData } from "@/lib/sample-data";
 import { useStaffSession } from "@/lib/staff-session";
 import { symbolProps } from "@/lib/symbols";
@@ -22,7 +25,7 @@ type Waiting = GetQualityDeskOutput["waiting"][number];
 type Assessment = GetQualityDeskOutput["assessments"][number];
 type Row = { kind: "waiting"; item: Waiting } | { kind: "assessed"; item: Assessment };
 type Tab = "waiting" | "overdue" | "assessed";
-type State = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; desk: GetQualityDeskOutput };
+type State = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; desk: GetQualityDeskOutput; savedAt: string | null };
 
 const percent = (value: number) => `${value}%`;
 
@@ -65,10 +68,15 @@ export default function QualityScreen() {
       const mine = ++request.current;
       if (!quiet) setState({ kind: "loading" });
       try {
-        const desk = (sampleDataOn() ? sampleQuality() : await getQualityDesk(text.trim() ? { search: text.trim() } : {}));
+        // The unsearched desk is kept on the phone, and shown with its time when there is no connection.
+        const answer = sampleDataOn()
+          ? { data: sampleQuality(), savedAt: null }
+          : text.trim()
+            ? { data: await getQualityDesk({ search: text.trim() }), savedAt: null }
+            : await loadSaved("quality-desk", () => getQualityDesk({}));
         // A slower answer to an earlier search never replaces a newer one.
         if (mine !== request.current) return;
-        setState({ kind: "ready", desk });
+        setState({ kind: "ready", desk: answer.data, savedAt: answer.savedAt });
       } catch (error) {
         if (mine !== request.current) return;
         if (error instanceof ApiError && error.status === 401) return void recheckSession();
@@ -136,6 +144,8 @@ export default function QualityScreen() {
 
   const header = (
     <View>
+      {state.kind === "ready" ? <SavedNote at={state.savedAt} /> : null}
+      {!viewOnly ? <OutboxCard /> : null}
       {desk ? (
         <View className="mb-group">
           <Text variant="caption">Waiting for assessment</Text>

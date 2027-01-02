@@ -76,6 +76,8 @@ export const RecordSaleInput = z.object({
   moisture: z.number().optional(),
   truck: z.string().trim().max(120),
   driver: z.string().trim().max(120),
+  // One id per filled form: a sale the phone kept offline and sends again is saved once.
+  opId: z.uuid().optional(),
 });
 
 export const RecordSaleOutput = z.object({ ok: z.boolean(), message: z.string() });

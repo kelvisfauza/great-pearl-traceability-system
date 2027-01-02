@@ -13,6 +13,8 @@ import {
 } from "@/lib/api.gen";
 import { deviceDetails, getDeviceId } from "@/lib/device";
 import { BackendUnavailableError, UpdateRequiredError } from "@/lib/lovable-api";
+import { offlineOpenAllowed, type SavedSession } from "@/lib/offline/rules";
+import { forgetSaved, isOffline, setOfflineOwner } from "@/lib/offline/saved";
 import { forgetThisPhone } from "@/lib/push";
 import { phoneCanConfirm, quickSignInOwner, quickSignInSkippedBy, readQuickSignIn, skipQuickSignIn, turnOffQuickSignIn, turnOnQuickSignIn } from "@/lib/quick-signin";
 import { offerQuickSignIn, quickSignInReady } from "@/lib/quick-signin-rules";
@@ -20,6 +22,22 @@ import { signIn as passwordSignIn, signOut as endSession } from "@/lib/supabase-
 
 // Remembers that this account already passed the code on this phone, so reopening the app does not ask again.
 const VERIFIED_KEY = "gac_signin_verified";
+// The last sign-in the system checked on this phone, so the app can open for a while with no connection.
+const SAVED_SESSION_KEY = "gac_staff_saved";
+interface SavedStaff extends SavedSession {
+  staff: Staff;
+  deviceApproved: boolean;
+}
+
+async function savedStaff(): Promise<SavedStaff | null> {
+  try {
+    const text = await AsyncStorage.getItem(SAVED_SESSION_KEY);
+    const saved = text ? (JSON.parse(text) as SavedStaff) : null;
+    return saved && typeof saved.userId === "string" && typeof saved.staff?.email === "string" ? saved : null;
+  } catch {
+    return null;
+  }
+}
 
 export interface Staff {
   name: string;
@@ -36,7 +54,7 @@ export type StaffPhase =
   | { kind: "loading" }
   | { kind: "signedOut"; notice: string | null }
   | { kind: "code"; staff: Staff; sentToPhone: boolean | null }
-  | { kind: "ready"; staff: Staff; deviceApproved: boolean }
+  | { kind: "ready"; staff: Staff; deviceApproved: boolean; /** Opened on the last checked sign-in, with no connection. */ offline?: boolean }
   | { kind: "unavailable"; message: string };
 
 interface StaffSessionValue {
@@ -120,9 +138,39 @@ export function StaffSessionProvider({ children }: { children: ReactNode }) {
     void refreshQuick();
   }, [refreshQuick]);
 
+  /** The system checked this sign-in: open the app and remember it for a time with no connection. */
+  const enter = useCallback(
+    (staff: Staff, deviceApproved: boolean, userId: string | undefined) => {
+      setOfflineOwner(staff.email);
+      if (userId) {
+        const saved: SavedStaff = { userId, staff, deviceApproved, at: new Date().toISOString() };
+        void AsyncStorage.setItem(SAVED_SESSION_KEY, JSON.stringify(saved)).catch(() => undefined);
+      }
+      setPhase({ kind: "ready", staff, deviceApproved });
+    },
+    [setPhase],
+  );
+
+  /** With no connection: open on the last checked sign-in when it is recent enough. True when it opened. */
+  const enterOffline = useCallback(
+    async (userId: string | null): Promise<boolean> => {
+      const saved = await savedStaff();
+      if (!saved || !offlineOpenAllowed(saved, userId, Date.now())) return false;
+      setOfflineOwner(saved.staff.email);
+      setPhase({ kind: "ready", staff: saved.staff, deviceApproved: saved.deviceApproved, offline: true });
+      return true;
+    },
+    [setPhase],
+  );
+
   const leave = useCallback(async (notice: string | null) => {
     held.current = null;
     setOffered(false);
+    // The saved copies of records leave the phone with the person; entries never sent stay for their next sign-in.
+    const saved = await savedStaff();
+    await forgetSaved(saved?.staff.email ?? null);
+    setOfflineOwner(null);
+    await AsyncStorage.removeItem(SAVED_SESSION_KEY).catch(() => undefined);
     await AsyncStorage.removeItem(VERIFIED_KEY).catch(() => undefined);
     // While the session still stands: this phone stops ringing for the person leaving.
     await forgetThisPhone();
@@ -141,9 +189,11 @@ export function StaffSessionProvider({ children }: { children: ReactNode }) {
   /** Runs the account and phone checks for the current session. Returns a message when sign-in must stop. */
   const check = useCallback(
     async (freshSignIn: boolean, quiet = false): Promise<string | null> => {
-      const { data } = await supabase.auth.getSession();
+      const { data, error: sessionError } = await supabase.auth.getSession();
       const user = data.session?.user;
       if (!user) {
+        // An expired sign-in that could not be renewed for lack of a connection is not a sign-out.
+        if (!freshSignIn && sessionError?.name === "AuthRetryableFetchError" && (quiet || (await enterOffline(null)))) return null;
         setPhase({ kind: "signedOut", notice: null });
         return null;
       }
@@ -158,6 +208,7 @@ export function StaffSessionProvider({ children }: { children: ReactNode }) {
         }
         // A background re-check that cannot reach the server leaves the open screen as it is.
         if (quiet) return null;
+        if (!freshSignIn && isOffline(error) && (await enterOffline(user.id))) return null;
         const message = failureMessage(error);
         if (freshSignIn) {
           await leave(message);
@@ -177,13 +228,13 @@ export function StaffSessionProvider({ children }: { children: ReactNode }) {
       }
       const staff = staffOf(result);
       if (result.access === "granted") {
-        setPhase({ kind: "ready", staff, deviceApproved: true });
+        enter(staff, true, user.id);
         return null;
       }
       if (result.access === "code_required") {
         const verified = freshSignIn ? null : await AsyncStorage.getItem(VERIFIED_KEY).catch(() => null);
         if (verified === user.id) {
-          setPhase({ kind: "ready", staff, deviceApproved: false });
+          enter(staff, false, user.id);
           return null;
         }
         if (quiet) return null;
@@ -198,7 +249,7 @@ export function StaffSessionProvider({ children }: { children: ReactNode }) {
       else setPhase({ kind: "unavailable", message });
       return message;
     },
-    [leave, requestCode, refreshQuick],
+    [enter, enterOffline, leave, requestCode, refreshQuick],
   );
 
   useEffect(() => {
@@ -341,9 +392,9 @@ export function StaffSessionProvider({ children }: { children: ReactNode }) {
     const { data } = await supabase.auth.getSession();
     const userId = data.session?.user.id;
     if (userId) await AsyncStorage.setItem(VERIFIED_KEY, userId).catch(() => undefined);
-    setPhase({ kind: "ready", staff: current.staff, deviceApproved: false });
+    enter(current.staff, false, userId);
     return null;
-  }, []);
+  }, [enter]);
 
   const signOut = useCallback(() => leave(null), [leave]);
 

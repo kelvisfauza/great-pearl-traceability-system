@@ -3519,6 +3519,7 @@ export interface RecordSaleInput {
   moisture?: number;
   truck: string;
   driver: string;
+  opId?: string;
 }
 export interface RecordSaleOutput {
   ok: boolean;

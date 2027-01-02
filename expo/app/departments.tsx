@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { ApiError, getStaffMenu, type GetStaffMenuOutput } from "@/lib/api.gen";
 import { readable } from "@/lib/layout";
+import { loadSaved } from "@/lib/offline/saved";
+import { SavedNote } from "@/components/offline/SavedNote";
 import { BackendUnavailableError } from "@/lib/lovable-api";
 import { useStaffSession } from "@/lib/staff-session";
 import { PHONE_SCREENS } from "@/lib/phone-screens";
@@ -71,7 +73,7 @@ type Item = Section["items"][number];
 type MenuState =
   | { kind: "loading" }
   | { kind: "error"; message: string }
-  | { kind: "ready"; sections: Section[] };
+  | { kind: "ready"; sections: Section[]; savedAt: string | null };
 
 export default function DepartmentsScreen() {
   const { phase, retry: recheckSession } = useStaffSession();
@@ -87,13 +89,16 @@ export default function DepartmentsScreen() {
     async (quiet: boolean) => {
       if (!quiet) setMenu({ kind: "loading" });
       try {
-        const sections = (await getStaffMenu()).sections.map((section) => ({
+        // The menu last loaded stays on the phone, so the departments still open with no connection.
+        const answer = await loadSaved("staff-menu", getStaffMenu);
+        const sections = answer.data.sections.map((section) => ({
           ...section,
           items: section.items.filter((item) => shown(item.key)),
         }));
         setMenu({
           kind: "ready",
           sections: sections.filter((section) => section.items.length > 0),
+          savedAt: answer.savedAt,
         });
       } catch (error) {
         // An account disabled or signed out elsewhere goes back through the sign-in checks.
@@ -173,6 +178,7 @@ export default function DepartmentsScreen() {
   );
   const header = (
     <View>
+      {menu.kind === "ready" ? <SavedNote at={menu.savedAt} /> : null}
       {banner}
       {menu.kind === "loading" ? (
         <View

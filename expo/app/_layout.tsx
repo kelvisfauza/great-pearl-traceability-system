@@ -20,6 +20,7 @@ import { NoticeAlerts } from "../components/home/NoticeAlerts";
 import { Doorbell } from "../components/home/Doorbell";
 import { PriceReminders } from "../components/home/PriceReminders";
 import { PushDevice } from "../components/home/PushDevice";
+import { OutboxSync } from "../components/offline/OutboxSync";
 import { LovableApiGate } from "../components/lovable-api-gate";
 import { LovablePreviewErrorReporter } from "../components/lovable-preview-error-reporter";
 import { isEmbeddedWeb, LovablePreviewSafeArea } from "../components/lovable-preview-safe-area";
@@ -115,6 +116,7 @@ export default function RootLayout() {
                     <NoticeAlerts />
                     <PushDevice />
                     <PriceReminders />
+                    <OutboxSync />
                     <CallProvider>
                       <ExpandHost>
                         <Stack

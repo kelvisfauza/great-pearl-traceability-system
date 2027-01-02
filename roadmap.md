@@ -439,3 +439,9 @@
 - [ ] First real chat (which notifies the five administrators' phones), the inbox as a signed-in administrator, and the phone screen on a real phone - not tried from here.
 - [ ] Phone Contact us needs the website published and a new app build.
 - [ ] Replying to contact chats from a phone-made screen (today the phone menu opens the website inbox) - waits on Fauza asking for it.
+
+## Phone app offline working (asked 2 Jan 2027)
+- [x] Store deliveries saved offline and sent when the connection returns
+- [x] Quality assessments saved offline and sent later
+- [x] Sales entries saved offline and sent later
+- [x] Last loaded prices, deliveries and stock viewable offline

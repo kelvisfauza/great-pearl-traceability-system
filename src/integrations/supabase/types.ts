@@ -14376,6 +14376,7 @@ export type Database = {
       }
       sales_transactions: {
         Row: {
+          client_op_id: string | null
           coffee_type: string
           created_at: string
           customer: string
@@ -14394,6 +14395,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          client_op_id?: string | null
           coffee_type: string
           created_at?: string
           customer: string
@@ -14411,6 +14413,7 @@ export type Database = {
           weight: number
         }
         Update: {
+          client_op_id?: string | null
           coffee_type?: string
           created_at?: string
           customer?: string

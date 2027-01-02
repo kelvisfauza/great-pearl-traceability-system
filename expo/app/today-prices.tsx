@@ -3,14 +3,16 @@ import { useCallback, useEffect, useState } from "react";
 import { RefreshControl, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { SavedNote } from "@/components/offline/SavedNote";
 import { Button } from "@/components/ui/Button";
 import { PriceBoard } from "@/components/ui/PriceBoard";
 import { Text } from "@/components/ui/Text";
 import { getTodayPrices, type GetTodayPricesOutput } from "@/lib/api.gen";
 import { readable } from "@/lib/layout";
+import { loadSaved } from "@/lib/offline/saved";
 import { space, useThemeColors } from "@/lib/theme";
 
-type State = { kind: "loading" } | { kind: "error" } | { kind: "ready"; prices: GetTodayPricesOutput };
+type State = { kind: "loading" } | { kind: "error" } | { kind: "ready"; prices: GetTodayPricesOutput; savedAt: string | null };
 
 // Today's buying prices, open from the sign-in screen without signing in.
 export default function TodayPricesScreen() {
@@ -22,7 +24,9 @@ export default function TodayPricesScreen() {
   const load = useCallback(async (quiet: boolean) => {
     if (!quiet) setState({ kind: "loading" });
     try {
-      setState({ kind: "ready", prices: await getTodayPrices() });
+      // Shared by everyone on this phone: the prices are open without signing in.
+      const answer = await loadSaved("today-prices", getTodayPrices, true);
+      setState({ kind: "ready", prices: answer.data, savedAt: answer.savedAt });
     } catch {
       if (!quiet) setState({ kind: "error" });
     }
@@ -67,7 +71,12 @@ export default function TodayPricesScreen() {
               </Button>
             </View>
           ) : null}
-          {state.kind === "ready" ? <PriceBoard prices={state.prices} /> : null}
+          {state.kind === "ready" ? (
+            <>
+              <SavedNote at={state.savedAt} />
+              <PriceBoard prices={state.prices} />
+            </>
+          ) : null}
         </View>
       </ScrollView>
     </View>

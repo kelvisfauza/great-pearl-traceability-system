@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, RefreshControl, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { SavedNote } from "@/components/offline/SavedNote";
 import { Button } from "@/components/ui/Button";
 import { Choice } from "@/components/ui/Choice";
 import { Input } from "@/components/ui/Input";
@@ -13,6 +14,7 @@ import { ApiError, getInventoryStock, type GetInventoryStockOutput } from "@/lib
 import { kg, shortDay } from "@/lib/format";
 import { readable } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
+import { loadSaved } from "@/lib/offline/saved";
 import { sampleDataOn, sampleInventory, useSampleData } from "@/lib/sample-data";
 import { useStaffSession } from "@/lib/staff-session";
 import { symbolProps } from "@/lib/symbols";
@@ -20,7 +22,7 @@ import { brand, space, useThemeColors } from "@/lib/theme";
 
 type Batch = GetInventoryStockOutput["active"][number];
 type Tab = "active" | "soldOut";
-type State = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; stock: GetInventoryStockOutput };
+type State = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; stock: GetInventoryStockOutput; savedAt: string | null };
 
 export default function InventoryScreen() {
   const { phase, retry: recheckSession } = useStaffSession();
@@ -42,10 +44,16 @@ export default function InventoryScreen() {
       const mine = ++request.current;
       if (!quiet) setState({ kind: "loading" });
       try {
-        const stock = (sampleDataOn() ? sampleInventory() : await getInventoryStock(text.trim() ? { search: text.trim() } : {}));
+        // The unsearched stock is kept on the phone, and shown with its time when there is no connection.
+        const answer = sampleDataOn()
+          ? { data: sampleInventory(), savedAt: null }
+          : text.trim()
+            ? { data: await getInventoryStock({ search: text.trim() }), savedAt: null }
+            : await loadSaved("inventory-stock", () => getInventoryStock({}));
+        const stock = answer.data;
         // A slower answer to an earlier search never replaces a newer one.
         if (mine !== request.current) return;
-        setState({ kind: "ready", stock });
+        setState({ kind: "ready", stock, savedAt: answer.savedAt });
       } catch (error) {
         if (mine !== request.current) return;
         if (error instanceof ApiError && error.status === 401) return void recheckSession();
@@ -103,6 +111,7 @@ export default function InventoryScreen() {
 
   const header = (
     <View>
+      {state.kind === "ready" ? <SavedNote at={state.savedAt} /> : null}
       {summary ? (
         <View className="mb-group">
           <Text variant="caption">Coffee in stock</Text>

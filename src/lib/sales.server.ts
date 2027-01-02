@@ -150,6 +150,14 @@ export async function saleForm(supabase: Client, now = new Date()): Promise<z.in
  * the same step as the insert, so the phone never touches stock itself and a refused sale deducts nothing.
  */
 export async function recordSale(supabase: Client, input: z.infer<typeof RecordSaleInput>, now = new Date()): Promise<z.infer<typeof RecordSaleOutput>> {
+  // A repeated send of the same filled form answers with the sale already saved, and takes no stock again.
+  const already = async () => {
+    if (!input.opId) return false;
+    const { data, error } = await supabase.from("sales_transactions").select("id").eq("client_op_id", input.opId).limit(1);
+    if (error) throw error;
+    return (data ?? []).length > 0;
+  };
+  if (await already()) return { ok: true, message: "This sale was already saved." };
   const [customer, stock] = await Promise.all([
     supabase.from("customers").select("name, status").eq("id", input.customerId).maybeSingle(),
     stockByType(supabase),
@@ -186,8 +194,13 @@ export async function recordSale(supabase: Client, input: z.infer<typeof RecordS
     truck_details: input.truck.trim(),
     driver_details: input.driver.trim(),
     status: "Completed",
+    ...(input.opId ? { client_op_id: input.opId } : {}),
   });
-  if (error) throw error;
+  if (error) {
+    // The same form arrived twice at once: the first one saved it.
+    if (error.code === "23505" && (await already())) return { ok: true, message: "This sale was already saved." };
+    throw error;
+  }
 
   // The website's notice to the Trade channel; a notice that fails never undoes a saved sale.
   const notice = await supabase.functions.invoke("teams-notify", {

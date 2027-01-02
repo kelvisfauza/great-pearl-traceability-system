@@ -1,9 +1,11 @@
-import { Redirect, Stack, useRouter } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import * as Crypto from "expo-crypto";
+import { Redirect, Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { DayField } from "@/components/DayField";
+import { SavedNote } from "@/components/offline/SavedNote";
 import { Button } from "@/components/ui/Button";
 import { Choice } from "@/components/ui/Choice";
 import { Input } from "@/components/ui/Input";
@@ -12,15 +14,18 @@ import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { ApiError, getSaleForm, recordSale, type GetSaleFormOutput } from "@/lib/api.gen";
 import { parseMoisture } from "@/lib/delivery-form";
+import { ugandaDay } from "@/lib/delivery-form";
 import { failureWords, signedOut } from "@/lib/failure";
 import { dayLabel, kg as kgWords, ugx } from "@/lib/format";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
+import { discard, findKept, keep } from "@/lib/offline/outbox";
+import { isOffline, loadSaved } from "@/lib/offline/saved";
 import { parseKilograms, parseShillings } from "@/lib/money-form";
 import { useStaffSession } from "@/lib/staff-session";
 import { space } from "@/lib/theme";
 
-type State = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; form: GetSaleFormOutput };
+type State = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; form: GetSaleFormOutput; savedAt: string | null };
 const tabular = { fontVariant: ["tabular-nums" as const] };
 
 export default function SalesRecordScreen() {
@@ -30,14 +35,23 @@ export default function SalesRecordScreen() {
   const toast = useToast();
   const [state, setState] = useState<State>({ kind: "loading" });
   // The sale day, once one other than today is picked.
-  const [picked, setPicked] = useState<string | null>(null);
-  const [customerId, setCustomerId] = useState<string | null>(null);
-  const [coffeeType, setCoffeeType] = useState<string | null>(null);
-  const [weight, setWeight] = useState("");
-  const [price, setPrice] = useState("");
-  const [moisture, setMoisture] = useState("");
-  const [truck, setTruck] = useState("");
-  const [driver, setDriver] = useState("");
+  // Opened from Kept on this phone: the sale as it was typed, under its own sending number.
+  const { draft } = useLocalSearchParams<{ draft?: string }>();
+  const [kept] = useState(() => {
+    const item = draft ? findKept(draft) : null;
+    return item?.kind === "sale" ? item : null;
+  });
+  const was = kept?.entry;
+  // One id per filled form, so a sale sent twice is saved once.
+  const opId = useRef(kept?.id ?? Crypto.randomUUID());
+  const [picked, setPicked] = useState<string | null>(was?.date ?? null);
+  const [customerId, setCustomerId] = useState<string | null>(was?.customerId ?? null);
+  const [coffeeType, setCoffeeType] = useState<string | null>(was?.coffeeType ?? null);
+  const [weight, setWeight] = useState(was ? String(was.kg) : "");
+  const [price, setPrice] = useState(was ? String(was.unitPrice) : "");
+  const [moisture, setMoisture] = useState(was?.moisture === undefined ? "" : String(was.moisture));
+  const [truck, setTruck] = useState(was?.truck ?? "");
+  const [driver, setDriver] = useState(was?.driver ?? "");
   const [reviewing, setReviewing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -46,7 +60,9 @@ export default function SalesRecordScreen() {
   const load = useCallback(async () => {
     setState({ kind: "loading" });
     try {
-      setState({ kind: "ready", form: await getSaleForm() });
+      // The customers and stock last loaded stay on the phone, so a sale can be entered with no connection.
+      const answer = await loadSaved("sale-form", getSaleForm);
+      setState({ kind: "ready", form: answer.data, savedAt: answer.savedAt });
     } catch (error) {
       if (signedOut(error)) return void recheckSession();
       setState({ kind: "error", message: failureWords(error, "open the sale form", "Sales & Marketing") });
@@ -64,7 +80,10 @@ export default function SalesRecordScreen() {
   const total = kilograms !== null && unitPrice !== null ? Math.round(kilograms * unitPrice) : null;
   const stock = form?.coffee.find((row) => row.type === coffeeType) ?? null;
   const customer = form?.customers.find((row) => row.id === customerId) ?? null;
-  const date = form ? (picked ?? form.today) : "";
+  const offline = state.kind === "ready" && state.savedAt !== null;
+  // A saved copy can be days old: with no connection, today is read from the phone's clock.
+  const today = form ? (offline ? ugandaDay(0) : form.today) : "";
+  const date = picked ?? today;
 
   // What the form itself can tell is missing; the server checks everything again before it saves.
   const missing = (): string | null => {
@@ -89,10 +108,41 @@ export default function SalesRecordScreen() {
     }
     if (!customer || !stock || kilograms === null || unitPrice === null || total === null) return;
     const reading = moisture.trim() ? parseMoisture(moisture) : null;
+    const leave = () => (router.canGoBack() ? router.back() : router.replace("/sales"));
+    /** No connection: the sale stays on this phone under its sending number and is sent later, once. */
+    const keepOnPhone = () => {
+      const stored = keep({
+        id: opId.current,
+        kind: "sale",
+        state: "waiting",
+        title: `${customer.name}, ${kgWords(kilograms)} of ${stock.type}`,
+        detail: `${ugx(total)}, ${dayLabel(date)}, truck ${truck.trim()}`,
+        createdAt: kept?.createdAt ?? new Date().toISOString(),
+        message: null,
+        entry: {
+          date,
+          customerId: customer.id,
+          customerName: customer.name,
+          coffeeType: stock.type,
+          kg: kilograms,
+          unitPrice,
+          total,
+          truck: truck.trim(),
+          driver: driver.trim(),
+          ...(reading !== null && reading > 0 ? { moisture: reading } : {}),
+        },
+      });
+      if (!stored) return setProblem("We could not keep the sale on this phone. Check your connection and try again.");
+      success();
+      toast.show({ message: "Kept on this phone. Stock is taken off when the sale is sent.", duration: 7000 });
+      leave();
+    };
+    if (offline) return keepOnPhone();
     setBusy(true);
     setProblem(null);
     try {
       const answer = await recordSale({
+        opId: opId.current,
         date,
         customerId: customer.id,
         coffeeType: stock.type,
@@ -107,12 +157,14 @@ export default function SalesRecordScreen() {
         setReviewing(false);
         return setProblem(answer.message);
       }
+      discard(opId.current);
       success();
       toast.show({ message: answer.message, duration: 7000 });
-      if (router.canGoBack()) router.back();
-      else router.replace("/sales");
+      leave();
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) return void recheckSession();
+      // Nothing answered: it is kept and sent later under the same number, so it cannot be saved twice.
+      if (isOffline(error)) return keepOnPhone();
       setProblem(
         error instanceof ApiError && error.status === 403
           ? "Your account cannot record sales."
@@ -172,6 +224,7 @@ export default function SalesRecordScreen() {
             </Button>
           </View>
         ) : null}
+        {state.kind === "ready" ? <SavedNote at={state.savedAt} /> : null}
         {form && form.customers.length === 0 ? (
           <View className="rounded-card bg-card p-inset">
             <Text>No customers are saved yet. Add the buyer first, then record the sale.</Text>
@@ -192,7 +245,7 @@ export default function SalesRecordScreen() {
               <DayField
                 label="Sale day"
                 value={date}
-                today={form.today}
+                today={today}
                 onChange={(value) => {
                   setPicked(value);
                   setProblem(null);
@@ -234,7 +287,9 @@ export default function SalesRecordScreen() {
               {row("Driver", driver.trim())}
             </View>
             <Text className="mt-item">
-              Saving takes {kgWords(kilograms)} of {stock.type} off store stock straight away. Only an administrator can remove a saved sale.
+              {offline
+                ? `No connection. The sale is kept on this phone and sent when the connection returns; ${kgWords(kilograms)} of ${stock.type} is taken off store stock then.`
+                : `Saving takes ${kgWords(kilograms)} of ${stock.type} off store stock straight away. Only an administrator can remove a saved sale.`}
             </Text>
             <Button variant="tinted" className="mt-item min-h-[48px]" onPress={() => setReviewing(false)}>
               Change something
@@ -243,7 +298,7 @@ export default function SalesRecordScreen() {
         ) : null}
       </ScrollView>
       {form && form.customers.length > 0 && form.coffee.length > 0 ? (
-        <PinnedBar label={reviewing ? "Save sale" : "Check the sale"} busy={busy} problem={problem} onPress={() => void press()} />
+        <PinnedBar label={reviewing ? (offline ? "Keep on this phone" : "Save sale") : "Check the sale"} busy={busy} problem={problem} onPress={() => void press()} />
       ) : null}
     </KeyboardAvoidingView>
   );

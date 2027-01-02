@@ -1,3 +1,4 @@
+import * as Crypto from "expo-crypto";
 import { Redirect, Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useCallback, useEffect, useState } from "react";
@@ -14,12 +15,15 @@ import {
   createQualityAssessment,
   startQualityAssessment,
   type CheckQualityAssessmentOutput,
+  type GetQualityDeskOutput,
   type StartQualityAssessmentOutput,
 } from "@/lib/api.gen";
 import { parsePrice, parseReading } from "@/lib/assessment-form";
 import { dayLabel, kg, ugandaTime, ugx } from "@/lib/format";
 import { success, tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
+import { discard, keep, keptAssessment } from "@/lib/offline/outbox";
+import { isOffline, readSaved, writeSaved } from "@/lib/offline/saved";
 import { BackendUnavailableError } from "@/lib/lovable-api";
 import { useStaffSession } from "@/lib/staff-session";
 import { symbolProps } from "@/lib/symbols";
@@ -27,7 +31,24 @@ import { space, useThemeColors } from "@/lib/theme";
 
 type Start = StartQualityAssessmentOutput;
 type Result = NonNullable<CheckQualityAssessmentOutput["result"]>;
-type State = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; start: Start };
+type State = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; start: Start; offline: boolean };
+
+/** With no connection: the delivery as this phone last saw it, from an earlier opening or from the waiting list. */
+async function savedStart(id: string): Promise<Start | null> {
+  const opened = await readSaved<Start>(`quality-start:${id}`);
+  if (opened) return { ...opened.data, referencePrice: null, samplingOrders: [] };
+  const desk = await readSaved<GetQualityDeskOutput>("quality-desk");
+  const row = desk?.data.waiting.find((item) => item.id === id);
+  if (!row) return null;
+  return {
+    delivery: { id: row.id, date: row.date, supplier: row.supplier, coffeeType: row.coffeeType, robusta: /robusta/i.test(row.coffeeType), kilograms: row.kilograms, bags: row.bags, batchNumber: row.batchNumber },
+    canAssess: true,
+    reason: null,
+    route: "__unknown__",
+    referencePrice: null,
+    samplingOrders: [],
+  };
+}
 type ReadingKey = "moisture" | "group1" | "group2" | "below12" | "pods" | "husks" | "stones" | "robustaInArabica";
 
 const READINGS: { key: ReadingKey; label: string; arabicaOnly?: boolean }[] = [
@@ -94,6 +115,8 @@ export default function AssessDeliveryScreen() {
   const [result, setResult] = useState<Result | null>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  // No connection: the price cannot be worked out, so the readings are kept on this phone to finish later.
+  const [noConnection, setNoConnection] = useState(false);
 
   const signedOut = useCallback(
     (error: unknown) => {
@@ -110,19 +133,39 @@ export default function AssessDeliveryScreen() {
     if (!ready || !id) return;
     let current = true;
     setState({ kind: "loading" });
+    /** Fills the form: the website's starting values, then any readings kept on this phone for this delivery. */
+    const open = (start: Start, offline: boolean) => {
+      setState({ kind: "ready", start, offline });
+      setNoConnection(offline);
+      setPrice(start.referencePrice === null ? "" : String(start.referencePrice));
+      // As on the website, the supplier's newest free sampling order is picked to start with.
+      const first = start.samplingOrders[0];
+      setOrderId(first?.id ?? null);
+      setAssessedBy(first?.sampledBy ?? "");
+      setComments(first ? `Priced from sampling order ${first.orderNumber} (${first.sampleType}) sampled by ${first.sampledBy}.` : "");
+      const kept = keptAssessment(start.delivery.id);
+      if (kept?.kind !== "assessment") return;
+      const was = kept.entry;
+      if (was.price.trim()) setPrice(was.price);
+      setReadings({ ...EMPTY, ...was.readings });
+      if (was.orderId && start.samplingOrders.some((order) => order.id === was.orderId)) setOrderId(was.orderId);
+      if (was.assessedBy) setAssessedBy(was.assessedBy);
+      setFormNumber(was.formNumber);
+      if (was.comments) setComments(was.comments);
+    };
     startQualityAssessment({ deliveryId: id })
       .then((start) => {
         if (!current) return;
-        setState({ kind: "ready", start });
-        setPrice(start.referencePrice === null ? "" : String(start.referencePrice));
-        // As on the website, the supplier's newest free sampling order is picked to start with.
-        const first = start.samplingOrders[0];
-        setOrderId(first?.id ?? null);
-        setAssessedBy(first?.sampledBy ?? "");
-        setComments(first ? `Priced from sampling order ${first.orderNumber} (${first.sampleType}) sampled by ${first.sampledBy}.` : "");
+        void writeSaved(`quality-start:${id}`, start);
+        open(start, false);
       })
-      .catch((error: unknown) => {
+      .catch(async (error: unknown) => {
         if (!current || signedOut(error)) return;
+        if (isOffline(error)) {
+          const saved = await savedStart(id);
+          if (!current) return;
+          if (saved) return open(saved, true);
+        }
         setState({
           kind: "error",
           message:
@@ -185,9 +228,14 @@ export default function AssessDeliveryScreen() {
     try {
       const answer = await checkQualityAssessment(typed.input);
       if (!answer.ok || !answer.result) return setProblem(answer.message);
+      setNoConnection(false);
       setResult(answer.result);
     } catch (error) {
       if (signedOut(error)) return;
+      if (isOffline(error)) {
+        setNoConnection(true);
+        return setProblem("No connection, so the price cannot be worked out. Keep the readings on this phone and finish when the connection is back.");
+      }
       setProblem(
         error instanceof ApiError && error.status === 403
           ? "Your account cannot enter assessments."
@@ -196,6 +244,28 @@ export default function AssessDeliveryScreen() {
     } finally {
       setBusy(false);
     }
+  };
+
+  /** Keeps what was typed for this delivery on this phone. Nothing is saved in the system until a person finishes it. */
+  const keepReadings = () => {
+    if (!start) return;
+    if (parseReading(readings.moisture) == null) return setProblem("Enter the moisture reading before keeping it.");
+    const kept = keptAssessment(start.delivery.id);
+    const stored = keep({
+      id: kept?.id ?? Crypto.randomUUID(),
+      kind: "assessment",
+      state: "finish",
+      title: `${start.delivery.supplier}, batch ${start.delivery.batchNumber}`,
+      detail: `${kg(start.delivery.kilograms)}, moisture ${readings.moisture.trim().replace(/%$/, "")}%`,
+      createdAt: kept?.createdAt ?? new Date().toISOString(),
+      message: null,
+      entry: { deliveryId: start.delivery.id, price, readings, orderId, assessedBy, formNumber, comments },
+    });
+    if (!stored) return setProblem("We could not keep the readings on this phone.");
+    success();
+    toast.show({ message: "Readings kept on this phone. Open them when the connection is back to work out the price and save.", duration: 8000 });
+    if (router.canGoBack()) router.back();
+    else router.replace("/quality");
   };
 
   const save = async () => {
@@ -217,6 +287,8 @@ export default function AssessDeliveryScreen() {
         setResult(null);
         return setProblem(answer.message);
       }
+      const kept = start ? keptAssessment(start.delivery.id) : null;
+      if (kept) discard(kept.id);
       success();
       toast.show({ message: answer.message, duration: 8000 });
       if (router.canGoBack()) router.back();
@@ -295,7 +367,9 @@ export default function AssessDeliveryScreen() {
                   }}
                 />
                 <Text variant="caption" className="mt-stack">
-                  {start.referencePrice === null
+                  {state.kind === "ready" && state.offline
+                    ? "No connection. Type the reference price if you know it, or leave it for when the connection is back."
+                    : start.referencePrice === null
                     ? "No buying price is saved for today. Enter the reference price."
                     : `Today's saved ${start.delivery.robusta ? "Robusta" : "Arabica"} buying price is ${ugx(start.referencePrice)}.`}
                 </Text>
@@ -447,17 +521,17 @@ export default function AssessDeliveryScreen() {
             ) : null}
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={result ? SAVE_LABEL[result.route] : "Work out price"}
+              accessibilityLabel={result ? SAVE_LABEL[result.route] : noConnection ? "Keep readings on this phone" : "Work out price"}
               accessibilityState={{ disabled: busy, busy }}
               disabled={busy}
-              onPress={() => void (result ? save() : workOut())}
+              onPress={() => (result ? void save() : noConnection ? keepReadings() : void workOut())}
               className={`min-h-[52px] items-center justify-center rounded-control px-4 ${result?.rejected ? "bg-destructive active:bg-destructive/90" : "bg-primary active:bg-primary/90"}`}
             >
               {busy ? (
                 <ActivityIndicator color={result?.rejected ? colors.destructiveForeground : colors.primaryForeground} />
               ) : (
                 <Text className={`font-body-semibold ${result?.rejected ? "text-destructive-foreground" : "text-primary-foreground"}`}>
-                  {result ? SAVE_LABEL[result.route] : "Work out price"}
+                  {result ? SAVE_LABEL[result.route] : noConnection ? "Keep readings on this phone" : "Work out price"}
                 </Text>
               )}
             </Pressable>

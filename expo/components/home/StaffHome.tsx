@@ -13,6 +13,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Avatar } from "@/components/chat/Avatar";
+import { OutboxCard } from "@/components/offline/OutboxCard";
 import { CoffeeArt } from "@/components/ui/BrandBanner";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
@@ -27,6 +28,7 @@ import {
 } from "@/lib/api.gen";
 import { clearApprovals } from "@/lib/approvals-store";
 import { ugandaTime, ugx } from "@/lib/format";
+import { isOffline } from "@/lib/offline/saved";
 import { giftWorkText } from "@/lib/gift-form";
 import { readable } from "@/lib/layout";
 import { useNoticeCount } from "@/lib/notice-count";
@@ -176,7 +178,9 @@ export function StaffHome({
         if (!quiet)
           setHome({
             kind: "error",
-            message: problem(error, "your approvals and requests"),
+            message: isOffline(error)
+              ? "No connection. Approvals, requests and your wallet need one. Store, Quality, Sales and Inventory still open from Departments with what this phone saved, and new entries are kept until they can be sent."
+              : problem(error, "your approvals and requests"),
           });
       }
     },
@@ -285,6 +289,8 @@ export function StaffHome({
           />
         </Pressable>
       </View>
+
+      {!sample && !staff.viewOnly ? <OutboxCard className="mt-item" /> : null}
 
       {!sample ? (
         <Pressable

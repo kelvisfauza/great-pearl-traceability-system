@@ -6,9 +6,12 @@ import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { listStoreSuppliers, type ListStoreSuppliersOutput } from "@/lib/api.gen";
 import { tick } from "@/lib/haptics";
+import { filterNamed, mergeNamed } from "@/lib/offline/rules";
+import { isOffline, readSaved, writeSaved } from "@/lib/offline/saved";
 
 export type Supplier = ListStoreSuppliersOutput["suppliers"][number];
-type Found = { kind: "loading" } | { kind: "error" } | { kind: "ready"; items: Supplier[] };
+type Found = { kind: "loading" } | { kind: "error" } | { kind: "ready"; items: Supplier[]; saved?: boolean };
+const SAVED = "store-suppliers";
 
 /**
  * Picks a supplier from the saved supplier list: the most recent ones first, then by name as it is typed.
@@ -34,11 +37,17 @@ export function SupplierPicker({
     const timer = setTimeout(
       () => {
         listStoreSuppliers(search ? { search } : {})
-          .then((answer) => {
+          .then(async (answer) => {
             if (current) setFound({ kind: "ready", items: answer.suppliers });
+            // Every supplier this phone has been shown stays on it, to be picked with no connection.
+            const saved = await readSaved<Supplier[]>(SAVED);
+            await writeSaved(SAVED, mergeNamed(saved?.data ?? [], answer.suppliers));
           })
-          .catch((error: unknown) => {
-            if (current && !onSignedOut(error)) setFound({ kind: "error" });
+          .catch(async (error: unknown) => {
+            if (!current || onSignedOut(error)) return;
+            const saved = isOffline(error) ? await readSaved<Supplier[]>(SAVED) : null;
+            if (!current) return;
+            setFound(saved ? { kind: "ready", items: filterNamed(saved.data, search), saved: true } : { kind: "error" });
           });
       },
       search ? 300 : 0,
@@ -106,9 +115,11 @@ export function SupplierPicker({
         </View>
       ) : found.items.length === 0 ? (
         <Text variant="caption" className="mt-stack">
-          {text.trim()
-            ? "No supplier has that name. New suppliers are added on the website."
-            : "Type the supplier's name to find them."}
+          {found.saved
+            ? "No connection. Only suppliers this phone has shown before can be picked now."
+            : text.trim()
+              ? "No supplier has that name. New suppliers are added on the website."
+              : "Type the supplier's name to find them."}
         </Text>
       ) : (
         <View className="mt-stack rounded-card bg-card">

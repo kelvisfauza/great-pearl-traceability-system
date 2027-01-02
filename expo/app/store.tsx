@@ -5,6 +5,8 @@ import { SymbolView } from "expo-symbols";
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, RefreshControl, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { OutboxCard } from "@/components/offline/OutboxCard";
+import { SavedNote } from "@/components/offline/SavedNote";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
@@ -13,6 +15,7 @@ import { ApiError, listStoreDeliveries, type ListStoreDeliveriesOutput } from "@
 import { dayLabel, kg } from "@/lib/format";
 import { readable } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
+import { loadSaved } from "@/lib/offline/saved";
 import { sampleDataOn, sampleStore, useSampleData } from "@/lib/sample-data";
 import { useStaffSession } from "@/lib/staff-session";
 import { symbolProps } from "@/lib/symbols";
@@ -23,7 +26,7 @@ type Today = ListStoreDeliveriesOutput["today"];
 type StoreState =
   | { kind: "loading" }
   | { kind: "error"; message: string }
-  | { kind: "ready"; today: Today; items: Delivery[]; nextBefore: string | null };
+  | { kind: "ready"; today: Today; items: Delivery[]; nextBefore: string | null; savedAt: string | null };
 
 export default function StoreScreen() {
   const { phase, retry: recheckSession } = useStaffSession();
@@ -49,10 +52,16 @@ export default function StoreScreen() {
       const mine = ++request.current;
       if (!quiet) setStore({ kind: "loading" });
       try {
-        const data = (sampleDataOn() ? sampleStore() : await listStoreDeliveries(text.trim() ? { search: text.trim() } : {}));
+        // The unsearched list is kept on the phone, and shown with its time when there is no connection.
+        const answer = sampleDataOn()
+          ? { data: sampleStore(), savedAt: null }
+          : text.trim()
+            ? { data: await listStoreDeliveries({ search: text.trim() }), savedAt: null }
+            : await loadSaved("store-deliveries", () => listStoreDeliveries({}));
+        const data = answer.data;
         // A slower answer to an earlier search never replaces a newer one.
         if (mine !== request.current) return;
-        setStore({ kind: "ready", today: data.today, items: data.deliveries, nextBefore: data.nextBefore });
+        setStore({ kind: "ready", today: data.today, items: data.deliveries, nextBefore: answer.savedAt ? null : data.nextBefore, savedAt: answer.savedAt });
       } catch (error) {
         if (mine !== request.current) return;
         if (error instanceof ApiError && error.status === 401) return void recheckSession();
@@ -127,9 +136,11 @@ export default function StoreScreen() {
   const items = store.kind === "ready" ? store.items : [];
   const header = (
     <View>
+      {store.kind === "ready" ? <SavedNote at={store.savedAt} /> : null}
+      {!viewOnly ? <OutboxCard /> : null}
       {store.kind === "ready" ? (
         <View className="mb-group">
-          <Text variant="caption">Delivered today</Text>
+          <Text variant="caption">{store.savedAt ? "Delivered that day" : "Delivered today"}</Text>
           <Text
             accessibilityLabel={`Delivered today ${kg(store.today.kilograms)}`}
             className="mt-inline font-display text-foreground"
