@@ -21,7 +21,7 @@ export const Route = createFileRoute("/api/public/withdrawal-progress")({
           const { data, error } = await supabase
             .from("approval_requests")
             .select(
-              "id, type, status, amount, created_at, details, admin_approved_at, admin_approved_by, admin_approved_2_at, admin_approved_2_by, requires_three_approvals, finance_approved_at, finance_approved_by, payout_status, payout_completed_at, rejection_reason, rejection_comments, disbursement_method, disbursement_phone",
+              "id, type, status, amount, created_at, details, admin_approved_at, admin_approved_by, admin_approved_2_at, admin_approved_2_by, requires_three_approvals, finance_approved_at, finance_approved_by, payout_status, payout_provider, payout_completed_at, rejection_reason, rejection_comments, disbursement_method, disbursement_phone",
             )
             .ilike("requestedby", employee.email.replace(/[\\%_]/g, "\\$&"))
             .ilike("type", "%withdraw%")

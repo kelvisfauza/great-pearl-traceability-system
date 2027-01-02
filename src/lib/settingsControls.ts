@@ -171,7 +171,7 @@ export const SETTINGS_CONTROLS: ControlDef[] = [
     title: "Automatic actions",
     intro: "Switches and limits for what the system does without a person. Amounts above a limit follow normal approval.",
     store: { kind: "setting", key: "automation_controls" },
-    defaults: { withdrawal_auto: true, meal_auto: true, outlook_ooo: true, withdrawal_limit: 30000, work_days: 3, max_per_day: 1, source_days: 7, meal_limit: 50000, meal_usual_multiplier: 1.5 },
+    defaults: { withdrawal_auto: true, finance_switch: true, meal_auto: true, outlook_ooo: true, withdrawal_limit: 30000, work_days: 3, max_per_day: 1, source_days: 7, meal_limit: 50000, meal_usual_multiplier: 1.5 },
     sections: fixed([
       {
         title: "Automatic mobile money withdrawals",
@@ -183,6 +183,11 @@ export const SETTINGS_CONTROLS: ControlDef[] = [
           num("max_per_day", "Automatic withdrawals per person per day", "per day", 1, 5, "Only automatic approvals count."),
           num("source_days", "Check money received in the last", "days", 1, 60, "Money from fellow employees in this period is always rejected; recent points or rewards go to normal approval."),
         ],
+      },
+      {
+        title: "Finance switch for stuck payouts",
+        intro: "When a withdrawal payout is refused because the payout account has no money or is not allowed, new withdrawal requests are refused until it is paid; it is sent again once an account has the money and cancelled after 12 hours. Automatic withdrawals go to Yo Payments when GosentePay is short.",
+        fields: [sw("finance_switch", "Pause new withdrawals while a payout is stuck", "When off, a refused payout waits for Finance and other staff can still ask.")],
       },
       {
         title: "Automatic meal plan Finance approval",

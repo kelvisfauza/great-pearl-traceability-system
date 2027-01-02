@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
+import { MyWithdrawalTracker } from '@/components/MyWithdrawalTracker';
 import { WALLET_TYPES, isDirectAllowance } from '@/lib/walletStatement';
 import { Button } from '@/components/ui/button';
 import { 
@@ -756,6 +757,8 @@ export const AccountButton = ({ showIdentity = true }: { showIdentity?: boolean 
                 Invest & Earn
               </Button>
             </div>
+
+            <MyWithdrawalTracker email={user?.email || employee?.email} />
 
             {withdrawalStatus.disabled && (
               <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-700">

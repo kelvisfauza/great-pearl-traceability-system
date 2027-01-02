@@ -4,6 +4,8 @@ import { treasuryReserve, treasuryRelease } from "../_shared/treasury.ts";
 import { yoPayout, normalizePhone as yoNormalize } from "../_shared/yo-payments.ts";
 import { gosenteWithdraw, isGosenteSuccess, interpretGosenteTxStatus, normalizePhone as gsNormalize } from "../_shared/gosentepay.ts";
 import { requireInternalOrAdmin } from "../_shared/internal-auth.ts";
+import { readAutomationControls } from "../_shared/automation-controls.ts";
+import { isCompanySideRefusal, pickYoApprover, switchWait, SWITCH_WAIT_HOURS, type Approver } from "../_shared/finance-switch.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -59,6 +61,8 @@ serve(async (req) => {
 
     const requestId: string = body?.request_id;
     const provider: string = body?.provider; // 'yo' | 'gosente' | 'cash'
+    // The system's own retry of a payout the payment company refused (finance switch).
+    const isRetry = token === svcKey && body?.retry === true;
     if (!requestId || !["yo", "gosente", "cash", "bank"].includes(provider)) {
       return respond(false, { error: "request_id and a valid provider (yo | gosente | cash | bank) are required" });
     }
@@ -161,6 +165,7 @@ serve(async (req) => {
 
     let success = false;
     let uncertain = false;
+    let yoPendingAuth = false;
     let finalRef = payoutRef;
     let errorMessage = "";
 
@@ -226,6 +231,7 @@ serve(async (req) => {
           // -22 = Yo accepted it and is waiting for authorisation in the Yo portal.
           // The money will leave once authorised, so keep the wallet debit and never resubmit.
           success = true;
+          yoPendingAuth = pendingAuth;
           finalRef = res.transactionRef || payoutRef;
         } else {
           errorMessage = res.errorMessage || res.statusMessage || "Yo Payments rejected the transfer";
@@ -254,8 +260,53 @@ serve(async (req) => {
 
     const restorationPending = isWalletWithdrawal && !success && !uncertain && walletDebited;
     const finalStatus = success ? (provider === "cash" ? "cash_disbursed" : "sent") : uncertain ? "uncertain" : "failed";
+
+    // Finance switch: a mobile money withdrawal refused for a reason on the company's side (no money on the
+    // payout account, address not allowed) waits up to 12 hours and is retried; meanwhile the database refuses
+    // new withdrawal requests. Only a confirmed refusal whose wallet money is already back waits. An unclear
+    // answer never does, and it is never retried.
+    const priorSwitch = (details.finance_switch || null) as Record<string, unknown> | null;
+    const wasWaiting = priorSwitch?.state === "waiting";
+    let nextSwitch: Record<string, unknown> | null = priorSwitch;
+    let pausedNow = false;
+    if (isWalletWithdrawal && ["gosente", "yo"].includes(provider)) {
+      if (success) {
+        if (wasWaiting) nextSwitch = { ...priorSwitch, state: "cleared", cleared_at: new Date().toISOString() };
+      } else if (uncertain) {
+        if (wasWaiting) nextSwitch = { ...priorSwitch, state: "unclear", cleared_at: new Date().toISOString() };
+      } else if (!restorationPending && isCompanySideRefusal(errorMessage) && (wasWaiting || (await readAutomationControls(svc)).financeSwitch)) {
+        nextSwitch = switchWait(priorSwitch, provider, errorMessage, Date.now()) as unknown as Record<string, unknown>;
+        pausedNow = !wasWaiting;
+      } else if (wasWaiting) {
+        nextSwitch = { ...priorSwitch, state: "stopped", cleared_at: new Date().toISOString() };
+      }
+    }
+
+    // Yo accepted the payment and waits for approval on its website: choose one administrator to approve it.
+    let yoApprover: Approver | null = null;
+    if (yoPendingAuth) {
+      try {
+        const [{ data: admins }, { data: asked }] = await Promise.all([
+          svc.from("employees").select("email, name, phone").in("role", ["Admin", "Administrator", "Super Admin", "Managing Director"]).eq("status", "Active").or("disabled.is.null,disabled.eq.false"),
+          svc.from("audit_logs").select("record_data").eq("action", "YO_APPROVAL_REQUESTED").order("created_at", { ascending: false }).limit(40),
+        ]);
+        yoApprover = pickYoApprover(admins || [], (asked || []).map((a: any) => String(a.record_data?.sent_to_email || "")), reqRow.requestedby);
+      } catch (e) {
+        console.error("[disburse-approval-request] approver pick failed:", e);
+      }
+    }
+    const yoApproval = yoPendingAuth
+      ? { sent_to_name: yoApprover?.name || null, sent_to_email: yoApprover?.email || null, sent_at: new Date().toISOString(), reference: finalRef }
+      : null;
+    const nextDetails: Record<string, unknown> = {
+      ...details,
+      ...(isWalletWithdrawal ? { payout_verification: null, active_payout_reference: payoutRef, wallet_ledger_reference: walletRef, service_fee: serviceFee, wallet_restoration_pending: restorationPending, total_deducted: success || uncertain || restorationPending ? amount + serviceFee : 0 } : {}),
+      ...(nextSwitch ? { finance_switch: nextSwitch } : {}),
+      // A new attempt replaces any earlier Yo approval note.
+      yo_approval: yoApproval,
+    };
     const { data: finalRows, error: finalWriteError } = await svc.from("approval_requests").update({
-      ...(isWalletWithdrawal ? { details: { ...details, payout_verification: null, active_payout_reference: payoutRef, wallet_ledger_reference: walletRef, service_fee: serviceFee, wallet_restoration_pending: restorationPending, total_deducted: success || uncertain || restorationPending ? amount + serviceFee : 0 } } : {}),
+      ...(isWalletWithdrawal || yoApproval ? { details: nextDetails } : {}),
       payout_status: finalStatus,
       payout_ref: success ? finalRef : uncertain || restorationPending ? payoutRef : null,
       payout_error: success ? null : errorMessage,
@@ -272,8 +323,13 @@ serve(async (req) => {
 
     // Notify the recipient by SMS, distinguishing principal from the charge.
     const chargeNote = isWalletWithdrawal && success ? ` Service charge UGX ${serviceFee.toLocaleString()}; total wallet deduction UGX ${(amount + serviceFee).toLocaleString()}.` : "";
-    if (phone && !uncertain) {
-      const msg = success
+    const waitingNow = nextSwitch?.state === "waiting";
+    if (phone && !uncertain && !(isRetry && !success)) {
+      const msg = waitingNow
+        ? `Dear ${recipientName}, your approved ${reqRow.type} of UGX ${amount.toLocaleString()} could not be sent yet. It will be sent automatically as soon as possible; if not sent within ${SWITCH_WAIT_HOURS} hours it is cancelled and the money stays in your wallet. YEDA Coffee Company Limited.`
+        : success && yoPendingAuth
+        ? `Dear ${recipientName}, your ${reqRow.type} of UGX ${amount.toLocaleString()} has been approved and is being released to your Mobile Money ${phone}. You will receive it shortly. Ref: ${finalRef}. YEDA Coffee Company Limited.`
+        : success
         ? provider === "cash" || provider === "bank"
           ? `Dear ${recipientName}, your ${reqRow.type} of UGX ${amount.toLocaleString()} has been released by Finance as ${provider.toUpperCase()}. Ref: ${finalRef}. YEDA Coffee Company Limited.`
           : `Dear ${recipientName}, your ${reqRow.type} of UGX ${amount.toLocaleString()} has been released by Finance to your Mobile Money ${phone}. Ref: ${finalRef}. YEDA Coffee Company Limited.`
@@ -294,8 +350,33 @@ serve(async (req) => {
       }
     }
 
-    if (!success) return respond(false, { error: errorMessage, payout_status: finalStatus, payout_ref: uncertain || restorationPending ? payoutRef : null, wallet_restoration_pending: restorationPending });
-    return respond(true, { payout_status: finalStatus, payout_ref: finalRef, phone, service_fee: serviceFee, total_deducted: isWalletWithdrawal ? amount + serviceFee : 0 });
+    const staffText = async (to: string | null | undefined, userName: string, message: string) => {
+      if (!to) return;
+      try {
+        await svc.functions.invoke("send-sms", { body: { phone: to, message, userName, messageType: "treasury_alert", department: "Finance", requestId, triggeredBy: actorEmail } });
+      } catch (e) {
+        console.error("[disburse-approval-request] staff SMS error:", e);
+      }
+    };
+    if (yoApproval) {
+      await svc.from("audit_logs").insert({
+        action: "YO_APPROVAL_REQUESTED", table_name: "approval_requests", record_id: requestId, performed_by: actorEmail, department: "Finance",
+        reason: yoApprover ? `Approval on Yo Payments sent to ${yoApprover.name}` : "Payment waits for approval on Yo Payments; no administrator with a phone number could be chosen",
+        record_data: { ...yoApproval, amount, recipient: recipientName },
+      } as any).then(() => {}, () => {});
+      if (yoApprover) {
+        await staffText(yoApprover.phone, yoApprover.name, `Dear ${yoApprover.name}, a payment is waiting for your approval on Yo Payments: UGX ${amount.toLocaleString()} to ${recipientName} (${phone}). Ref: ${finalRef}. Please sign in to Yo Payments and approve it. Great Agro Coffee.`);
+      }
+    }
+    if (pausedNow || (wasWaiting && success)) {
+      const { data: owner } = await svc.from("employees").select("name, phone").ilike("email", "fauzakusa@greatpearlcoffee.com").maybeSingle();
+      await staffText((owner as any)?.phone, (owner as any)?.name || "Admin", pausedNow
+        ? `Withdrawals are paused: ${recipientName}'s payout of UGX ${amount.toLocaleString()} was refused by ${provider === "yo" ? "Yo Payments" : "GosentePay"} (${errorMessage.slice(0, 70)}). The system retries it and refuses new requests until it is paid or ${SWITCH_WAIT_HOURS} hours pass.`
+        : `Withdrawals are open again: ${recipientName}'s payout of UGX ${amount.toLocaleString()} has been sent.`);
+    }
+
+    if (!success) return respond(false, { error: errorMessage, payout_status: finalStatus, payout_ref: uncertain || restorationPending ? payoutRef : null, wallet_restoration_pending: restorationPending, finance_switch_waiting: waitingNow });
+    return respond(true, { payout_status: finalStatus, payout_ref: finalRef, phone, service_fee: serviceFee, total_deducted: isWalletWithdrawal ? amount + serviceFee : 0, yo_approval: yoApproval });
   } catch (e: any) {
     console.error("[disburse-approval-request] error:", e);
     return respond(false, { error: e?.message || String(e) });

@@ -21231,6 +21231,20 @@ export type Database = {
         Returns: Json
       }
       finance_release_salary: { Args: { p_payment_id: string }; Returns: Json }
+      finance_switch_blocking: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          amount: number
+          expires_at: string
+          kind: string
+          reason: string
+          request_id: string
+          since: string
+          staff_name: string
+        }[]
+      }
+      finance_switch_on: { Args: Record<PropertyKey, never>; Returns: boolean }
+      finance_switch_status: { Args: Record<PropertyKey, never>; Returns: Json }
       finish_settings_alert: {
         Args: { p_error?: string; p_id: string; p_sent: boolean }
         Returns: undefined

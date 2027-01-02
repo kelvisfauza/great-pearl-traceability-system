@@ -4,6 +4,8 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3";
 import { requireStaff } from "../_shared/internal-auth.ts";
 import { gosenteWithdrawFee } from "../_shared/gosentepay-fees.ts";
+import { loadProviderSettings } from "../_shared/provider-settings.ts";
+import { pickPayoutProvider, readYoBalances, yoMoneyFor, YO_PAYOUT_FEE_ROOM } from "../_shared/finance-switch.ts";
 import { availableForCurrentRequest, evaluateWithdrawalAutoApproval, TRANSFER_CATEGORIES, isUnconfirmedPoints, latestSalaryPay, salaryAutoRoom, salaryStillHeld, SALARY_RULE_DAYS, SALARY_SAME_PAY_DAYS } from "../_shared/withdrawal-auto-approval.ts";
 
 const reply = (body: Record<string, unknown>) =>
@@ -104,6 +106,18 @@ Deno.serve(async (req) => {
         }
       }
     }
+    // Finance switch: GosentePay pays when it has the money; when it is short and Yo is known to hold enough
+    // for this phone's network, the payment goes to Yo instead. Neither: the request waits for funding.
+    const payPhone = String(r.disbursement_phone || (emp as any)?.phone || "");
+    const gosenteBalance = Number((gp as any)?.balance || 0);
+    let route: "gosente" | "yo" | null = gosenteBalance >= amount + gosenteWithdrawFee(amount) ? "gosente" : null;
+    if (controls.financeSwitch) {
+      const [cfg, yo] = await Promise.all([loadProviderSettings(db), readYoBalances(db)]);
+      route = pickPayoutProvider({
+        amount, gosenteEnabled: cfg.gosente.enabled, gosenteBalance, gosenteFee: gosenteWithdrawFee(amount), gosenteMax: cfg.gosente.max_amount,
+        yoEnabled: cfg.yo.enabled, yoBalance: yoMoneyFor(payPhone, yo.balances, yo.readAtMs, Date.now()), yoMax: cfg.yo.max_amount,
+      });
+    }
     const reportedAvailable = (bal as any)?.[0]?.available_balance;
     const availableBalance = reportedAvailable === null || reportedAvailable === undefined
       ? Number((bal as any)?.[0]?.wallet_balance ?? 0)
@@ -116,7 +130,8 @@ Deno.serve(async (req) => {
       recentUnconfirmedPoints: credit(isUnconfirmedPoints),
       otherWithdrawalsToday: otherToday,
       automaticWithdrawalsToday: automaticToday,
-      payoutBalance: Number((gp as any)?.balance || 0), payoutFee: gosenteWithdrawFee(amount),
+      // A chosen route already has the money; no route reads as "not enough money" and the request waits.
+      payoutBalance: route ? amount + YO_PAYOUT_FEE_ROOM : 0, payoutFee: route ? YO_PAYOUT_FEE_ROOM : gosenteWithdrawFee(amount),
       walletFrozen: !!(emp as any)?.wallet_frozen,
       lockedAmount: Number((emp as any)?.wallet_locked_amount || 0),
       employeeActive: !!emp && (emp as any).status === "Active" && !(emp as any).disabled,
@@ -124,7 +139,7 @@ Deno.serve(async (req) => {
       limit: controls.withdrawalLimit, workDays: controls.workDays, maxPerDay: controls.maxPerDay,
       salaryRoom: salary?.room ?? 0, salaryHeld: salary?.held ?? 0,
     });
-    const review = { decision: d.decision, reasons: d.reasons, checked_at: new Date().toISOString(), fee: chg, other_withdrawals_today: otherToday, automatic_withdrawals_today: automaticToday, rechecked: recheck || undefined,
+    const review = { decision: d.decision, reasons: d.reasons, checked_at: new Date().toISOString(), fee: chg, other_withdrawals_today: otherToday, automatic_withdrawals_today: automaticToday, rechecked: recheck || undefined, route: route || undefined,
       salary_rule: salary ? { salary_paid: salary.total, paid_since: salary.since, percent: controls.salaryPercent, automatic_since_pay: salary.used, allowance_left: salary.room, salary_still_in_wallet: salary.held, used: d.decision === "approve" && amount > controls.withdrawalLimit } : undefined };
     const name = (emp as any)?.name || r.requestedby_name || "Staff";
     const sms = async (phone: string | null | undefined, message: string, userName: string, messageType = "payout_confirmation") => {
@@ -172,15 +187,15 @@ Deno.serve(async (req) => {
 
     const res = await fetch(`${url}/functions/v1/disburse-approval-request`, {
       method: "POST", headers: { Authorization: `Bearer ${svcKey}`, apikey: svcKey, "Content-Type": "application/json" },
-      body: JSON.stringify({ request_id: requestId, provider: "gosente", phone: r.disbursement_phone || (emp as any)?.phone || "" }),
+      body: JSON.stringify({ request_id: requestId, provider: route || "gosente", phone: payPhone }),
     });
     const out = await res.json().catch(() => ({}));
     if (out?.ok) {
-      await notifyOwner(`Auto-approved: ${name} withdrawal UGX ${amount.toLocaleString()} + charge UGX ${chg.toLocaleString()} sent via GosentePay for provider confirmation. Ref ${out.payout_ref}.`);
+      await notifyOwner(`Auto-approved: ${name} withdrawal UGX ${amount.toLocaleString()} + charge UGX ${chg.toLocaleString()} sent via ${route === "yo" ? "Yo Payments" : "GosentePay"}${out?.yo_approval ? `; waiting for ${out.yo_approval.sent_to_name || "an administrator"} to approve on Yo Payments` : " for provider confirmation"}. Ref ${out.payout_ref}.`);
       return reply({ ok: true, decision: "approve", paid: true, ref: out.payout_ref });
     }
     if (out?.payout_status === "uncertain") {
-      await notifyOwner(`Auto-approved ${name} withdrawal UGX ${amount.toLocaleString()}, but the GosentePay outcome is uncertain. Wallet funds remain secured; do not retry. Ref ${out?.payout_ref || requestId}.`);
+      await notifyOwner(`Auto-approved ${name} withdrawal UGX ${amount.toLocaleString()}, but the payment outcome is uncertain. Wallet funds remain secured; do not retry. Ref ${out?.payout_ref || requestId}.`);
       return reply({ ok: true, decision: "approve", paid: false, payout_status: "uncertain", message: "Provider outcome uncertain; reconciliation required before any further action" });
     }
     if (!out?.payout_status) {
@@ -191,7 +206,7 @@ Deno.serve(async (req) => {
       await notifyOwner(`Auto-approved ${name} withdrawal UGX ${amount.toLocaleString()} was NOT sent: ${why.slice(0, 90)}. Finance must review.`);
       return reply({ ok: true, decision: "approve", paid: false, message: why });
     }
-    await notifyOwner(`Auto-approved ${name} withdrawal UGX ${amount.toLocaleString()} but GosentePay confirmed the payout failed (${String(out?.error || "").slice(0, 60)}). Finance may retry after checking the wallet refund.`);
+    await notifyOwner(`Auto-approved ${name} withdrawal UGX ${amount.toLocaleString()} but the payout was refused (${String(out?.error || "").slice(0, 60)}). ${out?.finance_switch_waiting ? "The system will retry it; new withdrawals are paused meanwhile." : "Finance may retry after checking the wallet refund."}`);
     return reply({ ok: true, decision: "approve", paid: false, message: out?.error || "Confirmed payout failure; Finance will review" });
   } catch (e) {
     console.error("auto-approve-withdrawal", e);

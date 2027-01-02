@@ -64,4 +64,27 @@ describe("where a withdrawal stands", () => {
     const progress = withdrawalProgress({ ...base, status: "Pending Finance", admin_approved_at: "2026-12-26T09:05:00Z", admin_approved_by: "someone@greatpearlcoffee.com" });
     expect(progress.steps[1]?.note).toBeNull();
   });
+
+  it("shows who a payment was sent to for approval on Yo Payments until it is confirmed", () => {
+    const now = Date.parse("2027-01-02T12:00:00Z");
+    const row = { ...base, status: "Approved", admin_approved_at: "2026-12-26T09:05:00Z", finance_approved_at: "2026-12-26T09:06:00Z", payout_status: "sent" };
+    const waiting = withdrawalProgress({ ...row, details: { yo_approval: { sent_to_name: "Musema Wyclif", sent_at: "2027-01-02T11:00:00Z" } } }, now);
+    expect(waiting.state).toBe("waiting");
+    expect(waiting.headline).toBe("Sent to Musema Wyclif for approval on Yo Payments");
+    expect(waiting.steps.at(-1)).toMatchObject({ state: "now", note: "Sent to Musema Wyclif for approval on Yo Payments" });
+    expect(withdrawalProgress({ ...row, details: { yo_approval: { sent_to_name: null, sent_at: "2027-01-02T11:00:00Z" } } }, now).headline).toBe("Sent for approval on Yo Payments");
+    const confirmed = withdrawalProgress({ ...row, details: { yo_approval: { sent_to_name: "Musema Wyclif", sent_at: "2027-01-02T11:00:00Z", confirmed_at: "2027-01-02T11:30:00Z" } } }, now);
+    expect(confirmed.state).toBe("paid");
+    // With no note at all, a sent payment is paid, as before.
+    expect(withdrawalProgress({ ...row, details: { yo_approval: null } }, now).state).toBe("paid");
+    expect(withdrawalProgress({ ...row, details: { yo_approval: { sent_to_name: "Musema Wyclif", sent_at: "2027-01-01T10:00:00Z" } } }, now).state).toBe("paid");
+  });
+
+  it("says a refused payment is waiting to be sent again while the finance switch holds it", () => {
+    const row = { ...base, status: "Approved", admin_approved_at: "2026-12-26T09:05:00Z", finance_approved_at: "2026-12-26T09:06:00Z", payout_status: "failed" };
+    const held = withdrawalProgress({ ...row, details: { finance_switch: { state: "waiting" } } });
+    expect(held.headline).toBe("Approved. Waiting to be sent");
+    expect(held.detail).toContain("12 hours");
+    expect(withdrawalProgress({ ...row, details: { finance_switch: { state: "stopped" } } }).headline).toBe("The payment did not go through");
+  });
 });

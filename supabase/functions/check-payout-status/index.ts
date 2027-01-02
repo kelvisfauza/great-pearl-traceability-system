@@ -184,6 +184,36 @@ serve(async (req) => {
         console.error("[Payout Poller] Withdrawal confirmation/recovery failed", withdrawal.id, error);
       }
     }
+    // Payments Yo accepted and an administrator must approve on Yo Payments: note when Yo reports them
+    // completed, so the person's tracker stops saying "sent for approval". Read-only towards Yo; a "failed"
+    // answer is only noted here, and returning the money stays with the confirmed-failure reconciliation.
+    const yoCheckBefore = new Date(Date.now() - 3 * 60 * 1000).toISOString();
+    const { data: yoWaiting } = await supabase
+      .from("approval_requests")
+      .select("id, payout_ref, details")
+      .eq("payout_provider", "yo").eq("payout_status", "sent")
+      .not("details->yo_approval->>sent_at", "is", null)
+      .is("details->yo_approval->>confirmed_at", null)
+      .is("details->yo_approval->>provider_status", null)
+      .gte("payout_attempted_at", verifyCutoff)
+      .or(`details->yo_approval->>checked_at.is.null,details->yo_approval->>checked_at.lt.${yoCheckBefore}`)
+      .order("payout_attempted_at", { ascending: true })
+      .limit(3);
+    for (const row of yoWaiting || []) {
+      try {
+        totalChecked++;
+        const note = ((row.details || {}) as Record<string, any>).yo_approval || {};
+        const result = await resolveYoTransactionStatus(username!, password!, [note.reference, row.payout_ref]);
+        const now = new Date().toISOString();
+        const next = result.resolvedStatus === "completed" ? { ...note, checked_at: now, confirmed_at: now }
+          : result.resolvedStatus === "failed" ? { ...note, checked_at: now, provider_status: "failed", provider_message: String(result.statusMessage || "").slice(0, 200) }
+          : { ...note, checked_at: now };
+        await supabase.from("approval_requests").update({ details: { ...(row.details as Record<string, any>), yo_approval: next } }).eq("id", row.id).eq("payout_status", "sent");
+        if (result.resolvedStatus === "completed") totalCompleted++;
+      } catch (error) {
+        console.error("[Payout Poller] Yo approval check failed", row.id, error);
+      }
+    }
     const { data: gosenteMeals } = await supabase
       .from("meal_disbursements")
       .select("*")

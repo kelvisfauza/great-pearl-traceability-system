@@ -426,7 +426,9 @@
 - [ ] Cash payouts: ask where the cash came from at the moment Finance pays in cash (today it is recorded afterwards from the difference list).
 - [ ] Settings: seasonal sign-in greeting and after-sign-in celebration with start and end dates.
 - [ ] Settings: send a standard staff notice (for example "airtime sent") to a chosen list.
-- [ ] Finance switch: a payout refused by GosentePay or Yo blocks all new withdrawal requests (staff see "try later") until it is paid; system retries only provider-confirmed refusals, waits for funding, 12-hour cancel stays; unclear answers are never resent.
-- [ ] Instant withdrawals routed by balances: GosentePay short -> Yo; system picks an administrator and texts them to approve on Yo Payments.
-- [ ] Tracker on website and phone shows "sent to <name> for approval on Yo Payments".
+- [x] (built and live 2 Jan 2027; rules tested, never yet seen with a real refused payout) Finance switch: a payout refused by GosentePay or Yo blocks all new withdrawal requests (staff see "try later") until it is paid; system retries only provider-confirmed refusals, waits for funding, 12-hour cancel stays; unclear answers are never resent.
+- [x] (built and live 2 Jan 2027; no real Yo-routed withdrawal yet) Instant withdrawals routed by balances: GosentePay short -> Yo; system picks an administrator and texts them to approve on Yo Payments.
+- [x] (2 Jan 2027; website tracker is new under the wallet buttons, phone needs no new build) Tracker on website and phone shows "sent to <name> for approval on Yo Payments".
 - [ ] Remaining treasury difference of UGX 18,900 from before mid-December 2026: not itemised.
+- [ ] A payment declined on Yo Payments after it was accepted is only marked "being confirmed"; returning the wallet money for it is not automatic - waits on Fauza's decision.
+- [ ] Which administrators really approve on Yo Payments (today the text rotates among all five active administrators with a phone number) - waits on Fauza's answer.

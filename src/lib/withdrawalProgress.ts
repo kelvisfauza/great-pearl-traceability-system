@@ -1,6 +1,7 @@
 // Where a person's own withdrawal request stands, in the order the money moves: asked, Admin, a second
 // Admin for large amounts, Finance, then the payment itself. Read-only: it describes the saved request and
-// decides nothing. Messages never name the payment company (owner rule).
+// decides nothing. Messages never name the payment company (owner rule), with one exception the owner asked
+// for on 2 Jan 2027: a payment waiting for approval on Yo Payments says so and names who it was sent to.
 import { statusKey } from "./navigationActionCounts";
 import { WITHDRAWAL_SECOND_APPROVER_THRESHOLD } from "./withdrawalApprovalRules";
 
@@ -23,7 +24,25 @@ export interface WithdrawalRow {
   rejection_reason?: string | null;
   rejection_comments?: string | null;
   disbursement_method?: string | null;
+  payout_provider?: string | null;
+  /** The saved request details; only the Yo approval note and the finance switch wait are read. */
+  details?: unknown;
 }
+
+// A payment Yo accepted but an administrator must still approve on its website. Shown as waiting until it
+// is confirmed; after this long without a confirmation the saved "sent" status stands as before.
+const YO_APPROVAL_SHOWN_MS = 24 * 60 * 60 * 1000;
+const record = (value: unknown): Record<string, unknown> | null => (typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : null);
+function yoApprovalWaiting(row: WithdrawalRow, nowMs: number): { name: string | null; failed: boolean } | null {
+  const note = record(record(row.details)?.["yo_approval"]);
+  if (!note || note["confirmed_at"]) return null;
+  if (note["provider_status"] === "failed") return { name: null, failed: true };
+  const sent = Date.parse(String(note["sent_at"] ?? ""));
+  if (!Number.isFinite(sent) || nowMs - sent > YO_APPROVAL_SHOWN_MS) return null;
+  const name = typeof note["sent_to_name"] === "string" ? note["sent_to_name"].trim() : "";
+  return { name: name || null, failed: false };
+}
+const switchWaiting = (row: WithdrawalRow) => record(record(row.details)?.["finance_switch"])?.["state"] === "waiting";
 
 export interface ProgressStep {
   label: string;
@@ -71,13 +90,14 @@ export function needsSecondAdmin(row: WithdrawalRow): boolean {
   );
 }
 
-export function withdrawalProgress(row: WithdrawalRow): WithdrawalProgress {
+export function withdrawalProgress(row: WithdrawalRow, nowMs: number = Date.now()): WithdrawalProgress {
   const key = statusKey(row.status);
   const payout = (row.payout_status ?? "").trim().toLowerCase();
   const cash = payout === "cash_disbursed" || payout === "settled_offline" || (row.disbursement_method ?? "").toLowerCase() === "cash";
   const second = needsSecondAdmin(row);
   const stopped = STOPPED.has(key) || payout === "cancelled";
-  const paid = !stopped && PAID.has(payout);
+  const yoWait = !stopped && payout === "sent" ? yoApprovalWaiting(row, nowMs) : null;
+  const paid = !stopped && PAID.has(payout) && !yoWait;
 
   const adminDone = Boolean(row.admin_approved_at) || AFTER_ADMIN.has(key) || paid;
   const secondDone = Boolean(row.admin_approved_2_at) || AFTER_SECOND.has(key) || paid;
@@ -129,6 +149,18 @@ export function withdrawalProgress(row: WithdrawalRow): WithdrawalProgress {
     };
   }
 
+  if (yoWait) {
+    if (yoWait.failed)
+      return { state: "checking", headline: "Payment is being confirmed", detail: "The payment was not approved on Yo Payments. Finance is checking it; please do not ask again until this updates.", steps };
+    const to = yoWait.name ? `Sent to ${yoWait.name} for approval on Yo Payments` : "Sent for approval on Yo Payments";
+    return {
+      state: "waiting",
+      headline: to,
+      detail: "The money reaches your phone as soon as it is approved there.",
+      steps: steps.map((step, index) => (index === current ? { ...step, note: to } : step)),
+    };
+  }
+
   if (payout === "uncertain") {
     return {
       state: "checking",
@@ -155,6 +187,14 @@ export function withdrawalProgress(row: WithdrawalRow): WithdrawalProgress {
   }
   if (here === "Finance release") {
     return { state: "waiting", headline: "Approved. Waiting for Finance to release the money", detail: null, steps };
+  }
+  if (payout === "failed" && switchWaiting(row)) {
+    return {
+      state: "waiting",
+      headline: "Approved. Waiting to be sent",
+      detail: "The payment could not be sent yet. It is sent automatically as soon as possible; if it cannot be sent within 12 hours it is cancelled and the money stays in your wallet.",
+      steps,
+    };
   }
   return {
     state: "waiting",

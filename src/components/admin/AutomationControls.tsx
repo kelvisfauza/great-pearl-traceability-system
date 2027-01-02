@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Link } from "@/lib/router-compat";
-import { CalendarOff, Utensils, Wallet } from "lucide-react";
+import { CalendarOff, ShieldAlert, Utensils, Wallet } from "lucide-react";
 import { AUTOMATION_BOUNDS, AUTOMATION_DEFAULTS, useAutomationControls, type AutomationKey, type AutomationNumberKey } from "@/hooks/useAutomationControls";
 
 type Field = { key: AutomationNumberKey; label: string; help: string; unit: string; step?: number };
@@ -88,6 +88,8 @@ const AutomationControls = () => {
       {error && <p role="alert" className="text-sm text-destructive">Settings could not be loaded. Reload to try again.</p>}
       <Section icon={Wallet} toggle="withdrawal_auto" fields={WITHDRAWAL_FIELDS} extra={{ key: "salary_auto", label: "Salary withdrawals without approval", help: "Lets staff send the set share of a salary already paid into their wallet to their phone without approval. All the other checks still apply. When OFF, only the automatic limit applies." }} title="Automatic mobile money withdrawals"
         desc="Pays small mobile money withdrawals without approval after the system checks the wallet, source of money, work activity, leave, suspension and GosentePay balance. When OFF, every withdrawal follows normal Admin and Finance approval." />
+      <Section icon={ShieldAlert} toggle="finance_switch" fields={[]} title="Finance switch for stuck payouts"
+        desc="When GosentePay or Yo Payments refuses a withdrawal payout because the payout account has no money or is not allowed, new withdrawal requests from everyone are refused until that payout is paid; the system sends it again once an account has the money and cancels it after 12 hours. Automatic withdrawals go to Yo Payments when GosentePay is short, and one administrator is texted to approve there. A payment with an unclear answer is never sent again. When OFF, a refused payout waits for Finance and other staff can still ask." />
       <Section icon={Utensils} toggle="meal_auto" fields={MEAL_FIELDS} title="Automatic meal plan Finance approval"
         desc="After Admin approves, the first itemised mobile money meal plan each day is approved and paid by the system. When OFF, Finance approves every meal plan by hand." />
       <Section icon={CalendarOff} toggle="outlook_ooo" fields={[]} title="Outlook out-of-office on leave approval"

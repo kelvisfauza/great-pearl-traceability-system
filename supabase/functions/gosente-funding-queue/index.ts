@@ -3,6 +3,9 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { requireInternalOrAdmin } from "../_shared/internal-auth.ts";
+import { gosenteWithdrawFee } from "../_shared/gosentepay-fees.ts";
+import { loadProviderSettings } from "../_shared/provider-settings.ts";
+import { pickPayoutProvider, readYoBalances, switchExpired, yoMoneyFor } from "../_shared/finance-switch.ts";
 
 const LOW_LEVEL = 30000;
 const OWNER_EMAIL = "fauzakusa@greatpearlcoffee.com";
@@ -13,7 +16,7 @@ Deno.serve(async (req) => {
   const deny = await requireInternalOrAdmin(req, corsHeaders); if (deny) return deny;
   const url = Deno.env.get("SUPABASE_URL")!, key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const db = createClient(url, key);
-  const out: Record<string, unknown> = { paid: 0, cancelled: 0 };
+  const out: Record<string, unknown> = { paid: 0, cancelled: 0, retried: 0 };
   try {
     const { data: owner } = await db.from("employees").select("name, phone").ilike("email", OWNER_EMAIL).maybeSingle();
     const sms = async (phone: string | null | undefined, message: string, userName: string, messageType = "treasury_alert") => {
@@ -37,6 +40,54 @@ Deno.serve(async (req) => {
       out.low_alert = true;
     } else if (bal >= LOW_LEVEL && (open || []).length) {
       await db.from("treasury_alerts").update({ resolved_at: new Date().toISOString() }).eq("alert_type", "gosente_low").is("resolved_at", null);
+    }
+
+    // 1b. Finance switch: approved withdrawals the payment company refused for a company-side reason, with the
+    // wallet money already back. Sent again only when a payout account is known to hold the money; cancelled
+    // after 12 hours. Each retry is a new attempt with its own reference; an unclear answer ends the retries.
+    const { data: stuck, error: sErr } = await db.from("approval_requests").select("id, amount, requestedby, requestedby_name, disbursement_phone, details")
+      .eq("type", "Withdrawal Request").eq("status", "Approved").eq("payout_status", "failed").eq("details->finance_switch->>state", "waiting")
+      .order("created_at", { ascending: true }).limit(20);
+    if (sErr) throw sErr;
+    if ((stuck || []).length) {
+      const [cfg, yo] = await Promise.all([loadProviderSettings(db), readYoBalances(db)]);
+      let gosenteLeft = bal;
+      for (const w of stuck || []) {
+        const d = (w.details || {}) as Record<string, any>;
+        const amount = Number(w.amount || 0);
+        const name = w.requestedby_name || "Staff";
+        if (switchExpired(d.finance_switch, Date.now())) {
+          const { data: c } = await db.from("approval_requests").update({
+            status: "Cancelled", approval_stage: "cancelled", rejection_reason: "Cancelled automatically: the payment could not be sent within 12 hours. No money left the wallet.",
+            details: { ...d, finance_switch: { ...d.finance_switch, state: "expired", cleared_at: new Date().toISOString() } }, updated_at: new Date().toISOString(),
+          }).eq("id", w.id).eq("status", "Approved").eq("payout_status", "failed").select("id").maybeSingle();
+          if (c) {
+            out.cancelled = Number(out.cancelled) + 1;
+            await sms(w.disbursement_phone, `Dear ${name}, your withdrawal of UGX ${amount.toLocaleString()} was cancelled because it could not be sent within 12 hours. No money was taken from your wallet. Great Agro Coffee.`, name, "payout_confirmation");
+          }
+          continue;
+        }
+        const route = pickPayoutProvider({
+          amount, gosenteEnabled: cfg.gosente.enabled, gosenteBalance: gosenteLeft, gosenteFee: gosenteWithdrawFee(amount), gosenteMax: cfg.gosente.max_amount,
+          yoEnabled: cfg.yo.enabled, yoBalance: yoMoneyFor(w.disbursement_phone, yo.balances, yo.readAtMs, Date.now()), yoMax: cfg.yo.max_amount,
+        });
+        if (!route) continue; // no payout account holds the money yet; wait for funding
+        // A saved balance can be out of date; after four refusals wait for the 12 hours rather than keep trying.
+        if (Number(d.finance_switch?.attempts || 0) >= 4) continue;
+        const res = await fetch(`${url}/functions/v1/disburse-approval-request`, {
+          method: "POST", headers: { Authorization: `Bearer ${key}`, apikey: key, "Content-Type": "application/json" },
+          body: JSON.stringify({ request_id: w.id, provider: route, phone: w.disbursement_phone || "", retry: true }),
+        });
+        const r = await res.json().catch(() => ({}));
+        out.retried = Number(out.retried) + 1;
+        if (r?.ok) { out.paid = Number(out.paid) + 1; if (route === "gosente") gosenteLeft -= amount + gosenteWithdrawFee(amount); }
+        else if (!r?.payout_status) {
+          // Nothing was sent (for example the wallet can no longer cover it): stop retrying and stop the pause; Finance decides.
+          await db.from("approval_requests").update({ details: { ...d, finance_switch: { ...d.finance_switch, state: "stopped", cleared_at: new Date().toISOString(), stop_reason: String(r?.error || "The payment could not be started").slice(0, 200) } }, updated_at: new Date().toISOString() })
+            .eq("id", w.id).eq("payout_status", "failed");
+        }
+        if (route === "yo") break; // Yo's saved balance is only refreshed hourly; one Yo retry per pass
+      }
     }
 
     // 2. Waiting withdrawals: cancel expired, retry the rest oldest first.

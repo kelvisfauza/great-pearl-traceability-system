@@ -1,7 +1,7 @@
 // Admin switches and limits for automatic actions, saved in system_settings.automation_controls.
 // Missing values use the original defaults; a failed read turns money automation OFF so a person decides.
 export interface AutomationControls {
-  mealAuto: boolean; withdrawalAuto: boolean; outlookOoo: boolean; salaryAuto: boolean;
+  mealAuto: boolean; withdrawalAuto: boolean; outlookOoo: boolean; salaryAuto: boolean; financeSwitch: boolean;
   withdrawalLimit: number; workDays: number; maxPerDay: number; sourceDays: number;
   mealLimit: number; mealUsualMultiplier: number; salaryPercent: number;
 }
@@ -14,7 +14,7 @@ const num = (v: unknown, k: keyof typeof AUTOMATION_BOUNDS) => {
 };
 export function parseAutomationControls(v: Record<string, unknown>): AutomationControls {
   return {
-    mealAuto: v.meal_auto !== false, withdrawalAuto: v.withdrawal_auto !== false, outlookOoo: v.outlook_ooo !== false, salaryAuto: v.salary_auto !== false,
+    mealAuto: v.meal_auto !== false, withdrawalAuto: v.withdrawal_auto !== false, outlookOoo: v.outlook_ooo !== false, salaryAuto: v.salary_auto !== false, financeSwitch: v.finance_switch !== false,
     withdrawalLimit: num(v.withdrawal_limit, 'withdrawalLimit'), workDays: num(v.work_days, 'workDays'),
     maxPerDay: Math.floor(num(v.max_per_day, 'maxPerDay')), sourceDays: Math.floor(num(v.source_days, 'sourceDays')),
     mealLimit: num(v.meal_limit, 'mealLimit'), mealUsualMultiplier: num(v.meal_usual_multiplier, 'mealUsualMultiplier'),
@@ -23,6 +23,6 @@ export function parseAutomationControls(v: Record<string, unknown>): AutomationC
 }
 export async function readAutomationControls(db: any): Promise<AutomationControls> {
   const { data, error } = await db.from("system_settings").select("setting_value").eq("setting_key", "automation_controls").maybeSingle();
-  if (error) return { ...parseAutomationControls({}), mealAuto: false, withdrawalAuto: false, outlookOoo: false, salaryAuto: false };
+  if (error) return { ...parseAutomationControls({}), mealAuto: false, withdrawalAuto: false, outlookOoo: false, salaryAuto: false, financeSwitch: false };
   return parseAutomationControls((data?.setting_value || {}) as Record<string, unknown>);
 }
