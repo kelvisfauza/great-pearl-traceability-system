@@ -38,10 +38,11 @@ const PointInTimeBalances = () => {
       const all: { user_id: string; amount: number; created_at: string }[] = [];
       while (true) {
         const { data: rows, error } = await supabase
-          .from("ledger_entries")
+          .from("wallet_statement_entries")
           .select("user_id, amount, created_at")
           .lte("created_at", iso)
           .order("created_at", { ascending: true })
+          .order("id", { ascending: true })
           .range(from, from + pageSize - 1);
         if (error) throw error;
         if (!rows || rows.length === 0) break;

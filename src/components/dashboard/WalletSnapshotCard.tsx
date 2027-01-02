@@ -39,12 +39,13 @@ const WalletSnapshotCard = () => {
       }
       if (!uid) return;
       const { data } = await supabase
-        .from('ledger_entries')
+        .from('wallet_statement_entries')
         .select('id, amount, entry_type, created_at, metadata')
         .eq('user_id', uid)
         .eq('is_hidden', false)
         .in('entry_type', ENTRY_TYPES)
         .order('created_at', { ascending: false })
+        .order('id', { ascending: false })
         .limit(3);
       if (!cancelled) setEntries((data as Entry[]) || []);
     })();
