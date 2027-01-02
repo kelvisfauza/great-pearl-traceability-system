@@ -1,6 +1,6 @@
 // The Contact us chat on the sign-in screens. Nobody is signed in, so every step runs with the server key and a
 // visitor reaches only the one conversation whose private key their device holds. Starting a conversation tells
-// the administrators inside the system only: it sends no text and no email, so it costs nothing to call.
+// the administrators by an in-system notification and one email each; it never sends a text.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { z } from "zod/v4";
 
@@ -60,21 +60,57 @@ async function conversation(db: Loose, chat: ChatRow, token: string | null): Pro
   };
 }
 
-/** Tells every active administrator, inside the system only, that someone is waiting. A failure never stops the chat. */
-async function tellAdministrators(db: Loose, name: string, email: string, source: string) {
+const SITE = "https://greatpearlcoffeesystem.site";
+
+/**
+ * Tells every active administrator that someone is waiting: a notification inside the system and an email each.
+ * No text is sent. The email is keyed on the conversation, so a repeat call cannot send it twice. A failure
+ * never stops the chat.
+ */
+async function tellAdministrators(db: Loose, chatId: string, name: string, email: string, source: string, firstMessage: string) {
   try {
-    const { data } = await db.from("employees").select("auth_user_id").in("role", ["Admin", "Administrator", "Super Admin", "Managing Director"]).eq("status", "Active").or("disabled.is.null,disabled.eq.false").not("auth_user_id", "is", null);
-    const targets = [...new Set(((data ?? []) as { auth_user_id: string }[]).map((row) => row.auth_user_id))];
-    if (!targets.length) return;
-    await db.from("notifications").insert(
-      targets.map((target) => ({
-        title: "New contact chat",
-        message: `${name} (${email}) is asking for help from the ${source === "phone" ? "phone app" : "website"} sign-in screen. Open Contact chats in the admin menu to reply.`,
-        type: "contact_chat",
-        priority: "high",
-        target_user_id: target,
-      })),
+    const { data } = await db.from("employees").select("auth_user_id, email, name").in("role", ["Admin", "Administrator", "Super Admin", "Managing Director"]).eq("status", "Active").or("disabled.is.null,disabled.eq.false");
+    const people = (data ?? []) as { auth_user_id: string | null; email: string | null; name: string | null }[];
+    const where = source === "phone" ? "phone app" : "website";
+    const targets = [...new Set(people.map((row) => row.auth_user_id).filter((id): id is string => Boolean(id)))];
+    const inbox = targets.length
+      ? db.from("notifications").insert(
+          targets.map((target) => ({
+            title: "New contact chat",
+            message: `${name} (${email}) is asking for help from the ${where} sign-in screen. Open Contact chats in the admin menu to reply.`,
+            type: "contact_chat",
+            priority: "high",
+            target_user_id: target,
+          })),
+        )
+      : Promise.resolve(null);
+
+    // The visitor's words go in as plain lines: a "|" would otherwise be laid out as a table.
+    const said = firstMessage.replace(/\|/g, "/").slice(0, 600);
+    const addresses = new Map<string, string>();
+    for (const row of people) {
+      const address = row.email?.trim().toLowerCase();
+      if (address && !addresses.has(address)) addresses.set(address, row.name?.trim() || "Administrator");
+    }
+    const { trustedInvoke } = await import("./edge-internal.server");
+    const mails = [...addresses].map(([address, adminName]) =>
+      trustedInvoke("send-transactional-email", {
+        templateName: "general-notification",
+        recipientEmail: address,
+        idempotencyKey: `contact-chat-${chatId}-${address}`,
+        skipSms: true,
+        templateData: {
+          title: "New Contact us chat",
+          recipientName: adminName,
+          message: [`${name} is asking for help from the ${where} sign-in screen and is waiting for a reply.`, `Name | ${name}`, `Email | ${email}`, "Their message:", said, "Reply from Contact Chats in the admin menu. The first administrator to reply is shown as handling it."].join("\n"),
+          ctaUrl: `${SITE}/admin/contact-chats`,
+          ctaLabel: "Open Contact Chats",
+        },
+      }),
     );
+    const [, ...sent] = await Promise.all([inbox, ...mails]);
+    const missed = sent.filter((mail) => !mail.ok || mail.data?.["ok"] === false).length;
+    if (missed) console.error(`Contact chat: ${missed} of ${sent.length} administrator emails were not sent`);
   } catch (error) {
     console.error("Contact chat: administrators were not told:", (error as Error)?.message);
   }
@@ -104,7 +140,7 @@ export async function startContactChat(input: { name: string; email: string; mes
   if (created.error) throw created.error;
   const first = await db.from("contact_chat_messages").insert({ chat_id: id, sender: "visitor", body: cleanMessage(input.message) });
   if (first.error) throw first.error;
-  await tellAdministrators(db, name, email, source);
+  await tellAdministrators(db, id, name, email, source, cleanMessage(input.message));
   return conversation(db, { id, token_hash: "", status: "open" }, token);
 }
 
