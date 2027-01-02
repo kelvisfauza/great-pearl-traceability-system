@@ -20363,7 +20363,7 @@
     "src/lib/christmasGiftDesk.ts": "sha256:b9eb6ac81e44eb5bc76fff1c42299127645ee0bc1218cf0af8e9a71a0e420485",
     "src/lib/clearanceWorkflowRules.ts": "sha256:41cdc495562f6b3cd1d432dfc6bb397ba6eb64550f93ff67f849e607355cfba3",
     "src/lib/coffeeRejectionRules.ts": "sha256:9ccb481a026c99dbf2adf7091fb6fe765bd602dd6b526c4ccbc083e54969c346",
-    "src/lib/contact-chat.server.ts": "sha256:a73fa031db1fbfd14cb7c44f1a54a519f89298aed360353aa2060d77b79e7a42",
+    "src/lib/contact-chat.server.ts": "sha256:7c78a25e3d5b9db0c406b8d87e85e7438cec0f2df4680edfcb3226e4d011b85e",
     "src/lib/contactChat.ts": "sha256:9bfc102b02fe1ee318617f6f382746440e65a0e9c3c5307f5af04827c708fedc",
     "src/lib/dashboard.server.ts": "sha256:3f3b224454bbfae1582555c6ca32ae97fc27c60134367beba1991073405d9a95",
     "src/lib/dashboardFigures.ts": "sha256:86ff07d08d182496279f096e410d49190a8a9c5b4d4f42adf1a5e051e8c9fa9f",
