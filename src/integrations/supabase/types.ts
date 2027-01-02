@@ -19976,22 +19976,6 @@ export type Database = {
       }
     }
     Views: {
-      wallet_statement_entries: {
-        Row: {
-          id: string
-          user_id: string
-          entry_type: string
-          amount: number
-          reference: string
-          metadata: Json | null
-          created_at: string
-          updated_at: string
-          source_category: string | null
-          is_hidden: boolean
-        }
-        ComputedFields: never
-        Relationships: []
-      }
       chat_conversation_names: {
         Row: {
           avatar_url: string | null
@@ -20359,6 +20343,22 @@ export type Database = {
           rule_key: string | null
           severity: string | null
           title: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      wallet_statement_entries: {
+        Row: {
+          amount: number | null
+          created_at: string | null
+          entry_type: string | null
+          id: string | null
+          is_hidden: boolean | null
+          metadata: Json | null
+          reference: string | null
+          source_category: string | null
+          updated_at: string | null
+          user_id: string | null
         }
         ComputedFields: never
         Relationships: []
