@@ -276,6 +276,18 @@ export function clearChat(input: ClearChatInput): Promise<ClearChatOutput> {
   return api.delete<ClearChatOutput>(`/api/public/chat-info` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface CloseContactChatInput {
+  chatId: string;
+  reason: "inactivity" | "resolved";
+}
+export interface CloseContactChatOutput {
+  ok: boolean;
+  message: string;
+}
+export function closeContactChat(input: CloseContactChatInput): Promise<CloseContactChatOutput> {
+  return api.post<CloseContactChatOutput>(`/api/public/contact-chat-close`, input);
+}
+
 export interface CollectLoanByPhoneInput {
   loanId: string;
   amount: number;
@@ -3379,10 +3391,13 @@ export interface ReadContactChatOutput {
     name: string | null;
     text: string;
     at: string;
+    kind: "message" | "notice" | "__unknown__";
   }[];
+  stage: ("assistant" | "waiting" | "joined" | "__unknown__") | null;
+  ticket: string | null;
 }
 export function readContactChat(input: ReadContactChatInput): Promise<ReadContactChatOutput> {
-  return api.post<ReadContactChatOutput>(`/api/public/contact-chat-messages`, input).then((data) => _knownEnums(data, {"props":{"status":{"anyOf":{"string":{"enum":["open","closed"]}}},"messages":{"items":{"props":{"from":{"enum":["you","team"]}}}}}}) as ReadContactChatOutput);
+  return api.post<ReadContactChatOutput>(`/api/public/contact-chat-messages`, input).then((data) => _knownEnums(data, {"props":{"status":{"anyOf":{"string":{"enum":["open","closed"]}}},"messages":{"items":{"props":{"from":{"enum":["you","team"]},"kind":{"enum":["message","notice"]}}}},"stage":{"anyOf":{"string":{"enum":["assistant","waiting","joined"]}}}}}) as ReadContactChatOutput);
 }
 
 export interface ReceiveLabSampleInput {
@@ -3857,6 +3872,7 @@ export interface SendContactChatMessageInput {
   chatId: string;
   token: string;
   message: string;
+  wantPerson?: boolean;
 }
 export interface SendContactChatMessageOutput {
   ok: boolean;
@@ -3870,10 +3886,13 @@ export interface SendContactChatMessageOutput {
     name: string | null;
     text: string;
     at: string;
+    kind: "message" | "notice" | "__unknown__";
   }[];
+  stage: ("assistant" | "waiting" | "joined" | "__unknown__") | null;
+  ticket: string | null;
 }
 export function sendContactChatMessage(input: SendContactChatMessageInput): Promise<SendContactChatMessageOutput> {
-  return api.put<SendContactChatMessageOutput>(`/api/public/contact-chat`, input).then((data) => _knownEnums(data, {"props":{"status":{"anyOf":{"string":{"enum":["open","closed"]}}},"messages":{"items":{"props":{"from":{"enum":["you","team"]}}}}}}) as SendContactChatMessageOutput);
+  return api.put<SendContactChatMessageOutput>(`/api/public/contact-chat`, input).then((data) => _knownEnums(data, {"props":{"status":{"anyOf":{"string":{"enum":["open","closed"]}}},"messages":{"items":{"props":{"from":{"enum":["you","team"]},"kind":{"enum":["message","notice"]}}}},"stage":{"anyOf":{"string":{"enum":["assistant","waiting","joined"]}}}}}) as SendContactChatMessageOutput);
 }
 
 export interface SendMyMoneyInput {
@@ -4054,10 +4073,13 @@ export interface StartContactChatOutput {
     name: string | null;
     text: string;
     at: string;
+    kind: "message" | "notice" | "__unknown__";
   }[];
+  stage: ("assistant" | "waiting" | "joined" | "__unknown__") | null;
+  ticket: string | null;
 }
 export function startContactChat(input: StartContactChatInput): Promise<StartContactChatOutput> {
-  return api.post<StartContactChatOutput>(`/api/public/contact-chat`, input).then((data) => _knownEnums(data, {"props":{"status":{"anyOf":{"string":{"enum":["open","closed"]}}},"messages":{"items":{"props":{"from":{"enum":["you","team"]}}}}}}) as StartContactChatOutput);
+  return api.post<StartContactChatOutput>(`/api/public/contact-chat`, input).then((data) => _knownEnums(data, {"props":{"status":{"anyOf":{"string":{"enum":["open","closed"]}}},"messages":{"items":{"props":{"from":{"enum":["you","team"]},"kind":{"enum":["message","notice"]}}}},"stage":{"anyOf":{"string":{"enum":["assistant","waiting","joined"]}}}}}) as StartContactChatOutput);
 }
 
 export interface StartGroupCallInput {

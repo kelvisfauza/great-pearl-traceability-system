@@ -18,6 +18,8 @@ type Step = "details" | "questions" | "chat";
 interface Saved { chatId: string; token: string; name: string; email: string }
 
 const STORE_KEY = "contact-chat";
+// The words sent when the visitor presses Talk to a person.
+const PERSON_REQUEST = "I would like to talk to a person.";
 const UNREACHABLE = "We could not reach the system. Check your connection and try again.";
 
 // Contact us from the sign-in screen: name and email, quick answers, then a live chat with the team.
@@ -32,6 +34,8 @@ export default function ContactScreen() {
   const [saved, setSaved] = useState<Saved | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [closed, setClosed] = useState(false);
+  // assistant: the assistant is answering; waiting: the team was asked to join; anything else: a person is in the chat.
+  const [stage, setStage] = useState<string>("assistant");
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -40,6 +44,7 @@ export default function ContactScreen() {
   const show = useCallback((answer: ReadContactChatOutput) => {
     setMessages(answer.messages);
     setClosed(answer.status === "closed");
+    setStage(answer.stage ?? "joined");
   }, []);
 
   // A conversation started earlier on this phone opens again.
@@ -83,8 +88,8 @@ export default function ContactScreen() {
     setStep("questions");
   }
 
-  async function send() {
-    const text = draft.trim();
+  async function send(wantPerson = false) {
+    const text = wantPerson ? PERSON_REQUEST : draft.trim();
     if (busy || !text) return;
     setBusy(true);
     setProblem(null);
@@ -97,11 +102,11 @@ export default function ContactScreen() {
         void AsyncStorage.setItem(STORE_KEY, JSON.stringify(kept));
         show(answer);
       } else {
-        const answer = await sendContactChatMessage({ chatId: saved.chatId, token: saved.token, message: text });
+        const answer = await sendContactChatMessage({ chatId: saved.chatId, token: saved.token, message: text, ...(wantPerson ? { wantPerson: true } : {}) });
         if (answer.chatId) show(answer);
         if (!answer.ok) return setProblem(answer.message ?? UNREACHABLE);
       }
-      setDraft("");
+      if (!wantPerson) setDraft("");
     } catch {
       setProblem(UNREACHABLE);
     } finally {
@@ -114,6 +119,7 @@ export default function ContactScreen() {
     setSaved(null);
     setMessages([]);
     setClosed(false);
+    setStage("assistant");
     setProblem(null);
     setStep("questions");
   }
@@ -165,7 +171,7 @@ export default function ContactScreen() {
         </>
       ) : null}
       {step === "chat" && !messages.length ? (
-        <Text variant="caption">Write your question below. An administrator is told at once and replies here; keep this screen open.</Text>
+        <Text variant="caption">Write your question below. Our assistant answers first; ask for a person at any time and a team member joins here. Keep this screen open.</Text>
       ) : null}
     </View>
   );
@@ -183,18 +189,28 @@ export default function ContactScreen() {
           onContentSizeChange={() => { if (step === "chat") list.current?.scrollToEnd({ animated: true }); }}
           contentContainerStyle={[readable, { padding: space.inset, paddingBottom: space.inset + (step === "chat" ? 0 : insets.bottom) }]}
           ListHeaderComponent={header}
-          renderItem={({ item }) => (
-            <View className={item.from === "you" ? "mb-stack items-end" : "mb-stack items-start"}>
-              <View className={item.from === "you" ? "max-w-[85%] rounded-card bg-primary px-4 py-3" : "max-w-[85%] rounded-card bg-card px-4 py-3"}>
-                {item.from === "team" ? <Text className="mb-inline text-[13px] text-muted-foreground">{item.name ?? "Great Agro Coffee"}</Text> : null}
-                <Text className={item.from === "you" ? "text-[15px] leading-[21px] text-primary-foreground" : "text-[15px] leading-[21px]"}>{item.text}</Text>
+          renderItem={({ item }) =>
+            item.kind === "notice" ? (
+              <View className="mb-stack items-center">
+                <View className="max-w-[90%] rounded-control bg-muted px-4 py-2">
+                  <Text className="text-center text-[13px] leading-[18px] text-muted-foreground">{item.text}</Text>
+                </View>
               </View>
-              <Text className="mt-inline text-[13px] text-muted-foreground">{ugandaTime(item.at)}</Text>
-            </View>
-          )}
+            ) : (
+              <View className={item.from === "you" ? "mb-stack items-end" : "mb-stack items-start"}>
+                <View className={item.from === "you" ? "max-w-[85%] rounded-card bg-primary px-4 py-3" : "max-w-[85%] rounded-card bg-card px-4 py-3"}>
+                  {item.from === "team" ? <Text className="mb-inline text-[13px] text-muted-foreground">{item.name ?? "Great Agro Coffee"}</Text> : null}
+                  <Text className={item.from === "you" ? "text-[15px] leading-[21px] text-primary-foreground" : "text-[15px] leading-[21px]"}>{item.text}</Text>
+                </View>
+                <Text className="mt-inline text-[13px] text-muted-foreground">{ugandaTime(item.at)}</Text>
+              </View>
+            )
+          }
           ListFooterComponent={
-            step === "chat" && messages.length > 0 && !closed && messages[messages.length - 1]?.from === "you" ? (
-              <Text variant="caption" accessibilityLiveRegion="polite">Sent. Waiting for a reply from our team.</Text>
+            step === "chat" && busy && saved && stage === "assistant" ? (
+              <Text variant="caption" accessibilityLiveRegion="polite">The assistant is answering…</Text>
+            ) : step === "chat" && messages.length > 0 && !closed && stage !== "assistant" && messages[messages.length - 1]?.from === "you" ? (
+              <Text variant="caption" accessibilityLiveRegion="polite">{stage === "waiting" ? "Sent. Waiting for a team member to join." : "Sent. Waiting for a reply from our team."}</Text>
             ) : undefined
           }
         />
@@ -203,10 +219,14 @@ export default function ContactScreen() {
             {alert}
             {closed ? (
               <View className="gap-stack">
-                <Text variant="caption">This conversation has been closed.</Text>
-                <Button className="min-h-[48px]" onPress={startOver}>Start a new conversation</Button>
+                <Text variant="caption">This chat has ended. A summary has been emailed to you.</Text>
+                <Button className="min-h-[48px]" onPress={startOver}>Start a new chat</Button>
               </View>
             ) : (
+              <>
+              {saved && stage === "assistant" && messages.length > 0 ? (
+                <Button variant="ghost" className="min-h-[44px]" disabled={busy} onPress={() => void send(true)}>Talk to a person</Button>
+              ) : null}
               <View className="mt-stack flex-row items-end gap-stack">
                 <Input className="flex-1" accessibilityLabel="Your message" value={draft} onChangeText={setDraft} placeholder="Write a message" multiline maxLength={1000} />
                 {busy ? (
@@ -217,6 +237,7 @@ export default function ContactScreen() {
                   <Button className="min-h-[48px] min-w-[72px]" disabled={!draft.trim()} onPress={() => void send()}>Send</Button>
                 )}
               </View>
+              </>
             )}
           </View>
         ) : null}

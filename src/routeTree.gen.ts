@@ -164,6 +164,7 @@ import { Route as ApiPublicChristmasGiftDecisionRouteImport } from './routes/api
 import { Route as ApiPublicChristmasGiftsRouteImport } from './routes/api/public/christmas-gifts'
 import { Route as ApiPublicClearanceConfirmationRouteImport } from './routes/api/public/clearance-confirmation'
 import { Route as ApiPublicContactChatRouteImport } from './routes/api/public/contact-chat'
+import { Route as ApiPublicContactChatCloseRouteImport } from './routes/api/public/contact-chat-close'
 import { Route as ApiPublicContactChatMessagesRouteImport } from './routes/api/public/contact-chat-messages'
 import { Route as ApiPublicDashboardRouteImport } from './routes/api/public/dashboard'
 import { Route as ApiPublicDispatchRouteImport } from './routes/api/public/dispatch'
@@ -1066,6 +1067,12 @@ const ApiPublicContactChatRoute = ApiPublicContactChatRouteImport.update({
   path: '/api/public/contact-chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicContactChatCloseRoute =
+  ApiPublicContactChatCloseRouteImport.update({
+    id: '/api/public/contact-chat-close',
+    path: '/api/public/contact-chat-close',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicContactChatMessagesRoute =
   ApiPublicContactChatMessagesRouteImport.update({
     id: '/api/public/contact-chat-messages',
@@ -1867,6 +1874,7 @@ export interface FileRoutesByFullPath {
   '/api/public/christmas-gifts': typeof ApiPublicChristmasGiftsRoute
   '/api/public/clearance-confirmation': typeof ApiPublicClearanceConfirmationRoute
   '/api/public/contact-chat': typeof ApiPublicContactChatRoute
+  '/api/public/contact-chat-close': typeof ApiPublicContactChatCloseRoute
   '/api/public/contact-chat-messages': typeof ApiPublicContactChatMessagesRoute
   '/api/public/dashboard': typeof ApiPublicDashboardRoute
   '/api/public/dispatch': typeof ApiPublicDispatchRoute
@@ -2146,6 +2154,7 @@ export interface FileRoutesByTo {
   '/api/public/christmas-gifts': typeof ApiPublicChristmasGiftsRoute
   '/api/public/clearance-confirmation': typeof ApiPublicClearanceConfirmationRoute
   '/api/public/contact-chat': typeof ApiPublicContactChatRoute
+  '/api/public/contact-chat-close': typeof ApiPublicContactChatCloseRoute
   '/api/public/contact-chat-messages': typeof ApiPublicContactChatMessagesRoute
   '/api/public/dashboard': typeof ApiPublicDashboardRoute
   '/api/public/dispatch': typeof ApiPublicDispatchRoute
@@ -2426,6 +2435,7 @@ export interface FileRoutesById {
   '/api/public/christmas-gifts': typeof ApiPublicChristmasGiftsRoute
   '/api/public/clearance-confirmation': typeof ApiPublicClearanceConfirmationRoute
   '/api/public/contact-chat': typeof ApiPublicContactChatRoute
+  '/api/public/contact-chat-close': typeof ApiPublicContactChatCloseRoute
   '/api/public/contact-chat-messages': typeof ApiPublicContactChatMessagesRoute
   '/api/public/dashboard': typeof ApiPublicDashboardRoute
   '/api/public/dispatch': typeof ApiPublicDispatchRoute
@@ -2707,6 +2717,7 @@ export interface FileRouteTypes {
     | '/api/public/christmas-gifts'
     | '/api/public/clearance-confirmation'
     | '/api/public/contact-chat'
+    | '/api/public/contact-chat-close'
     | '/api/public/contact-chat-messages'
     | '/api/public/dashboard'
     | '/api/public/dispatch'
@@ -2986,6 +2997,7 @@ export interface FileRouteTypes {
     | '/api/public/christmas-gifts'
     | '/api/public/clearance-confirmation'
     | '/api/public/contact-chat'
+    | '/api/public/contact-chat-close'
     | '/api/public/contact-chat-messages'
     | '/api/public/dashboard'
     | '/api/public/dispatch'
@@ -3265,6 +3277,7 @@ export interface FileRouteTypes {
     | '/api/public/christmas-gifts'
     | '/api/public/clearance-confirmation'
     | '/api/public/contact-chat'
+    | '/api/public/contact-chat-close'
     | '/api/public/contact-chat-messages'
     | '/api/public/dashboard'
     | '/api/public/dispatch'
@@ -3545,6 +3558,7 @@ export interface RootRouteChildren {
   ApiPublicChristmasGiftsRoute: typeof ApiPublicChristmasGiftsRoute
   ApiPublicClearanceConfirmationRoute: typeof ApiPublicClearanceConfirmationRoute
   ApiPublicContactChatRoute: typeof ApiPublicContactChatRoute
+  ApiPublicContactChatCloseRoute: typeof ApiPublicContactChatCloseRoute
   ApiPublicContactChatMessagesRoute: typeof ApiPublicContactChatMessagesRoute
   ApiPublicDashboardRoute: typeof ApiPublicDashboardRoute
   ApiPublicDispatchRoute: typeof ApiPublicDispatchRoute
@@ -4752,6 +4766,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicContactChatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/contact-chat-close': {
+      id: '/api/public/contact-chat-close'
+      path: '/api/public/contact-chat-close'
+      fullPath: '/api/public/contact-chat-close'
+      preLoaderRoute: typeof ApiPublicContactChatCloseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/contact-chat-messages': {
       id: '/api/public/contact-chat-messages'
       path: '/api/public/contact-chat-messages'
@@ -5812,6 +5833,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicChristmasGiftsRoute: ApiPublicChristmasGiftsRoute,
   ApiPublicClearanceConfirmationRoute: ApiPublicClearanceConfirmationRoute,
   ApiPublicContactChatRoute: ApiPublicContactChatRoute,
+  ApiPublicContactChatCloseRoute: ApiPublicContactChatCloseRoute,
   ApiPublicContactChatMessagesRoute: ApiPublicContactChatMessagesRoute,
   ApiPublicDashboardRoute: ApiPublicDashboardRoute,
   ApiPublicDispatchRoute: ApiPublicDispatchRoute,

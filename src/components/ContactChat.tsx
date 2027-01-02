@@ -6,10 +6,11 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { detailsProblem, MESSAGE_MAX, QUICK_QUESTIONS } from "@/lib/contactChat";
+import { detailsProblem, MESSAGE_MAX, PERSON_REQUEST, QUICK_QUESTIONS } from "@/lib/contactChat";
 
-interface Message { id: string; from: "you" | "team"; name: string | null; text: string; at: string }
-interface Answer { ok: boolean; message: string | null; chatId: string | null; token: string | null; status: "open" | "closed" | null; messages: Message[] }
+type Stage = "assistant" | "waiting" | "joined";
+interface Message { id: string; from: "you" | "team"; name: string | null; text: string; at: string; kind?: "message" | "notice" }
+interface Answer { ok: boolean; message: string | null; chatId: string | null; token: string | null; status: "open" | "closed" | null; messages: Message[]; stage?: Stage | null; ticket?: string | null }
 interface Saved { chatId: string; token: string; name: string; email: string }
 type Step = "details" | "questions" | "chat";
 
@@ -31,6 +32,7 @@ export function ContactChat({ open, onOpenChange }: { open: boolean; onOpenChang
   const [saved, setSaved] = useState<Saved | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [closed, setClosed] = useState(false);
+  const [stage, setStage] = useState<Stage>("assistant");
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -39,6 +41,7 @@ export function ContactChat({ open, onOpenChange }: { open: boolean; onOpenChang
   const show = useCallback((answer: Answer) => {
     setMessages(answer.messages);
     setClosed(answer.status === "closed");
+    setStage(answer.stage ?? "joined");
   }, []);
 
   // A conversation started earlier in this browser opens again.
@@ -83,8 +86,8 @@ export function ContactChat({ open, onOpenChange }: { open: boolean; onOpenChang
     if (!wrong) setStep("questions");
   }
 
-  async function send() {
-    const text = draft.trim();
+  async function send(wantPerson = false) {
+    const text = wantPerson ? PERSON_REQUEST : draft.trim();
     if (busy || !text) return;
     setBusy(true);
     setProblem(null);
@@ -97,11 +100,11 @@ export function ContactChat({ open, onOpenChange }: { open: boolean; onOpenChang
         window.localStorage.setItem(STORE_KEY, JSON.stringify(kept));
         show(answer);
       } else {
-        const answer = await call("/api/public/contact-chat", "PUT", { chatId: saved.chatId, token: saved.token, message: text });
+        const answer = await call("/api/public/contact-chat", "PUT", { chatId: saved.chatId, token: saved.token, message: text, ...(wantPerson ? { wantPerson: true } : {}) });
         if (answer.chatId) show(answer);
         if (!answer.ok) return setProblem(answer.message ?? UNREACHABLE);
       }
-      setDraft("");
+      if (!wantPerson) setDraft("");
     } catch {
       setProblem(UNREACHABLE);
     } finally {
@@ -114,6 +117,7 @@ export function ContactChat({ open, onOpenChange }: { open: boolean; onOpenChang
     setSaved(null);
     setMessages([]);
     setClosed(false);
+    setStage("assistant");
     setProblem(null);
     setStep("questions");
   }
@@ -126,7 +130,7 @@ export function ContactChat({ open, onOpenChange }: { open: boolean; onOpenChang
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2"><MessageCircle className="h-5 w-5 text-primary" />Contact us</DialogTitle>
           <DialogDescription>
-            {step === "details" ? "Tell us who you are, then pick a question or chat with our team." : step === "questions" ? "These are the questions we hear most." : "An administrator is told at once and replies here. Keep this window open."}
+            {step === "details" ? "Tell us who you are, then pick a question or chat with our team." : step === "questions" ? "These are the questions we hear most." : "Our assistant answers first. Ask for a person at any time and a team member joins here. Keep this window open."}
           </DialogDescription>
         </DialogHeader>
 
@@ -167,25 +171,34 @@ export function ContactChat({ open, onOpenChange }: { open: boolean; onOpenChang
           <>
             <div className="min-h-[160px] flex-1 space-y-3 overflow-y-auto rounded-md border border-border bg-muted/40 p-3" aria-live="polite">
               {!messages.length && <p className="text-sm text-muted-foreground">Write your question below to start the chat.</p>}
-              {messages.map((m) => (
-                <div key={m.id} className={`flex flex-col ${m.from === "you" ? "items-end" : "items-start"}`}>
-                  <div className={`max-w-[85%] whitespace-pre-wrap break-words rounded-lg px-3 py-2 text-sm ${m.from === "you" ? "bg-primary text-primary-foreground" : "bg-card text-card-foreground border border-border"}`}>
-                    {m.from === "team" && <p className="mb-0.5 text-xs text-muted-foreground">{m.name ?? "Great Agro Coffee"}</p>}
-                    {m.text}
+              {messages.map((m) =>
+                m.kind === "notice" ? (
+                  <p key={m.id} className="mx-auto max-w-[90%] rounded-md bg-muted px-3 py-1.5 text-center text-xs text-muted-foreground">{m.text}</p>
+                ) : (
+                  <div key={m.id} className={`flex flex-col ${m.from === "you" ? "items-end" : "items-start"}`}>
+                    <div className={`max-w-[85%] whitespace-pre-wrap break-words rounded-lg px-3 py-2 text-sm ${m.from === "you" ? "bg-primary text-primary-foreground" : "bg-card text-card-foreground border border-border"}`}>
+                      {m.from === "team" && <p className="mb-0.5 text-xs text-muted-foreground">{m.name ?? "Great Agro Coffee"}</p>}
+                      {m.text}
+                    </div>
+                    <span className="mt-0.5 text-[11px] text-muted-foreground">{new Date(m.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
                   </div>
-                  <span className="mt-0.5 text-[11px] text-muted-foreground">{new Date(m.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
-                </div>
-              ))}
-              {waiting && <p className="text-xs text-muted-foreground">Sent. Waiting for a reply from our team.</p>}
+                ),
+              )}
+              {busy && saved && stage === "assistant" && <p className="text-xs text-muted-foreground">The assistant is answering…</p>}
+              {waiting && !busy && stage !== "assistant" && <p className="text-xs text-muted-foreground">{stage === "waiting" ? "Sent. Waiting for a team member to join." : "Sent. Waiting for a reply from our team."}</p>}
               <div ref={end} />
             </div>
             {problem && <p role="alert" className="text-sm text-destructive">{problem}</p>}
             {closed ? (
               <div className="space-y-2">
-                <p className="text-sm text-muted-foreground">This conversation has been closed.</p>
-                <Button className="w-full" onClick={startOver}>Start a new conversation</Button>
+                <p className="text-sm text-muted-foreground">This chat has ended. A summary has been emailed to you.</p>
+                <Button className="w-full" onClick={startOver}>Start a new chat</Button>
               </div>
             ) : (
+              <>
+              {saved && stage === "assistant" && messages.length > 0 && (
+                <Button variant="outline" size="sm" className="w-full" disabled={busy} onClick={() => void send(true)}>Talk to a person</Button>
+              )}
               <form className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2" onSubmit={(event) => { event.preventDefault(); void send(); }}>
                 <Textarea aria-label="Your message" rows={2} maxLength={MESSAGE_MAX} value={draft} placeholder="Write a message" onChange={(event) => setDraft(event.target.value)}
                   onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void send(); } }} />
@@ -193,6 +206,7 @@ export function ContactChat({ open, onOpenChange }: { open: boolean; onOpenChang
                   {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                 </Button>
               </form>
+              </>
             )}
           </>
         )}

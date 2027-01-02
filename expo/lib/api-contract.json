@@ -991,6 +991,51 @@
       }
     },
     {
+      "name": "closeContactChat",
+      "method": "POST",
+      "path": "/api/public/contact-chat-close",
+      "file": "src/routes/api/public/contact-chat-close.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "chatId": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "inactivity",
+              "resolved"
+            ]
+          }
+        },
+        "required": [
+          "chatId",
+          "reason"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "collectLoanByPhone",
       "method": "POST",
       "path": "/api/public/loan-tracker-collect",
@@ -16098,6 +16143,13 @@
                   "type": "string",
                   "format": "date-time",
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "message",
+                    "notice"
+                  ]
                 }
               },
               "required": [
@@ -16105,10 +16157,36 @@
                 "from",
                 "name",
                 "text",
-                "at"
+                "at",
+                "kind"
               ],
               "additionalProperties": false
             }
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "assistant",
+                  "waiting",
+                  "joined"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ticket": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -16117,7 +16195,9 @@
           "chatId",
           "token",
           "status",
-          "messages"
+          "messages",
+          "stage",
+          "ticket"
         ],
         "additionalProperties": false
       }
@@ -18169,6 +18249,9 @@
           "message": {
             "type": "string",
             "maxLength": 8000
+          },
+          "wantPerson": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -18260,6 +18343,13 @@
                   "type": "string",
                   "format": "date-time",
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "message",
+                    "notice"
+                  ]
                 }
               },
               "required": [
@@ -18267,10 +18357,36 @@
                 "from",
                 "name",
                 "text",
-                "at"
+                "at",
+                "kind"
               ],
               "additionalProperties": false
             }
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "assistant",
+                  "waiting",
+                  "joined"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ticket": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -18279,7 +18395,9 @@
           "chatId",
           "token",
           "status",
-          "messages"
+          "messages",
+          "stage",
+          "ticket"
         ],
         "additionalProperties": false
       }
@@ -19058,6 +19176,13 @@
                   "type": "string",
                   "format": "date-time",
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "message",
+                    "notice"
+                  ]
                 }
               },
               "required": [
@@ -19065,10 +19190,36 @@
                 "from",
                 "name",
                 "text",
-                "at"
+                "at",
+                "kind"
               ],
               "additionalProperties": false
             }
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "assistant",
+                  "waiting",
+                  "joined"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ticket": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -19077,7 +19228,9 @@
           "chatId",
           "token",
           "status",
-          "messages"
+          "messages",
+          "stage",
+          "ticket"
         ],
         "additionalProperties": false
       }
@@ -20321,7 +20474,7 @@
     "src/lib/api-schemas/assistant.ts": "sha256:0631645326767eb1f3be521d099d266d883c84a609476cf931db289710f66d13",
     "src/lib/api-schemas/chat.ts": "sha256:4b9721fb3443a1077416f0ce0fedba573f423ea430c89a5803078cc95cdb291c",
     "src/lib/api-schemas/christmas-gifts.ts": "sha256:ea5a2b57676523153ec7e49417554ea55f7d1cc4aefaac66af1b857b84a3d950",
-    "src/lib/api-schemas/contact-chat.ts": "sha256:44649d6a07a5f9dfd0d5a56d35fc12e0e69c1155cfe94a9e0c4a62af5d5fe649",
+    "src/lib/api-schemas/contact-chat.ts": "sha256:50239c2d2e22569a3d615521b8119d9d6a1aace0ab37cce7a1876006a7ab33ef",
     "src/lib/api-schemas/dashboard.ts": "sha256:8e96f60b732304786a43a58efab125f37d3c7c900acfd9d101b1c427e212d633",
     "src/lib/api-schemas/dispatch.ts": "sha256:0a9df3bb04f7f13b1cac7243f2f696885e9cff173bac46899f1c73bb46901c32",
     "src/lib/api-schemas/eudr.ts": "sha256:5a0fbb665cf210316328df13b751e3c40b904b13f037b2f29d0e1a6525a71e34",
@@ -20370,8 +20523,9 @@
     "src/lib/christmasGiftDesk.ts": "sha256:b9eb6ac81e44eb5bc76fff1c42299127645ee0bc1218cf0af8e9a71a0e420485",
     "src/lib/clearanceWorkflowRules.ts": "sha256:41cdc495562f6b3cd1d432dfc6bb397ba6eb64550f93ff67f849e607355cfba3",
     "src/lib/coffeeRejectionRules.ts": "sha256:9ccb481a026c99dbf2adf7091fb6fe765bd602dd6b526c4ccbc083e54969c346",
-    "src/lib/contact-chat.server.ts": "sha256:7c78a25e3d5b9db0c406b8d87e85e7438cec0f2df4680edfcb3226e4d011b85e",
-    "src/lib/contactChat.ts": "sha256:9bfc102b02fe1ee318617f6f382746440e65a0e9c3c5307f5af04827c708fedc",
+    "src/lib/contact-chat-assistant.server.ts": "sha256:3bb073c7acac689560a8e97e6b1b739360e22386b7efa742e14c20c914e2e11f",
+    "src/lib/contact-chat.server.ts": "sha256:e827eb13b56d44fd39efde4e3482b9990054c7b69ad33634e37c2ad3ce4dce6d",
+    "src/lib/contactChat.ts": "sha256:97616d8355a01b764b0d7f905a34519a173242fa7b17c1ead78ab4cc9d9aa8b9",
     "src/lib/dashboard.server.ts": "sha256:3f3b224454bbfae1582555c6ca32ae97fc27c60134367beba1991073405d9a95",
     "src/lib/dashboardFigures.ts": "sha256:86ff07d08d182496279f096e410d49190a8a9c5b4d4f42adf1a5e051e8c9fa9f",
     "src/lib/deliveryQuality.ts": "sha256:b51d75e3bb623069124e2ec7ad6a7d2ff1e5c0c87d140403e1999968d241d69a",
@@ -20520,8 +20674,9 @@
     "src/routes/api/public/christmas-gift-decision.ts": "sha256:66c70571e2fddad4ef6f60164696d1806fbe95e76c8979f536c4edd1770ba8a5",
     "src/routes/api/public/christmas-gifts.ts": "sha256:630c71c4d5b51671277fb6229e6d66804dcb7039c59801545a7dd07dfbe74a05",
     "src/routes/api/public/clearance-confirmation.ts": "sha256:50f42db67a499894efde76679a860ef9c8e6cfcd55f9a3c6c73b09e2fe5cc079",
+    "src/routes/api/public/contact-chat-close.ts": "sha256:029e88dfeed06579625c59efd8da066deb3e12891d0aca55d39589d15c146843",
     "src/routes/api/public/contact-chat-messages.ts": "sha256:ccedf7c0d399d35410ea556d65b0713e0d555ad42215593c9001c646280afd9b",
-    "src/routes/api/public/contact-chat.ts": "sha256:d6eab832ddd96857048f91f22668d46322cbb02ce171b3c317d6cd46c79658ed",
+    "src/routes/api/public/contact-chat.ts": "sha256:ebbc0f3d52b134ec5406af434d1a27a702e849ba1cc8a12096b1f1d1d72f40d8",
     "src/routes/api/public/dashboard.ts": "sha256:c39bce58619f170835daaaaab8ab997e44c8758c703a1f33838f19602ef1ce3e",
     "src/routes/api/public/dispatch-record.ts": "sha256:53e516f815f5af6e3c542307615a8a7b9b76e6a3ced48aff74c02eec7d021f79",
     "src/routes/api/public/dispatch-report.ts": "sha256:f5565079ae9046014e7c6162f60bf6d78d336aa84c597fb11266985579781805",

@@ -2369,6 +2369,7 @@ export type Database = {
           body: string
           chat_id: string
           created_at: string
+          event: string | null
           id: string
           sender: string
         }
@@ -2379,6 +2380,7 @@ export type Database = {
           body: string
           chat_id: string
           created_at?: string
+          event?: string | null
           id?: string
           sender: string
         }
@@ -2388,6 +2390,7 @@ export type Database = {
           body?: string
           chat_id?: string
           created_at?: string
+          event?: string | null
           id?: string
           sender?: string
         }
@@ -2403,7 +2406,9 @@ export type Database = {
       }
       contact_chats: {
         Row: {
+          close_reason: string | null
           closed_at: string | null
+          closed_by: string | null
           created_at: string
           handled_by: string | null
           id: string
@@ -2411,7 +2416,9 @@ export type Database = {
           last_message_at: string
           last_sender: string
           source: string
+          stage: string
           status: string
+          summary: string | null
           token_hash: string
           updated_at: string
           visitor_email: string
@@ -2419,7 +2426,9 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          close_reason?: string | null
           closed_at?: string | null
+          closed_by?: string | null
           created_at?: string
           handled_by?: string | null
           id?: string
@@ -2427,14 +2436,18 @@ export type Database = {
           last_message_at?: string
           last_sender?: string
           source?: string
+          stage?: string
           status?: string
+          summary?: string | null
           token_hash: string
           updated_at?: string
           visitor_email: string
           visitor_name: string
         }
         Update: {
+          close_reason?: string | null
           closed_at?: string | null
+          closed_by?: string | null
           created_at?: string
           handled_by?: string | null
           id?: string
@@ -2442,7 +2455,9 @@ export type Database = {
           last_message_at?: string
           last_sender?: string
           source?: string
+          stage?: string
           status?: string
+          summary?: string | null
           token_hash?: string
           updated_at?: string
           visitor_email?: string
@@ -21138,6 +21153,15 @@ export type Database = {
         }
         Returns: Json
       }
+      contact_chat_admin_name: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      contact_chat_close: {
+        Args: { p_chat_id: string; p_reason: string }
+        Returns: Json
+      }
+      contact_chat_join: { Args: { p_chat_id: string }; Returns: Json }
       create_lunch_allowance_batch: {
         Args: {
           p_amount: number

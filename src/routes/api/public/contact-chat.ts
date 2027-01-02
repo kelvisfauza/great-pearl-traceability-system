@@ -7,8 +7,9 @@ import { QUICK_QUESTIONS } from "@/lib/contactChat";
 
 // Contact us from the sign-in screens of the website and the phone app. Nobody is signed in: the answers hold
 // only the visitor's own conversation, reached with the private key their device was given when it started, and
-// a new conversation is capped per network address and per email. Administrators are told inside the system
-// only; no text or email is sent, and the visitor never chooses who receives anything.
+// a new conversation is capped per network address and per email. The assistant answers first from the saved
+// answers; administrators are told (notification and email, never a text) when a person is needed, and the
+// visitor never chooses who receives anything.
 export const Route = createFileRoute("/api/public/contact-chat")({
   server: {
     handlers: apiHandlers(
