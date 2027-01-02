@@ -127,7 +127,10 @@ export const AccountButton = ({ showIdentity = true }: { showIdentity?: boolean 
         .order('id', { ascending: true })
         .range(offset, offset + 999);
       if (error) { console.error('Error loading statement breakdown:', error); return; }
-      allEntries.push(...(data || []));
+      // The statement view's columns are typed as optional; every real line carries all of them.
+      for (const row of data || []) {
+        if (row.amount !== null && row.entry_type && row.created_at) allEntries.push({ amount: row.amount, entry_type: row.entry_type, created_at: row.created_at, metadata: row.metadata });
+      }
       if ((data || []).length < 1000) break;
     }
     const entries = allEntries.filter(entry => !isDirectAllowance(entry)).map(entry => ({

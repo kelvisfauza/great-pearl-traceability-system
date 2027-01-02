@@ -85,11 +85,18 @@ export async function readWallet(supabase: Client, userId: string, email: string
     pendingWithdrawals: Number(row?.pending_withdrawals) || 0,
     available: Number(row?.available_balance) || 0,
     feeCharged,
-    transactions: (entries ?? []).map((entry) => ({
-      id: entry.id,
-      title: transactionTitle(entry),
-      amount: Number(entry.amount) || 0,
-      createdAt: isoTimestamp(entry.created_at),
-    })),
+    // The statement view's columns are typed as optional; every real line carries all of them.
+    transactions: (entries ?? []).flatMap((entry) =>
+      entry.id && entry.entry_type && entry.created_at
+        ? [
+            {
+              id: entry.id,
+              title: transactionTitle({ ...entry, entry_type: entry.entry_type, amount: entry.amount ?? 0 }),
+              amount: Number(entry.amount) || 0,
+              createdAt: isoTimestamp(entry.created_at),
+            },
+          ]
+        : [],
+    ),
   };
 }

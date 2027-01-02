@@ -417,3 +417,4 @@
 - [ ] "Borrowed money invested?" alert only when something is still owed.
 - [ ] Confirm own withdrawal with fingerprint/face; code only when the phone cannot.
 - [ ] Clear one or all notifications on the phone.
+- [ ] Publish main commit df234085 (PR #3 wallet statement history): resolve the phone compatibility stop (409 app_versions_break) without bypassing it.
