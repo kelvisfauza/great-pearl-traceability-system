@@ -57,6 +57,11 @@ serve(async (req) => {
       message: z.string().trim().min(1).max(900),
       testPhone: z.string().max(32).nullable().optional(),
       extraPhones: z.array(z.string().max(32)).max(20).default([]),
+      // A staff notice to a chosen list: named people, whole departments, or both. Empty means all staff.
+      staffEmails: z.array(z.string().trim().toLowerCase().max(160)).max(400).default([]),
+      departments: z.array(z.string().trim().max(80)).max(40).default([]),
+      // One text per person, to the main number only.
+      primaryOnly: z.boolean().default(false),
     }).strict().safeParse(await req.json());
     if (!parsed.success) return json({ ok: false, error: 'Choose a saved audience and a message of up to 900 characters.' }, 400);
     const body = parsed.data;
@@ -76,21 +81,29 @@ serve(async (req) => {
     const wantSuppliers = audience === 'suppliers' || audience === 'both';
 
     const phones = new Set<string>();
+    // Whose number each one is, so a notice written with {name} greets each person by name.
+    const names = new Map<string, string>();
+    const chosenStaff = new Set(body.staffEmails);
+    const chosenDepartments = new Set(body.departments.map((d) => d.toLowerCase()));
+    const narrowed = chosenStaff.size > 0 || chosenDepartments.size > 0;
+    if (narrowed && audience !== 'employees') return json({ ok: false, error: 'A chosen list can only be staff.' });
     const emails = new Map<string, string>(); // email -> name
 
     if (testPhone) {
       phones.add(testPhone);
+      names.set(testPhone, sender.name || 'Team member');
     } else {
       if (wantEmployees) {
         const { data: employees } = await admin
           .from('employees')
-          .select('name, email, phone, alt_phone, role')
+          .select('name, email, phone, alt_phone, role, department')
           .eq('status', 'Active')
           .not('disabled', 'is', true);
         for (const e of employees || []) {
-          for (const p of [e.phone, (e as any).alt_phone]) {
+          if (narrowed && !chosenStaff.has(String(e.email || '').toLowerCase()) && !chosenDepartments.has(String((e as any).department || '').toLowerCase())) continue;
+          for (const p of body.primaryOnly ? [e.phone] : [e.phone, (e as any).alt_phone]) {
             const n = normalizePhone(p);
-            if (n) phones.add(n);
+            if (n) { phones.add(n); if (e.name) names.set(n, e.name); }
           }
           if (e.email) emails.set(e.email.toLowerCase(), e.name || 'Team member');
         }
@@ -161,7 +174,7 @@ serve(async (req) => {
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${serviceKey}` },
           body: JSON.stringify({
             phone: phoneList[i],
-            message,
+            message: message.replaceAll('{name}', names.get(phoneList[i]) || 'colleague'),
             messageType: 'company_broadcast',
             userName: 'Recipient',
             triggeredBy: sender.email,
@@ -188,7 +201,7 @@ serve(async (req) => {
             recipientEmail: addr,
             idempotencyKey: `broadcast-${logId}-${addr}`,
             templateData: {
-              title: subject, subject, message, recipientName: name,
+              title: subject, subject, message: message.replaceAll('{name}', name || 'colleague'), recipientName: name,
               ...(audience === 'employees' && subject === 'Happy International Coffee Day — September reports'
                 ? { imageUrl: 'https://greatpearlcoffeesystem.site/__l5e/assets-v1/af5671ac-d575-4efd-9b16-d46b2379c1ce/international-coffee-day-2026.jpg' }
                 : {}),

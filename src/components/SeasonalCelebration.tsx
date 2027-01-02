@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useSeasonalGreeting } from "@/hooks/useSeasonalGreeting";
 
-// Shown once per sign-in, until the end of January.
-const SEASON_END = new Date("2027-02-01T00:00:00+03:00").getTime();
-const SHOWN_KEY = "new-year-2027-shown";
+// The celebration set in Settings (seasonal greeting), shown once per sign-in while the greeting's days run.
+const SHOWN_KEY = "season-celebration-shown";
 const COLORS = ["#c9a84c", "#f5f0e0", "#34d399", "#fde68a", "#6ee7b7", "#fca5a5"];
 
 type Spark = { x: number; y: number; vx: number; vy: number; life: number; color: string };
 
-const NewYearFireworks = () => {
+const SeasonalCelebration = () => {
   const { user, employee, loading } = useAuth();
+  const { active } = useSeasonalGreeting();
+  const show = active?.celebrate ? active : null;
+  const snow = show?.look === "christmas";
   const [open, setOpen] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -20,11 +23,12 @@ const NewYearFireworks = () => {
       setOpen(false);
       return;
     }
-    if (Date.now() >= SEASON_END) return;
-    if (sessionStorage.getItem(SHOWN_KEY) === user.id) return;
-    sessionStorage.setItem(SHOWN_KEY, user.id);
+    if (!show) return;
+    const mark = `${user.id}:${show.starts}:${show.headline}`;
+    if (sessionStorage.getItem(SHOWN_KEY) === mark) return;
+    sessionStorage.setItem(SHOWN_KEY, mark);
     setOpen(true);
-  }, [user, loading]);
+  }, [user, loading, show?.starts, show?.headline]);
 
   useEffect(() => {
     if (!open) return;
@@ -43,6 +47,12 @@ const NewYearFireworks = () => {
 
     let sparks: Spark[] = [];
     const burst = () => {
+      if (snow) {
+        for (let i = 0; i < 14; i++) {
+          sparks.push({ x: Math.random() * canvas.width, y: -10, vx: (Math.random() - 0.5) * 0.8, vy: 1 + Math.random() * 1.6, life: 1, color: "#f5f0e0" });
+        }
+        return;
+      }
       const x = canvas.width * (0.15 + Math.random() * 0.7);
       const y = canvas.height * (0.12 + Math.random() * 0.45);
       const color = COLORS[Math.floor(Math.random() * COLORS.length)] ?? "#c9a84c";
@@ -63,10 +73,14 @@ const NewYearFireworks = () => {
       for (const s of sparks) {
         s.x += s.vx;
         s.y += s.vy;
-        s.vy += 0.045;
-        s.vx *= 0.985;
-        s.vy *= 0.985;
-        s.life -= 0.012;
+        if (snow) {
+          s.life -= 0.0035;
+        } else {
+          s.vy += 0.045;
+          s.vx *= 0.985;
+          s.vy *= 0.985;
+          s.life -= 0.012;
+        }
         ctx.globalAlpha = Math.max(s.life, 0);
         ctx.fillStyle = s.color;
         ctx.beginPath();
@@ -84,16 +98,16 @@ const NewYearFireworks = () => {
       window.cancelAnimationFrame(frame);
       window.removeEventListener("resize", resize);
     };
-  }, [open]);
+  }, [open, snow]);
 
-  if (!open) return null;
+  if (!open || !show) return null;
   const firstName = employee?.name?.split(" ")[0];
 
   return (
     <div
       role="dialog"
-      aria-label="Happy New Year"
-      data-testid="new-year-fireworks"
+      aria-label={show.headline}
+      data-testid="season-celebration"
       onClick={() => setOpen(false)}
       className="fixed inset-0 z-[200] flex cursor-pointer items-center justify-center px-6 text-center"
       style={{ background: "rgba(2, 30, 23, 0.88)" }}
@@ -101,17 +115,19 @@ const NewYearFireworks = () => {
       <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" />
       <div className="relative">
         <p className="mb-4 text-xs uppercase tracking-[0.4em]" style={{ color: "#c9a84c" }}>
-          ✦ 2027 ✦
+          ✦ Great Agro Coffee ✦
         </p>
         <h2
           className="text-5xl leading-tight sm:text-7xl"
           style={{ fontFamily: "'DM Serif Display', Georgia, serif", color: "#f5f0e0" }}
         >
-          Happy New Year{firstName ? `, ${firstName}` : ""}!
+          {show.headline}{firstName ? `, ${firstName}` : ""}!
         </h2>
-        <p className="mt-5 text-base sm:text-lg" style={{ color: "rgba(245,240,224,0.8)" }}>
-          Wishing you a prosperous 2027 from all of us at Great Agro Coffee.
-        </p>
+        {show.message ? (
+          <p className="mt-5 text-base sm:text-lg" style={{ color: "rgba(245,240,224,0.8)" }}>
+            {show.message}
+          </p>
+        ) : null}
         <p className="mt-8 text-xs" style={{ color: "rgba(245,240,224,0.55)" }}>
           Tap anywhere to continue
         </p>
@@ -120,4 +136,4 @@ const NewYearFireworks = () => {
   );
 };
 
-export default NewYearFireworks;
+export default SeasonalCelebration;

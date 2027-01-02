@@ -32,6 +32,8 @@ export const DisbursePaymentModal: React.FC<Props> = ({ target, onClose, onDone,
   const { toast } = useToast();
   const [provider, setProvider] = useState<'yo' | 'gosente' | 'cash'>('gosente');
   const [phone, setPhone] = useState('');
+  // Cash is sometimes drawn from the bank and sometimes separate office cash, so it is asked each time.
+  const [cashSource, setCashSource] = useState<'bank' | 'office' | ''>('');
   const [sending, setSending] = useState(false);
   const [receipt, setReceipt] = useState<ReleaseReceiptData | null>(null);
 
@@ -39,6 +41,7 @@ export const DisbursePaymentModal: React.FC<Props> = ({ target, onClose, onDone,
     if (target) {
       setPhone(target.phone || '');
       setProvider(Number(target.amount) >= 65000 ? 'yo' : 'gosente');
+      setCashSource('');
     }
   }, [target]);
 
@@ -46,6 +49,10 @@ export const DisbursePaymentModal: React.FC<Props> = ({ target, onClose, onDone,
     if (!target) return;
     if (provider !== 'cash' && !phone.trim()) {
       toast({ title: 'Phone required', description: 'Enter the recipient mobile money number.', variant: 'destructive' });
+      return;
+    }
+    if (provider === 'cash' && !cashSource) {
+      toast({ title: 'Where is the cash coming from?', description: 'Choose bank money or office cash before paying.', variant: 'destructive' });
       return;
     }
     setSending(true);
@@ -62,7 +69,7 @@ export const DisbursePaymentModal: React.FC<Props> = ({ target, onClose, onDone,
       const { data: sessionRes } = await supabase.auth.getSession();
       const actorEmail = sessionRes?.session?.user?.email || localStorage.getItem('userEmail') || '';
       const { data, error } = await supabase.functions.invoke('disburse-approval-request', {
-        body: { request_id: target.requestId, provider, phone: phone.trim(), actor_email: actorEmail },
+        body: { request_id: target.requestId, provider, phone: phone.trim(), actor_email: actorEmail, ...(provider === 'cash' && cashSource ? { cash_source: cashSource } : {}) },
       });
       if (error || !data?.ok) {
         const uncertain = data?.payout_status === 'uncertain';
@@ -76,7 +83,7 @@ export const DisbursePaymentModal: React.FC<Props> = ({ target, onClose, onDone,
       } else {
         toast({
           title: provider === 'cash' ? 'Marked as Cash' : 'Money Released',
-          description: `UGX ${Number(target.amount).toLocaleString()} — ${provider === 'cash' ? 'cash prepared' : 'sent'}. Recipient notified by SMS. Ref: ${data.payout_ref}`,
+          description: `UGX ${Number(target.amount).toLocaleString()} — ${provider === 'cash' ? 'cash prepared' : 'sent'}. Recipient notified by SMS. Ref: ${data.payout_ref}${data.cash_note ? `. ${data.cash_note}` : ''}`,
         });
         const { data: ar } = await supabase.from('approval_requests').select('admin_approved_1_by,admin_approved_1_at,admin_approved_2_by,admin_approved_2_at,admin_final_approval_by,admin_final_approval_at').eq('id', target.requestId).maybeSingle();
         const a: any = ar || {};
@@ -147,6 +154,28 @@ export const DisbursePaymentModal: React.FC<Props> = ({ target, onClose, onDone,
                 </div>
               </RadioGroup>
             </div>
+
+            {provider === 'cash' && (
+              <div className="space-y-3">
+                <Label className="text-base font-semibold">Where is the cash coming from?</Label>
+                <RadioGroup value={cashSource} onValueChange={(v: 'bank' | 'office') => setCashSource(v)}>
+                  <div className="flex items-center space-x-3 p-3 border rounded-lg">
+                    <RadioGroupItem value="bank" id="cs-bank" />
+                    <Label htmlFor="cs-bank" className="cursor-pointer flex-1">
+                      Bank money
+                      <span className="block text-xs font-normal text-muted-foreground">Withdrawn from the company bank account. Cash at Bank is reduced.</span>
+                    </Label>
+                  </div>
+                  <div className="flex items-center space-x-3 p-3 border rounded-lg">
+                    <RadioGroupItem value="office" id="cs-office" />
+                    <Label htmlFor="cs-office" className="cursor-pointer flex-1">
+                      Office cash
+                      <span className="block text-xs font-normal text-muted-foreground">Cash already kept at the office. No account balance changes.</span>
+                    </Label>
+                  </div>
+                </RadioGroup>
+              </div>
+            )}
 
             {provider !== 'cash' && (
               <div className="space-y-2">

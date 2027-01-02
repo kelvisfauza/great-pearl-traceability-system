@@ -423,9 +423,9 @@
 
 # Operations tools and finance switch (Fauza, 2 Jan 2027)
 - [x] (built 2 Jan 2027, not yet used by a signed-in Super Admin) Treasury: "What makes up the difference" list with cash-payout source (bank money / office cash) and undo for a funding entry that was not new money; clearer Fund account question.
-- [ ] Cash payouts: ask where the cash came from at the moment Finance pays in cash (today it is recorded afterwards from the difference list).
-- [ ] Settings: seasonal sign-in greeting and after-sign-in celebration with start and end dates.
-- [ ] Settings: send a standard staff notice (for example "airtime sent") to a chosen list.
+- [x] (2 Jan 2027; rules tested, no real cash payout made) Cash payouts: the website release window and the phone approval screen ask bank money or office cash when Finance pays in cash; bank money reduces Cash at Bank at once for a wallet withdrawal. Other cash releases (provider requests, wallet operations, admin cash withdrawals) and phones on the old app build still go to the Treasury difference list.
+- [x] (2 Jan 2027; sign-in page checked in a browser, Settings control not opened with a real sign-in) Settings > Seasonal greeting: occasion, words, first and last day, celebration on or off. Website only; the phone sign-in screen has no greeting.
+- [x] (2 Jan 2027; wording rules tested, no notice sent and not opened with a real sign-in) Settings > Staff notices: six standard notices with blanks, own saved notices, all staff / departments / chosen people, one text each with the person's name, test to own phone.
 - [x] (built and live 2 Jan 2027; rules tested, never yet seen with a real refused payout) Finance switch: a payout refused by GosentePay or Yo blocks all new withdrawal requests (staff see "try later") until it is paid; system retries only provider-confirmed refusals, waits for funding, 12-hour cancel stays; unclear answers are never resent.
 - [x] (built and live 2 Jan 2027; no real Yo-routed withdrawal yet) Instant withdrawals routed by balances: GosentePay short -> Yo; system picks an administrator and texts them to approve on Yo Payments.
 - [x] (2 Jan 2027; website tracker is new under the wallet buttons, phone needs no new build) Tracker on website and phone shows "sent to <name> for approval on Yo Payments".

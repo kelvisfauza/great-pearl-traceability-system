@@ -6,6 +6,7 @@ import { gosenteWithdraw, isGosenteSuccess, interpretGosenteTxStatus, normalizeP
 import { requireInternalOrAdmin } from "../_shared/internal-auth.ts";
 import { readAutomationControls } from "../_shared/automation-controls.ts";
 import { isCompanySideRefusal, pickYoApprover, switchWait, SWITCH_WAIT_HOURS, type Approver } from "../_shared/finance-switch.ts";
+import { cashSourceOf, cashSourceProblem, cashSourceWords } from "../_shared/cash-source.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -66,6 +67,10 @@ serve(async (req) => {
     if (!requestId || !["yo", "gosente", "cash", "bank"].includes(provider)) {
       return respond(false, { error: "request_id and a valid provider (yo | gosente | cash | bank) are required" });
     }
+    // Where the cash for a cash payment came from. Older screens send nothing; it is then recorded in Treasury later.
+    const cashProblem = cashSourceProblem(provider, body?.cash_source);
+    if (cashProblem) return respond(false, { error: cashProblem });
+    const cashSource = cashSourceOf(provider, body?.cash_source);
 
     const { data: reqRow } = await svc
       .from("approval_requests").select("*").eq("id", requestId).maybeSingle();
@@ -307,9 +312,10 @@ serve(async (req) => {
       ...(nextSwitch ? { finance_switch: nextSwitch } : {}),
       // A new attempt replaces any earlier Yo approval note.
       yo_approval: yoApproval,
+      ...(cashSource && success ? { cash_source: cashSource, cash_source_by: actorEmail } : {}),
     };
     const { data: finalRows, error: finalWriteError } = await svc.from("approval_requests").update({
-      ...(isWalletWithdrawal || yoApproval ? { details: nextDetails } : {}),
+      ...(isWalletWithdrawal || yoApproval || (cashSource && success) ? { details: nextDetails } : {}),
       payout_status: finalStatus,
       payout_ref: success ? finalRef : uncertain || restorationPending ? payoutRef : null,
       payout_error: success ? null : errorMessage,
@@ -322,6 +328,32 @@ serve(async (req) => {
         return respond(true, { payout_status: current.payout_status, payout_ref: current.payout_ref, phone, service_fee: serviceFee, total_deducted: isWalletWithdrawal ? amount + serviceFee : 0 });
       }
       return respond(false, { error: current?.payout_error || "The payout was reconciled before release completed; do not retry it.", payout_status: current?.payout_status || "uncertain" });
+    }
+
+    // Cash handed over: record where the cash came from. Bank money reduces Cash at Bank now; office cash changes
+    // no balance. Only a wallet [REDACTED]al has a cash entry in Treasury; other requests keep the answer on the request.
+    let cashNote: string | null = null;
+    if (cashSource && success) {
+      try {
+        if (isWalletWithdrawal) {
+          const { data: recorded, error: recordError } = await svc.rpc("treasury_cash_source_at_payout", { p_reference: walletRef, p_source: cashSource, p_by: actorEmail });
+          if (recordError || !(recorded as any)?.ok) {
+            cashNote = "The cash source could not be recorded. Record it in Treasury, under What makes up the difference.";
+            console.error("[disburse-approval-request] cash source not recorded:", recordError?.message || (recorded as any)?.error);
+          } else {
+            cashNote = cashSource === "bank" ? "Cash at Bank was reduced by this payout." : "Recorded as office cash; no balance changed.";
+          }
+        } else {
+          await svc.from("audit_logs").insert({
+            action: "confirm_cash_payment_channel", table_name: "approval_requests", record_id: requestId, performed_by: actorEmail, department: "Finance",
+            reason: `Cash payment came from ${cashSourceWords(cashSource)}`, record_data: { amount, reference: finalRef, cash_source: cashSource },
+          } as any);
+          cashNote = `Recorded as paid from ${cashSourceWords(cashSource)}.`;
+        }
+      } catch (e) {
+        cashNote = "The cash source could not be recorded. Record it in Treasury, under What makes up the difference.";
+        console.error("[disburse-approval-request] cash source failed:", e);
+      }
     }
 
     // Notify the recipient by SMS, distinguishing principal from the charge.
@@ -379,7 +411,7 @@ serve(async (req) => {
     }
 
     if (!success) return respond(false, { error: errorMessage, payout_status: finalStatus, payout_ref: uncertain || restorationPending ? payoutRef : null, wallet_restoration_pending: restorationPending, finance_switch_waiting: waitingNow });
-    return respond(true, { payout_status: finalStatus, payout_ref: finalRef, phone, service_fee: serviceFee, total_deducted: isWalletWithdrawal ? amount + serviceFee : 0, yo_approval: yoApproval });
+    return respond(true, { payout_status: finalStatus, payout_ref: finalRef, phone, service_fee: serviceFee, total_deducted: isWalletWithdrawal ? amount + serviceFee : 0, yo_approval: yoApproval, cash_note: cashNote });
   } catch (e: any) {
     console.error("[disburse-approval-request] error:", e);
     return respond(false, { error: e?.message || String(e) });

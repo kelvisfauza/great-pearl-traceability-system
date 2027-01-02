@@ -60,6 +60,8 @@ export const DecideApprovalInput = z.object({
   // For a decision that releases a payment.
   provider: z.enum(["gosente", "yo", "cash"]).optional(),
   documentRef: z.string().trim().max(60).optional(),
+  // For a cash payment: whether the cash was drawn from the bank or is separate office cash.
+  cashSource: z.enum(["bank", "office"]).optional(),
   // A mobile money number Finance typed in place of the saved one; the change is recorded with their name.
   phone: z.string().trim().max(20).optional(),
   // For a loan approval: the amount the approver was shown going to the wallet.

@@ -281,6 +281,7 @@ interface Decision {
   version?: string | null | undefined;
   provider?: PayProvider | undefined;
   documentRef?: string | undefined;
+  cashSource?: "bank" | "office" | undefined;
   phone?: string | undefined;
   shownAmount?: number | undefined;
 }
@@ -335,7 +336,7 @@ export async function decidePendingApproval(supabase: Client, who: Approver, inp
     if (input.phone?.trim()) pay.phone = input.phone.trim();
     const problem = payProblem({ provider: input.provider, type: row.type, phone: pay.phone, documentRef: input.documentRef, approving: false });
     if (problem || !input.provider) return refused(problem ?? "Choose how to pay this request.");
-    return { ok: true, message: payOutcomeLine(await releasePayment(supabase, who, row.id, input.provider, pay.phone), input.provider, false) };
+    return { ok: true, message: payOutcomeLine(await releasePayment(supabase, who, row.id, input.provider, pay.phone, input.cashSource), input.provider, false) };
   }
 
   if (row && isLeaveRequest(row.type)) return decideLeave(supabase, who, row, input.decision, reason);
@@ -487,7 +488,7 @@ export async function decidePendingApproval(supabase: Client, who: Approver, inp
     }
     await Promise.allSettled(followUps);
     // The approval is saved; the payment is one attempt by the existing payment service, never repeated here.
-    return { ok: true, message: payOutcomeLine(await releasePayment(supabase, who, row.id, input.provider, pay.phone), input.provider, true) };
+    return { ok: true, message: payOutcomeLine(await releasePayment(supabase, who, row.id, input.provider, pay.phone, input.cashSource), input.provider, true) };
   } else if (requester.data?.phone) {
     followUps.push(
       sendSms(supabase, {
@@ -513,10 +514,11 @@ export async function decidePendingApproval(supabase: Client, who: Approver, inp
  * That service secures the money, refuses a payment already in progress or sent, and records the outcome;
  * an answer that never arrives is reported as unknown, never as a failure, so nobody pays twice.
  */
-async function releasePayment(supabase: Client, who: Approver, requestId: string, provider: PayProvider, phone: string | null): Promise<PayResult | null> {
+async function releasePayment(supabase: Client, who: Approver, requestId: string, provider: PayProvider, phone: string | null, cashSource?: "bank" | "office"): Promise<PayResult | null> {
   try {
     const { data, error } = await supabase.functions.invoke("disburse-approval-request", {
-      body: { request_id: requestId, provider, phone: phone ?? "", actor_email: who.email },
+      // An older phone build sends no cash source; the payout is then listed in Treasury to be answered later.
+      body: { request_id: requestId, provider, phone: phone ?? "", actor_email: who.email, ...(provider === "cash" && cashSource ? { cash_source: cashSource } : {}) },
     });
     if (error || !data || typeof data !== "object") {
       console.error("Payment release gave no clear answer:", error?.message);

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useAuth } from '@/contexts/AuthContext';
+import { useSeasonalGreeting } from '@/hooks/useSeasonalGreeting';
 import { Loader2, AlertCircle, Phone, Mail, MessageCircle, Lock, KeyRound, Eye, EyeOff, ScanFace, Fingerprint, X } from 'lucide-react';
 import PasswordChangeModal from '@/components/PasswordChangeModal';
 import { UnifiedVerification } from '@/components/auth/UnifiedVerification';
@@ -58,6 +59,8 @@ const Auth = () => {
   const [fingerError, setFingerError] = useState('');
   
   const { signIn, user, employee, loading: authLoading } = useAuth();
+  // The greeting administrators set in Settings; nothing seasonal shows outside its days.
+  const { active: season } = useSeasonalGreeting();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [microsoftEnabled, setMicrosoftEnabled] = useState(false);
@@ -673,7 +676,7 @@ const Auth = () => {
             >
               Welcome back
             </h1>
-            <p className="text-xs uppercase tracking-[0.3em] mb-2" style={{ color: '#c9a84c' }}>✦ Happy New Year 2027 ✦</p>
+            {season ? <p className="text-xs uppercase tracking-[0.3em] mb-2" style={{ color: '#c9a84c' }}>✦ {season.headline} ✦</p> : null}
             <p style={{ color: 'rgba(245,240,224,0.7)' }}>Choose which workspace to enter</p>
           </div>
 
@@ -736,13 +739,18 @@ const Auth = () => {
           <span className="text-sm">Great Agro Coffee</span>
         </div>
         <div className="auth-rise max-w-lg">
-          <p className="auth-christmas-eyebrow mb-5">Happy New Year · 2027</p>
+          <p className="auth-christmas-eyebrow mb-5">{season ? season.headline : 'Great Agro Coffee'}</p>
           <h2 className="auth-season-heading text-6xl xl:text-7xl leading-[1.08] mb-6">
-            A fresh <em className="auth-christmas-gold">year.</em><br />
-            A stronger harvest.
+            {season?.look === 'new_year' ? (
+              <>A fresh <em className="auth-christmas-gold">year.</em><br />A stronger harvest.</>
+            ) : season?.look === 'christmas' ? (
+              <>A season of <em className="auth-christmas-gold">thanks.</em><br />A harvest shared.</>
+            ) : (
+              <>From farm to <em className="auth-christmas-gold">cup.</em><br />Every bag traced.</>
+            )}
           </h2>
           <p className="auth-season-copy text-lg leading-relaxed max-w-md">
-            Thank you for the work behind every harvest. Here is to a prosperous 2027 for our Great Agro Coffee family.
+            {season?.message || 'Traceability, quality and payments for the Great Agro Coffee family.'}
           </p>
           <div className="auth-season-ribbon" aria-hidden="true"><span />✦<span /></div>
         </div>
@@ -779,11 +787,13 @@ const Auth = () => {
             </div>
           </div>
 
-          <div className="auth-season-welcome auth-rise">
-            <span className="auth-season-welcome-star" aria-hidden="true">✦</span>
-            <p>Happy New Year</p>
-            <span>Wishing you a prosperous 2027</span>
-          </div>
+          {season ? (
+            <div className="auth-season-welcome auth-rise">
+              <span className="auth-season-welcome-star" aria-hidden="true">✦</span>
+              <p>{season.headline}</p>
+              {season.message ? <span>{season.message}</span> : null}
+            </div>
+          ) : null}
 
           <div className="mb-8 auth-rise">
             <div className="flex items-center gap-3 mb-3">

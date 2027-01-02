@@ -591,6 +591,7 @@ export interface DecidePendingApprovalInput {
   version?: string | null;
   provider?: "gosente" | "yo" | "cash";
   documentRef?: string;
+  cashSource?: "bank" | "office";
   phone?: string;
   shownAmount?: number;
 }

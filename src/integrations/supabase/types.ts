@@ -22486,6 +22486,7 @@ export type Database = {
         Returns: undefined
       }
       scan_system_red_flags: { Args: Record<PropertyKey, never>; Returns: Json }
+      seasonal_greeting: { Args: Record<PropertyKey, never>; Returns: Json }
       secure_wallet_withdrawal: {
         Args: {
           p_actor: string
@@ -22801,6 +22802,10 @@ export type Database = {
         }
         Returns: number
       }
+      treasury_apply_cash_payout_source: {
+        Args: { p_by: string; p_entry_id: string; p_source: string }
+        Returns: Json
+      }
       treasury_bank_movement: {
         Args: {
           p_amount: number
@@ -22808,6 +22813,10 @@ export type Database = {
           p_direction: string
           p_fee?: number
         }
+        Returns: Json
+      }
+      treasury_cash_source_at_payout: {
+        Args: { p_by: string; p_reference: string; p_source: string }
         Returns: Json
       }
       treasury_difference_breakdown: {

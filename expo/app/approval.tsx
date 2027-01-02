@@ -20,6 +20,11 @@ import { space, useThemeColors } from "@/lib/theme";
 
 type Step = "view" | "reject" | "confirmApprove" | "confirmLoan" | "confirmNotice" | "pay";
 type Provider = "gosente" | "yo" | "cash";
+type CashSource = "bank" | "office";
+const CASH_SOURCES: readonly { value: CashSource; label: string }[] = [
+  { value: "bank", label: "Bank money" },
+  { value: "office", label: "Office cash" },
+];
 const PROVIDERS: readonly { value: Provider; label: string }[] = [
   { value: "gosente", label: "GosentePay" },
   { value: "yo", label: "Yo Payments" },
@@ -37,6 +42,8 @@ export default function ApprovalScreen() {
   const [step, setStep] = useState<Step>("view");
   const [reason, setReason] = useState("");
   const [pickedProvider, setProvider] = useState<Provider>("gosente");
+  // Cash is sometimes drawn from the bank and sometimes separate office cash, so it is asked each time.
+  const [cashSource, setCashSource] = useState<CashSource | null>(null);
   const [paperRef, setPaperRef] = useState("");
   // A number Finance types in place of the saved one; empty keeps the saved number.
   const [payTo, setPayTo] = useState("");
@@ -71,6 +78,9 @@ export default function ApprovalScreen() {
   const providers = allowedWays ? PROVIDERS.filter((entry) => allowedWays.includes(entry.value)) : PROVIDERS;
   const provider: Provider = providers.some((entry) => entry.value === pickedProvider) ? pickedProvider : (providers[0]?.value ?? pickedProvider);
 
+  // Only requests paid through the main payment service record a cash source; provider and wallet-operation releases do not.
+  const asksCashSource = !!item && (item.ref.startsWith("request:") || item.ref.startsWith("payout:"));
+
   const decide = async (decision: "approve" | "reject") => {
     if (!item || busy) return;
     const why = reason.trim();
@@ -81,6 +91,10 @@ export default function ApprovalScreen() {
     const paying = decision === "approve" && item.pay !== null;
     if (paying && item.pay?.needsRef && !paperRef.trim()) {
       setProblem(`Enter the reference printed on the ${item.type} paper before paying.`);
+      return;
+    }
+    if (paying && provider === "cash" && asksCashSource && !cashSource) {
+      setProblem("Choose where the cash is coming from: bank money or office cash.");
       return;
     }
     const typedNumber = payTo.trim();
@@ -111,7 +125,7 @@ export default function ApprovalScreen() {
         decision,
         version: item.version,
         ...(decision === "reject" ? { reason: why } : {}),
-        ...(paying ? { provider, ...(paperRef.trim() ? { documentRef: paperRef.trim() } : {}), ...(provider !== "cash" && typedNumber ? { phone: typedNumber } : {}) } : {}),
+        ...(paying ? { provider, ...(paperRef.trim() ? { documentRef: paperRef.trim() } : {}), ...(provider !== "cash" && typedNumber ? { phone: typedNumber } : {}), ...(provider === "cash" && asksCashSource && cashSource ? { cashSource } : {}) } : {}),
         ...(decision === "approve" && item.loan ? { shownAmount: item.loan.receives } : {}),
         ...(decision === "approve" && !item.loan && item.ref.startsWith("provider:") && item.amount !== null ? { shownAmount: item.amount } : {}),
       });
@@ -311,6 +325,15 @@ export default function ApprovalScreen() {
                   {provider !== "cash" && (payTo.trim() || item.pay.phone) ? ` on ${payTo.trim() || item.pay.phone}` : ""}
                 </Text>
                 <Choice label="How to pay" value={provider} onChange={(value) => { setProvider(value); setProblem(null); }} options={providers} />
+                {provider === "cash" && asksCashSource ? (
+                  <View className="mt-item">
+                    <Text variant="caption" className="mb-inline">Where is the cash coming from?</Text>
+                    <Choice label="Where the cash is coming from" value={cashSource} onChange={(value) => { setCashSource(value); setProblem(null); }} options={CASH_SOURCES} />
+                    <Text variant="caption" className="mt-inline">
+                      {cashSource === "bank" ? "Cash at Bank is reduced by this payment." : cashSource === "office" ? "Office cash changes no account balance." : "Bank money reduces Cash at Bank. Office cash changes no balance."}
+                    </Text>
+                  </View>
+                ) : null}
                 {provider !== "cash" && item.pay.canChangePhone !== false ? (
                   <>
                     <Input
