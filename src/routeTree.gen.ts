@@ -62,6 +62,7 @@ import { Route as VerifyDeviceRouteImport } from './routes/verify-device'
 import { Route as WorkTasksRouteImport } from './routes/work-tasks'
 import { Route as AdminBackfillTraceRouteImport } from './routes/admin/backfill-trace'
 import { Route as AdminBudgetManagementRouteImport } from './routes/admin/budget-management'
+import { Route as AdminContactChatsRouteImport } from './routes/admin/contact-chats'
 import { Route as AdminDocumentsRouteImport } from './routes/admin/documents'
 import { Route as AdminExcelReportsRouteImport } from './routes/admin/excel-reports'
 import { Route as AdminInitiateWithdrawalRouteImport } from './routes/admin/initiate-withdrawal'
@@ -162,6 +163,8 @@ import { Route as ApiPublicChatThreadRouteImport } from './routes/api/public/cha
 import { Route as ApiPublicChristmasGiftDecisionRouteImport } from './routes/api/public/christmas-gift-decision'
 import { Route as ApiPublicChristmasGiftsRouteImport } from './routes/api/public/christmas-gifts'
 import { Route as ApiPublicClearanceConfirmationRouteImport } from './routes/api/public/clearance-confirmation'
+import { Route as ApiPublicContactChatRouteImport } from './routes/api/public/contact-chat'
+import { Route as ApiPublicContactChatMessagesRouteImport } from './routes/api/public/contact-chat-messages'
 import { Route as ApiPublicDashboardRouteImport } from './routes/api/public/dashboard'
 import { Route as ApiPublicDispatchRouteImport } from './routes/api/public/dispatch'
 import { Route as ApiPublicDispatchRecordRouteImport } from './routes/api/public/dispatch-record'
@@ -547,6 +550,11 @@ const AdminBackfillTraceRoute = AdminBackfillTraceRouteImport.update({
 const AdminBudgetManagementRoute = AdminBudgetManagementRouteImport.update({
   id: '/admin/budget-management',
   path: '/admin/budget-management',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminContactChatsRoute = AdminContactChatsRouteImport.update({
+  id: '/admin/contact-chats',
+  path: '/admin/contact-chats',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminDocumentsRoute = AdminDocumentsRouteImport.update({
@@ -1051,6 +1059,17 @@ const ApiPublicClearanceConfirmationRoute =
   ApiPublicClearanceConfirmationRouteImport.update({
     id: '/api/public/clearance-confirmation',
     path: '/api/public/clearance-confirmation',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicContactChatRoute = ApiPublicContactChatRouteImport.update({
+  id: '/api/public/contact-chat',
+  path: '/api/public/contact-chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicContactChatMessagesRoute =
+  ApiPublicContactChatMessagesRouteImport.update({
+    id: '/api/public/contact-chat-messages',
+    path: '/api/public/contact-chat-messages',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicDashboardRoute = ApiPublicDashboardRouteImport.update({
@@ -1746,6 +1765,7 @@ export interface FileRoutesByFullPath {
   '/work-tasks': typeof WorkTasksRoute
   '/admin/backfill-trace': typeof AdminBackfillTraceRoute
   '/admin/budget-management': typeof AdminBudgetManagementRoute
+  '/admin/contact-chats': typeof AdminContactChatsRoute
   '/admin/documents': typeof AdminDocumentsRoute
   '/admin/excel-reports': typeof AdminExcelReportsRoute
   '/admin/initiate-withdrawal': typeof AdminInitiateWithdrawalRoute
@@ -1846,6 +1866,8 @@ export interface FileRoutesByFullPath {
   '/api/public/christmas-gift-decision': typeof ApiPublicChristmasGiftDecisionRoute
   '/api/public/christmas-gifts': typeof ApiPublicChristmasGiftsRoute
   '/api/public/clearance-confirmation': typeof ApiPublicClearanceConfirmationRoute
+  '/api/public/contact-chat': typeof ApiPublicContactChatRoute
+  '/api/public/contact-chat-messages': typeof ApiPublicContactChatMessagesRoute
   '/api/public/dashboard': typeof ApiPublicDashboardRoute
   '/api/public/dispatch': typeof ApiPublicDispatchRoute
   '/api/public/dispatch-record': typeof ApiPublicDispatchRecordRoute
@@ -2022,6 +2044,7 @@ export interface FileRoutesByTo {
   '/work-tasks': typeof WorkTasksRoute
   '/admin/backfill-trace': typeof AdminBackfillTraceRoute
   '/admin/budget-management': typeof AdminBudgetManagementRoute
+  '/admin/contact-chats': typeof AdminContactChatsRoute
   '/admin/documents': typeof AdminDocumentsRoute
   '/admin/excel-reports': typeof AdminExcelReportsRoute
   '/admin/initiate-withdrawal': typeof AdminInitiateWithdrawalRoute
@@ -2122,6 +2145,8 @@ export interface FileRoutesByTo {
   '/api/public/christmas-gift-decision': typeof ApiPublicChristmasGiftDecisionRoute
   '/api/public/christmas-gifts': typeof ApiPublicChristmasGiftsRoute
   '/api/public/clearance-confirmation': typeof ApiPublicClearanceConfirmationRoute
+  '/api/public/contact-chat': typeof ApiPublicContactChatRoute
+  '/api/public/contact-chat-messages': typeof ApiPublicContactChatMessagesRoute
   '/api/public/dashboard': typeof ApiPublicDashboardRoute
   '/api/public/dispatch': typeof ApiPublicDispatchRoute
   '/api/public/dispatch-record': typeof ApiPublicDispatchRecordRoute
@@ -2299,6 +2324,7 @@ export interface FileRoutesById {
   '/work-tasks': typeof WorkTasksRoute
   '/admin/backfill-trace': typeof AdminBackfillTraceRoute
   '/admin/budget-management': typeof AdminBudgetManagementRoute
+  '/admin/contact-chats': typeof AdminContactChatsRoute
   '/admin/documents': typeof AdminDocumentsRoute
   '/admin/excel-reports': typeof AdminExcelReportsRoute
   '/admin/initiate-withdrawal': typeof AdminInitiateWithdrawalRoute
@@ -2399,6 +2425,8 @@ export interface FileRoutesById {
   '/api/public/christmas-gift-decision': typeof ApiPublicChristmasGiftDecisionRoute
   '/api/public/christmas-gifts': typeof ApiPublicChristmasGiftsRoute
   '/api/public/clearance-confirmation': typeof ApiPublicClearanceConfirmationRoute
+  '/api/public/contact-chat': typeof ApiPublicContactChatRoute
+  '/api/public/contact-chat-messages': typeof ApiPublicContactChatMessagesRoute
   '/api/public/dashboard': typeof ApiPublicDashboardRoute
   '/api/public/dispatch': typeof ApiPublicDispatchRoute
   '/api/public/dispatch-record': typeof ApiPublicDispatchRecordRoute
@@ -2577,6 +2605,7 @@ export interface FileRouteTypes {
     | '/work-tasks'
     | '/admin/backfill-trace'
     | '/admin/budget-management'
+    | '/admin/contact-chats'
     | '/admin/documents'
     | '/admin/excel-reports'
     | '/admin/initiate-withdrawal'
@@ -2677,6 +2706,8 @@ export interface FileRouteTypes {
     | '/api/public/christmas-gift-decision'
     | '/api/public/christmas-gifts'
     | '/api/public/clearance-confirmation'
+    | '/api/public/contact-chat'
+    | '/api/public/contact-chat-messages'
     | '/api/public/dashboard'
     | '/api/public/dispatch'
     | '/api/public/dispatch-record'
@@ -2853,6 +2884,7 @@ export interface FileRouteTypes {
     | '/work-tasks'
     | '/admin/backfill-trace'
     | '/admin/budget-management'
+    | '/admin/contact-chats'
     | '/admin/documents'
     | '/admin/excel-reports'
     | '/admin/initiate-withdrawal'
@@ -2953,6 +2985,8 @@ export interface FileRouteTypes {
     | '/api/public/christmas-gift-decision'
     | '/api/public/christmas-gifts'
     | '/api/public/clearance-confirmation'
+    | '/api/public/contact-chat'
+    | '/api/public/contact-chat-messages'
     | '/api/public/dashboard'
     | '/api/public/dispatch'
     | '/api/public/dispatch-record'
@@ -3129,6 +3163,7 @@ export interface FileRouteTypes {
     | '/work-tasks'
     | '/admin/backfill-trace'
     | '/admin/budget-management'
+    | '/admin/contact-chats'
     | '/admin/documents'
     | '/admin/excel-reports'
     | '/admin/initiate-withdrawal'
@@ -3229,6 +3264,8 @@ export interface FileRouteTypes {
     | '/api/public/christmas-gift-decision'
     | '/api/public/christmas-gifts'
     | '/api/public/clearance-confirmation'
+    | '/api/public/contact-chat'
+    | '/api/public/contact-chat-messages'
     | '/api/public/dashboard'
     | '/api/public/dispatch'
     | '/api/public/dispatch-record'
@@ -3406,6 +3443,7 @@ export interface RootRouteChildren {
   WorkTasksRoute: typeof WorkTasksRoute
   AdminBackfillTraceRoute: typeof AdminBackfillTraceRoute
   AdminBudgetManagementRoute: typeof AdminBudgetManagementRoute
+  AdminContactChatsRoute: typeof AdminContactChatsRoute
   AdminDocumentsRoute: typeof AdminDocumentsRoute
   AdminExcelReportsRoute: typeof AdminExcelReportsRoute
   AdminInitiateWithdrawalRoute: typeof AdminInitiateWithdrawalRoute
@@ -3506,6 +3544,8 @@ export interface RootRouteChildren {
   ApiPublicChristmasGiftDecisionRoute: typeof ApiPublicChristmasGiftDecisionRoute
   ApiPublicChristmasGiftsRoute: typeof ApiPublicChristmasGiftsRoute
   ApiPublicClearanceConfirmationRoute: typeof ApiPublicClearanceConfirmationRoute
+  ApiPublicContactChatRoute: typeof ApiPublicContactChatRoute
+  ApiPublicContactChatMessagesRoute: typeof ApiPublicContactChatMessagesRoute
   ApiPublicDashboardRoute: typeof ApiPublicDashboardRoute
   ApiPublicDispatchRoute: typeof ApiPublicDispatchRoute
   ApiPublicDispatchRecordRoute: typeof ApiPublicDispatchRecordRoute
@@ -3996,6 +4036,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/budget-management'
       fullPath: '/admin/budget-management'
       preLoaderRoute: typeof AdminBudgetManagementRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/contact-chats': {
+      id: '/admin/contact-chats'
+      path: '/admin/contact-chats'
+      fullPath: '/admin/contact-chats'
+      preLoaderRoute: typeof AdminContactChatsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/documents': {
@@ -4696,6 +4743,20 @@ declare module '@tanstack/react-router' {
       path: '/api/public/clearance-confirmation'
       fullPath: '/api/public/clearance-confirmation'
       preLoaderRoute: typeof ApiPublicClearanceConfirmationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/contact-chat': {
+      id: '/api/public/contact-chat'
+      path: '/api/public/contact-chat'
+      fullPath: '/api/public/contact-chat'
+      preLoaderRoute: typeof ApiPublicContactChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/contact-chat-messages': {
+      id: '/api/public/contact-chat-messages'
+      path: '/api/public/contact-chat-messages'
+      fullPath: '/api/public/contact-chat-messages'
+      preLoaderRoute: typeof ApiPublicContactChatMessagesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/dashboard': {
@@ -5649,6 +5710,7 @@ const rootRouteChildren: RootRouteChildren = {
   WorkTasksRoute: WorkTasksRoute,
   AdminBackfillTraceRoute: AdminBackfillTraceRoute,
   AdminBudgetManagementRoute: AdminBudgetManagementRoute,
+  AdminContactChatsRoute: AdminContactChatsRoute,
   AdminDocumentsRoute: AdminDocumentsRoute,
   AdminExcelReportsRoute: AdminExcelReportsRoute,
   AdminInitiateWithdrawalRoute: AdminInitiateWithdrawalRoute,
@@ -5749,6 +5811,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicChristmasGiftDecisionRoute: ApiPublicChristmasGiftDecisionRoute,
   ApiPublicChristmasGiftsRoute: ApiPublicChristmasGiftsRoute,
   ApiPublicClearanceConfirmationRoute: ApiPublicClearanceConfirmationRoute,
+  ApiPublicContactChatRoute: ApiPublicContactChatRoute,
+  ApiPublicContactChatMessagesRoute: ApiPublicContactChatMessagesRoute,
   ApiPublicDashboardRoute: ApiPublicDashboardRoute,
   ApiPublicDispatchRoute: ApiPublicDispatchRoute,
   ApiPublicDispatchRecordRoute: ApiPublicDispatchRecordRoute,

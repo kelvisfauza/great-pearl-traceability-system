@@ -982,6 +982,17 @@ export function getClearanceContracts(input: GetClearanceContractsInput): Promis
   return api.get<GetClearanceContractsOutput>(`/api/public/clearance-confirmation` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface GetContactHelpOutput {
+  questions: {
+    id: string;
+    question: string;
+    answer: string;
+  }[];
+}
+export function getContactHelp(): Promise<GetContactHelpOutput> {
+  return api.get<GetContactHelpOutput>(`/api/public/contact-chat`);
+}
+
 export interface GetDailyProcurementReportOutput {
   date: string;
   filingAs: string;
@@ -3351,6 +3362,28 @@ export function reactToMessage(input: ReactToMessageInput): Promise<ReactToMessa
   return api.post<ReactToMessageOutput>(`/api/public/chat-message`, input);
 }
 
+export interface ReadContactChatInput {
+  chatId: string;
+  token: string;
+}
+export interface ReadContactChatOutput {
+  ok: boolean;
+  message: string | null;
+  chatId: string | null;
+  token: string | null;
+  status: ("open" | "closed" | "__unknown__") | null;
+  messages: {
+    id: string;
+    from: "you" | "team" | "__unknown__";
+    name: string | null;
+    text: string;
+    at: string;
+  }[];
+}
+export function readContactChat(input: ReadContactChatInput): Promise<ReadContactChatOutput> {
+  return api.post<ReadContactChatOutput>(`/api/public/contact-chat-messages`, input).then((data) => _knownEnums(data, {"props":{"status":{"anyOf":{"string":{"enum":["open","closed"]}}},"messages":{"items":{"props":{"from":{"enum":["you","team"]}}}}}}) as ReadContactChatOutput);
+}
+
 export interface ReceiveLabSampleInput {
   orderId: string;
   grams: number;
@@ -3819,6 +3852,29 @@ export function sendChatMessage(input: SendChatMessageInput): Promise<SendChatMe
   return api.post<SendChatMessageOutput>(`/api/public/chat-thread`, input);
 }
 
+export interface SendContactChatMessageInput {
+  chatId: string;
+  token: string;
+  message: string;
+}
+export interface SendContactChatMessageOutput {
+  ok: boolean;
+  message: string | null;
+  chatId: string | null;
+  token: string | null;
+  status: ("open" | "closed" | "__unknown__") | null;
+  messages: {
+    id: string;
+    from: "you" | "team" | "__unknown__";
+    name: string | null;
+    text: string;
+    at: string;
+  }[];
+}
+export function sendContactChatMessage(input: SendContactChatMessageInput): Promise<SendContactChatMessageOutput> {
+  return api.put<SendContactChatMessageOutput>(`/api/public/contact-chat`, input).then((data) => _knownEnums(data, {"props":{"status":{"anyOf":{"string":{"enum":["open","closed"]}}},"messages":{"items":{"props":{"from":{"enum":["you","team"]}}}}}}) as SendContactChatMessageOutput);
+}
+
 export interface SendMyMoneyInput {
   recipientId: string;
   amount: number;
@@ -3977,6 +4033,30 @@ export interface StartChatAttachmentOutput {
 }
 export function startChatAttachment(input: StartChatAttachmentInput): Promise<StartChatAttachmentOutput> {
   return api.post<StartChatAttachmentOutput>(`/api/public/chat-attachment`, input);
+}
+
+export interface StartContactChatInput {
+  name: string;
+  email: string;
+  message: string;
+  source?: string;
+}
+export interface StartContactChatOutput {
+  ok: boolean;
+  message: string | null;
+  chatId: string | null;
+  token: string | null;
+  status: ("open" | "closed" | "__unknown__") | null;
+  messages: {
+    id: string;
+    from: "you" | "team" | "__unknown__";
+    name: string | null;
+    text: string;
+    at: string;
+  }[];
+}
+export function startContactChat(input: StartContactChatInput): Promise<StartContactChatOutput> {
+  return api.post<StartContactChatOutput>(`/api/public/contact-chat`, input).then((data) => _knownEnums(data, {"props":{"status":{"anyOf":{"string":{"enum":["open","closed"]}}},"messages":{"items":{"props":{"from":{"enum":["you","team"]}}}}}}) as StartContactChatOutput);
 }
 
 export interface StartGroupCallInput {

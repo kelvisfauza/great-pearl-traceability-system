@@ -18,6 +18,7 @@ import { Heart } from 'lucide-react';
 import { useHolidayTheme } from '@/hooks/useHolidayTheme';
 import { FaceCapture } from '@/components/auth/FaceCapture';
 import yedaLogoAsset from '@/assets/yeda-logo.png.asset.json';
+import { ContactChat } from '@/components/ContactChat';
 const YEDA_LOGO_URL = yedaLogoAsset.url;
 
 
@@ -32,6 +33,7 @@ const Auth = () => {
   const [focusedField, setFocusedField] = useState<'email' | 'password' | null>(null);
 
   const [showForgotPassword, setShowForgotPassword] = useState(false);
+  const [showContactChat, setShowContactChat] = useState(false);
   const [forgotEmail, setForgotEmail] = useState('');
   const [forgotLoading, setForgotLoading] = useState(false);
   const [forgotSent, setForgotSent] = useState(false);
@@ -1014,6 +1016,10 @@ const Auth = () => {
             <p className="text-[10px] uppercase tracking-[0.3em] mb-3" style={{ color: 'rgba(6,78,59,0.5)' }}>
               Need help?
             </p>
+            <Button type="button" variant="outline" className="mb-4 w-full gap-2" onClick={() => setShowContactChat(true)}>
+              <MessageCircle className="h-4 w-4" />
+              Contact us · live chat
+            </Button>
             <div className="grid gap-2.5 text-sm" style={{ color: 'rgba(6,78,59,0.8)' }}>
               <a href="tel:+256393001626" className="flex items-center gap-2.5 hover:underline whitespace-nowrap">
                 <span aria-hidden className="grid place-items-center h-6 w-6 rounded-md shrink-0" style={{ background: 'rgba(201,168,76,0.16)' }}>
@@ -1056,6 +1062,8 @@ const Auth = () => {
           </div>
         </div>
       </div>
+
+      <ContactChat open={showContactChat} onOpenChange={setShowContactChat} />
 
       <PasswordChangeModal
         open={showPasswordChange}

@@ -131,6 +131,9 @@ export function SignInForm({ notice }: { notice: string | null }) {
         <Button variant="tinted" className="min-h-[48px]" disabled={busy} onPress={() => router.push("/today-prices")}>
           View today's prices
         </Button>
+        <Button variant="ghost" className="min-h-[48px]" disabled={busy} onPress={() => router.push("/contact")}>
+          Contact us
+        </Button>
       </View>
     </AuthShell>
   );

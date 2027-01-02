@@ -432,3 +432,9 @@
 - [ ] Remaining treasury difference of UGX 18,900 from before mid-December 2026: not itemised.
 - [ ] A payment declined on Yo Payments after it was accepted is only marked "being confirmed"; returning the wallet money for it is not automatic - waits on Fauza's decision.
 - [x] Yo approval texts go only to Kelvis Fauza, Musema Wyclif and Bwambale Denis (2 Jan 2027).
+
+# Contact us live chat on the sign-in screens (Fauza, 2 Jan 2027)
+- [x] Website sign-in page and phone sign-in screen: name and email, five quick questions, live chat; shared Contact Chats inbox for administrators with reply and close; administrators get an in-system notification. Tried with a practice conversation (removed afterwards) and on the website sign-in page.
+- [ ] First real chat (which notifies the five administrators' phones), the inbox as a signed-in administrator, and the phone screen on a real phone - not tried from here.
+- [ ] Phone Contact us needs the website published and a new app build.
+- [ ] Replying to contact chats from a phone-made screen (today the phone menu opens the website inbox) - waits on Fauza asking for it.

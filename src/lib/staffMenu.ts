@@ -39,6 +39,7 @@ const MENU: { title: string; items: MenuEntry[] }[] = [
     items: [
       { name: "Approvals", path: "/approvals", requiresAdmin: true },
       { name: "Treasury Pool", path: "/admin/treasury", requiresAdmin: true },
+      { name: "Contact Chats", path: "/admin/contact-chats", requiresAdmin: true },
       { name: "Suppliers", path: "/suppliers" },
       { name: "Sales & Marketing", path: "/sales-marketing", permission: "Sales Marketing" },
       { name: "Finance", path: "/finance", permission: "Finance" },

@@ -2362,6 +2362,94 @@ export type Database = {
           },
         ]
       }
+      contact_chat_messages: {
+        Row: {
+          admin_name: string | null
+          admin_user_id: string | null
+          body: string
+          chat_id: string
+          created_at: string
+          id: string
+          sender: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_name?: string | null
+          admin_user_id?: string | null
+          body: string
+          chat_id: string
+          created_at?: string
+          id?: string
+          sender: string
+        }
+        Update: {
+          admin_name?: string | null
+          admin_user_id?: string | null
+          body?: string
+          chat_id?: string
+          created_at?: string
+          id?: string
+          sender?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contact_chat_messages_chat_id_fkey"
+            columns: ["chat_id"]
+            isOneToOne: false
+            referencedRelation: "contact_chats"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      contact_chats: {
+        Row: {
+          closed_at: string | null
+          created_at: string
+          handled_by: string | null
+          id: string
+          ip_hash: string | null
+          last_message_at: string
+          last_sender: string
+          source: string
+          status: string
+          token_hash: string
+          updated_at: string
+          visitor_email: string
+          visitor_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          closed_at?: string | null
+          created_at?: string
+          handled_by?: string | null
+          id?: string
+          ip_hash?: string | null
+          last_message_at?: string
+          last_sender?: string
+          source?: string
+          status?: string
+          token_hash: string
+          updated_at?: string
+          visitor_email: string
+          visitor_name: string
+        }
+        Update: {
+          closed_at?: string | null
+          created_at?: string
+          handled_by?: string | null
+          id?: string
+          ip_hash?: string | null
+          last_message_at?: string
+          last_sender?: string
+          source?: string
+          status?: string
+          token_hash?: string
+          updated_at?: string
+          visitor_email?: string
+          visitor_name?: string
+        }
+        Relationships: []
+      }
       contract_allocations: {
         Row: {
           allocated_by: string
