@@ -56,6 +56,7 @@ import BankDetailsPrompt from "@/components/BankDetailsPrompt";
 import OnboardingGate from "@/components/OnboardingGate";
 import BirthdayNotification from "@/components/BirthdayNotification";
 import BirthdaySplash from "@/components/BirthdaySplash";
+import NewYearFireworks from "@/components/NewYearFireworks";
 import ContractRenewalGate from "@/components/ContractRenewalGate";
 import MeetingRewardsTeaserPopup from "@/components/MeetingRewardsTeaserPopup";
 import OffSeasonDirectivePopup from "@/components/OffSeasonDirectivePopup";
@@ -193,6 +194,7 @@ function AppProviders() {
               <MaintenanceGuard>
               <LocationPermissionGate>
               <GlobalActivityTracker />
+              <NewYearFireworks />
               <ITReadOnlyEnforcer />
               {/* Trainee (intern) accounts: view-only guard, figure masking, guided tour */}
               <TraineeEnforcer />

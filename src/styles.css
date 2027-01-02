@@ -249,6 +249,9 @@
 
 @layer components {
   .auth-season {
+    /* New Year: emerald and gold only, no Christmas red */
+    --festive-ribbon: 165 81% 26%;
+    --festive-light-red: 43 100% 76%;
     background: hsl(var(--festive-evergreen));
     font-family: 'Fira Sans', system-ui, sans-serif;
   }
@@ -265,7 +268,7 @@
   }
   .auth-season-brand {
     color: hsl(var(--festive-paper));
-    min-height: 1050px;
+    min-height: 100vh;
   }
   .auth-season-logo {
     border: 1px solid hsl(var(--festive-gold) / 0.4);
@@ -292,10 +295,9 @@
   .auth-season-department:nth-child(even) .auth-season-card-star { color: hsl(var(--festive-gold)); }
   .auth-season-card-title { font-family: 'DM Serif Display', Georgia, serif; color: hsl(var(--festive-gold)); }
   .auth-season-form-panel {
-    padding: 160px 40px 172px;
+    padding: 64px 40px;
     background: hsl(var(--festive-paper));
     border-left: 1px solid hsl(var(--festive-gold) / 0.35);
-    padding-top: 160px;
   }
   .auth-season-mobile-logo { background: hsl(var(--festive-evergreen)); border: 1px solid hsl(var(--festive-gold)); }
   .auth-season-welcome {

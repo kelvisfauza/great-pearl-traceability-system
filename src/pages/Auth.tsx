@@ -18,8 +18,6 @@ import { Heart } from 'lucide-react';
 import { useHolidayTheme } from '@/hooks/useHolidayTheme';
 import { FaceCapture } from '@/components/auth/FaceCapture';
 import yedaLogoAsset from '@/assets/yeda-logo.png.asset.json';
-import christmasGiftsImg from '@/assets/christmas-gifts.png';
-import christmasGarland from '@/assets/christmas-garland.png.asset.json';
 const YEDA_LOGO_URL = yedaLogoAsset.url;
 
 
@@ -658,16 +656,8 @@ const Auth = () => {
   if (showSystemSelection) {
     return (
       <div
-        className="auth-season min-h-screen flex items-center justify-center px-6 pt-[180px] pb-[160px] relative overflow-hidden"
+        className="auth-season min-h-screen flex items-center justify-center px-6 py-16 relative overflow-hidden"
       >
-        <img src={christmasGarland.url} alt="" aria-hidden="true" className="auth-season-garland" />
-        <div className="auth-season-lights" aria-hidden="true">
-          {Array.from({ length: 20 }, (_, i) => <span key={i} />)}
-        </div>
-        <div className="auth-season-gifts" aria-hidden="true">
-          <img src={christmasGiftsImg} alt="" className="auth-gifts-photo" />
-          <img src={christmasGiftsImg} alt="" className="auth-gifts-photo auth-gifts-photo--mirror" />
-        </div>
         <div className="w-full max-w-lg relative z-30">
           <div className="text-center mb-8">
             <div className="flex justify-center mb-5">
@@ -681,13 +671,13 @@ const Auth = () => {
             >
               Welcome back
             </h1>
-            <p className="text-xs uppercase tracking-[0.3em] mb-2" style={{ color: '#c9a84c' }}>✦ Christmas Season ✦</p>
+            <p className="text-xs uppercase tracking-[0.3em] mb-2" style={{ color: '#c9a84c' }}>✦ Happy New Year 2027 ✦</p>
             <p style={{ color: 'rgba(245,240,224,0.7)' }}>Choose which workspace to enter</p>
           </div>
 
           <div
             className="rounded-2xl p-6 space-y-3 shadow-2xl"
-            style={{ background: '#04382a', border: '1px solid rgba(201,168,76,0.35)', borderTop: '3px solid #a3192e', boxShadow: '0 0 40px rgba(201,168,76,0.15), 0 25px 50px rgba(0,0,0,0.4)' }}
+            style={{ background: '#04382a', border: '1px solid rgba(201,168,76,0.35)', borderTop: '3px solid #c9a84c', boxShadow: '0 0 40px rgba(201,168,76,0.15), 0 25px 50px rgba(0,0,0,0.4)' }}
           >
             <button
               onClick={() => handleSystemSelection('v1')}
@@ -735,26 +725,22 @@ const Auth = () => {
           .auth-rise, .auth-orb, .auth-trace-path { animation: none !important; }
         }
       `}</style>
-      <img src={christmasGarland.url} alt="" aria-hidden="true" className="auth-season-garland" />
-      <div className="auth-season-lights" aria-hidden="true">
-        {Array.from({ length: 20 }, (_, i) => <span key={i} />)}
-      </div>
       {/* LEFT — Brand panel */}
-      <div className="auth-season-brand relative hidden lg:flex flex-col justify-between gap-12 px-12 pt-12 pb-[176px] xl:px-14 xl:pt-14 xl:pb-[196px]">
-        <div className="auth-rise flex items-center gap-4 pt-20">
+      <div className="auth-season-brand relative hidden lg:flex flex-col justify-between gap-12 px-12 py-12 xl:px-14 xl:py-14">
+        <div className="auth-rise flex items-center gap-4">
           <div className="auth-season-logo p-2.5 rounded-lg">
             <img src={YEDA_LOGO_URL} alt="Great Agro Coffee" className="h-10 w-auto object-contain" />
           </div>
           <span className="text-sm">Great Agro Coffee</span>
         </div>
         <div className="auth-rise max-w-lg">
-          <p className="auth-christmas-eyebrow mb-5">Christmas Season · 2026</p>
+          <p className="auth-christmas-eyebrow mb-5">Happy New Year · 2027</p>
           <h2 className="auth-season-heading text-6xl xl:text-7xl leading-[1.08] mb-6">
-            A little <em className="auth-christmas-gold">sparkle.</em><br />
-            A lot of togetherness.
+            A fresh <em className="auth-christmas-gold">year.</em><br />
+            A stronger harvest.
           </h2>
           <p className="auth-season-copy text-lg leading-relaxed max-w-md">
-            Celebrating the people behind every harvest. Warm seasonal wishes to our Great Agro Coffee family.
+            Thank you for the work behind every harvest. Here is to a prosperous 2027 for our Great Agro Coffee family.
           </p>
           <div className="auth-season-ribbon" aria-hidden="true"><span />✦<span /></div>
         </div>
@@ -793,8 +779,8 @@ const Auth = () => {
 
           <div className="auth-season-welcome auth-rise">
             <span className="auth-season-welcome-star" aria-hidden="true">✦</span>
-            <p>Christmas Season</p>
-            <span>A season of warmth, gratitude & togetherness</span>
+            <p>Happy New Year</p>
+            <span>Wishing you a prosperous 2027</span>
           </div>
 
           <div className="mb-8 auth-rise">
@@ -1203,12 +1189,6 @@ const Auth = () => {
           </Card>
         </div>
       )}
-
-      {/* Christmas gift boxes along the bottom edge */}
-      <div className="auth-season-gifts" aria-hidden="true">
-        <img src={christmasGiftsImg} alt="" className="auth-gifts-photo" />
-        <img src={christmasGiftsImg} alt="" className="auth-gifts-photo auth-gifts-photo--mirror" />
-      </div>
     </div>
   );
 };
