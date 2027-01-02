@@ -17238,6 +17238,43 @@ export type Database = {
         }
         Relationships: []
       }
+      treasury_nightly_reconciliations: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          email_result: Json | null
+          id: string
+          run_date: string
+          started_at: string
+          status: string
+          summary: NonNullable<Json>
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          email_result?: Json | null
+          id?: string
+          run_date: string
+          started_at?: string
+          status?: string
+          summary?: NonNullable<Json>
+          updated_at?: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          email_result?: Json | null
+          id?: string
+          run_date?: string
+          started_at?: string
+          status?: string
+          summary?: NonNullable<Json>
+          updated_at?: string
+        }
+        Relationships: []
+      }
       treasury_pool_balance: {
         Row: {
           bank_balance: number

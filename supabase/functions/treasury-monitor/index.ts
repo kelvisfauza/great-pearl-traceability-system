@@ -3,6 +3,15 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { requireInternalOrAdmin } from "../_shared/internal-auth.ts";
 import { gosenteStatus, interpretGosenteTxStatus, payoutAccountingRpc } from "../_shared/gosentepay.ts";
 import { dispatchTreasuryAlertNotifications } from "../_shared/treasury-alert-notifications.ts";
+import { nightlyDue } from "./nightly-rules.ts";
+import { runNightlyReconciliation } from "./nightly.ts";
+
+/** After midnight Uganda time, run the once-a-night reconciliation (it refuses a second run). */
+async function wakeNightly(supabase: any, yoFresh: boolean) {
+  if (!nightlyDue(new Date()).due) return null;
+  try { return await runNightlyReconciliation(supabase, { yo_fresh: yoFresh }); }
+  catch (e) { console.error("nightly reconciliation", e); return { ok: false }; }
+}
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -34,6 +43,10 @@ serve(async (req) => {
     } catch (error) {
       results.notification_error = (error as Error)?.message || String(error);
       console.error("treasury alert notification", error);
+    }
+    // Read-only preview of tonight's reconciliation: no wallet change, no email, no run record.
+    if (requestBody?.nightly_dry_run === true) {
+      return new Response(JSON.stringify(await runNightlyReconciliation(supabase, { dry_run: true })), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
     if (requestBody?.notifications_only === true) {
       return new Response(JSON.stringify({ ok: !results.notification_error, ...results }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
@@ -176,9 +189,12 @@ serve(async (req) => {
       console.error("treasury alert notification after checks", error);
     }
 
+    results.nightly = await wakeNightly(supabase, true);
     return new Response(JSON.stringify({ ok: true, ...results }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
   } catch (err: any) {
     console.error("treasury-monitor error:", err);
+    // The night's report still goes out when a check above failed; it labels the balance as not refreshed.
+    results.nightly = await wakeNightly(supabase, false);
     return new Response(JSON.stringify({ ok: false, error: err?.message || String(err), ...results }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   }
 });
