@@ -37,6 +37,59 @@ export interface AssessmentEntry {
   comments: string;
 }
 
+export interface HullingEntry {
+  customerId: string;
+  customerName: string;
+  kilograms: number;
+  ratePerKg: number;
+  amountPaid: number;
+  seenTotal: number;
+  notes?: string;
+  /** The day the coffee was hulled, so a record sent days later keeps its own day. */
+  date: string;
+}
+
+export interface MillingCustomerEntry {
+  name: string;
+  phone?: string;
+  address?: string;
+  openingBalance: number;
+}
+
+export interface SamplingOrderEntry {
+  supplierName: string;
+  sampleType: "delivery" | "offer_sample" | "presample" | "dispatch";
+  sampledBy: string;
+  moisture?: number;
+  notes?: string;
+  allowSimilar?: boolean;
+  /** When the sample was taken. */
+  takenAt: string;
+}
+
+export interface DispatchEntry {
+  date: string;
+  vehicle: string;
+  driver: string;
+  traceable: boolean;
+  driverPhone?: string;
+  buyer?: string;
+  coffeeType?: string;
+  warehouse?: string;
+  seals?: string;
+  batches?: string;
+  remarks?: string;
+  bags?: number;
+  netKg?: number;
+}
+
+export interface LeaveEntry {
+  type: string;
+  start: string;
+  end: string;
+  reason?: string;
+}
+
 /** waiting: sent by itself. attention: the system refused it, a person must open it. finish: a person must confirm it. */
 export type OutboxState = "waiting" | "attention" | "finish";
 
@@ -53,7 +106,72 @@ interface Kept {
 export type OutboxItem =
   | (Kept & { kind: "delivery"; entry: DeliveryEntry })
   | (Kept & { kind: "sale"; entry: SaleEntry })
-  | (Kept & { kind: "assessment"; entry: AssessmentEntry });
+  | (Kept & { kind: "assessment"; entry: AssessmentEntry })
+  | (Kept & { kind: "hulling"; entry: HullingEntry })
+  | (Kept & { kind: "millingCustomer"; entry: MillingCustomerEntry })
+  | (Kept & { kind: "samplingOrder"; entry: SamplingOrderEntry })
+  | (Kept & { kind: "dispatch"; entry: DispatchEntry })
+  | (Kept & { kind: "leave"; entry: LeaveEntry });
+
+export const KIND_WORDS: Record<OutboxItem["kind"], string> = {
+  delivery: "Delivery",
+  sale: "Sale",
+  assessment: "Quality readings",
+  hulling: "Hulling record",
+  millingCustomer: "Milling customer",
+  samplingOrder: "Sampling order",
+  dispatch: "Dispatch",
+  leave: "Leave request",
+};
+
+/** What a refused send is called in "Your account cannot record …". */
+export const KIND_WORK: Record<OutboxItem["kind"], string> = {
+  delivery: "deliveries",
+  sale: "sales",
+  assessment: "quality readings",
+  hulling: "hulling",
+  millingCustomer: "milling customers",
+  samplingOrder: "sampling orders",
+  dispatch: "a dispatch",
+  leave: "leave requests",
+};
+
+/** An entry made with no connection that the system now has. */
+export interface SentItem {
+  id: string;
+  kind: OutboxItem["kind"];
+  title: string;
+  detail: string;
+  createdAt: string;
+  sentAt: string;
+  /** What the system answered when it saved it. */
+  message: string;
+}
+
+/** The sent entries with one more, newest first, without repeats and no longer than the cap. */
+export function addSent(list: SentItem[], item: SentItem, cap = 100): SentItem[] {
+  return [item, ...list.filter((sent) => sent.id !== item.id)].slice(0, cap);
+}
+
+/** What this phone tells the system it still holds: the counts, and its 30 oldest entries. */
+export function keptReport(items: OutboxItem[]) {
+  const { waiting, open } = outboxCounts(items);
+  const entries = [...items]
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+    .slice(0, 30)
+    .map((item) => ({
+      kind: KIND_WORDS[item.kind],
+      title: item.title.slice(0, 200),
+      state: item.state === "waiting" ? ("waiting" as const) : ("needsPerson" as const),
+      enteredAt: item.createdAt,
+    }));
+  return { waiting, needsPerson: open, entries };
+}
+
+/** Changes whenever what the phone holds changes, so it is reported once per change. */
+export function keptSignature(items: OutboxItem[]): string {
+  return items.map((item) => `${item.id}:${item.state}`).sort().join("|");
+}
 
 export type SendOutcome =
   | { kind: "sent"; message: string }
@@ -106,6 +224,9 @@ export const STATE_WORDS: Record<OutboxState, string> = {
   attention: "Not accepted. Open it to correct it",
   finish: "Open it to work out the price and save",
 };
+
+/** How often the phone tries to send while entries wait and the app is open. */
+export const SEND_EVERY_SECONDS = 60;
 
 /** How long a phone may open the app without reaching the system, after its last checked sign-in. */
 export const OFFLINE_OPEN_HOURS = 72;

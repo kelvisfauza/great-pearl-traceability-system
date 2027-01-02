@@ -29,6 +29,11 @@
             "type": "number",
             "minimum": 0,
             "maximum": 1000000000
+          },
+          "opId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
           }
         },
         "required": [
@@ -1597,6 +1602,16 @@
           },
           "allowSimilar": {
             "type": "boolean"
+          },
+          "takenAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+          },
+          "opId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
           }
         },
         "required": [
@@ -13350,6 +13365,118 @@
       }
     },
     {
+      "name": "listKeptOnPhones",
+      "method": "GET",
+      "path": "/api/public/kept-entries",
+      "file": "src/routes/api/public/kept-entries.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "phones": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "staffName": {
+                  "type": "string"
+                },
+                "deviceName": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "waiting": {
+                  "type": "number"
+                },
+                "needsPerson": {
+                  "type": "number"
+                },
+                "oldestAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reportedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                },
+                "entries": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 40
+                      },
+                      "title": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "waiting",
+                          "needsPerson"
+                        ]
+                      },
+                      "enteredAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "title",
+                      "state",
+                      "enteredAt"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "staffName",
+                "deviceName",
+                "waiting",
+                "needsPerson",
+                "oldestAt",
+                "reportedAt",
+                "entries"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "phones"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "listLabSamples",
       "method": "GET",
       "path": "/api/public/lab-samples",
@@ -16536,6 +16663,11 @@
           },
           "traceable": {
             "type": "boolean"
+          },
+          "opId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
           }
         },
         "required": [
@@ -16599,6 +16731,15 @@
           "notes": {
             "type": "string",
             "maxLength": 500
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "opId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
           }
         },
         "required": [
@@ -17133,6 +17274,93 @@
         "required": [
           "ok",
           "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "reportKeptEntries",
+      "method": "POST",
+      "path": "/api/public/kept-entries",
+      "file": "src/routes/api/public/kept-entries.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "deviceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "deviceName": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "entries": {
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "title": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "waiting",
+                    "needsPerson"
+                  ]
+                },
+                "enteredAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                }
+              },
+              "required": [
+                "kind",
+                "title",
+                "state",
+                "enteredAt"
+              ]
+            }
+          },
+          "waiting": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "needsPerson": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          }
+        },
+        "required": [
+          "deviceId",
+          "entries",
+          "waiting",
+          "needsPerson"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
         ],
         "additionalProperties": false
       }
@@ -20701,16 +20929,17 @@
     "src/lib/api-schemas/christmas-gifts.ts": "sha256:ea5a2b57676523153ec7e49417554ea55f7d1cc4aefaac66af1b857b84a3d950",
     "src/lib/api-schemas/contact-chat.ts": "sha256:50239c2d2e22569a3d615521b8119d9d6a1aace0ab37cce7a1876006a7ab33ef",
     "src/lib/api-schemas/dashboard.ts": "sha256:8e96f60b732304786a43a58efab125f37d3c7c900acfd9d101b1c427e212d633",
-    "src/lib/api-schemas/dispatch.ts": "sha256:0a9df3bb04f7f13b1cac7243f2f696885e9cff173bac46899f1c73bb46901c32",
+    "src/lib/api-schemas/dispatch.ts": "sha256:39a72a29381d4c8a8b64e5cc73fe7820a250a0ed4d7c811489ce52a03b658814",
     "src/lib/api-schemas/eudr.ts": "sha256:5a0fbb665cf210316328df13b751e3c40b904b13f037b2f29d0e1a6525a71e34",
     "src/lib/api-schemas/inventory.ts": "sha256:3855275105df58fde3a0b047b6c237bcb62e6c746a79c4c561745584bfd9b518",
     "src/lib/api-schemas/invest.ts": "sha256:b46b9ad553a7fc9448bed1a510766dfd74ed3b9fbb3a577028d57377eba80a17",
     "src/lib/api-schemas/it.ts": "sha256:c0dd6abd12250ddeba2d89a54285a1447ae2f6d87d4bdcaf38bc05a4b745ec2d",
+    "src/lib/api-schemas/kept-entries.ts": "sha256:d7398f0bf0169f5600467f810921ecd8bfb473a5c80d6a42df85d4f90f118be4",
     "src/lib/api-schemas/leave.ts": "sha256:536b5041838e4509061496c0f6318f837a0431ad6cd8c41c9ea0076ed1339947",
     "src/lib/api-schemas/loan-request.ts": "sha256:8c5cdf864ad79c2d591216a90bcb0bbebdc7144c412a4fa7fce14f017ed9f92c",
     "src/lib/api-schemas/loan-tracker.ts": "sha256:0037562a89079d4c8ac2252dda03db4b54d45d29226ef38d2b193a75ab022bf7",
     "src/lib/api-schemas/lunch.ts": "sha256:ae24df679659276aa0302a181254ca5c17cd50afd1390dc314330581074fbeed",
-    "src/lib/api-schemas/milling.ts": "sha256:ef1fd8224c3cc25b3be0de52333a39736b67bfcaeffb90c65684a8395807e546",
+    "src/lib/api-schemas/milling.ts": "sha256:7e2e076176003bc36e04097f9e64578e34a82e3038bb56d168507e81e00d0450",
     "src/lib/api-schemas/my-statement.ts": "sha256:54fcc966a11025a36ad11d66dbbe119c0cc459f201f432438c152e943a509f1c",
     "src/lib/api-schemas/notices.ts": "sha256:38144f230f7f53667d0128de79e37a4b5910bb95c4f8703df27b9c3baf1a14d6",
     "src/lib/api-schemas/onboarding.ts": "sha256:8fecdb8d9180411d5fca95380a54a5b186b2008458810611682eb64a9855f8c1",
@@ -20720,7 +20949,7 @@
     "src/lib/api-schemas/quality.ts": "sha256:dbdf2ebae4ba210e328e08a23b4e8eeb7e2bfc2fa37c837c193b709ff920e177",
     "src/lib/api-schemas/review.ts": "sha256:45e78217b43b9cb0c10a3394484aab60261ddd461364c02e76c4f2764c6107e5",
     "src/lib/api-schemas/sales.ts": "sha256:96ce4e40cbb65848c310a66af4d7722339c3b94bb861c970f7288e049e592980",
-    "src/lib/api-schemas/sampling.ts": "sha256:4236204a92cf99d98b05cea5d91b94544be97b544a323d37cd2db343b231d705",
+    "src/lib/api-schemas/sampling.ts": "sha256:56f274413953180245899a9b76829cc18a2a47b514e5ec8e8b95b376298ebde8",
     "src/lib/api-schemas/settings-controls.ts": "sha256:8ec43cff853b48f698b2fe089443b354f32ec836f6ad75939c09610930050cdf",
     "src/lib/api-schemas/settings.ts": "sha256:32be6164ba9f4e36c74b370f365369b8e2a8d9f835f308d5a2a434c74f345bfc",
     "src/lib/api-schemas/staff-home.ts": "sha256:8c5590eb4cbeaabbae76935cacff0f9829731cb19f0bd9ff764c0056d2ff064c",
@@ -20755,7 +20984,7 @@
     "src/lib/dashboard.server.ts": "sha256:3f3b224454bbfae1582555c6ca32ae97fc27c60134367beba1991073405d9a95",
     "src/lib/dashboardFigures.ts": "sha256:86ff07d08d182496279f096e410d49190a8a9c5b4d4f42adf1a5e051e8c9fa9f",
     "src/lib/deliveryQuality.ts": "sha256:b51d75e3bb623069124e2ec7ad6a7d2ff1e5c0c87d140403e1999968d241d69a",
-    "src/lib/dispatch.server.ts": "sha256:d969bdcfff212f4c1961b176f343dee0345378e3f2d31e0a9b5a6d6730725ef1",
+    "src/lib/dispatch.server.ts": "sha256:829fee979632a366992304d5e433519197da47b4ebe8fb62364f5ac7802325cc",
     "src/lib/dispatchEntry.ts": "sha256:fb4438b667a31ce4442a31b701667294b42f03bed1746da25ea892b8d65cfe74",
     "src/lib/edge-internal.server.ts": "sha256:58bc8645fb1a4c5bbbe7e7ffacc555168eaa8507f93e2445ea92a53f82f38970",
     "src/lib/eudr-desk.server.ts": "sha256:1b11ccea97bb1f45f99a6f78537e64ea336b7856b23157374463964f64ffebfb",
@@ -20766,6 +20995,7 @@
     "src/lib/investEarn.ts": "sha256:bf71e5110248599580c91997e346133456cb0b759bdb5655f27cbf3f1030b6da",
     "src/lib/it-desk.server.ts": "sha256:aa22b75e6b02b05f52e0941311b47ed244f61fa8ad7329b10a7d3a15aa519cf1",
     "src/lib/itDesk.ts": "sha256:5f0be1d2b416976ad3f83fa2fd06d3abea2f77df8b2e62c52440f64dda1c5960",
+    "src/lib/kept-entries.server.ts": "sha256:7a591ed471ca8078bbe24a912f3a5b937e2a7f8a218dc5f7a6161068ba43f1a8",
     "src/lib/lab-samples.server.ts": "sha256:c30e1ec6205c8ed9e03c314736f18332bf8b2185558527c10387a113d57af06e",
     "src/lib/leave.server.ts": "sha256:90bbf08567cf8558ab0a9984df30e035a3efd53da0342a9e11ddc67566e6be32",
     "src/lib/leaveRequest.ts": "sha256:22f3a3b8981ead2d1ff25056688bf4fba74fc6138881491f6dde0b426dd2a719",
@@ -20783,7 +21013,7 @@
     "src/lib/lunch.server.ts": "sha256:0ca263e49820279d33e065aedbe8222cad6c4c03d7b69c293f05ea11276bcfab",
     "src/lib/lunchAllowance.ts": "sha256:f310dd715af19011e97df39df523614b5a01edf81b1d51d7c4204a4b3c1f82c4",
     "src/lib/milling-desk.server.ts": "sha256:b4b4c2cdd2b73fca1bbd40cc678342d4f78550f22fe849a1b0d51b3fad3cef77",
-    "src/lib/milling-record.server.ts": "sha256:6810c7a6d37f50e382d523ce007ca9267a3db4cc170f602e251c9f43c37e9ee4",
+    "src/lib/milling-record.server.ts": "sha256:8910ad92e90b4b9029f4e2d205e20df2dc0cb492f88ba6cbbb061637311bb1ce",
     "src/lib/millingEntry.ts": "sha256:a6913258d0c5bfc6a236a1534ab41040e466af1c6fc65925494c8811379d6a2b",
     "src/lib/millingSummary.ts": "sha256:8dcd19c0a44ac01db7f4d73609ad4b7a940075bafca614af21056f0ea7dc7367",
     "src/lib/my-statement.server.ts": "sha256:27c10c43750a57a276418a8414edb5788759df02d425491457f33a95c4533bb2",
@@ -20826,7 +21056,7 @@
     "src/lib/saleEntry.ts": "sha256:b729aefedebd41a8739438730ccaf1cba09f8bc11431cf93ee00af38d2b781d1",
     "src/lib/sales.server.ts": "sha256:e641c843eb31c8e0f765224b9ab57ecc94d3061c3cd133fd28eb5f63b2fef290",
     "src/lib/salesSummary.ts": "sha256:ae2bfdb0e2e9eec3f3a34c166056dd780a238433558b8b549ac520ebd7a5688f",
-    "src/lib/sampling-orders.server.ts": "sha256:17c5f3d146cf773710c60cfaa7d0debe216876c07181d83d5588dbca22ea4dfe",
+    "src/lib/sampling-orders.server.ts": "sha256:3268d17399d29ee75fb1990c42146ef0f5dff1f088829490899ea5e7317a1077",
     "src/lib/samplingDuplicates.ts": "sha256:5f84819758419ff0cb4dfcfab7e9ffefdb7580ccd0b240c688e5b71db36bdda1",
     "src/lib/samplingOrders.ts": "sha256:d053804e50225ca651abd173f9506f2494ed9ccf0eb935f626ef0cf6f77c90ff",
     "src/lib/scans.server.ts": "sha256:87e7bedbab8c46c4ec9a5947deac04d1d9c380ff0940ec41b6abec32afdb26c4",
@@ -20834,7 +21064,7 @@
     "src/lib/settings-controls.server.ts": "sha256:ce0d912c970c7c6f381a3552e48fb592a87b6fee609944d26364573ee35d2807",
     "src/lib/settings.server.ts": "sha256:78843600227d4e4e91a4bfe4e9ccc4dc3ffeed83c73bb5e0cb76b801e2582390",
     "src/lib/settingsControls.ts": "sha256:098ab74184427bca488c49e4d226fe0d52b0d325f3b8ad7488e8ffb86867b91b",
-    "src/lib/settingsList.ts": "sha256:3f326eb124703a334f92a30ee91b4c11892da1a24a135244b37e03cb5857a756",
+    "src/lib/settingsList.ts": "sha256:9f4323eb949e57f81306ade518dbc92bc7d395baa00e5df6a52f0ed6ba58f5ff",
     "src/lib/staff-accounts.server.ts": "sha256:10f4afca7192efd71558aafe0e0f2c9f6a8b9c3bd93229405f51c02252b1d2dd",
     "src/lib/staff-chat.server.ts": "sha256:8152a776f1b1067cf2b4d3984b618e24eb800adacaead994dc3ca50cb45440ba",
     "src/lib/staff-home.server.ts": "sha256:8a6151b288cf0955e053846ef45fcded20ef961d2aa1f9afd922d53a01887be0",
@@ -20921,6 +21151,7 @@
     "src/routes/api/public/it-desk.ts": "sha256:a70f0b0d2c2c14d82bd2db5c156a1611b92e3b2b8735a046d1ffec488025e7d7",
     "src/routes/api/public/it-people.ts": "sha256:c286824fbf33dd98643d6cff6452db01b757e0a5d6b480091e23a76f9b80c568",
     "src/routes/api/public/it-problems.ts": "sha256:0ebec6b8a31e55498119f91ba40568c10adde29ad0ab5fae737119067aca3d81",
+    "src/routes/api/public/kept-entries.ts": "sha256:025881d1c8e0564e1e03ebba13471111527f1d6db1c90dbf5afed73e9ac82825",
     "src/routes/api/public/lab-samples.ts": "sha256:df53945b3cdd5c33e92d787c915532ed88f1bc8c4f98026a6350a6cbcc814b9d",
     "src/routes/api/public/leave.ts": "sha256:44295ebe163d3da80d02ff080e26ac85f2cfd495f7bf5b6f299a8945628285db",
     "src/routes/api/public/loan-evaluation.ts": "sha256:1fd878f751c772b9adcd8c04eabfa7ba719ed473576ef64d1744d2aaab3b3af1",

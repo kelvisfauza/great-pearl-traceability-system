@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { applyOutcome, failureOutcome, filterNamed, mergeNamed, offlineOpenAllowed, outboxLine, upsert, type OutboxItem } from "./rules";
+import { addSent, applyOutcome, failureOutcome, filterNamed, keptReport, keptSignature, mergeNamed, offlineOpenAllowed, outboxLine, upsert, type OutboxItem, type SentItem } from "./rules";
 
 const sale = (id: string, state: OutboxItem["state"] = "waiting"): OutboxItem => ({
   id,
@@ -72,5 +72,29 @@ describe("saved suppliers", () => {
   it("finds a saved supplier by part of the name", () => {
     expect(filterNamed([a, b], "bwe")).toEqual([b]);
     expect(filterNamed([a, b], "")).toHaveLength(2);
+  });
+});
+
+describe("what the phone shows and reports about kept entries", () => {
+  const sent = (id: string): SentItem => ({ id, kind: "sale", title: "Sale", detail: "", createdAt: "2027-01-02T10:00:00.000Z", sentAt: "2027-01-02T12:00:00.000Z", message: "Saved." });
+
+  it("lists a sent entry once, newest first, and drops the oldest past the cap", () => {
+    const list = addSent(addSent(addSent([], sent("a")), sent("b")), sent("a"));
+    expect(list.map((item) => item.id)).toEqual(["a", "b"]);
+    expect(addSent([sent("a"), sent("b")], sent("c"), 2).map((item) => item.id)).toEqual(["c", "a"]);
+  });
+
+  it("reports waiting entries apart from those that need the person", () => {
+    const report = keptReport([sale("a"), sale("b", "attention"), sale("c", "finish")]);
+    expect(report.waiting).toBe(1);
+    expect(report.needsPerson).toBe(2);
+    expect(report.entries.map((line) => line.state)).toEqual(["waiting", "needsPerson", "needsPerson"]);
+    expect(report.entries[0]?.kind).toBe("Sale");
+  });
+
+  it("reports again only when what is held changes", () => {
+    expect(keptSignature([sale("a"), sale("b")])).toBe(keptSignature([sale("b"), sale("a")]));
+    expect(keptSignature([sale("a")])).not.toBe(keptSignature([sale("a", "attention")]));
+    expect(keptSignature([])).toBe("");
   });
 });

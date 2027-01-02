@@ -1,8 +1,10 @@
-import { Redirect, Stack } from "expo-router";
+import * as Crypto from "expo-crypto";
+import { Redirect, Stack, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { FlatList, KeyboardAvoidingView, Platform, RefreshControl, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { SavedNote } from "@/components/offline/SavedNote";
 import { Button } from "@/components/ui/Button";
 import { Choice } from "@/components/ui/Choice";
 import { Input } from "@/components/ui/Input";
@@ -13,11 +15,13 @@ import { dayLabel, ugandaTime } from "@/lib/format";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { dayText, leaveDays } from "@/lib/leave-form";
+import { discard, findKept, keep } from "@/lib/offline/outbox";
+import { isOffline, loadSaved } from "@/lib/offline/saved";
 import { useStaffSession } from "@/lib/staff-session";
 import { space, useThemeColors } from "@/lib/theme";
 
 type Request = GetMyLeaveOutput["requests"][number];
-type State = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; desk: GetMyLeaveOutput };
+type State = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; desk: GetMyLeaveOutput; savedAt: string | null };
 
 export default function LeaveScreen() {
   const { phase, retry: recheckSession } = useStaffSession();
@@ -25,10 +29,16 @@ export default function LeaveScreen() {
   const colors = useThemeColors();
   const [state, setState] = useState<State>({ kind: "loading" });
   const [refreshing, setRefreshing] = useState(false);
-  const [type, setType] = useState("");
-  const [start, setStart] = useState("");
-  const [end, setEnd] = useState("");
-  const [reason, setReason] = useState("");
+  // Opened from Kept on this phone: the request as it was typed.
+  const { draft } = useLocalSearchParams<{ draft?: string }>();
+  const [kept, setKept] = useState(() => {
+    const item = draft ? findKept(draft) : null;
+    return item?.kind === "leave" ? item : null;
+  });
+  const [type, setType] = useState(kept?.entry.type ?? "");
+  const [start, setStart] = useState(kept?.entry.start ?? "");
+  const [end, setEnd] = useState(kept?.entry.end ?? "");
+  const [reason, setReason] = useState(kept?.entry.reason ?? "");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -38,7 +48,9 @@ export default function LeaveScreen() {
     async (quiet: boolean) => {
       if (!quiet) setState({ kind: "loading" });
       try {
-        setState({ kind: "ready", desk: await getMyLeave() });
+        // The last loaded requests stay on the phone, so leave can be asked for with no connection.
+        const answer = await loadSaved("leave-desk", getMyLeave);
+        setState({ kind: "ready", desk: answer.data, savedAt: answer.savedAt });
       } catch (error) {
         if (signedOut(error)) return void recheckSession();
         if (!quiet) setState({ kind: "error", message: failureWords(error, "load your leave requests", "Apply for Leave") });
@@ -60,21 +72,46 @@ export default function LeaveScreen() {
     if (busy) return;
     if (!type) return setProblem("Choose the type of leave.");
     if (days === null) return setProblem("Enter the first and last day as YYYY-MM-DD, with the last day on or after the first.");
-    setBusy(true);
-    setProblem(null);
-    setNotice(null);
-    try {
-      const answer = await applyForLeave(reason.trim() ? { type, start, end, reason: reason.trim() } : { type, start, end });
-      if (!answer.ok) return setProblem(answer.message);
-      success();
-      setNotice(answer.message);
+    const entry = reason.trim() ? { type, start, end, reason: reason.trim() } : { type, start, end };
+    const clear = () => {
+      setKept(null);
       setType("");
       setStart("");
       setEnd("");
       setReason("");
+    };
+    /** No connection: the request stays on this phone and is sent later; the same days are never asked for twice. */
+    const keepOnPhone = () => {
+      const stored = keep({
+        id: kept?.id ?? Crypto.randomUUID(),
+        kind: "leave",
+        state: "waiting",
+        title: `${type}, ${days} ${days === 1 ? "day" : "days"}`,
+        detail: `${dayLabel(start)} to ${dayLabel(end)}`,
+        createdAt: kept?.createdAt ?? new Date().toISOString(),
+        message: null,
+        entry,
+      });
+      if (!stored) return setProblem("We could not keep the request on this phone. Check your connection and try again.");
+      success();
+      setNotice("Kept on this phone. It is sent for approval when the connection returns.");
+      clear();
+    };
+    setProblem(null);
+    setNotice(null);
+    if (state.kind === "ready" && state.savedAt !== null) return keepOnPhone();
+    setBusy(true);
+    try {
+      const answer = await applyForLeave(entry);
+      if (!answer.ok) return setProblem(answer.message);
+      success();
+      if (kept) discard(kept.id);
+      setNotice(answer.message);
+      clear();
       await load(true);
     } catch (error) {
       if (signedOut(error)) return void recheckSession();
+      if (isOffline(error)) return keepOnPhone();
       setProblem(`${failureWords(error, "send your leave request", "Apply for Leave")} Check the list below before sending it again.`);
     } finally {
       setBusy(false);
@@ -98,6 +135,7 @@ export default function LeaveScreen() {
           </Button>
         </View>
       ) : null}
+      {state.kind === "ready" ? <SavedNote at={state.savedAt} /> : null}
       {desk ? (
         <View className="rounded-card bg-card p-inset">
           <Text className="font-body-semibold">New leave request</Text>
@@ -152,7 +190,7 @@ export default function LeaveScreen() {
           ) : null}
           {notice ? <Text className="mt-item">{notice}</Text> : null}
           <Button className="mt-item min-h-[48px]" disabled={busy} onPress={() => void send()}>
-            {busy ? "Sending…" : "Send leave request"}
+            {busy ? "Sending…" : state.kind === "ready" && state.savedAt !== null ? "Keep on this phone" : "Send leave request"}
           </Button>
         </View>
       ) : null}

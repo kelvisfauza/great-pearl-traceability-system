@@ -80,17 +80,31 @@ export async function recordHulling(
     amountPaid: number;
     seenTotal: number;
     notes?: string | undefined;
+    date?: string | undefined;
+    opId?: string | undefined;
   },
   now: Date = new Date(),
 ): Promise<Saved> {
   const who = await customer(supabase, entry.customerId);
+  // A record kept on a phone and sent again after an answer was lost: the first one stands.
+  const sentBefore = async () => {
+    if (!entry.opId) return false;
+    const { data, error } = await supabase.from("milling_transactions").select("id").eq("client_op_id", entry.opId).limit(1);
+    if (error) throw error;
+    return (data?.length ?? 0) > 0;
+  };
+  const already: Saved = { ok: true, message: `This hulling record for ${who.name} was already saved.`, balance: who.owed };
+  if (await sentBefore()) return already;
+  const today = kampalaDay(now);
+  if (entry.date && (entry.date > today || Number.isNaN(Date.parse(`${entry.date}T00:00:00Z`))))
+    return refused("The hulling day cannot be after today.");
   const problem = hullingProblem(entry, who.owed);
   if (problem) return refused(problem);
   const total = hullingCharge(entry.kilograms, entry.ratePerKg);
   if (total !== entry.seenTotal)
     return refused(`The charge for this hulling is ${money(total)}, not ${money(entry.seenTotal)}. Check the figures and save again.`);
   const unpaid = total - entry.amountPaid;
-  const day = kampalaDay(now);
+  const day = entry.date ?? today;
 
   const twice = await supabase
     .from("milling_transactions")
@@ -118,8 +132,12 @@ export async function recordHulling(
     notes: entry.notes?.trim() || null,
     transaction_type: "hulling",
     created_by: staff.name || "Unknown",
+    ...(entry.opId ? { client_op_id: entry.opId } : {}),
   });
-  if (saved.error) throw saved.error;
+  if (saved.error) {
+    if (saved.error.code === "23505" && (await sentBefore())) return already;
+    throw saved.error;
+  }
 
   const balance = unpaid === 0 ? who.owed : await moveBalance(supabase, who.id, unpaid, false);
   if (balance === null) return { ok: true, message: UNSETTLED, balance: null };
@@ -174,8 +192,16 @@ export async function recordPayment(
 
 export async function addCustomer(
   supabase: Client,
-  entry: { name: string; phone?: string | undefined; address?: string | undefined; openingBalance?: number | undefined },
+  entry: { name: string; phone?: string | undefined; address?: string | undefined; openingBalance?: number | undefined; opId?: string | undefined },
 ): Promise<Saved> {
+  const sentBefore = async () => {
+    if (!entry.opId) return false;
+    const { data, error } = await supabase.from("milling_customers").select("id").eq("client_op_id", entry.opId).limit(1);
+    if (error) throw error;
+    return (data?.length ?? 0) > 0;
+  };
+  const already: Saved = { ok: true, message: `${entry.name.trim()} was already added as a milling customer.`, balance: entry.openingBalance ?? 0 };
+  if (await sentBefore()) return already;
   const name = entry.name.trim().replace(/\s+/g, " ");
   const phone = localPhone(entry.phone);
   const opening = entry.openingBalance ?? 0;
@@ -195,7 +221,11 @@ export async function addCustomer(
     opening_balance: opening,
     current_balance: opening,
     status: "Active",
+    ...(entry.opId ? { client_op_id: entry.opId } : {}),
   });
-  if (saved.error) throw saved.error;
+  if (saved.error) {
+    if (saved.error.code === "23505" && (await sentBefore())) return already;
+    throw saved.error;
+  }
   return { ok: true, balance: opening, message: `${name} added as a milling customer.` };
 }

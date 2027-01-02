@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { FlatList, KeyboardAvoidingView, Linking, Platform, RefreshControl, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { SavedNote } from "@/components/offline/SavedNote";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
@@ -11,12 +12,13 @@ import { failureWords, signedOut } from "@/lib/failure";
 import { dayLabel, kg } from "@/lib/format";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
+import { loadSaved } from "@/lib/offline/saved";
 import { useStaffSession } from "@/lib/staff-session";
 import { space, useThemeColors } from "@/lib/theme";
 
 type Supplier = GetSupplierOutput;
 type Delivery = Supplier["deliveries"][number];
-type State = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; supplier: Supplier };
+type State = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; supplier: Supplier; savedAt: string | null };
 type Form = { name: string; origin: string; phone: string; alternativePhone: string; email: string; bankName: string; accountName: string; accountNumber: string };
 
 const formOf = (s: Supplier): Form => ({
@@ -59,7 +61,9 @@ export default function SupplierScreen() {
       if (!id) return setState({ kind: "error", message: "This supplier could not be opened. Go back and choose it again." });
       if (!quiet) setState({ kind: "loading" });
       try {
-        setState({ kind: "ready", supplier: await getSupplier({ id }) });
+        // A supplier opened before stays on the phone, so their details can be read with no connection.
+        const answer = await loadSaved(`supplier:${id}`, () => getSupplier({ id }));
+        setState({ kind: "ready", supplier: answer.data, savedAt: answer.savedAt });
       } catch (error) {
         if (signedOut(error)) return void recheckSession();
         if (!quiet) setState({ kind: "error", message: failureWords(error, "open this supplier", "Suppliers") });
@@ -109,6 +113,7 @@ export default function SupplierScreen() {
 
   const header = (
     <View>
+      {state.kind === "ready" ? <SavedNote at={state.savedAt} /> : null}
       {state.kind === "loading" ? (
         <View accessibilityLabel="Loading the supplier" className="gap-item">
           {[0, 1].map((i) => (

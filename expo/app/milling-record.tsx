@@ -1,3 +1,4 @@
+import * as Crypto from "expo-crypto";
 import { Redirect, Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
@@ -19,7 +20,11 @@ import {
 import { ugx } from "@/lib/format";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
+import { ugandaDay } from "@/lib/delivery-form";
 import { hullingCharge, parseKilograms, parseShillings, parseShillingsOrZero } from "@/lib/money-form";
+import { discard, findKept, keep } from "@/lib/offline/outbox";
+import { filterNamed, mergeNamed } from "@/lib/offline/rules";
+import { isOffline, readSaved, writeSaved } from "@/lib/offline/saved";
 import { useStaffSession } from "@/lib/staff-session";
 import { space } from "@/lib/theme";
 
@@ -29,20 +34,32 @@ type Method = "Cash" | "Mobile Money" | "Bank Transfer";
 // One form for the two things Milling staff record most: a hulling job, or a payment from a customer who owes.
 export default function MillingRecordScreen() {
   const { phase, retry: recheckSession } = useStaffSession();
-  const params = useLocalSearchParams<{ kind?: string }>();
+  const params = useLocalSearchParams<{ kind?: string; draft?: string }>();
   const payment = params.kind === "payment";
+  // Opened from Kept on this phone: the hulling as it was typed, under its own sending number.
+  const [kept] = useState(() => {
+    const item = params.draft ? findKept(params.draft) : null;
+    return item?.kind === "hulling" ? item : null;
+  });
+  const was = kept?.entry;
+  // One number per filled form, so a hulling record sent twice is saved once.
+  const opId = useRef(kept?.id ?? Crypto.randomUUID());
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const toast = useToast();
-  const [customer, setCustomer] = useState<Customer | null>(null);
+  const [customer, setCustomer] = useState<Customer | null>(
+    was ? { id: was.customerId, name: was.customerName, phone: null, balance: 0, active: true } : null,
+  );
+  // True when the customers shown are the ones this phone saved, because nothing answered.
+  const [fromPhone, setFromPhone] = useState(false);
   const [search, setSearch] = useState("");
   const [found, setFound] = useState<Customer[] | null>(null);
   const [searchFailed, setSearchFailed] = useState(false);
-  const [kilograms, setKilograms] = useState("");
-  const [rate, setRate] = useState("150");
-  const [paid, setPaid] = useState("");
+  const [kilograms, setKilograms] = useState(was ? String(was.kilograms) : "");
+  const [rate, setRate] = useState(was ? String(was.ratePerKg) : "150");
+  const [paid, setPaid] = useState(was?.amountPaid ? String(was.amountPaid) : "");
   const [method, setMethod] = useState<Method>("Cash");
-  const [notes, setNotes] = useState("");
+  const [notes, setNotes] = useState(was?.notes ?? "");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const request = useRef(0);
@@ -54,10 +71,22 @@ export default function MillingRecordScreen() {
       setSearchFailed(false);
       try {
         const answer = await listMillingCustomers(text.trim() ? { search: text.trim() } : {});
-        if (mine === request.current) setFound(answer.customers);
+        // Every customer this phone has shown stays on it, so hulling can be recorded with no connection.
+        const saved = await readSaved<Customer[]>("milling-customers");
+        void writeSaved("milling-customers", mergeNamed(saved?.data ?? [], answer.customers));
+        if (mine === request.current) {
+          setFromPhone(false);
+          setFound(answer.customers);
+        }
       } catch (error) {
         if (mine !== request.current) return;
         if (error instanceof ApiError && error.status === 401) return void recheckSession();
+        const saved = isOffline(error) ? await readSaved<Customer[]>("milling-customers") : null;
+        if (mine !== request.current) return;
+        if (saved && saved.data.length > 0) {
+          setFromPhone(true);
+          return setFound(filterNamed(saved.data, text, 50));
+        }
         setSearchFailed(true);
       }
     },
@@ -104,14 +133,38 @@ export default function MillingRecordScreen() {
         if (kg === null) return setProblem("Enter the kilograms hulled.");
         if (ratePerKg === null) return setProblem("Enter the rate per kilogram.");
         if (paidNow === null) return setProblem("Enter the amount paid in whole shillings, or leave it empty.");
-        answer = await recordMillingHulling({
+        const entry = {
           customerId: customer.id,
           kilograms: kg,
           ratePerKg,
           amountPaid: paidNow,
           seenTotal: hullingCharge(kg, ratePerKg),
+          date: was?.date ?? ugandaDay(0),
           ...(notes.trim() ? { notes: notes.trim() } : {}),
-        });
+        };
+        try {
+          answer = await recordMillingHulling({ ...entry, opId: opId.current });
+        } catch (error) {
+          if (!isOffline(error)) throw error;
+          // No connection: the record stays on this phone under its sending number and is sent later, once.
+          const stored = keep({
+            id: opId.current,
+            kind: "hulling",
+            state: "waiting",
+            title: `${customer.name}, ${kg.toLocaleString("en-US")} kg hulled`,
+            detail: `${ugx(entry.seenTotal)} charged, ${ugx(paidNow)} paid`,
+            createdAt: kept?.createdAt ?? new Date().toISOString(),
+            message: null,
+            entry: { ...entry, customerName: customer.name },
+          });
+          if (!stored) return setProblem("We could not keep the record on this phone. Check your connection and try again.");
+          success();
+          toast.show({ message: "No connection. Kept on this phone; what the customer owes changes when it is sent.", duration: 7000 });
+          if (router.canGoBack()) router.back();
+          else router.replace("/milling");
+          return;
+        }
+        if (answer.ok) discard(opId.current);
       }
       // Not saved: say why, and keep what was typed.
       if (!answer.ok) return setProblem(answer.message);
@@ -344,7 +397,9 @@ export default function MillingRecordScreen() {
             ))}
             {found && choices.length > 0 ? (
               <Text variant="caption" className="mt-item">
-                Up to 50 customers are listed, those owing the most first. Search to find another.
+                {fromPhone
+                  ? "No connection. These are the customers this phone has shown before; what they owe may have changed."
+                  : "Up to 50 customers are listed, those owing the most first. Search to find another."}
               </Text>
             ) : null}
           </View>

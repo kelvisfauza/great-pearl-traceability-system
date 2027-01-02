@@ -2,17 +2,20 @@ import { useCallback, useEffect } from "react";
 import { AppState } from "react-native";
 
 import { useToast } from "@/components/ui/Toast";
-import { closeOutbox, openOutbox, sendWaiting, useOutbox } from "@/lib/offline/outbox";
+import { closeOutbox, openOutbox, reportKept, sendWaiting, useOutbox } from "@/lib/offline/outbox";
+import { keptSignature, SEND_EVERY_SECONDS } from "@/lib/offline/rules";
 import { useStaffSession } from "@/lib/staff-session";
 
-const EVERY_MS = 60_000;
+const EVERY_MS = SEND_EVERY_SECONDS * 1000;
 
 /** Sends the entries kept on this phone when the app opens, returns to the front, and every minute while any wait. */
 export function OutboxSync() {
   const { phase, retry } = useStaffSession();
   const toast = useToast();
   const email = phase.kind === "ready" ? phase.staff.email : null;
-  const waiting = useOutbox().filter((item) => item.state === "waiting").length;
+  const items = useOutbox();
+  const waiting = items.filter((item) => item.state === "waiting").length;
+  const held = keptSignature(items);
 
   const send = useCallback(async () => {
     const result = await sendWaiting();
@@ -43,6 +46,13 @@ export function OutboxSync() {
     const timer = setInterval(() => void send(), EVERY_MS);
     return () => clearInterval(timer);
   }, [email, send, waiting]);
+
+  // Administrators see which phones still hold entries: say so a moment after what is held changes.
+  useEffect(() => {
+    if (!email) return;
+    const timer = setTimeout(() => void reportKept(), 4000);
+    return () => clearTimeout(timer);
+  }, [email, held]);
 
   return null;
 }

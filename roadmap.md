@@ -445,3 +445,11 @@
 - [x] Quality assessments saved offline and sent later
 - [x] Sales entries saved offline and sent later
 - [x] Last loaded prices, deliveries and stock viewable offline
+
+## Phone offline, second round (asked 2 Jan 2027)
+- [x] Offline: milling records and new milling customer
+- [x] Offline: sampling orders and dispatch notes
+- [x] Offline: supplier and sales customer lists viewable
+- [x] Offline: leave requests (the phone has no staff problem-report form; offered to Fauza as a new form)
+- [x] Phone list of entries made offline: sent, waiting or refused, with time
+- [x] Administrators see which staff and phone still hold unsent entries

@@ -40,6 +40,7 @@ export interface AddMillingCustomerInput {
   phone?: string;
   address?: string;
   openingBalance?: number;
+  opId?: string;
 }
 export interface AddMillingCustomerOutput {
   ok: boolean;
@@ -434,6 +435,8 @@ export interface CreateSamplingOrderInput {
   moisture?: number;
   notes?: string;
   allowSimilar?: boolean;
+  takenAt?: string;
+  opId?: string;
 }
 export interface CreateSamplingOrderOutput {
   ok: boolean;
@@ -2840,6 +2843,27 @@ export function listItAccounts(): Promise<ListItAccountsOutput> {
   return api.get<ListItAccountsOutput>(`/api/public/it-accounts`);
 }
 
+export interface ListKeptOnPhonesOutput {
+  phones: {
+    id: string;
+    staffName: string;
+    deviceName: string | null;
+    waiting: number;
+    needsPerson: number;
+    oldestAt: string | null;
+    reportedAt: string;
+    entries: {
+      kind: string;
+      title: string;
+      state: "waiting" | "needsPerson" | "__unknown__";
+      enteredAt: string;
+    }[];
+  }[];
+}
+export function listKeptOnPhones(): Promise<ListKeptOnPhonesOutput> {
+  return api.get<ListKeptOnPhonesOutput>(`/api/public/kept-entries`).then((data) => _knownEnums(data, {"props":{"phones":{"items":{"props":{"entries":{"items":{"props":{"state":{"enum":["waiting","needsPerson"]}}}}}}}}}) as ListKeptOnPhonesOutput);
+}
+
 export interface ListLabSamplesOutput {
   samples: {
     id: string;
@@ -3468,6 +3492,7 @@ export interface RecordDispatchInput {
   netKg?: number;
   remarks?: string;
   traceable: boolean;
+  opId?: string;
 }
 export interface RecordDispatchOutput {
   ok: boolean;
@@ -3484,6 +3509,8 @@ export interface RecordMillingHullingInput {
   amountPaid: number;
   seenTotal: number;
   notes?: string;
+  date?: string;
+  opId?: string;
 }
 export interface RecordMillingHullingOutput {
   ok: boolean;
@@ -3616,6 +3643,28 @@ export interface ReportChatMessageOutput {
 }
 export function reportChatMessage(input: ReportChatMessageInput): Promise<ReportChatMessageOutput> {
   return api.post<ReportChatMessageOutput>(`/api/public/chat-safety`, input);
+}
+
+export interface ReportKeptEntriesInput {
+  deviceId: string;
+  deviceName?: string;
+  /**
+   * @maxItems 30
+   */
+  entries: {
+    kind: string;
+    title: string;
+    state: "waiting" | "needsPerson";
+    enteredAt: string;
+  }[];
+  waiting: number;
+  needsPerson: number;
+}
+export interface ReportKeptEntriesOutput {
+  ok: boolean;
+}
+export function reportKeptEntries(input: ReportKeptEntriesInput): Promise<ReportKeptEntriesOutput> {
+  return api.post<ReportKeptEntriesOutput>(`/api/public/kept-entries`, input);
 }
 
 export interface RequestLoanWalletRepaymentInput {

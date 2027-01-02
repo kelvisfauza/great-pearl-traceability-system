@@ -344,6 +344,17 @@ export async function recordDispatch(
   if (problem) return refused(problem);
   const db = loose(supabase);
   const vehicle = entry.vehicle.trim().toUpperCase();
+  // A dispatch kept on a phone and sent again after an answer was lost: the first one stands.
+  const sentBefore = async (): Promise<Answer | null> => {
+    if (!entry.opId) return null;
+    const first = await db.from("dispatch_monitoring_forms").select("form_number").eq("client_op_id", entry.opId).limit(1);
+    if (first.error) throw first.error;
+    return first.data?.length
+      ? { ok: true, message: `This dispatch was already saved as ${String(first.data[0].form_number)}. It was not saved twice.` }
+      : null;
+  };
+  const before = await sentBefore();
+  if (before) return before;
 
   // The same truck saved again by the same person within two minutes is one record.
   const recent = await db
@@ -367,7 +378,7 @@ export async function recordDispatch(
     if (number.error) throw number.error;
     const saved = await db
       .from("dispatch_monitoring_forms")
-      .insert(dispatchRecordRow(entry, access, String(number.data)))
+      .insert({ ...dispatchRecordRow(entry, access, String(number.data)), ...(entry.opId ? { client_op_id: entry.opId } : {}) })
       .select("form_number")
       .single();
     if (!saved.error)
@@ -376,6 +387,8 @@ export async function recordDispatch(
         message: `Dispatch recorded as ${String(saved.data.form_number)}.`,
       };
     if (saved.error.code !== "23505") throw saved.error;
+    const first = await sentBefore();
+    if (first) return first;
   }
   return refused(
     "The dispatch could not be numbered just now. Nothing was saved; try again.",

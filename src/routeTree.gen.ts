@@ -183,6 +183,7 @@ import { Route as ApiPublicItAccountsRouteImport } from './routes/api/public/it-
 import { Route as ApiPublicItDeskRouteImport } from './routes/api/public/it-desk'
 import { Route as ApiPublicItPeopleRouteImport } from './routes/api/public/it-people'
 import { Route as ApiPublicItProblemsRouteImport } from './routes/api/public/it-problems'
+import { Route as ApiPublicKeptEntriesRouteImport } from './routes/api/public/kept-entries'
 import { Route as ApiPublicLabSamplesRouteImport } from './routes/api/public/lab-samples'
 import { Route as ApiPublicLeaveRouteImport } from './routes/api/public/leave'
 import { Route as ApiPublicLoanEvaluationRouteImport } from './routes/api/public/loan-evaluation'
@@ -1167,6 +1168,11 @@ const ApiPublicItProblemsRoute = ApiPublicItProblemsRouteImport.update({
   path: '/api/public/it-problems',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicKeptEntriesRoute = ApiPublicKeptEntriesRouteImport.update({
+  id: '/api/public/kept-entries',
+  path: '/api/public/kept-entries',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicLabSamplesRoute = ApiPublicLabSamplesRouteImport.update({
   id: '/api/public/lab-samples',
   path: '/api/public/lab-samples',
@@ -1900,6 +1906,7 @@ export interface FileRoutesByFullPath {
   '/api/public/it-desk': typeof ApiPublicItDeskRoute
   '/api/public/it-people': typeof ApiPublicItPeopleRoute
   '/api/public/it-problems': typeof ApiPublicItProblemsRoute
+  '/api/public/kept-entries': typeof ApiPublicKeptEntriesRoute
   '/api/public/lab-samples': typeof ApiPublicLabSamplesRoute
   '/api/public/leave': typeof ApiPublicLeaveRoute
   '/api/public/loan-evaluation': typeof ApiPublicLoanEvaluationRoute
@@ -2181,6 +2188,7 @@ export interface FileRoutesByTo {
   '/api/public/it-desk': typeof ApiPublicItDeskRoute
   '/api/public/it-people': typeof ApiPublicItPeopleRoute
   '/api/public/it-problems': typeof ApiPublicItProblemsRoute
+  '/api/public/kept-entries': typeof ApiPublicKeptEntriesRoute
   '/api/public/lab-samples': typeof ApiPublicLabSamplesRoute
   '/api/public/leave': typeof ApiPublicLeaveRoute
   '/api/public/loan-evaluation': typeof ApiPublicLoanEvaluationRoute
@@ -2463,6 +2471,7 @@ export interface FileRoutesById {
   '/api/public/it-desk': typeof ApiPublicItDeskRoute
   '/api/public/it-people': typeof ApiPublicItPeopleRoute
   '/api/public/it-problems': typeof ApiPublicItProblemsRoute
+  '/api/public/kept-entries': typeof ApiPublicKeptEntriesRoute
   '/api/public/lab-samples': typeof ApiPublicLabSamplesRoute
   '/api/public/leave': typeof ApiPublicLeaveRoute
   '/api/public/loan-evaluation': typeof ApiPublicLoanEvaluationRoute
@@ -2746,6 +2755,7 @@ export interface FileRouteTypes {
     | '/api/public/it-desk'
     | '/api/public/it-people'
     | '/api/public/it-problems'
+    | '/api/public/kept-entries'
     | '/api/public/lab-samples'
     | '/api/public/leave'
     | '/api/public/loan-evaluation'
@@ -3027,6 +3037,7 @@ export interface FileRouteTypes {
     | '/api/public/it-desk'
     | '/api/public/it-people'
     | '/api/public/it-problems'
+    | '/api/public/kept-entries'
     | '/api/public/lab-samples'
     | '/api/public/leave'
     | '/api/public/loan-evaluation'
@@ -3308,6 +3319,7 @@ export interface FileRouteTypes {
     | '/api/public/it-desk'
     | '/api/public/it-people'
     | '/api/public/it-problems'
+    | '/api/public/kept-entries'
     | '/api/public/lab-samples'
     | '/api/public/leave'
     | '/api/public/loan-evaluation'
@@ -3590,6 +3602,7 @@ export interface RootRouteChildren {
   ApiPublicItDeskRoute: typeof ApiPublicItDeskRoute
   ApiPublicItPeopleRoute: typeof ApiPublicItPeopleRoute
   ApiPublicItProblemsRoute: typeof ApiPublicItProblemsRoute
+  ApiPublicKeptEntriesRoute: typeof ApiPublicKeptEntriesRoute
   ApiPublicLabSamplesRoute: typeof ApiPublicLabSamplesRoute
   ApiPublicLeaveRoute: typeof ApiPublicLeaveRoute
   ApiPublicLoanEvaluationRoute: typeof ApiPublicLoanEvaluationRoute
@@ -4913,6 +4926,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicItProblemsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/kept-entries': {
+      id: '/api/public/kept-entries'
+      path: '/api/public/kept-entries'
+      fullPath: '/api/public/kept-entries'
+      preLoaderRoute: typeof ApiPublicKeptEntriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/lab-samples': {
       id: '/api/public/lab-samples'
       path: '/api/public/lab-samples'
@@ -5873,6 +5893,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicItDeskRoute: ApiPublicItDeskRoute,
   ApiPublicItPeopleRoute: ApiPublicItPeopleRoute,
   ApiPublicItProblemsRoute: ApiPublicItProblemsRoute,
+  ApiPublicKeptEntriesRoute: ApiPublicKeptEntriesRoute,
   ApiPublicLabSamplesRoute: ApiPublicLabSamplesRoute,
   ApiPublicLeaveRoute: ApiPublicLeaveRoute,
   ApiPublicLoanEvaluationRoute: ApiPublicLoanEvaluationRoute,

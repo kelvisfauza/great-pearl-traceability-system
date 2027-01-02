@@ -3,17 +3,19 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { FlatList, RefreshControl, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { SavedNote } from "@/components/offline/SavedNote";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { listSalesCustomers, type ListSalesCustomersOutput } from "@/lib/api.gen";
 import { failureWords, signedOut } from "@/lib/failure";
 import { dayLabel, kg } from "@/lib/format";
 import { readable } from "@/lib/layout";
+import { loadSaved } from "@/lib/offline/saved";
 import { useStaffSession } from "@/lib/staff-session";
 import { space, useThemeColors } from "@/lib/theme";
 
 type Customer = ListSalesCustomersOutput["customers"][number];
-type State = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; customers: Customer[] };
+type State = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; customers: Customer[]; savedAt: string | null };
 
 export default function SalesCustomersScreen() {
   const { phase, retry: recheckSession } = useStaffSession();
@@ -28,7 +30,8 @@ export default function SalesCustomersScreen() {
     async (quiet: boolean) => {
       if (!quiet) setState({ kind: "loading" });
       try {
-        setState({ kind: "ready", customers: (await listSalesCustomers()).customers });
+        const answer = await loadSaved("sales-customers", listSalesCustomers);
+        setState({ kind: "ready", customers: answer.data.customers, savedAt: answer.savedAt });
       } catch (error) {
         if (signedOut(error)) return void recheckSession();
         if (!quiet) setState({ kind: "error", message: failureWords(error, "load the customers", "Sales & Marketing") });
@@ -55,6 +58,7 @@ export default function SalesCustomersScreen() {
 
   const header = (
     <View>
+      {state.kind === "ready" ? <SavedNote at={state.savedAt} /> : null}
       <Button className="mb-item min-h-[52px]" onPress={() => router.push("/sales-customer-new")}>
         Add a customer
       </Button>

@@ -1,5 +1,6 @@
-import { Redirect, Stack, useRouter } from "expo-router";
-import { useCallback, useState } from "react";
+import * as Crypto from "expo-crypto";
+import { Redirect, Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { useCallback, useRef, useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -13,6 +14,8 @@ import { parseMoisture } from "@/lib/delivery-form";
 import { ugandaTime } from "@/lib/format";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
+import { discard, findKept, keep } from "@/lib/offline/outbox";
+import { isOffline } from "@/lib/offline/saved";
 import { useStaffSession } from "@/lib/staff-session";
 import { space, useThemeColors } from "@/lib/theme";
 
@@ -41,12 +44,24 @@ export default function NewSamplingOrderScreen() {
   const ready = phase.kind === "ready";
 
   // Most samples are delivery samples, so that answer is already chosen.
-  const [sampleType, setSampleType] = useState<SampleType>("delivery");
-  const [supplier, setSupplier] = useState<Supplier | null>(null);
-  const [sellerName, setSellerName] = useState("");
-  const [sampledBy, setSampledBy] = useState(phase.kind === "ready" ? (phase.staff.name ?? "") : "");
-  const [moisture, setMoisture] = useState("");
-  const [notes, setNotes] = useState("");
+  // Opened from Kept on this phone: the order as it was typed, under its own sending number.
+  const { draft } = useLocalSearchParams<{ draft?: string }>();
+  const [kept] = useState(() => {
+    const item = draft ? findKept(draft) : null;
+    return item?.kind === "samplingOrder" ? item : null;
+  });
+  const was = kept?.entry;
+  // One number per filled form, so an order sent twice is saved once.
+  const opId = useRef(kept?.id ?? Crypto.randomUUID());
+  const [sampleType, setSampleType] = useState<SampleType>(was?.sampleType ?? "delivery");
+  // A kept order has only the supplier's name: it stands as the chosen supplier until another is picked.
+  const [supplier, setSupplier] = useState<Supplier | null>(
+    was && was.sampleType !== "offer_sample" ? { id: "", name: was.supplierName, phone: null } : null,
+  );
+  const [sellerName, setSellerName] = useState(was?.sampleType === "offer_sample" ? was.supplierName : "");
+  const [sampledBy, setSampledBy] = useState(was?.sampledBy ?? (phase.kind === "ready" ? (phase.staff.name ?? "") : ""));
+  const [moisture, setMoisture] = useState(was?.moisture === undefined ? "" : String(was.moisture));
+  const [notes, setNotes] = useState(was?.notes ?? "");
   const [similar, setSimilar] = useState<Similar>([]);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -89,20 +104,23 @@ export default function NewSamplingOrderScreen() {
     }
     setBusy(true);
     setProblem(null);
+    const entry = {
+      supplierName,
+      sampleType,
+      sampledBy: sampledBy.trim(),
+      takenAt: was?.takenAt ?? new Date().toISOString(),
+      ...(reading !== undefined ? { moisture: reading } : {}),
+      ...(notes.trim() ? { notes: notes.trim() } : {}),
+      ...(allowSimilar ? { allowSimilar: true } : {}),
+    };
     try {
-      const result = await createSamplingOrder({
-        supplierName,
-        sampleType,
-        sampledBy: sampledBy.trim(),
-        ...(reading !== undefined ? { moisture: reading } : {}),
-        ...(notes.trim() ? { notes: notes.trim() } : {}),
-        ...(allowSimilar ? { allowSimilar: true } : {}),
-      });
+      const result = await createSamplingOrder({ ...entry, opId: opId.current });
       if (!result.ok || !result.order) {
         setProblem(result.message);
         setSimilar(result.similar);
         return;
       }
+      discard(opId.current);
       success();
       toast.show({ message: result.message });
       // The lab is told in the background; the outcome is said when it is known.
@@ -115,6 +133,25 @@ export default function NewSamplingOrderScreen() {
       else router.replace("/sampling-orders");
     } catch (error) {
       if (signedOut(error)) return;
+      if (isOffline(error)) {
+        // No connection: the order stays on this phone under its sending number and is sent later, once.
+        const stored = keep({
+          id: opId.current,
+          kind: "samplingOrder",
+          state: "waiting",
+          title: supplierName,
+          detail: `${TYPES.find((row) => row.value === sampleType)?.label ?? "Sample"}, sampled by ${entry.sampledBy}`,
+          createdAt: kept?.createdAt ?? new Date().toISOString(),
+          message: null,
+          entry,
+        });
+        if (!stored) return setProblem("We could not keep the order on this phone. Check your connection and try again.");
+        success();
+        toast.show({ message: "No connection. Kept on this phone; the order gets its number and the lab is told when it is sent.", duration: 7000 });
+        if (router.canGoBack()) router.back();
+        else router.replace("/sampling-orders");
+        return;
+      }
       setProblem(
         error instanceof ApiError && error.status === 403
           ? "Your account cannot create sampling orders."

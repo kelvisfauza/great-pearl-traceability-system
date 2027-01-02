@@ -3,17 +3,20 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, RefreshControl, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { SavedNote } from "@/components/offline/SavedNote";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { listSuppliers, type ListSuppliersOutput } from "@/lib/api.gen";
 import { failureWords, signedOut } from "@/lib/failure";
 import { readable } from "@/lib/layout";
+import { filterNamed, mergeNamed } from "@/lib/offline/rules";
+import { isOffline, readSaved, writeSaved } from "@/lib/offline/saved";
 import { useStaffSession } from "@/lib/staff-session";
 import { space, useThemeColors } from "@/lib/theme";
 
 type Supplier = ListSuppliersOutput["suppliers"][number];
-type State = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; list: ListSuppliersOutput };
+type State = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; list: ListSuppliersOutput; savedAt: string | null };
 
 export default function SuppliersScreen() {
   const { phase, retry: recheckSession } = useStaffSession();
@@ -33,10 +36,23 @@ export default function SuppliersScreen() {
       try {
         const list = await listSuppliers(text.trim() ? { search: text.trim() } : {});
         // A slower answer to an earlier search never replaces a newer one.
-        if (mine === request.current) setState({ kind: "ready", list });
+        // Every supplier this phone has listed stays on it, so they can be looked up with no connection.
+        const saved = await readSaved<Supplier[]>("suppliers-seen");
+        void writeSaved("suppliers-seen", mergeNamed(saved?.data ?? [], list.suppliers));
+        if (mine === request.current) setState({ kind: "ready", list, savedAt: null });
       } catch (error) {
         if (mine !== request.current) return;
         if (signedOut(error)) return void recheckSession();
+        const saved = isOffline(error) ? await readSaved<Supplier[]>("suppliers-seen") : null;
+        if (mine !== request.current) return;
+        if (saved && saved.data.length > 0) {
+          const typed = text.trim().toLowerCase();
+          // The saved copy is searched as the system searches: name, code or phone number.
+          const match = typed
+            ? saved.data.filter((row) => [row.name, row.code, row.phone].some((part) => (part ?? "").toLowerCase().includes(typed)))
+            : filterNamed(saved.data, "", 600);
+          return setState({ kind: "ready", list: { total: saved.data.length, suppliers: match.slice(0, 100) }, savedAt: saved.at });
+        }
         if (!quiet) setState({ kind: "error", message: failureWords(error, "load the suppliers", "Suppliers") });
       }
     },
@@ -71,9 +87,12 @@ export default function SuppliersScreen() {
 
   const header = (
     <View>
+      {state.kind === "ready" ? <SavedNote at={state.savedAt} /> : null}
       {list ? (
         <Text variant="caption" className="mb-item">
-          {list.total.toLocaleString("en-US")} suppliers on record
+          {state.kind === "ready" && state.savedAt
+            ? `${list.total.toLocaleString("en-US")} suppliers this phone has listed before`
+            : `${list.total.toLocaleString("en-US")} suppliers on record`}
         </Text>
       ) : null}
       <Input

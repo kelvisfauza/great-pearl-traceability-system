@@ -98,6 +98,8 @@ export const DispatchRecordInput = z.object({
   netKg: z.number().min(0).max(1_000_000).optional(),
   remarks: Words(1000),
   traceable: z.boolean(),
+  // One number per filled form: a dispatch sent twice with it is saved once.
+  opId: z.uuid().optional(),
 });
 
 export const DispatchReportFormInput = z.object({ id: z.uuid() });

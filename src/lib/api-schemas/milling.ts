@@ -70,6 +70,10 @@ export const MillingHullingInput = z.object({
   // The charge the person was shown; nothing is saved if the server works out a different one.
   seenTotal: z.number().min(0),
   notes: z.string().trim().max(500).optional(),
+  // The hulling day (YYYY-MM-DD) when the record was kept on the phone and sent later; today when left out.
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  // One number per filled form: a record sent twice with it is saved once.
+  opId: z.uuid().optional(),
 });
 
 export const MillingPaymentInput = z.object({
@@ -84,6 +88,8 @@ export const MillingCustomerInput = z.object({
   phone: z.string().trim().max(20).optional(),
   address: z.string().trim().max(200).optional(),
   openingBalance: z.number().min(0).max(1_000_000_000).optional(),
+  // One number per filled form: a customer sent twice with it is added once.
+  opId: z.uuid().optional(),
 });
 
 export const MillingSavedOutput = z.object({

@@ -3,16 +3,35 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSyncExternalStore } from "react";
 
-import { ApiError, createStoreDelivery, listDeliverySamplingOrders, recordSale, reserveStoreDeliveryBatch } from "@/lib/api.gen";
+import {
+  ApiError,
+  addMillingCustomer,
+  applyForLeave,
+  createSamplingOrder,
+  createStoreDelivery,
+  listDeliverySamplingOrders,
+  notifySamplingOrder,
+  recordDispatch,
+  recordMillingHulling,
+  recordSale,
+  reportKeptEntries,
+  reserveStoreDeliveryBatch,
+} from "@/lib/api.gen";
+import { deviceDetails, getDeviceId } from "@/lib/device";
 
-import { applyOutcome, failureOutcome, upsert, type DeliveryEntry, type OutboxItem, type SendOutcome } from "./rules";
+import { addSent, applyOutcome, failureOutcome, keptReport, keptSignature, KIND_WORK, upsert, type DeliveryEntry, type OutboxItem, type SendOutcome, type SentItem } from "./rules";
 import { isOffline } from "./saved";
 
 const PREFIX = "gac_outbox:";
+const SENT_PREFIX = "gac_sent:";
 let owner: string | null = null;
 let items: OutboxItem[] = [];
+let sent: SentItem[] = [];
 const listeners = new Set<() => void>();
 const NONE: OutboxItem[] = [];
+const NONE_SENT: SentItem[] = [];
+/** What this phone last told the system it holds; a phone holding nothing at first has nothing to tell. */
+let reported = "";
 
 function set(next: OutboxItem[]) {
   items = next;
@@ -33,8 +52,18 @@ export async function openOutbox(email: string): Promise<void> {
   } catch {
     kept = [];
   }
+  let log: SentItem[] = [];
+  try {
+    const text = await AsyncStorage.getItem(SENT_PREFIX + who);
+    const parsed: unknown = text ? JSON.parse(text) : [];
+    if (Array.isArray(parsed)) log = parsed as SentItem[];
+  } catch {
+    log = [];
+  }
   if (owner !== who) return;
   items = kept;
+  sent = log;
+  reported = "";
   for (const listener of listeners) listener();
 }
 
@@ -42,18 +71,44 @@ export async function openOutbox(email: string): Promise<void> {
 export function closeOutbox(): void {
   owner = null;
   items = NONE;
+  sent = NONE_SENT;
   for (const listener of listeners) listener();
 }
 
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+};
+
+/** The entries made with no connection that the system now has, newest first. Kept on this phone only. */
+export function useSent(): SentItem[] {
+  return useSyncExternalStore(subscribe, () => sent, () => NONE_SENT);
+}
+
+function logSent(item: OutboxItem, message: string) {
+  sent = addSent(sent, { id: item.id, kind: item.kind, title: item.title, detail: item.detail, createdAt: item.createdAt, sentAt: new Date().toISOString(), message });
+  if (owner) void AsyncStorage.setItem(SENT_PREFIX + owner, JSON.stringify(sent)).catch(() => undefined);
+}
+
+/**
+ * Tells the system what this phone still holds, once per change, so administrators can see who has unsent
+ * entries. Quietly does nothing with no connection: the next change or send tries again.
+ */
+export async function reportKept(): Promise<void> {
+  const mine = owner;
+  const signature = keptSignature(items);
+  if (!mine || signature === reported) return;
+  try {
+    const name = deviceDetails().deviceName;
+    await reportKeptEntries({ deviceId: await getDeviceId(), ...(name ? { deviceName: name.slice(0, 120) } : {}), ...keptReport(items) });
+    if (owner === mine) reported = signature;
+  } catch {
+    // No connection or not allowed: nothing is lost, the entries themselves stay on the phone.
+  }
+}
+
 export function useOutbox(): OutboxItem[] {
-  return useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-    () => items,
-    () => NONE,
-  );
+  return useSyncExternalStore(subscribe, () => items, () => NONE);
 }
 
 export const findKept = (id: string) => items.find((item) => item.id === id) ?? null;
@@ -124,10 +179,26 @@ async function sendOne(item: OutboxItem): Promise<SendOutcome> {
       const answer = await recordSale({ ...sale, opId: item.id });
       return answer.ok ? { kind: "sent", message: answer.message } : { kind: "refused", message: answer.message };
     }
+    const said = (answer: { ok: boolean; message: string }): SendOutcome => ({ kind: answer.ok ? "sent" : "refused", message: answer.message });
+    if (item.kind === "hulling") {
+      const { customerName: _name, ...hulling } = item.entry;
+      return said(await recordMillingHulling({ ...hulling, opId: item.id }));
+    }
+    if (item.kind === "millingCustomer") return said(await addMillingCustomer({ ...item.entry, opId: item.id }));
+    if (item.kind === "dispatch") return said(await recordDispatch({ ...item.entry, opId: item.id }));
+    if (item.kind === "leave") return said(await applyForLeave(item.entry));
+    if (item.kind === "samplingOrder") {
+      const answer = await createSamplingOrder({ ...item.entry, opId: item.id });
+      if (!answer.ok || !answer.order)
+        return { kind: "refused", message: answer.similar.length > 0 ? `${answer.message} Open it to look at them.` : answer.message };
+      // The lab is told as for an order saved with a connection; a failed notice never undoes the saved order.
+      void notifySamplingOrder({ orderId: answer.order.id }).catch(() => undefined);
+      return { kind: "sent", message: answer.message };
+    }
     return { kind: "later" };
   } catch (error) {
     if (isOffline(error)) return { kind: "later" };
-    return failureOutcome(error instanceof ApiError ? error.status : 500, item.kind === "sale" ? "sales" : "deliveries");
+    return failureOutcome(error instanceof ApiError ? error.status : 500, KIND_WORK[item.kind]);
   }
 }
 
@@ -147,10 +218,12 @@ export function sendWaiting(): Promise<{ sent: number; refused: number; signedOu
         break;
       }
       if (outcome.kind === "later") break;
+      if (outcome.kind === "sent") logSent(item, outcome.message);
       set(applyOutcome(items, item.id, outcome));
       if (outcome.kind === "sent") result.sent += 1;
       else result.refused += 1;
     }
+    void reportKept();
     return result;
   })().finally(() => {
     running = null;

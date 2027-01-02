@@ -1,5 +1,6 @@
-import { Redirect, Stack, useRouter } from "expo-router";
-import { useState } from "react";
+import * as Crypto from "expo-crypto";
+import { Redirect, Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -16,6 +17,8 @@ import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { dayText } from "@/lib/leave-form";
 import { parseKilograms } from "@/lib/money-form";
+import { discard, findKept, keep } from "@/lib/offline/outbox";
+import { isOffline } from "@/lib/offline/saved";
 import { useStaffSession } from "@/lib/staff-session";
 import { space } from "@/lib/theme";
 
@@ -31,19 +34,28 @@ export default function DispatchNewScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const toast = useToast();
-  const [date, setDate] = useState(ugandaToday);
-  const [vehicle, setVehicle] = useState("");
-  const [driver, setDriver] = useState("");
-  const [driverPhone, setDriverPhone] = useState("");
-  const [buyer, setBuyer] = useState("");
-  const [coffeeType, setCoffeeType] = useState("");
-  const [warehouse, setWarehouse] = useState("");
-  const [seals, setSeals] = useState("");
-  const [batches, setBatches] = useState("");
-  const [bags, setBags] = useState("");
-  const [weight, setWeight] = useState("");
-  const [remarks, setRemarks] = useState("");
-  const [traceable, setTraceable] = useState(false);
+  // Opened from Kept on this phone: the dispatch as it was typed, under its own sending number.
+  const { draft } = useLocalSearchParams<{ draft?: string }>();
+  const [kept] = useState(() => {
+    const item = draft ? findKept(draft) : null;
+    return item?.kind === "dispatch" ? item : null;
+  });
+  const was = kept?.entry;
+  // One number per filled form, so a dispatch sent twice is saved once.
+  const opId = useRef(kept?.id ?? Crypto.randomUUID());
+  const [date, setDate] = useState(() => was?.date ?? ugandaToday());
+  const [vehicle, setVehicle] = useState(was?.vehicle ?? "");
+  const [driver, setDriver] = useState(was?.driver ?? "");
+  const [driverPhone, setDriverPhone] = useState(was?.driverPhone ?? "");
+  const [buyer, setBuyer] = useState(was?.buyer ?? "");
+  const [coffeeType, setCoffeeType] = useState(was?.coffeeType ?? "");
+  const [warehouse, setWarehouse] = useState(was?.warehouse ?? "");
+  const [seals, setSeals] = useState(was?.seals ?? "");
+  const [batches, setBatches] = useState(was?.batches ?? "");
+  const [bags, setBags] = useState(was?.bags === undefined ? "" : String(was.bags));
+  const [weight, setWeight] = useState(was?.netKg === undefined ? "" : String(was.netKg));
+  const [remarks, setRemarks] = useState(was?.remarks ?? "");
+  const [traceable, setTraceable] = useState(was?.traceable ?? false);
   const [reviewing, setReviewing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -76,34 +88,56 @@ export default function DispatchNewScreen() {
       return setReviewing(true);
     }
     const said = (value: string) => (value.trim() ? value.trim() : undefined);
+    const words = (value: string) => said(value) ?? "";
+    const entry = {
+      date,
+      vehicle: vehicle.trim(),
+      driver: driver.trim(),
+      traceable,
+      ...(said(driverPhone) ? { driverPhone: words(driverPhone) } : {}),
+      ...(said(buyer) ? { buyer: words(buyer) } : {}),
+      ...(said(coffeeType) ? { coffeeType: words(coffeeType) } : {}),
+      ...(said(warehouse) ? { warehouse: words(warehouse) } : {}),
+      ...(said(seals) ? { seals: words(seals) } : {}),
+      ...(said(batches) ? { batches: words(batches) } : {}),
+      ...(said(remarks) ? { remarks: words(remarks) } : {}),
+      ...(typeof bagCount === "number" ? { bags: bagCount } : {}),
+      ...(typeof netKg === "number" ? { netKg } : {}),
+    };
     setBusy(true);
     setProblem(null);
     try {
-      const answer = await recordDispatch({
-        date,
-        vehicle: vehicle.trim(),
-        driver: driver.trim(),
-        traceable,
-        ...(said(driverPhone) ? { driverPhone: said(driverPhone) } : {}),
-        ...(said(buyer) ? { buyer: said(buyer) } : {}),
-        ...(said(coffeeType) ? { coffeeType: said(coffeeType) } : {}),
-        ...(said(warehouse) ? { warehouse: said(warehouse) } : {}),
-        ...(said(seals) ? { seals: said(seals) } : {}),
-        ...(said(batches) ? { batches: said(batches) } : {}),
-        ...(said(remarks) ? { remarks: said(remarks) } : {}),
-        ...(typeof bagCount === "number" ? { bags: bagCount } : {}),
-        ...(typeof netKg === "number" ? { netKg } : {}),
-      });
+      const answer = await recordDispatch({ ...entry, opId: opId.current });
       if (!answer.ok) {
         setReviewing(false);
         return setProblem(answer.message);
       }
+      discard(opId.current);
       success();
       toast.show({ message: answer.message, duration: 7000 });
       if (router.canGoBack()) router.back();
       else router.replace("/dispatch");
     } catch (error) {
       if (signedOut(error)) return void recheckSession();
+      if (isOffline(error)) {
+        // No connection: the dispatch stays on this phone under its sending number and is sent later, once.
+        const stored = keep({
+          id: opId.current,
+          kind: "dispatch",
+          state: "waiting",
+          title: `Truck ${entry.vehicle.toUpperCase()}, ${entry.driver}`,
+          detail: [dayLabel(date), entry.buyer, typeof netKg === "number" ? kg(netKg) : ""].filter(Boolean).join(", "),
+          createdAt: kept?.createdAt ?? new Date().toISOString(),
+          message: null,
+          entry,
+        });
+        if (!stored) return setProblem("We could not keep the dispatch on this phone. Check your connection and try again.");
+        success();
+        toast.show({ message: "No connection. Kept on this phone; it gets its form number when it is sent.", duration: 7000 });
+        if (router.canGoBack()) router.back();
+        else router.replace("/dispatch");
+        return;
+      }
       setProblem(
         error instanceof ApiError && error.status === 403
           ? "Your account cannot record a dispatch."

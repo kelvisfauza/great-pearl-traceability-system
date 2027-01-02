@@ -3266,6 +3266,7 @@ export type Database = {
           bags_loaded: number | null
           batch_references: string | null
           buyer_weight: number | null
+          client_op_id: string | null
           coffee_type: string | null
           container_number: string | null
           created_at: string
@@ -3308,6 +3309,7 @@ export type Database = {
           bags_loaded?: number | null
           batch_references?: string | null
           buyer_weight?: number | null
+          client_op_id?: string | null
           coffee_type?: string | null
           container_number?: string | null
           created_at?: string
@@ -3349,6 +3351,7 @@ export type Database = {
           bags_loaded?: number | null
           batch_references?: string | null
           buyer_weight?: number | null
+          client_op_id?: string | null
           coffee_type?: string | null
           container_number?: string | null
           created_at?: string
@@ -9480,6 +9483,7 @@ export type Database = {
       milling_customers: {
         Row: {
           address: string | null
+          client_op_id: string | null
           created_at: string
           current_balance: number
           full_name: string
@@ -9492,6 +9496,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           address?: string | null
+          client_op_id?: string | null
           created_at?: string
           current_balance?: number
           full_name: string
@@ -9503,6 +9508,7 @@ export type Database = {
         }
         Update: {
           address?: string | null
+          client_op_id?: string | null
           created_at?: string
           current_balance?: number
           full_name?: string
@@ -9677,6 +9683,7 @@ export type Database = {
         Row: {
           amount_paid: number
           balance: number
+          client_op_id: string | null
           created_at: string
           created_by: string
           customer_id: string
@@ -9694,6 +9701,7 @@ export type Database = {
         Insert: {
           amount_paid?: number
           balance?: number
+          client_op_id?: string | null
           created_at?: string
           created_by: string
           customer_id: string
@@ -9710,6 +9718,7 @@ export type Database = {
         Update: {
           amount_paid?: number
           balance?: number
+          client_op_id?: string | null
           created_at?: string
           created_by?: string
           customer_id?: string
@@ -11113,6 +11122,46 @@ export type Database = {
           ref?: string
           title?: string | null
           user_id?: string
+        }
+        Relationships: []
+      }
+      phone_kept_reports: {
+        Row: {
+          device_id: string
+          device_name: string | null
+          items: NonNullable<Json>
+          needs_person: number
+          oldest_at: string | null
+          reported_at: string
+          staff_email: string
+          staff_name: string | null
+          user_id: string
+          waiting: number
+        }
+        ComputedFields: never
+        Insert: {
+          device_id: string
+          device_name?: string | null
+          items?: NonNullable<Json>
+          needs_person?: number
+          oldest_at?: string | null
+          reported_at?: string
+          staff_email: string
+          staff_name?: string | null
+          user_id?: string
+          waiting?: number
+        }
+        Update: {
+          device_id?: string
+          device_name?: string | null
+          items?: NonNullable<Json>
+          needs_person?: number
+          oldest_at?: string | null
+          reported_at?: string
+          staff_email?: string
+          staff_name?: string | null
+          user_id?: string
+          waiting?: number
         }
         Relationships: []
       }
@@ -13014,6 +13063,7 @@ export type Database = {
         Row: {
           assessed_at: string | null
           assessed_by: string | null
+          client_op_id: string | null
           created_at: string
           created_by_email: string
           created_by_name: string | null
@@ -13044,6 +13094,7 @@ export type Database = {
         Insert: {
           assessed_at?: string | null
           assessed_by?: string | null
+          client_op_id?: string | null
           created_at?: string
           created_by_email: string
           created_by_name?: string | null
@@ -13073,6 +13124,7 @@ export type Database = {
         Update: {
           assessed_at?: string | null
           assessed_by?: string | null
+          client_op_id?: string | null
           created_at?: string
           created_by_email?: string
           created_by_name?: string | null

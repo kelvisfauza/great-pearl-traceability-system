@@ -32,6 +32,10 @@ export const NewSamplingOrderInput = z.object({
   notes: z.string().trim().max(1000).optional(),
   // Save even though the supplier has similar recent orders, after the person has looked at them.
   allowSimilar: z.boolean().optional(),
+  // When the sample was taken, for an order kept on the phone and sent later; now when left out.
+  takenAt: z.iso.datetime({ offset: true }).optional(),
+  // One number per filled form: an order sent twice with it is saved once.
+  opId: z.uuid().optional(),
 });
 
 export const NewSamplingOrderOutput = z.object({

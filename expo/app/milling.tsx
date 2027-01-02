@@ -4,6 +4,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { FlatList, KeyboardAvoidingView, Linking, Platform, Pressable, RefreshControl, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+
+import { SavedNote } from "@/components/offline/SavedNote";
+import { loadSaved } from "@/lib/offline/saved";
 import { Button } from "@/components/ui/Button";
 import { Choice } from "@/components/ui/Choice";
 import { Input } from "@/components/ui/Input";
@@ -42,6 +45,8 @@ export default function MillingScreen() {
   const [customers, setCustomers] = useState<Customer[] | null>(null);
   const [customersFailed, setCustomersFailed] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  // Set when what is shown is the copy this phone saved, because nothing answered.
+  const [savedAt, setSavedAt] = useState<string | null>(null);
   const request = useRef(0);
   const ready = phase.kind === "ready";
 
@@ -49,7 +54,9 @@ export default function MillingScreen() {
     async (quiet: boolean) => {
       if (!quiet) setState({ kind: "loading" });
       try {
-        setState({ kind: "ready", desk: await getMillingDesk() });
+        const answer = await loadSaved("milling-desk", getMillingDesk);
+        setSavedAt(answer.savedAt);
+        setState({ kind: "ready", desk: answer.data });
       } catch (error) {
         if (error instanceof ApiError && error.status === 401) return void recheckSession();
         if (quiet) return;
@@ -88,8 +95,9 @@ export default function MillingScreen() {
     if (!ready) return;
     void load(false);
     // The record buttons appear only for staff the saved records will accept; a failed read shows none.
-    getMillingRights()
-      .then(setRights)
+    // The last answer is kept, so the record buttons are still there with no connection.
+    loadSaved("milling-rights", getMillingRights)
+      .then((answer) => setRights(answer.data))
       .catch(() => undefined);
   }, [load, ready]);
 
@@ -149,6 +157,7 @@ export default function MillingScreen() {
 
   const header = (
     <View>
+      {state.kind === "ready" ? <SavedNote at={savedAt} /> : null}
       {desk ? (
         <View className="mb-group">
           <Text variant="caption">Hulled in {monthLabel(desk.monthStart)}</Text>

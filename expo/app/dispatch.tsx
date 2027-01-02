@@ -3,6 +3,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { FlatList, RefreshControl, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+
+import { SavedNote } from "@/components/offline/SavedNote";
+import { loadSaved } from "@/lib/offline/saved";
 import { Button } from "@/components/ui/Button";
 import { Choice } from "@/components/ui/Choice";
 import { Text } from "@/components/ui/Text";
@@ -34,13 +37,17 @@ export default function DispatchScreen() {
   const [state, setState] = useState<State>({ kind: "loading" });
   const [show, setShow] = useState<Show>("clearances");
   const [refreshing, setRefreshing] = useState(false);
+  // Set when what is shown is the copy this phone saved, because nothing answered.
+  const [savedAt, setSavedAt] = useState<string | null>(null);
   const ready = phase.kind === "ready";
 
   const load = useCallback(
     async (quiet: boolean) => {
       if (!quiet) setState({ kind: "loading" });
       try {
-        setState({ kind: "ready", desk: await getDispatchDesk() });
+        const answer = await loadSaved("dispatch-desk", getDispatchDesk);
+        setSavedAt(answer.savedAt);
+        setState({ kind: "ready", desk: answer.data });
       } catch (error) {
         if (signedOut(error)) return void recheckSession();
         if (!quiet)
@@ -93,6 +100,7 @@ export default function DispatchScreen() {
 
   const header = (
     <View>
+      {state.kind === "ready" ? <SavedNote at={savedAt} /> : null}
       {state.kind === "loading" ? (
         <View
           accessibilityLabel="Loading dispatch records"

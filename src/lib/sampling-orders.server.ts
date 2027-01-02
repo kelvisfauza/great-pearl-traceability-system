@@ -103,6 +103,18 @@ export async function saveSamplingOrder(
     order: null,
   });
   const today = kampalaDay();
+  // An order kept on a phone and sent again after an answer was lost: the first one stands.
+  const sentBefore = async (): Promise<SaveResult | null> => {
+    if (!input.opId) return null;
+    const { data, error } = await supabase.from("quality_sampling_orders").select(COLUMNS).eq("client_op_id", input.opId).limit(1);
+    if (error) throw error;
+    const row = data?.[0];
+    return row ? { ok: true, message: `Sampling order ${row.order_number ?? ""} was already saved.`.replace("  ", " "), similar: [], order: toOrder(row, today) } : null;
+  };
+  const before = await sentBefore();
+  if (before) return before;
+  const taken = input.takenAt ? new Date(input.takenAt) : new Date();
+  if (taken.getTime() > Date.now() + 5 * 60 * 1000) return refused("The time the sample was taken cannot be in the future.");
 
   const known = await supabase
     .from("suppliers")
@@ -136,16 +148,21 @@ export async function saveSamplingOrder(
       // Written exactly as in the supplier list, so the sample matches its delivery.
       supplier_name: savedName || input.supplierName,
       sample_type: input.sampleType,
-      delivery_time: new Date().toISOString(),
+      delivery_time: taken.toISOString(),
       sampled_by: input.sampledBy,
       notes: input.notes || null,
       created_by_email: employee.email,
       created_by_name: employee.name || null,
       status: "pending",
+      ...(input.opId ? { client_op_id: input.opId } : {}),
     })
     .select(COLUMNS)
     .single();
-  if (error) throw error;
+  if (error) {
+    const first = error.code === "23505" ? await sentBefore() : null;
+    if (first) return first;
+    throw error;
+  }
   return {
     ok: true,
     message: `Sampling order ${data.order_number ?? ""} saved.`.replace(

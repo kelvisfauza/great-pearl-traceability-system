@@ -3,6 +3,9 @@ import { useCallback, useEffect, useState } from "react";
 import { FlatList, RefreshControl, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+
+import { SavedNote } from "@/components/offline/SavedNote";
+import { loadSaved } from "@/lib/offline/saved";
 import { Button } from "@/components/ui/Button";
 import { Choice } from "@/components/ui/Choice";
 import { Text } from "@/components/ui/Text";
@@ -34,13 +37,17 @@ export default function SamplingOrdersScreen() {
   const [state, setState] = useState<State>({ kind: "loading" });
   const [view, setView] = useState<View_>("waiting");
   const [refreshing, setRefreshing] = useState(false);
+  // Set when what is shown is the copy this phone saved, because nothing answered.
+  const [savedAt, setSavedAt] = useState<string | null>(null);
   const ready = phase.kind === "ready";
 
   const load = useCallback(
     async (quiet: boolean) => {
       if (!quiet) setState({ kind: "loading" });
       try {
-        const data = await listSamplingOrders();
+        const answer = await loadSaved("sampling-orders", listSamplingOrders);
+        setSavedAt(answer.savedAt);
+        const data = answer.data;
         setState({ kind: "ready", orders: data.orders });
       } catch (error) {
         if (error instanceof ApiError && error.status === 401) return void recheckSession();
@@ -82,6 +89,7 @@ export default function SamplingOrdersScreen() {
 
   const header = (
     <View className="mb-item">
+      {state.kind === "ready" ? <SavedNote at={savedAt} /> : null}
       {state.kind === "ready" ? (
         <Choice
           label="Which sampling orders"
